@@ -28,10 +28,10 @@ import * as THREE from 'three';
 import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
 injectCSS();
 document.head.insertAdjacentHTML('beforeend', `<style>
-.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.cap{position:absolute;left:80px;right:80px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:58px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
 .hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
-#cnt{position:absolute;left:0;right:0;top:1560px;text-align:center;color:#ffd23f;font-weight:800;font-size:96px;letter-spacing:-2px;text-shadow:0 6px 30px rgba(0,0,0,.8);opacity:0}
+#cnt{position:absolute;left:0;right:0;top:395px;text-align:center;color:#ffd23f;font-weight:800;font-size:76px;letter-spacing:-2px;text-shadow:0 6px 30px rgba(0,0,0,.8);opacity:0}
 #note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
 const { renderer, scene, camera } = setup(34, [.01, .012, .03], [.05, .06, .13]);
 const rnd = mulberry32(8002);
@@ -81,7 +81,7 @@ function render(t) { t = cl(t * 1.32, 0, DUR);
   moon.rotation.y = t * .3; moon.visible = land < .98;
   let n = 0; discs.forEach((m, i) => { const a = i === 0 ? sm(ramp(t, 2.6, 2.9)) : sm(ramp(t, 2.95 + i * .62, 3.2 + i * .62)); m.material.opacity = a; if (a > .5) n = i + 1; });
   E('cnt').textContent = n === 5 ? '≈ 4.9 Moons' : n + (n === 1 ? ' Moon' : ' Moons'); E('cnt').style.opacity = sm(ramp(t, 2.7, 3.0));
-  camera.position.set(.4, 1.6, 19 + 2.5 * eio(ramp(t, 2.6, 4.5)) + 12 * eio(ramp(t, 5.4, 6.3))); camera.lookAt(0, .6, 0); camera.updateMatrixWorld();
+  camera.position.set(.4, 1.6, 19 + 9 * eio(ramp(t, 2.5, 3.1)) + 6 * eio(ramp(t, 5.4, 6.3))); camera.lookAt(0, .6, 0); camera.updateMatrixWorld();
   renderer.render(scene, camera); lab(t);
   const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));
   E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;

@@ -25,10 +25,10 @@ import * as THREE from 'three';
 import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
 injectCSS();
 document.head.insertAdjacentHTML('beforeend', `<style>
-.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:56px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
 .hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
-#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(235,240,248,.9);text-shadow:0 0 10px rgba(0,0,0,.95)}</style>`);
 const { renderer, scene, camera } = setup(34, [.005, .008, .02], [.03, .05, .11]);
 const rnd = mulberry32(8100);
 const glow = softTex();
@@ -78,7 +78,7 @@ function render(t) { t = cl(t * 1.32, 0, DUR);
   // camera: wide star -> down to the surface beside the astronaut
   const k = eio(ramp(t, 2.0, 3.3)), sh = .25 * (sm(ramp(t, 3.72, 3.8)) - sm(ramp(t, 3.8, 4.3)));
   const far = V(4, 6, 58), near = V(3.2, RN + 3.2, 9.5);
-  camera.position.copy(far).lerp(near, k).add(V(Math.sin(t * 60) * sh, Math.cos(t * 47) * sh, 0));
+  const out = eio(ramp(t, 4.3, 6.33)); camera.position.copy(far).lerp(near, k).lerp(V(-7, RN + 7, 17), out).add(V(Math.sin(t * 60) * sh, Math.cos(t * 47) * sh, 0));
   const tg = V(0, 2, 0).lerp(V(0, RN + .7, 0), k); camera.lookAt(tg); camera.updateMatrixWorld();
   renderer.render(scene, camera); lab(t);
   const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));

@@ -73,8 +73,8 @@ const K = [[0, 0], [.35, 0], [2.3, 3300], [2.9, 3360], [4.1, DEPTH + 60], [6.4, 
 function depthAt(t) { for (let i = 0; i < K.length - 1; i++) { const [t0, d0] = K[i], [t1, d1] = K[i + 1]; if (t <= t1) return d0 + (d1 - d0) * eio(ramp(t, t0, t1)); } return K[K.length - 1][1]; }
 const E = id => document.getElementById(id);
 const lab = labels(camera, [
-  { el: E('pI'), t0: 2.25, t1: 3.2, at: () => [-.6, U(3300) + .2, .2], pos: (x, y) => [cl(x - 60, 330, 750), cl(y - 300, 560, 1500)], col: '#7fd4ff' },
-  { el: E('pL'), t0: 4.0, at: () => [-2.5, U(DEPTH) + .4, 1.5], pos: (x, y) => [cl(x + 60, 330, 750), cl(y - 380, 560, 1450)], col: '#ff4a4a' },
+  { el: E('pI'), t0: 2.25, t1: 2.95, at: () => [-.6, U(3300) + .2, .2], pos: (x, y) => [cl(x - 60, 330, 750), cl(y - 300, 560, 1500)], col: '#7fd4ff' },
+  { el: E('pL'), t0: 4.2, at: () => [-2.5, U(DEPTH) + .4, 1.5], pos: (x, y) => [cl(x + 60, 330, 750), cl(y - 380, 560, 1450)], col: '#ff4a4a' },
 ]);
 const skyA = new THREE.Color(.35, .5, .68), skyB = new THREE.Color(.75, .85, .95), dA = new THREE.Color(.02, .05, .1), dB = new THREE.Color(.08, .16, .28);
 function render(t) { t = cl(t * 1.32, 0, DUR); const d = depthAt(t), y = U(d);
@@ -82,7 +82,7 @@ function render(t) { t = cl(t * 1.32, 0, DUR); const d = depthAt(t), y = U(d);
   holeG.setFromPoints([V(0, .3, .6), V(0, y + .8, .6)]);
   const k = cl(d / 1500); bgU.uA.value.copy(skyA).lerp(dA, k); bgU.uB.value.copy(skyB).lerp(dB, k);
   // camera: starts wide on the station, then rides down beside the probe; final shot pulls back to show the whole lake
-  const fin = eio(ramp(t, 4.0, 5.6));
+  const fin = eio(ramp(t, 3.7, 4.9));
   const cy = Math.min(1.5, y + 3.0);
   const ly = cy - 2.5; camera.position.set(2.5 - 2 * fin, (cy + 2) * (1 - fin) + (-17) * fin, 26 + 52 * fin); camera.lookAt(0, ly * (1 - fin) + (-22) * fin, -1); camera.updateMatrixWorld();
   renderer.render(scene, camera); lab(t);

@@ -64,3 +64,5 @@ Own command names, copy only the look: no logos, mascots or characters of the ch
 - earth74 (2026-11-27): /what-if Earth's core went cold, /simulate a mile-wide asteroid crashing into the Atlantic Ocean, /scale the Sahara versus the USA (08:00 PROMPTS, mix v8)
 - tech75 (2026-11-27): /explain-3d how a plane lands itself in fog, /explode a Tesla battery pack, /x-ray a plane's black box after a crash (15:00 SYSTEM)
 - money76 (2026-11-27): /painted-story the 1929 Wall Street crash, /paper-collage how a card swipe moves your money, /explain-3d what lightning does to the Eiffel Tower (21:00 SYSTEM)
+- earth80 (2026-11-29): /zack-d-films what if Earth spun twice as fast, /deep-dive the lake hidden under Antarctica's ice, /scale the Pacific Ocean versus the Moon (Jan live; PROMPTS, earth73 style)
+- space81 (2026-11-29): /what-if you stood on a neutron star, /simulate Saturn's rings raining onto the planet, /scale Jupiter's Great Red Spot versus Earth (Jan live; SYSTEM)

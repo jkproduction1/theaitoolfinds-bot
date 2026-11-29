@@ -25,7 +25,7 @@ import * as THREE from 'three';
 import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
 injectCSS();
 document.head.insertAdjacentHTML('beforeend', `<style>
-.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 0 14px rgba(0,0,0,.95),0 2px 4px rgba(0,0,0,.9),0 4px 30px rgba(0,0,0,.8)}
 .hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
 #note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
@@ -65,8 +65,8 @@ SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THR
 const E = id => document.getElementById(id);
 const nrm = spotC.clone().normalize();
 const lab = labels(camera, [
-  { el: E('pS'), t0: .9, t1: 2.6, at: () => [spotC.x, spotC.y + 4, spotC.z + 1], pos: (x, y) => [cl(x, 330, 750), cl(y - 330, 560, 1500)], col: '#ff4a4a' },
-  { el: E('pE'), t0: 2.4, t1: 3.6, at: () => [earth.position.x, earth.position.y + RE, earth.position.z], pos: (x, y) => [cl(x + 120, 330, 750), cl(y - 260, 560, 1500)], col: '#7fd4ff' },
+  { el: E('pS'), t0: .9, t1: 2.1, at: () => [spotC.x, spotC.y + 4, spotC.z + 1], pos: (x, y) => [cl(x, 330, 750), cl(y - 330, 560, 1500)], col: '#ff4a4a' },
+  { el: E('pE'), t0: 2.7, t1: 4.2, at: () => [earth.position.x, earth.position.y + RE, earth.position.z], pos: (x, y) => [cl(x + 120, 330, 750), cl(y - 260, 560, 1500)], col: '#7fd4ff' },
 ]);
 function render(t) { t = cl(t * 1.32, 0, DUR);
   jup.rotation.y = -Math.PI / 2 + .04 * t; const sc = spotDir.clone().applyEuler(jup.rotation).multiplyScalar(RJ); spotC.copy(sc);
