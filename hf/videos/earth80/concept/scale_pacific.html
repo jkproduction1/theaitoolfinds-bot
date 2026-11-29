@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Pacific Ocean versus the Moon</title>
+<!-- earth80 r2: /scale the Pacific Ocean versus the Moon. Same scale look as earth73: true-size objects with name + size labels,
+  one "how many fit" beat.
+  Facts: NASA Moon fact sheet: mean diameter 3,474.8 km (2,159 mi). Earth equatorial radius 6,378 km -> 1 degree of longitude at the
+  equator = 111.3 km, so the Moon spans 31.2 degrees. Along the equator the Pacific runs from the coast of Ecuador (~80 W) to the
+  Halmahera/New Guinea side (~128 E) = ~152-158 degrees = ~17,000-17,600 km -> about 5 Moons side by side. (SPC: at its widest the
+  Pacific is ~19,800 km, about 5.5x the Moon's diameter.) Discs drawn true to scale on the globe. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">The Moon is <span class="hb">3,474 km wide</span></div>
+    <div class="cap" id="c2">The Pacific is <span class="hb">almost 5 Moons</span> wide</div>
+    <div class="pill" id="pM">The Moon<small>2,159 miles wide</small></div>
+    <div id="cnt">1 Moon</div>
+    <div id="note">scale · true proportions</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#cnt{position:absolute;left:0;right:0;top:1560px;text-align:center;color:#ffd23f;font-weight:800;font-size:96px;letter-spacing:-2px;text-shadow:0 6px 30px rgba(0,0,0,.8);opacity:0}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(34, [.01, .012, .03], [.05, .06, .13]);
+const rnd = mulberry32(8002);
+const TW = 2048, TH = 1024;
+const pr = d3.geoEquirectangular().fitSize([TW, TH], { type: 'Sphere' });
+function globeTex() { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d');
+  g.fillStyle = '#2f6fb0'; g.fillRect(0, 0, TW, TH); const pth = d3.geoPath(pr, g);
+  g.beginPath(); pth(topojson.feature(LAND_50M, LAND_50M.objects.land)); g.fillStyle = '#7fbf6a'; g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+// moon surface pattern (shared)
+const moonC = document.createElement('canvas'); moonC.width = moonC.height = 512; { const g = moonC.getContext('2d'); g.fillStyle = '#b9b6b0'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(110,106,100,${.25 + rnd() * .3})`; g.beginPath(); g.ellipse(rnd() * 512, rnd() * 512, 20 + rnd() * 70, 16 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 260; i++) { const x = rnd() * 512, y = rnd() * 512, r = 2 + rnd() * 9; g.strokeStyle = 'rgba(80,78,74,.45)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } }
+// one overlay texture per disc: a true-size geodesic circle of the Moon's radius
+const RM_DEG = 3474.8 / 2 / 111.32;
+const CENTERS = [-95.6, -126.8, -158.0, 170.8, 139.6];
+function discTex(lon) { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d');
+  const circ = d3.geoCircle().center([0, 0]).radius(RM_DEG)(); const s = RM_DEG / 360 * TW;
+  for (const k of [-1, 0, 1]) { const dx = lon / 360 * TW + k * TW; g.save(); g.translate(dx, 0); const pth = d3.geoPath(pr, g);
+    g.save(); g.beginPath(); pth(circ); g.clip(); const [x, y] = pr([0, 0]); g.drawImage(moonC, x - s, y - s, 2 * s, 2 * s); g.restore();
+    g.beginPath(); pth(circ); g.strokeStyle = '#ffd23f'; g.lineWidth = 4; g.stroke(); g.restore(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const RE = 4;
+const earth = new THREE.Group(); scene.add(earth);
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(RE, 128, 96), new THREE.MeshStandardMaterial({ map: globeTex(), roughness: .75, envMapIntensity: .55 })));
+const discs = CENTERS.map((lon, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(RE * (1.003 + i * .0004), 128, 96), new THREE.MeshStandardMaterial({ map: discTex(lon), transparent: true, opacity: 0, roughness: .8 })); earth.add(m); return m; });
+const atm = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.05, 64, 48), new THREE.MeshBasicMaterial({ color: '#7cc4ff', transparent: true, opacity: .16, side: THREE.BackSide })); earth.add(atm);
+// the 3D Moon that flies in (true size: radius 0.2727 RE)
+const moonTex = new THREE.CanvasTexture(moonC); moonTex.colorSpace = THREE.SRGBColorSpace;
+const moon = new THREE.Mesh(new THREE.SphereGeometry(RE * .2727, 64, 48), new THREE.MeshStandardMaterial({ map: moonTex, roughness: .95 })); scene.add(moon);
+const sunL = new THREE.DirectionalLight('#fff1d6', 3.0); sunL.position.set(-10, 6, 12); scene.add(sunL);
+scene.add(new THREE.HemisphereLight('#9fb8ff', '#05060c', .35));
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2000 * 3); for (let i = 0; i < 2000; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2.2, sizeAttenuation: false })));
+// lon/lat -> point on the (rotated) globe
+const D = Math.PI / 180;
+function geo(lon, lat, r = RE) { const phi = (lon + 180) * D, th = (90 - lat) * D; return V(-r * Math.cos(phi) * Math.sin(th), r * Math.cos(th), r * Math.sin(phi) * Math.sin(th)).applyEuler(earth.rotation); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [{ el: E('pM'), t0: .5, t1: 2.4, at: () => [moon.position.x, moon.position.y + RE * .27, moon.position.z], pos: (x, y) => [cl(x, 330, 750), cl(y - 220, 560, 1500)], col: '#7fd4ff' }]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  // globe turns from the Americas to the middle of the Pacific
+  const L = -112 + 16.4 * eio(ramp(t, 0, 2.6)) - 31.2 * 4 * ramp(t, 2.95, 5.43) + 15 * sm(ramp(t, 2.9, 3.4)) - 15 * sm(ramp(t, 5.2, 5.6)) + 62 * eio(ramp(t, 5.4, 6.3)); earth.rotation.set(.05, -(L + 90) * D, 0);
+  // moon: drifts in big and close, then drops onto the first disc spot and fades into it
+  const land = eio(ramp(t, 1.6, 2.8));
+  const start = V(1.3, 1.9, 9), end = geo(CENTERS[0], 0, RE * 1.02);
+  moon.position.copy(start).lerp(end, land); moon.scale.setScalar(1 - .05 * land);
+  moon.rotation.y = t * .3; moon.visible = land < .98;
+  let n = 0; discs.forEach((m, i) => { const a = i === 0 ? sm(ramp(t, 2.6, 2.9)) : sm(ramp(t, 2.95 + i * .62, 3.2 + i * .62)); m.material.opacity = a; if (a > .5) n = i + 1; });
+  E('cnt').textContent = n === 5 ? '≈ 4.9 Moons' : n + (n === 1 ? ' Moon' : ' Moons'); E('cnt').style.opacity = sm(ramp(t, 2.7, 3.0));
+  camera.position.set(.4, 1.6, 19 + 2.5 * eio(ramp(t, 2.6, 4.5)) + 12 * eio(ramp(t, 5.4, 6.3))); camera.lookAt(0, .6, 0); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

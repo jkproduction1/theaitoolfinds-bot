@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saturn's rings raining onto the planet</title>
+<!-- space81 r1: /simulate Saturn's rings raining onto the planet. Simulate look: one hero object, particles, one bold caption per beat.
+  Facts: NASA (2018 "ring rain" release, Cassini + Voyager data): Saturn is losing its rings at the "worst-case-scenario" rate: ice
+  particles are pulled down along the magnetic field into the planet; the rain could fill an Olympic pool in half an hour; the entire
+  ring system could be gone in 300 million years (main rings possibly sooner, in ~100 million). Rain paths stylised. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Saturn's rings <span class="hb">are raining down</span></div>
+    <div class="cap" id="c2">Gone in <span class="hb">300 million years</span></div>
+    <div class="pill hot" id="pR">Ring rain<small>an Olympic pool every 30 min</small></div>
+    <div id="note">simulation · rain paths stylised</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(34, [.01, .012, .025], [.05, .05, .09]);
+const rnd = mulberry32(8101);
+const glow = softTex();
+const RS = 6;
+function satTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  const cols = ['#e8d3a6', '#d9bd86', '#efdcb4', '#c9a66c', '#e2c995', '#d3b37a'];
+  let y = 0; while (y < 512) { const h = 8 + rnd() * 40; g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fillRect(0, y, 1024, h + 1); y += h; }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const sat = new THREE.Mesh(new THREE.SphereGeometry(RS, 96, 64), new THREE.MeshStandardMaterial({ map: satTex(), roughness: .85 }));
+sat.scale.y = .9; scene.add(sat);
+// rings: radial texture on a ring geometry
+function ringTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 8; const g = c.getContext('2d');
+  for (let x = 0; x < 1024; x++) { const u = x / 1024; let a = .55 + .35 * Math.sin(u * 90) * Math.sin(u * 13);
+    if (u > .58 && u < .63) a = .05; // Cassini division
+    a *= u < .05 ? u / .05 : 1; g.fillStyle = `rgba(${220 + rnd() * 30},${200 + rnd() * 30},${165 + rnd() * 30},${cl(a, 0, 1)})`; g.fillRect(x, 0, 1, 8); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const R0 = RS * 1.25, R1 = RS * 2.3;
+const rg = new THREE.RingGeometry(R0, R1, 256, 1); const uv = rg.attributes.uv, pos = rg.attributes.position;
+for (let i = 0; i < pos.count; i++) { const r = Math.hypot(pos.getX(i), pos.getY(i)); uv.setXY(i, (r - R0) / (R1 - R0), .5); }
+const ringMat = new THREE.MeshStandardMaterial({ map: ringTex(), transparent: true, side: THREE.DoubleSide, roughness: .9, depthWrite: false });
+const ring = new THREE.Mesh(rg, ringMat); ring.rotation.x = -Math.PI / 2; scene.add(ring);
+const tilt = new THREE.Group(); scene.add(tilt); tilt.add(sat); tilt.add(ring); tilt.rotation.z = .42; tilt.rotation.x = .28;
+// ring rain: particles leave the inner ring and arc along field lines into the mid-latitudes
+const N = 2600, P = new Float32Array(N * 3), seeds = [];
+for (let i = 0; i < N; i++) seeds.push([rnd() * Math.PI * 2, R0 + rnd() * (R1 - R0) * .35, rnd(), rnd() < .5 ? 1 : -1]);
+const PG = new THREE.BufferGeometry(); PG.setAttribute('position', new THREE.BufferAttribute(P, 3));
+const rainMat = new THREE.PointsMaterial({ color: '#8fd2ff', size: .42, map: glow, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const rain = new THREE.Points(PG, rainMat); tilt.add(rain);
+const keyL = new THREE.DirectionalLight('#fff4e0', 1.9); keyL.position.set(-10, 6, 12); scene.add(keyL);
+scene.add(new THREE.HemisphereLight('#9fb8ff', '#05060c', .3));
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2000 * 3); for (let i = 0; i < 2000; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2.2, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [{ el: E('pR'), t0: 1.4, t1: 2.8, at: () => { const v = V(-RS * .6, RS * .55, RS * .6).applyEuler(tilt.rotation); return [v.x, v.y, v.z]; }, pos: (x, y) => [cl(x - 40, 330, 750), cl(y - 320, 560, 1500)], col: '#ffb547' }]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  sat.rotation.y = t * .3; ring.rotation.z = t * .05;
+  // rain: each particle follows a dipole-like arc r = L sin^2(theta) from the ring plane toward the planet
+  const on = sm(ramp(t, .6, 1.4)); rainMat.opacity = .9 * on;
+  for (let i = 0; i < N; i++) { const [a0, L, ph, hemi] = seeds[i]; const f = ((t * .35 + ph) % 1);
+    const thEnd = Math.asin(Math.sqrt(RS / L)); const th = Math.PI / 2 - (Math.PI / 2 - thEnd) * f;
+    const r = L * Math.sin(th) ** 2; const a = a0 + t * .05;
+    P.set([r * Math.sin(th) * Math.cos(a), hemi * r * Math.cos(th) * .9, r * Math.sin(th) * Math.sin(a)], i * 3); }
+  PG.attributes.position.needsUpdate = true;
+  // fade: rings thin out in the second beat (time-lapse of the far future)
+  const fade = sm(ramp(t, 3.2, 5.6)); ringMat.opacity = 1 - .92 * fade;
+  const k = eio(ramp(t, 0, DUR));
+  camera.position.set(-3 + 5 * k, 9 - 3 * k, 62 - 16 * k); camera.lookAt(0, 1.0, 0); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

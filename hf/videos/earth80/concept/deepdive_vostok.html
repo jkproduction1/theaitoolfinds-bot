@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The lake hidden under Antarctica's ice</title>
+<!-- earth80 r1: /deep-dive the lake hidden under Antarctica's ice. Same deep-dive look as earth73: camera dives with a depth counter,
+  2 labels (bold name + short sub-line). Cut-away of the ice sheet.
+  Facts: Lake Vostok lies under about 4 km (2.5 miles) of ice near Russia's Vostok Station (Live Science; Wikipedia: ~3,750-4,000 m).
+  Cut off from the surface for an estimated ~15 million years (Live Science). The Vostok ice core reached 3,623 m and holds ~420,000 years
+  of climate record (Petit et al., Nature 1999). Layers stylised; 1 unit = 100 m. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div id="ctr"><span id="dm">0</span> m<small id="df">0 ft</small></div>
+    <div class="pill" id="pI">Ice 400,000 years old<small>ancient air trapped in bubbles</small></div>
+    <div class="pill red" id="pL">Lake Vostok<small>sealed for ~15 million years</small></div>
+    <div id="note">deep-dive · layers stylised</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#ctr{position:absolute;left:0;right:0;top:200px;text-align:center;color:#fff;font-weight:800;font-size:110px;letter-spacing:-3px;font-variant-numeric:tabular-nums;text-shadow:0 6px 30px rgba(0,0,0,.8);opacity:0}
+#ctr small{display:block;font-size:40px;font-weight:600;color:#cfd8e6;letter-spacing:0;margin-top:-6px}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera, bgU } = setup(38, [.35, .5, .68], [.75, .85, .95]);
+const rnd = mulberry32(8001);
+const glow = softTex();
+const U = d => -d / 100;
+const DEPTH = 4000;
+// ---- ice slab with strata (canvas texture, top white -> deep blue)
+function iceTex() { const c = document.createElement('canvas'); c.width = 512; c.height = 2048; const g = c.getContext('2d');
+  const gg = g.createLinearGradient(0, 0, 0, 2048); gg.addColorStop(0, '#f4f9ff'); gg.addColorStop(.25, '#cfe6f7'); gg.addColorStop(.6, '#7fb4dc'); gg.addColorStop(1, '#2d5f93');
+  g.fillStyle = gg; g.fillRect(0, 0, 512, 2048);
+  for (let y = 0; y < 2048; y += 6 + rnd() * 22) { g.fillStyle = `rgba(255,255,255,${.08 + rnd() * .18})`; g.fillRect(0, y, 512, 1 + rnd() * 3); }
+  for (let i = 0; i < 900; i++) { g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(rnd() * 512, rnd() * 2048, .6 + rnd() * 1.6, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const iceH = DEPTH / 100;
+const ice = new THREE.Mesh(new THREE.BoxGeometry(60, iceH, 8), new THREE.MeshStandardMaterial({ map: iceTex(), roughness: .25, metalness: 0, envMapIntensity: .6 }));
+ice.position.set(0, -iceH / 2, -4); scene.add(ice);
+// snow surface + tiny research station
+const snow = new THREE.Mesh(new THREE.BoxGeometry(60, .3, 8), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .9 })); snow.position.set(0, .15, -4); scene.add(snow);
+const st = new THREE.Group(); st.position.set(1.8, .3, -1.5); st.scale.setScalar(1.6); scene.add(st);
+const red = new THREE.MeshStandardMaterial({ color: '#d8432f', roughness: .5 });
+[[0, .35, 0, 1.6, .7, .9], [1.3, .25, .2, .9, .5, .8]].forEach(([x, y, z, w, h, d]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), red); m.position.set(x, y, z); st.add(m); });
+const mast = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.6), new THREE.MeshStandardMaterial({ color: '#888' })); mast.position.set(-.5, 1.3, 0); st.add(mast);
+// ---- the lake: dark water pocket under the ice, bedrock below
+const lake = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), new THREE.MeshStandardMaterial({ color: '#0a2a55', emissive: '#0b3c7a', emissiveIntensity: .7, roughness: .1, metalness: .2 }));
+lake.scale.set(22, 2.2, 3.5); lake.position.set(0, U(DEPTH) - .2, -.4); scene.add(lake);
+const rock = new THREE.Mesh(new THREE.BoxGeometry(60, 10, 8), new THREE.MeshStandardMaterial({ color: '#4a3c33', roughness: 1 })); rock.position.set(0, U(DEPTH) - 5.8, -4); scene.add(rock);
+const lakeGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#3aa0ff', transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }));
+lakeGlow.scale.set(26, 6, 1); lakeGlow.position.set(0, U(DEPTH), .5); scene.add(lakeGlow);
+// ---- probe + borehole trail
+const probe = new THREE.Mesh(new THREE.CapsuleGeometry(.18, .7, 8, 16), new THREE.MeshStandardMaterial({ color: '#ffd23f', emissive: '#ffb000', emissiveIntensity: .8 }));
+scene.add(probe);
+const pg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffd23f', transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending })); pg.scale.setScalar(3.2); scene.add(pg);
+const holeG = new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, 0)]);
+const hole = new THREE.Line(holeG, new THREE.LineBasicMaterial({ color: '#ffe680', transparent: true, opacity: .8 })); scene.add(hole);
+// air bubbles in the ice around the camera
+const NB = 500, BP = new Float32Array(NB * 3); for (let i = 0; i < NB; i++) BP.set([(rnd() - .5) * 16, -rnd() * iceH, -rnd() * 1.5 + .2], i * 3);
+const BG = new THREE.BufferGeometry(); BG.setAttribute('position', new THREE.BufferAttribute(BP, 3));
+scene.add(new THREE.Points(BG, new THREE.PointsMaterial({ color: '#ffffff', size: .3, map: glow, transparent: true, depthWrite: false, opacity: .8 })));
+const sunL = new THREE.DirectionalLight('#ffffff', 2.2); sunL.position.set(-5, 10, 12); scene.add(sunL);
+const hemi = new THREE.HemisphereLight('#dff0ff', '#203040', 1.1); scene.add(hemi);
+const pl = new THREE.PointLight('#ffe08a', 60, 14, 2); scene.add(pl);
+const K = [[0, 0], [.35, 0], [2.3, 3300], [2.9, 3360], [4.1, DEPTH + 60], [6.4, DEPTH + 60]];
+function depthAt(t) { for (let i = 0; i < K.length - 1; i++) { const [t0, d0] = K[i], [t1, d1] = K[i + 1]; if (t <= t1) return d0 + (d1 - d0) * eio(ramp(t, t0, t1)); } return K[K.length - 1][1]; }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pI'), t0: 2.25, t1: 3.2, at: () => [-.6, U(3300) + .2, .2], pos: (x, y) => [cl(x - 60, 330, 750), cl(y - 300, 560, 1500)], col: '#7fd4ff' },
+  { el: E('pL'), t0: 4.0, at: () => [-2.5, U(DEPTH) + .4, 1.5], pos: (x, y) => [cl(x + 60, 330, 750), cl(y - 380, 560, 1450)], col: '#ff4a4a' },
+]);
+const skyA = new THREE.Color(.35, .5, .68), skyB = new THREE.Color(.75, .85, .95), dA = new THREE.Color(.02, .05, .1), dB = new THREE.Color(.08, .16, .28);
+function render(t) { t = cl(t * 1.32, 0, DUR); const d = depthAt(t), y = U(d);
+  probe.position.set(0, y + .45, .6); pg.position.copy(probe.position); pl.position.set(0, y + .8, 2.5);
+  holeG.setFromPoints([V(0, .3, .6), V(0, y + .8, .6)]);
+  const k = cl(d / 1500); bgU.uA.value.copy(skyA).lerp(dA, k); bgU.uB.value.copy(skyB).lerp(dB, k);
+  // camera: starts wide on the station, then rides down beside the probe; final shot pulls back to show the whole lake
+  const fin = eio(ramp(t, 4.0, 5.6));
+  const cy = Math.min(1.5, y + 3.0);
+  const ly = cy - 2.5; camera.position.set(2.5 - 2 * fin, (cy + 2) * (1 - fin) + (-17) * fin, 26 + 52 * fin); camera.lookAt(0, ly * (1 - fin) + (-22) * fin, -1); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const m = Math.min(DEPTH, Math.round(d / 10) * 10); E('dm').textContent = m.toLocaleString('en-US'); E('df').textContent = Math.round(m * 3.28084 / 10) * 10 .toLocaleString('en-US') + ' ft';
+  E('df').textContent = (Math.round(m * 3.28084 / 10) * 10).toLocaleString('en-US') + ' ft';
+  E('ctr').style.opacity = sm(ramp(t, .15, .45));
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if you stood on a neutron star</title>
+<!-- space81 r0: /what-if you stood on a neutron star. What-if look as earth73: one strong light, big bold caption, one fact per beat.
+  Facts: NASA (Imagine the Universe / NICER): a neutron star packs more mass than the Sun into a ball about 20 km (12 miles) across.
+  Surface gravity ~2x10^11 times Earth's (~200 billion g). Anything landing would be flattened instantly. Astronaut stylised,
+  star not to scale with the figure (noted on screen). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">City-sized, <span class="hb">heavier than the Sun</span></div>
+    <div class="cap" id="c2">Gravity <span class="hb">200 billion ×</span> Earth's</div>
+    <div class="pill" id="pN">Neutron star<small>~20 km (12 mi) wide</small></div>
+    <div class="pill red" id="pY">You<small>flattened instantly</small></div>
+    <div id="note">what-if · not to scale</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(34, [.005, .008, .02], [.03, .05, .11]);
+const rnd = mulberry32(8100);
+const glow = softTex();
+// star surface texture: hot blue-white crust with cracks
+function nsTex() { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#6fa8e8'; g.fillRect(0, 0, 2048, 1024);
+  for (let i = 0; i < 7000; i++) { g.fillStyle = rnd() < .5 ? `rgba(255,255,255,${.1 + rnd() * .25})` : `rgba(90,150,230,${.1 + rnd() * .25})`; g.beginPath(); g.arc(rnd() * 2048, rnd() * 1024, 2 + rnd() * 9, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(60,120,220,.5)'; g.lineWidth = 2; for (let i = 0; i < 260; i++) { let x = rnd() * 2048, y = rnd() * 1024; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - .5) * 60; y += (rnd() - .5) * 60; g.lineTo(x, y); } g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const RN = 10;
+const ns = new THREE.Mesh(new THREE.SphereGeometry(RN, 128, 96), new THREE.MeshStandardMaterial({ map: nsTex(), emissive: '#3d7fd6', emissiveIntensity: .35, roughness: .45, metalness: .1 }));
+scene.add(ns);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#8ec9ff', transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(RN * 3.4); scene.add(halo);
+// pulsar beams
+const beams = new THREE.Group(); scene.add(beams);
+for (const s of [1, -1]) { const cone = new THREE.Mesh(new THREE.ConeGeometry(2.2, 60, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#cfe8ff', transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  cone.position.y = s * (30 + RN * .6); cone.rotation.z = s > 0 ? Math.PI : 0; beams.add(cone); }
+beams.rotation.z = .5;
+// magnetic field loops
+for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, pts = []; for (let k = 0; k <= 60; k++) { const th = k / 60 * Math.PI; const r = RN * (1 + 1.6 * Math.sin(th) ** 2); pts.push(V(Math.sin(th) * r * Math.cos(a), Math.cos(th) * r, Math.sin(th) * r * Math.sin(a))); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#7fc4ff', transparent: true, opacity: .35 })); beams.add(l); }
+// astronaut on the top of the star (stylised)
+const astro = new THREE.Group(); astro.position.set(0, RN, 0); scene.add(astro);
+const suit = new THREE.MeshStandardMaterial({ color: '#f2f2ee', roughness: .5 });
+const body = new THREE.Mesh(new THREE.CapsuleGeometry(.32, .7, 8, 16), suit); body.position.y = .95; astro.add(body);
+const helm = new THREE.Mesh(new THREE.SphereGeometry(.3, 24, 16), suit); helm.position.y = 1.72; astro.add(helm);
+const visor = new THREE.Mesh(new THREE.SphereGeometry(.21, 24, 16), new THREE.MeshStandardMaterial({ color: '#e0a030', metalness: .9, roughness: .15 })); visor.position.set(0, 1.74, .16); visor.scale.set(1, .8, .6); astro.add(visor);
+for (const x of [-.17, .17]) { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .45, 6, 12), suit); leg.position.set(x, .32, 0); astro.add(leg); }
+for (const x of [-.45, .45]) { const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .5, 6, 12), suit); arm.position.set(x, 1.05, 0); arm.rotation.z = x > 0 ? .3 : -.3; astro.add(arm); }
+const pack = new THREE.Mesh(new THREE.BoxGeometry(.5, .6, .25), new THREE.MeshStandardMaterial({ color: '#b8bcc4' })); pack.position.set(0, 1.05, -.3); astro.add(pack);
+const splat = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })); splat.rotation.x = -Math.PI / 2; splat.position.y = .02; astro.add(splat);
+const keyL = new THREE.DirectionalLight('#ffffff', 2.2); keyL.position.set(6, 10, 12); scene.add(keyL);
+scene.add(new THREE.HemisphereLight('#a8d4ff', '#04060c', .6));
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2500 * 3); for (let i = 0; i < 2500; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2.2, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pN'), t0: .6, t1: 2.5, at: [RN * .55, RN * .3, RN * .75], pos: (x, y) => [cl(x, 330, 750), cl(y + 330, 600, 1500)], col: '#7fd4ff' },
+  { el: E('pY'), t0: 4.1, at: () => [0, RN + .3, 0], pos: (x, y) => [cl(x + 60, 330, 750), cl(y + 300, 600, 1500)], col: '#ff4a4a' },
+]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  ns.rotation.y = t * .25; beams.rotation.y = t * 2.4;
+  // astronaut drops in from above, lands, then is crushed flat
+  astro.visible = t > 2.5; const drop = eio(ramp(t, 2.6, 3.4)); astro.position.y = RN + 6 * (1 - drop);
+  const crush = eout(ramp(t, 3.7, 3.95)); astro.scale.set(1 + 1.6 * crush, 1 - .97 * crush, 1 + 1.6 * crush);
+  splat.material.opacity = .0;
+  // camera: wide star -> down to the surface beside the astronaut
+  const k = eio(ramp(t, 2.0, 3.3)), sh = .25 * (sm(ramp(t, 3.72, 3.8)) - sm(ramp(t, 3.8, 4.3)));
+  const far = V(4, 6, 58), near = V(3.2, RN + 3.2, 9.5);
+  camera.position.copy(far).lerp(near, k).add(V(Math.sin(t * 60) * sh, Math.cos(t * 47) * sh, 0));
+  const tg = V(0, 2, 0).lerp(V(0, RN + .7, 0), k); camera.lookAt(tg); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

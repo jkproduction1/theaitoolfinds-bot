@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jupiter's Great Red Spot versus Earth</title>
+<!-- space81 r2: /scale Jupiter's Great Red Spot versus Earth. Scale look as earth73: true-size objects + one "fits inside" beat.
+  Facts: NASA/JPL (PIA21774, 2017, Juno): the Great Red Spot is 10,159 miles (16,350 km) wide, 1.3 times as wide as Earth
+  (Earth diameter 12,742 km). It has been watched since 1830 and has raged for more than 150 years (NASA). Jupiter diameter ~139,820 km. -->
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">A storm <span class="hb">16,350 km wide</span></div>
+    <div class="cap" id="c2">Earth <span class="hb">fits inside it</span></div>
+    <div class="pill red" id="pS">Great Red Spot<small>raging for 150+ years</small></div>
+    <div class="pill" id="pE">Earth<small>12,742 km</small></div>
+    <div id="note">scale · true proportions</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(34, [.01, .012, .03], [.05, .06, .13]);
+const rnd = mulberry32(81);
+// Jupiter texture: banded clouds + the Red Spot at (u=.5, v=.62). 1 unit = 1,000 km
+const RJ = 69.9, RE = 6.371, SPOTW = 16.35;
+function jupTex() { const c = document.createElement('canvas'); c.width = 4096; c.height = 2048; const g = c.getContext('2d');
+  const cols = ['#ead8b8', '#b9824f', '#f2e4c8', '#9c6338', '#e3c59a', '#8a5531', '#f0dfbd', '#c08a5a', '#d9b88c', '#a46b3e', '#ecd3a8'];
+  let y = 0; while (y < 2048) { const h = 40 + rnd() * 160; g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fillRect(0, y, 4096, h + 2); y += h; }
+  for (let i = 0; i < 4000; i++) { const yy = rnd() * 2048, x = rnd() * 4096, w = 60 + rnd() * 400; g.strokeStyle = `rgba(${rnd() < .5 ? '255,250,240' : '120,80,50'},${.05 + rnd() * .12})`; g.lineWidth = 2 + rnd() * 6;
+    g.beginPath(); g.moveTo(x, yy); g.bezierCurveTo(x + w * .3, yy + (rnd() - .5) * 30, x + w * .6, yy + (rnd() - .5) * 30, x + w, yy + (rnd() - .5) * 20); g.stroke(); }
+  // spot: oval, true size. width 16,350 km over circumference 2*pi*69,911 km
+  const sx = 2048, sy = 1270, rw = SPOTW / (2 * Math.PI * RJ) * 4096 / 2, rh = rw * .78;
+  g.save(); g.translate(sx, sy); g.scale(1, rh / rw);
+  g.fillStyle = '#f3dcc0'; g.beginPath(); g.arc(0, 0, rw * 1.18, 0, 7); g.fill();
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, rw); gr.addColorStop(0, '#a8361f'); gr.addColorStop(.55, '#c4502f'); gr.addColorStop(.9, '#d9774a'); gr.addColorStop(1, '#e7a070');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rw, 0, 7); g.fill();
+  for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${rnd() < .5 ? '255,210,170' : '120,30,15'},${.15 + rnd() * .2})`; g.lineWidth = 2 + rnd() * 4; const r = rw * (.15 + rnd() * .8); const a0 = rnd() * 6.28; g.beginPath(); g.arc(0, 0, r, a0, a0 + 1 + rnd() * 2); g.stroke(); }
+  g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const jup = new THREE.Mesh(new THREE.SphereGeometry(RJ, 160, 120), new THREE.MeshStandardMaterial({ map: jupTex(), roughness: .9 })); scene.add(jup);
+// the spot centre on the sphere (u=.5 -> phi=pi -> +x; v=.62 -> lat -21.6 deg)
+const SL = -.62 * Math.PI + Math.PI / 2; // lat
+const lat = (.5 - .62) * Math.PI; const spotDir = V(Math.cos(lat), Math.sin(lat), 0);
+jup.rotation.y = -Math.PI / 2; // bring +x to face +z
+const spotC = spotDir.clone().applyEuler(jup.rotation).multiplyScalar(RJ);
+// Earth (simple stylised globe)
+const eC = document.createElement('canvas'); eC.width = 2048; eC.height = 1024; { const g = eC.getContext('2d'); g.fillStyle = '#2f6fb0'; g.fillRect(0, 0, 2048, 1024);
+  const pth = d3.geoPath(d3.geoEquirectangular().fitSize([2048, 1024], { type: 'Sphere' }), g); g.beginPath(); pth(topojson.feature(LAND_50M, LAND_50M.objects.land)); g.fillStyle = '#7fbf6a'; g.fill(); }
+const eT = new THREE.CanvasTexture(eC); eT.colorSpace = THREE.SRGBColorSpace;
+const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 64, 48), new THREE.MeshStandardMaterial({ map: eT, roughness: .7 })); scene.add(earth);
+const sunL = new THREE.DirectionalLight('#fff4e4', 3.0); sunL.position.set(-60, 30, 120); scene.add(sunL);
+scene.add(new THREE.HemisphereLight('#9fb8ff', '#05060c', .3));
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2000 * 3); for (let i = 0; i < 2000; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1400); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2.2, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const nrm = spotC.clone().normalize();
+const lab = labels(camera, [
+  { el: E('pS'), t0: .9, t1: 2.6, at: () => [spotC.x, spotC.y + 4, spotC.z + 1], pos: (x, y) => [cl(x, 330, 750), cl(y - 330, 560, 1500)], col: '#ff4a4a' },
+  { el: E('pE'), t0: 2.4, t1: 3.6, at: () => [earth.position.x, earth.position.y + RE, earth.position.z], pos: (x, y) => [cl(x + 120, 330, 750), cl(y - 260, 560, 1500)], col: '#7fd4ff' },
+]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  jup.rotation.y = -Math.PI / 2 + .04 * t; const sc = spotDir.clone().applyEuler(jup.rotation).multiplyScalar(RJ); spotC.copy(sc);
+  // Earth flies in from the top right and settles in front of the spot (true size)
+  const k = eio(ramp(t, 2.0, 3.6)); const start = sc.clone().add(V(30, 45, 50)), end = sc.clone().add(sc.clone().normalize().multiplyScalar(RE + .4));
+  earth.position.copy(start).lerp(end, k); earth.rotation.y = t * .5;
+  // camera: wide on Jupiter -> push in to the spot
+  const push = eio(ramp(t, 0, 2.2)), fin = eio(ramp(t, 3.6, 5.6));
+  const camDir = sc.clone().normalize();
+  const far = V(0, -6, 300), near = sc.clone().add(camDir.multiplyScalar(112));
+  camera.position.copy(far).lerp(near, push).add(V(0, 0, 0)); { const tg = V(0, -6, 0).lerp(sc, push); tg.y += 2.5 * fin; camera.lookAt(tg); } camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
