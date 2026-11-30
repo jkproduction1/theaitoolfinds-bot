@@ -6416,48 +6416,6 @@
   }
  },
  {
-  "name": "money83",
-  "date": "2026-11-30",
-  "score": 61,
-  "mode": "full",
-  "features": {
-   "hook": 0.4,
-   "hook_words": 18,
-   "hook_end_s": 5.48,
-   "tool_named_s": null,
-   "payoff": 1.0,
-   "wps": 1.88,
-   "dur_s": 30.3,
-   "words": 54,
-   "pace": 0.15,
-   "length": 1.0,
-   "filler_hits": 0,
-   "filler": 1.0,
-   "longest_static_s": 2.0,
-   "visual_changes": 79,
-   "visuals": 1.0,
-   "ending": 0.64,
-   "angle": "app-demo",
-   "topic": 0.35,
-   "hot_words": 0,
-   "soft_words": 0
-  },
-  "flags": [
-   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
-   "první prompt není virální téma (ten je hook)"
-  ],
-  "weights": {
-   "topic": 45,
-   "hook": 5,
-   "payoff": 4,
-   "pace": 6,
-   "length": 20,
-   "filler": 4,
-   "visuals": 12,
-   "ending": 4
-  }
- },
- {
   "name": "nature82",
   "date": "2026-11-30",
   "score": 64,
@@ -6488,6 +6446,48 @@
    "video má 31 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
    "4.0 s bez změny obrazu (cíl ≤3 s)",
    "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "money83",
+  "date": "2026-11-30",
+  "score": 61,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 18,
+   "hook_end_s": 5.48,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.88,
+   "dur_s": 30.3,
+   "words": 54,
+   "pace": 0.15,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.0,
+   "visual_changes": 72,
+   "visuals": 1.0,
+   "ending": 0.64,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
    "první prompt není virální téma (ten je hook)"
   ],
   "weights": {
