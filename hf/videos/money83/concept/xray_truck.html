@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray armored cash truck</title>
+<!-- money83 r2: /x-ray an armored cash truck. Generic cash-in-transit truck of our own design (no maker's shape, no company name or logo).
+  Generic, sourced construction (Alpine Armoring "Armored CIT trucks" + INKAS "Armored Cash In Transit" spec pages): ballistic steel armor
+  around the body, multi-layer ballistic (bulletproof) glass, a separate locked cargo/cash compartment, and a partition that seals the crew
+  cab off from the cargo. No numbers shown (armor levels vary by model). Inside layout simplified. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pAr">Armor-steel body</div>
+    <div class="pill" id="pGl">Bulletproof glass</div>
+    <div class="pill red" id="pV">Locked cash vault</div>
+    <div class="pill" id="pP">Crew sealed off from the cash</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+const { renderer, scene, camera, bgU } = setup(30, [.012, .02, .035], [.06, .09, .14]);
+const rnd = mulberry32(175); const R = (a, b) => a + rnd() * (b - a);
+// scan: solid on +x side of SCAN, x-ray on -x side
+let SCAN = 30;
+const planeS = new THREE.Plane(V(1, 0, 0), -SCAN), planeX = new THREE.Plane(V(-1, 0, 0), SCAN);
+const XV = `#include <clipping_planes_pars_vertex>
+varying vec3 vN; varying vec3 vV; varying vec3 vW;
+void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vW = wp.xyz; vec4 mvPosition = viewMatrix*wp;
+  vN = normalize(normalMatrix*normal); vV = normalize(-mvPosition.xyz); gl_Position = projectionMatrix*mvPosition;
+  #include <clipping_planes_vertex>
+}`;
+const XF = `#include <clipping_planes_pars_fragment>
+uniform vec3 uC; uniform float uB, uG, uA, uScan;
+varying vec3 vN; varying vec3 vV; varying vec3 vW;
+void main(){
+  #include <clipping_planes_fragment>
+  float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))), 2.0);
+  float band = exp(-abs(vW.x-uScan)*0.35)*1.4;
+  gl_FragColor = vec4(uC*((uB+uG*f) + band*(0.3+f))*uA, 1.0); }`;
+const XM = [], EM = [];
+function xrayMat(color, base, gain) {
+  const m = new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(color) }, uB: { value: base }, uG: { value: gain }, uA: { value: 0 }, uScan: { value: SCAN } },
+    vertexShader: XV, fragmentShader: XF, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, clipping: true });
+  m.clippingPlanes = [planeX]; XM.push(m); return m;
+}
+function edgeMat(color, op) { const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  m.clippingPlanes = [planeX]; m.userData.op = op; EM.push(m); return m; }
+function shell(geo, solid, parent, col = '#3aa8ff', xr = [0.03, 0.8], edge = 30, eop = 0.55, pos = [0, 0, 0], rot = [0, 0, 0]) {
+  const g = new THREE.Group(); g.position.set(...pos); g.rotation.set(...rot);
+  const s = solid.clone(); s.clippingPlanes = [planeS]; g.add(new THREE.Mesh(geo, s));
+  g.add(new THREE.Mesh(geo, xrayMat(col, xr[0], xr[1])));
+  if (edge) g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, edge), edgeMat(col === '#3aa8ff' ? '#9fe6ff' : '#ffd08a', eop)));
+  parent.add(g); return g;
+}
+// materials: dark grey armored body
+const bodyM = new THREE.MeshPhysicalMaterial({ color: '#6a7480', roughness: 0.4, metalness: 0.55, clearcoat: 0.6 });
+const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(20,14,10,${R(0.03, 0.1)})`; g.beginPath(); g.ellipse(R(0, 256), R(0, 256), R(10, 50), R(4, 20), R(0, 3), 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+bodyM.map = tex;
+const steel = new THREE.MeshStandardMaterial({ color: '#8d939b', metalness: 0.9, roughness: 0.45 });
+const glassM = new THREE.MeshPhysicalMaterial({ color: '#1d2f3c', metalness: 0.2, roughness: 0.05, clearcoat: 1 });
+const tire = new THREE.MeshStandardMaterial({ color: '#141518', roughness: 0.9 });
+const dark = new THREE.MeshStandardMaterial({ color: '#202328', metalness: 0.5, roughness: 0.6 });
+const rec = new THREE.Group(); scene.add(rec);
+// cargo box (back), cab (front), hood
+shell(new RoundedBoxGeometry(26, 13, 12, 3, 0.8), bodyM, rec, '#3aa8ff', [0.03, 0.8], 30, 0.5, [-5, 2.0, 0]);
+shell(new RoundedBoxGeometry(8, 10.5, 11.6, 3, 1.0), bodyM, rec, '#3aa8ff', [0.03, 0.8], 30, 0.5, [12.4, 0.75, 0]);
+shell(new RoundedBoxGeometry(6, 5, 11, 3, 0.8), bodyM, rec, '#3aa8ff', [0.03, 0.7], 30, 0.4, [19, -1.9, 0]);
+// windows: windscreen + side windows (thick glass)
+const wsG = new THREE.BoxGeometry(0.5, 3.6, 9.6); shell(wsG, glassM, rec, '#7fe0ff', [0.06, 1.2], 25, 0.8, [16.45, 3.4, 0]);
+for (const z of [-5.85, 5.85]) shell(new THREE.BoxGeometry(5, 3.2, 0.4), glassM, rec, '#7fe0ff', [0.06, 1.2], 25, 0.8, [12.6, 3.4, z]);
+// small gun-port style round plates + rear door seams on the cargo box sides
+for (const z of [-6.05, 6.05]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 11), dark.clone()); d.material.clippingPlanes = [planeS]; d.position.set(-10, 2, z); if (z < 0) d.rotation.y = Math.PI; rec.add(d); }
+// wheels
+for (const x of [-12, 13]) for (const z of [-5.4, 5.4]) { const wg = new THREE.CylinderGeometry(2.8, 2.8, 1.6, 32); wg.rotateX(Math.PI / 2); shell(wg, tire, rec, '#3aa8ff', [0.02, 0.5], 0, 0, [x, -5.5, z]); }
+// bumper
+shell(new THREE.BoxGeometry(1.2, 1.4, 11.4), steel, rec, '#3aa8ff', [0.02, 0.5], 30, 0.3, [22.2, -3.6, 0]);
+// inner parts (seen only through x-ray side)
+const inner = new THREE.Group(); scene.add(inner);
+const glowMat = (c, e) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: 0.4, metalness: 0.2, transparent: true, opacity: 0.85 });
+// armor plates lining the walls
+const armorM = new THREE.MeshStandardMaterial({ color: '#cfe8ff', emissive: '#4aa6ff', emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.3, side: THREE.DoubleSide, transparent: true, opacity: 0.4, depthWrite: false });
+for (const z of [-5.5, 5.5]) for (let i = 0; i < 5; i++) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 11.4), armorM); pl.position.set(-15.2 + i * 5.05, 2, z); inner.add(pl); }
+const roofA = new THREE.Mesh(new THREE.PlaneGeometry(25, 11), armorM); roofA.rotation.x = Math.PI / 2; roofA.position.set(-5, 8.1, 0); inner.add(roofA);
+// partition between cab and cargo
+const part = new THREE.Mesh(new THREE.BoxGeometry(0.5, 11.5, 11), glowMat('#ffb547', 0.6)); part.position.set(7.6, 2, 0); inner.add(part);
+// cash vault (safe) inside the cargo box + cash bundles
+const safe = new THREE.Mesh(new THREE.BoxGeometry(7, 6.5, 7), glowMat('#ff5a4a', 0.5)); safe.position.set(-2, -1.0, 0); inner.add(safe);
+const safeDoor = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.18, 8, 32), glowMat('#ffd0c8', 1.2)); safeDoor.position.set(-2, -1.0, 3.6); inner.add(safeDoor);
+const cashM = glowMat('#7dff9a', 0.9);
+for (let i = 0; i < 18; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 0.8), cashM); c.position.set(-4.2 + (i % 3) * 1.6, -3.6 + Math.floor(i / 6) * 0.6, -1.8 + (Math.floor(i / 3) % 2) * 1.1); inner.add(c); }
+// cargo shelves + bags
+for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), glowMat('#2aa070', 0.5)); b.scale.set(1, 0.8, 0.9); b.position.set(-14 + i * 2.6, -3.3, -3); inner.add(b); }
+// crew seats in the cab
+for (const z of [-2.6, 2.6]) { const st = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.4, 2.4), glowMat('#2aa070', 0.4)); st.position.set(11.6, -0.6, z); inner.add(st); }
+// ground: dark sand with debris + soot
+const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 64), new THREE.MeshStandardMaterial({ color: '#121316', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -8.3; scene.add(ground);
+const soot = new THREE.Mesh(new THREE.PlaneGeometry(90, 50), new THREE.MeshBasicMaterial({ map: softTex(), color: '#000', transparent: true, opacity: 0.6, depthWrite: false })); soot.rotation.x = -Math.PI / 2; soot.position.y = -8.2; scene.add(soot);
+// scan sheet
+const sheetM = new THREE.MeshBasicMaterial({ color: '#59c8ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 8; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 8); return new THREE.CanvasTexture(c); })() });
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 30), sheetM); sheet.rotation.y = Math.PI / 2 - Math.PI / 2; scene.add(sheet);
+// lights
+scene.add(new THREE.HemisphereLight('#cfe0ff', '#1b1a18', 0.6));
+const key = new THREE.DirectionalLight('#fff0dc', 2.6); key.position.set(30, 50, 40); scene.add(key);
+const rim = new THREE.DirectionalLight('#8fc6ff', 1.6); rim.position.set(-40, 20, -40); scene.add(rim);
+const hot = new THREE.PointLight('#ff5a4a', 0, 40, 1.5); hot.position.set(-2, 3, 9); scene.add(hot);
+// camera: close 3/4 view, slow push toward the cash vault
+function setCam(t) {
+  const u = cl(t / DUR), s = 0.25 * u + 0.75 * eio(u);
+  const az = 0.66 - 0.24 * s, el = 0.24 - 0.04 * s, d = 150 - 42 * s;
+  const tx = 2 - 4 * s;
+  camera.position.set(tx + Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
+  camera.lookAt(tx, 0, 0); camera.updateMatrixWorld();
+}
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pAr'), t0: 1.2, at: [-12, 8.6, 5.8], pos: (x, y) => [cl(x + 40, 300, 760), cl(y - 330, 300, 1450)] },
+  { el: E('pGl'), t0: 1.8, at: [16.4, 4.2, 3.0], pos: (x, y) => [cl(x + 20, 300, 760), cl(y - 420, 300, 1450)] },
+  { el: E('pV'), t0: 2.5, at: [-2, 2.3, 3.6], col: '#ff4a4a', pos: (x, y) => [cl(x - 60, 300, 760), cl(y + 380, 300, 1560)] },
+  { el: E('pP'), t0: 3.2, at: [7.6, 6.0, 5.5], pos: (x, y) => [cl(x, 380, 700), cl(y + 700, 300, 1640)] },
+]);
+const SPEED = 1.32;
+function render(t) {
+  t = cl(t * SPEED, 0, DUR);
+  setCam(t);
+  rec.rotation.y = 0.04 * Math.sin(t * 0.7);
+  inner.rotation.y = rec.rotation.y;
+  const rr = ramp(t, 0.2, 2.2), sp = 0.3 * rr + 0.7 * sm(rr); SCAN = 26 - 56 * sp;
+  planeS.normal.set(-1, 0, 0); planeX.normal.set(1, 0, 0); planeS.constant = SCAN; planeX.constant = -SCAN;
+  const xa = sm(ramp(t, 0.05, 0.4));
+  XM.forEach(m => { m.uniforms.uA.value = xa; m.uniforms.uScan.value = SCAN; });
+  EM.forEach(m => m.opacity = m.userData.op * xa);
+  const sa = sm(ramp(t, 0.05, 0.3)) * (1 - sm(ramp(t, 2.0, 2.35)));
+  sheet.visible = sa > 0.001; sheetM.opacity = sa; sheet.position.set(SCAN, 1, 0);
+  sheet.rotation.set(0, Math.PI / 2, 0);
+  bgU.uGrid.value = 0.5 + 0.6 * sm(ramp(t, 0.3, 2.3));
+  const ph = sm(ramp(t, 2.5, 3.0));
+  safe.material.emissiveIntensity = 0.5 + 1.0 * ph * (0.75 + 0.25 * Math.sin(t * 8));
+  hot.intensity = 700 * ph;
+  cashM.emissiveIntensity = 0.9 + 0.4 * Math.sin(t * 6);
+  part.material.emissiveIntensity = 0.6 + (t > 3.2 ? 0.9 * sm(ramp(t, 3.2, 3.6)) : 0);
+  renderer.render(scene, camera);
+  lab(t);
+}
+await ready(render);
+</script>
+</body>
+</html>

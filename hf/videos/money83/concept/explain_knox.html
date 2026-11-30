@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Fort Knox guards its gold</title>
+<!-- money83 r1: /explain-3d how Fort Knox guards its gold. Own simplified procedural building (public US government building; no logo,
+  no copy of any photo or plan; the inside layout is illustrative because the real one is secret).
+  Facts (usmint.gov "Fort Knox Bullion Depository"): built of granite, steel and concrete (completed 1936); the vault door weighs more than
+  20 tons (18+ metric tons); no one person is entrusted with the whole combination - several staff each dial a part; holds about 147.3 million
+  troy ounces of gold (~4,580 metric tons). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Granite, steel &amp; concrete</div>
+    <div class="pill hot" id="pB">Vault door: 20+ tons</div>
+    <div class="pill hot" id="pC">No one knows the whole code</div>
+    <div class="cap" id="cap">About <span class="hb">147 million oz</span> of gold<small>147.3 million troy oz · ~4,580 metric tons</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:210px;text-align:center;color:#fff;font-weight:800;font-size:68px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:36px;font-weight:600;color:#cfd8e6;margin-top:12px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}</style>`);
+const { renderer, scene, camera, bgU } = setup(34, [.02, .022, .03], [.10, .11, .13]);
+const rnd = mulberry32(8301), R = (a, b) => a + rnd() * (b - a);
+scene.add(new THREE.HemisphereLight('#c8d4ea', '#1a1712', .7));
+const key = new THREE.DirectionalLight('#ffe6c4', 1.4); key.position.set(40, 60, 50); scene.add(key);
+const rim = new THREE.DirectionalLight('#8fb0ff', 1.0); rim.position.set(-50, 30, -40); scene.add(rim);
+const goldLight = new THREE.PointLight('#ffc860', 0, 60, 1.4); goldLight.position.set(6, 9, -3); scene.add(goldLight);
+// granite texture
+const graniteTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#b9b4aa'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { const v = R(60, 220) | 0; g.fillStyle = `rgba(${v},${v - 4},${v - 10},${R(.2, .6)})`; g.fillRect(R(0, 512), R(0, 512), R(1, 3), R(1, 3)); }
+  g.strokeStyle = 'rgba(70,66,60,.55)'; g.lineWidth = 2; for (let y = 0; y < 512; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); for (let x = (y / 64 % 2) * 64; x < 512; x += 128) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 64); g.stroke(); } }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
+// cut-away plane: removes everything with z > CUT (front of the building)
+const cutPlane = new THREE.Plane(V(0, 0, -1), 100), topPlane = new THREE.Plane(V(0, -1, 0), 100);
+const granite = new THREE.MeshStandardMaterial({ map: graniteTex, roughness: .85, metalness: .05, clippingPlanes: [cutPlane, topPlane], side: THREE.DoubleSide });
+const concrete = new THREE.MeshStandardMaterial({ color: '#7d7a74', roughness: .9, clippingPlanes: [cutPlane, topPlane], side: THREE.DoubleSide });
+const steelM = new THREE.MeshStandardMaterial({ color: '#9aa3ad', metalness: .95, roughness: .3 });
+const darkSteel = new THREE.MeshStandardMaterial({ color: '#4b525a', metalness: .9, roughness: .4 });
+const goldM = new THREE.MeshStandardMaterial({ color: '#ffd04a', metalness: .85, roughness: .25, emissive: '#b37400', emissiveIntensity: .45 });
+const box = (w, h, d, m, x, y, z, par = scene) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); par.add(b); return b; };
+const setRep = (mesh, rx, ry) => { const t = graniteTex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); mesh.material = granite.clone(); mesh.material.map = t; mesh.material.clippingPlanes = [cutPlane, topPlane]; mesh.material.color.set('#8f8a80'); };
+// building shell: walls 2 thick, 36 wide, 24 deep, 13 high + roof + upper storey
+const B = new THREE.Group(); scene.add(B);
+const walls = [box(36, 13, 2, granite, 0, 6.5, 12, B), box(36, 13, 2, granite, 0, 6.5, -12, B), box(2, 13, 24, granite, -18, 6.5, 0, B), box(2, 13, 24, granite, 18, 6.5, 0, B)];
+walls.forEach((w, i) => setRep(w, i < 2 ? 4 : 3, 1.5));
+const roof = box(38, 1.2, 26, concrete, 0, 13.6, 0, B);
+const upper = box(20, 4, 12, granite, 0, 16.2, 0, B); setRep(upper, 2, .6);
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const tw = box(5, 16, 5, granite, sx * 18, 8, sz * 12, B); setRep(tw, .7, 2); }
+// entrance portico on the front
+box(10, 9, 2, granite, 0, 4.5, 13.6, B); setRep(B.children[B.children.length - 1], 1.2, 1);
+// inner vault: concrete box (the vault walls) + door
+const vault = new THREE.Group(); scene.add(vault);
+const vWall = new THREE.MeshStandardMaterial({ color: '#8a8780', roughness: .8 });
+box(15.5, 9, .8, vWall, -3.25, 4.5, 4.2, vault).material = vWall.clone(); // front vault wall with the door
+vault.children[0].material.clippingPlanes = [];
+// door hole is faked by drawing the door in front
+const door = new THREE.Group(); door.position.set(-3.6, 4.5, 4.7); vault.add(door);
+const doorPiv = new THREE.Group(); doorPiv.position.set(3.6, 0, 0); door.add(doorPiv); // hinge on the left edge
+const dG = new THREE.CylinderGeometry(3.6, 3.6, 1.1, 64); dG.rotateX(Math.PI / 2);
+const dMesh = new THREE.Mesh(dG, steelM); doorPiv.add(dMesh);
+for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(3.0 - i * .9, .12, 8, 64), darkSteel); r.position.z = .6; doorPiv.add(r); }
+// locking bolts around the edge
+const bolts = [];
+for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; const b = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .55, 12), steelM); b.rotation.z = a + Math.PI / 2; b.position.set(Math.cos(a) * 3.75, Math.sin(a) * 3.75, 0); doorPiv.add(b); bolts.push([b, a]); }
+// combination dials (several, one per person)
+const dials = [];
+for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; const dl = new THREE.Group(); dl.position.set(Math.cos(a) * 1.7, Math.sin(a) * 1.7, .75);
+  const d = new THREE.Mesh((() => { const g = new THREE.CylinderGeometry(.42, .42, .25, 24); g.rotateX(Math.PI / 2); return g; })(), new THREE.MeshStandardMaterial({ color: '#d8dde2', metalness: .8, roughness: .25, emissive: '#ffb547', emissiveIntensity: 0 }));
+  dl.add(d); const tick = new THREE.Mesh(new THREE.BoxGeometry(.07, .3, .1), darkSteel); tick.position.set(0, .25, .15); dl.add(tick); doorPiv.add(dl); dials.push(dl); }
+const hub = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .5, 24), darkSteel); hub.rotation.x = Math.PI / 2; hub.position.z = .8; doorPiv.add(hub);
+// gold behind the door: stacked bars in the vault room
+const barG = new THREE.BoxGeometry(.58, .3, .4);
+const bars = [];
+for (let s = 0; s < 3; s++) for (let row = 0; row < 9; row++) for (let col = 0; col < 7; col++) for (let lay = 0; lay < 5; lay++) {
+  const x = -1 + s * 4.6 + col * .62, z = -8 + row * .45, y = .16 + lay * .33;
+  bars.push([x, y, z, lay % 2 ? Math.PI / 2 : 0]); }
+const gold = new THREE.InstancedMesh(barG, goldM, bars.length); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+bars.forEach(([x, y, z, r], i) => { q.setFromAxisAngle(V(0, 1, 0), r * 0); m4.compose(V(x, y, z), q, V(1, 1, 1)); gold.setMatrixAt(i, m4); }); vault.add(gold);
+// vault room floor + back walls
+box(30, .2, 20, new THREE.MeshStandardMaterial({ color: '#26252a', roughness: .8 }), 0, 0, 0, vault);
+// ground, fence and lawn
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: '#1d2419', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.05; scene.add(ground);
+const drive = new THREE.Mesh(new THREE.PlaneGeometry(8, 60), new THREE.MeshStandardMaterial({ color: '#3a3a38', roughness: .9 })); drive.rotation.x = -Math.PI / 2; drive.position.set(0, .01, 44); scene.add(drive);
+const postG = new THREE.CylinderGeometry(.08, .08, 3, 6); const NP = 120; const posts = new THREE.InstancedMesh(postG, darkSteel, NP);
+for (let i = 0; i < NP; i++) { const u = i / NP; let x, z; const P = 2 * (60 + 50); let d = u * P; if (d < 60) { x = -30 + d; z = 30; } else if (d < 110) { x = 30; z = 30 - (d - 60); } else if (d < 170) { x = 30 - (d - 110); z = -20; } else { x = -30; z = -20 + (d - 170); }
+  if (Math.abs(x) < 5 && z > 29) { x = 99; } m4.compose(V(x, 1.5, z), new THREE.Quaternion(), V(1, 1, 1)); posts.setMatrixAt(i, m4); } scene.add(posts);
+for (const [x, z, w, d] of [[-17.5, 30, 25, .05], [17.5, 30, 25, .05], [30, 5, .05, 50], [-30, 5, .05, 50], [0, -20, 60, .05]]) { const f = box(w, .06, d, darkSteel, x, 2.9, z); const f2 = box(w, .06, d, darkSteel, x, 1.2, z); }
+// floodlights glow
+const glow = softTex(); for (const [x, z] of [[-30, 30], [30, 30], [-30, -20], [30, -20]]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffe7b0', transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })); s.position.set(x, 5, z); s.scale.setScalar(4); scene.add(s); }
+// camera: outside 3/4 front -> push into the cut-away to the door + gold
+function setCam(t) { const a = eio(ramp(t, 0, 2.4)), b = eio(ramp(t, 2.4, 4.4)), d = eio(ramp(t, 4.4, 6.2));
+  const p0 = V(58, 30, 92), l0 = V(0, 8, 0), p1 = V(30, 30, 52), l1 = V(0, 3, 0), p2 = V(9, 12, 27), l2 = V(-1.5, 3.5, 0);
+  const p3 = V(16, 20, 16), l3 = V(5, 0, -4);
+  const p = p0.clone().lerp(p1, a).lerp(p2, b).lerp(p3, d), l = l0.clone().lerp(l1, a).lerp(l2, b).lerp(l3, d);
+  camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: 0.6, t1: 2.9, at: () => V(18, 10, 12), pos: (x, y) => [cl(x - 80, 390, 690), cl(y - 300, 430, 1300)] },
+  { el: E('pB'), t0: 2.6, t1: 4.85, at: () => V(-3.6 + 3.6, 7.6, 5.0), col: '#ffb547', pos: (x, y) => [cl(x + 40, 330, 750), cl(y - 330, 470, 1400)] },
+  { el: E('pC'), t0: 3.5, t1: 4.85, at: () => V(-3.6 + 3.6 + 1.2, 4.5 - 1.2, 5.4), col: '#ffb547', pos: (x, y) => [cl(x, 420, 660), cl(y + 330, 700, 1500)] },
+]);
+const SPEED = 1.32;
+function render(t) { t = cl(t * SPEED, 0, DUR); setCam(t);
+  // cut-away: front wall/roof slice away 1.2..2.6
+  const c = sm(ramp(t, 1.0, 2.6)); cutPlane.constant = 100 - (100 - 3.6) * c; topPlane.constant = 100 - (100 - 9.6) * c;
+  // dials turn one after another (several people)
+  dials.forEach((d, i) => { const k = sm(ramp(t, 3.4 + i * .3, 3.8 + i * .3)); d.rotation.z = -k * (2.2 + i); d.children[0].material.emissiveIntensity = .9 * k * (1 - sm(ramp(t, 5.0, 5.6))); });
+  // door swings open after the dials
+  const o = sm(ramp(t, 4.4, 5.0)); bolts.forEach(([b, a]) => b.position.set(Math.cos(a) * (3.75 - .6 * o), Math.sin(a) * (3.75 - .6 * o), 0));
+  const d2 = sm(ramp(t, 4.6, 5.8)); goldLight.intensity = 300 * sm(ramp(t, 1.8, 3.0)) + 450 * d2;
+  goldM.emissiveIntensity = .45 + .35 * d2;
+  bgU.uGrid.value = .2;
+  renderer.render(scene, camera); lab(t);
+  const cc = sm(ramp(t, 5.0, 5.4)); E('cap').style.opacity = cc; E('cap').style.transform = `translateY(${(1 - cc) * 30}px)`; }
+await ready(render);
+</script>
+</body>
+</html>

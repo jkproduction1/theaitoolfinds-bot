@@ -66,3 +66,5 @@ Own command names, copy only the look: no logos, mascots or characters of the ch
 - money76 (2026-11-27): /painted-story the 1929 Wall Street crash, /paper-collage how a card swipe moves your money, /explain-3d what lightning does to the Eiffel Tower (21:00 SYSTEM)
 - earth80 (2026-11-29): /zack-d-films what if Earth spun twice as fast, /deep-dive the lake hidden under Antarctica's ice, /scale the Pacific Ocean versus the Moon (Jan live; PROMPTS, earth73 style)
 - space81 (2026-11-29): /what-if you stood on a neutron star, /simulate Saturn's rings raining onto the planet, /scale Jupiter's Great Red Spot versus Earth (Jan live; SYSTEM)
+- nature82 (2026-11-30): /simulate a wildfire jumping a California highway, /explain-3d how a sinkhole swallows a street, /zack-d-films what if you fell into a glacier crevasse (08:00 PROMPTS, mix v8, picklist trio)
+- money83 (2026-11-30): /paper-collage why a 100 dollar bill is so hard to fake, /explain-3d how Fort Knox guards its gold, /x-ray an armored cash truck (15:00 SYSTEM, mix v8, picklist trio)
