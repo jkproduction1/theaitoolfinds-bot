@@ -58,7 +58,7 @@ function deck(f,net,warm){ if(f<=0)return; g.save();
     if(net>0){ g.globalAlpha=net*0.7; g.strokeStyle='#efe6d2'; g.lineWidth=1.4; for(let x=Math.ceil(lo/14)*14;x<=hi;x+=14){ const yd=deckY(x)+34; g.beginPath(); g.moveTo(x,yd); g.lineTo(x+14,yd+10); g.moveTo(x+14,yd); g.lineTo(x,yd+10); g.stroke(); } g.globalAlpha=1; } }
   g.restore(); }
 function cap(t,t0,t1,lt,i,y,fs,col){if(lt<t0||lt>t1+0.5)return;const e=E3((lt-t0)/0.5),o=E3((lt-t1)/0.45);g.save();g.textAlign='left';g.font='italic 500 '+fs+'px '+SERIF;const w=g.measureText(t).width+64,hh=fs*1.5;
-  g.translate(72-(1-e)*(w+160)-o*(w+160),y);g.rotate(-0.012+(1-e)*0.03);tornPath(g,0,0,w,hh,80+i,6);g.fillStyle='#f3e6c8';g.shadowColor='rgba(0,5,15,.6)';g.shadowBlur=14;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
+  g.globalAlpha=CL(e)*(1-CL(o));g.translate(72+(1-e)*50-o*20,y);g.rotate(-0.012+(1-e)*0.02);tornPath(g,0,0,w,hh,80+i,6);g.fillStyle='#f3e6c8';g.shadowColor='rgba(0,5,15,.6)';g.shadowBlur=14;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
   g.strokeStyle='rgba(150,100,50,.35)';g.lineWidth=3;g.stroke();g.fillStyle=col||'#2c1c0e';g.fillText(t,32,hh*0.7);g.restore();}
 // gulls
 const GULL=[...Array(7)].map((_,i)=>{const R=R0(300+i*31);R();return [R()*1080,250+R()*500,0.6+R()*0.6,R()*6];});
@@ -83,8 +83,8 @@ function draw(lt0){const lt=Math.min(lt0*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.
   const bk=Math.floor(lt*8+0.001),BRr=R0(1000+bk*7);BRr();g.save();g.translate(540+(BRr()-.5)*50,960+(BRr()-.5)*50);g.scale(bk%2?-1:1,(bk>>1)%2?-1:1);g.rotate((BRr()-.5)*0.04);g.drawImage(BOIL,-540,-960);g.restore();
   const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.drawImage(GRAIN,-540,-960);g.restore();
   const vg=g.createRadialGradient(540,900,420,540,900,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,6,20,.5)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);
-  cap('Golden Gate, 1933',0.15,1.7,lt,0,200,62,'#8a1c10');
-  cap('Towers rise 746 ft above the sea',0.7,1.7,lt,1,315,46,'#2c1c0e');
+  cap('Golden Gate, 1933',0.55,1.7,lt,0,200,62,'#8a1c10');
+  cap('Towers rise 746 ft above the sea',0.95,1.75,lt,1,315,46,'#2c1c0e');
   cap('Each cable: 27,572 wires',1.95,3.0,lt,2,200,58,'#8a1c10');
   cap('80,000 miles of wire in all',2.25,3.0,lt,3,315,46,'#2c1c0e');
   cap('A safety net hangs under the work',3.25,4.45,lt,4,200,48,'#2c1c0e');
