@@ -6500,5 +6500,47 @@
    "visuals": 12,
    "ending": 4
   }
+ },
+ {
+  "name": "build84",
+  "date": "2026-11-30",
+  "score": 58,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 14,
+   "hook_end_s": 4.95,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.89,
+   "dur_s": 29.7,
+   "words": 53,
+   "pace": 0.16,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 3.25,
+   "visual_changes": 71,
+   "visuals": 0.7,
+   "ending": 0.67,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
  }
 ]
