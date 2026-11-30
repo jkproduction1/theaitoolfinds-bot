@@ -17,7 +17,7 @@
     <div class="pill" id="pA">Granite, steel &amp; concrete</div>
     <div class="pill hot" id="pB">Vault door: 20+ tons</div>
     <div class="pill hot" id="pC">No one knows the whole code</div>
-    <div class="cap" id="cap">About <span class="hb">147 million oz</span> of gold<small>147.3 million troy oz · ~4,580 metric tons</small></div>
+    <div class="cap" id="cap">About <span class="hb">147 million oz</span> of gold<small><span class="sub">147.3 million troy oz</span></small></div>
   </div>
 </div>
 <script type="module">
@@ -27,6 +27,7 @@ injectCSS();
 document.head.insertAdjacentHTML('beforeend', `<style>
 .cap{position:absolute;left:70px;right:70px;top:210px;text-align:center;color:#fff;font-weight:800;font-size:68px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
 .cap small{display:block;font-size:36px;font-weight:600;color:#cfd8e6;margin-top:12px;letter-spacing:0}
+.sub{display:inline-block;background:rgba(10,12,16,.86);color:#fff;padding:8px 26px 12px;border-radius:16px}
 .hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}</style>`);
 const { renderer, scene, camera, bgU } = setup(34, [.02, .022, .03], [.10, .11, .13]);
 const rnd = mulberry32(8301), R = (a, b) => a + rnd() * (b - a);

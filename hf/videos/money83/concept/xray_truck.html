@@ -97,7 +97,7 @@ const safeDoor = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.18, 8, 32), glowM
 const cashM = glowMat('#7dff9a', 0.9);
 for (let i = 0; i < 18; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 0.8), cashM); c.position.set(-4.2 + (i % 3) * 1.6, -3.6 + Math.floor(i / 6) * 0.6, -1.8 + (Math.floor(i / 3) % 2) * 1.1); inner.add(c); }
 // cargo shelves + bags
-for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), glowMat('#2aa070', 0.5)); b.scale.set(1, 0.8, 0.9); b.position.set(-14 + i * 2.6, -3.3, -3); inner.add(b); }
+for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), glowMat('#41604c', 0.15)); b.scale.set(1, 0.8, 0.9); b.position.set(-14 + i * 2.6, -3.3, -3); inner.add(b); }
 // crew seats in the cab
 for (const z of [-2.6, 2.6]) { const st = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.4, 2.4), glowMat('#2aa070', 0.4)); st.position.set(11.6, -0.6, z); inner.add(st); }
 // ground: dark sand with debris + soot
@@ -115,17 +115,17 @@ const hot = new THREE.PointLight('#ff5a4a', 0, 40, 1.5); hot.position.set(-2, 3,
 // camera: close 3/4 view, slow push toward the cash vault
 function setCam(t) {
   const u = cl(t / DUR), s = 0.25 * u + 0.75 * eio(u);
-  const az = 0.66 - 0.24 * s, el = 0.24 - 0.04 * s, d = 150 - 42 * s;
-  const tx = 2 - 4 * s;
+  const az = 0.66 - 0.24 * s, el = 0.24 - 0.04 * s, d = 196 - 22 * s;
+  const tx = 3;
   camera.position.set(tx + Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
   camera.lookAt(tx, 0, 0); camera.updateMatrixWorld();
 }
 const E = id => document.getElementById(id);
 const lab = labels(camera, [
-  { el: E('pAr'), t0: 1.2, at: [-12, 8.6, 5.8], pos: (x, y) => [cl(x + 40, 300, 760), cl(y - 330, 300, 1450)] },
-  { el: E('pGl'), t0: 1.8, at: [16.4, 4.2, 3.0], pos: (x, y) => [cl(x + 20, 300, 760), cl(y - 420, 300, 1450)] },
+  { el: E('pAr'), t0: 1.2, at: [-12, 8.6, 5.8], pos: (x, y) => [cl(x + 40, 300, 420), cl(y - 380, 300, 1450)] },
+  { el: E('pGl'), t0: 1.8, at: [16.4, 4.2, 3.0], pos: (x, y) => [cl(x - 40, 560, 700), cl(y - 250, 300, 1450)] },
   { el: E('pV'), t0: 2.5, at: [-2, 2.3, 3.6], col: '#ff4a4a', pos: (x, y) => [cl(x - 60, 300, 760), cl(y + 380, 300, 1560)] },
-  { el: E('pP'), t0: 3.2, at: [7.6, 6.0, 5.5], pos: (x, y) => [cl(x, 380, 700), cl(y + 700, 300, 1640)] },
+  { el: E('pP'), t0: 3.2, at: [7.6, 6.0, 5.5], pos: (x, y) => [cl(x, 360, 620), cl(y + 700, 300, 1640)] },
 ]);
 const SPEED = 1.32;
 function render(t) {
