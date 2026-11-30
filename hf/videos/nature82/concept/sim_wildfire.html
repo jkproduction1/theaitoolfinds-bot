@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wildfire jumping a highway</title>
+<!-- nature82 r0: /simulate a wildfire jumping a California highway. Dry hills, a 4-lane highway, wind pushes the fire; burning
+  embers are lofted and carried downwind, land on dry grass across the road and start spot fires (NWCG Fire Behavior Field
+  Reference PMS 437 "Spotting"; CAL FIRE). No numbers on screen. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Wind lifts <span class="hb">burning embers</span></div>
+    <div class="cap" id="c2">They land <span class="hb">across the highway</span></div>
+    <div class="pill red" id="pS">Spot fire</div>
+    <div class="pill" id="pW">wind ↓</div>
+    <div id="note">simulation</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, labels, injectCSS, softTex, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(240,228,220,.7)}</style>`);
+const { renderer, scene, camera } = setup(40, [.06, .03, .02], [.42, .2, .1]);
+const rnd = mulberry32(82);
+scene.fog = new THREE.Fog('#3a2216', 45, 110);
+// ground: dry golden grass with noise
+function grassTex() { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#9c7a3c'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 9000; i++) { const x = rnd() * 1024, y = rnd() * 1024, s = 2 + rnd() * 6; const v = rnd();
+    g.fillStyle = v < .5 ? 'rgba(196,160,88,.55)' : v < .8 ? 'rgba(110,84,40,.5)' : 'rgba(80,70,40,.45)'; g.fillRect(x, y, s, s * 2.5); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const gTex = grassTex();
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: gTex, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+// scorched area (left side) grows
+function burnTex() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const r = g.createRadialGradient(256, 256, 0, 256, 256, 256); r.addColorStop(0, 'rgba(20,14,10,1)'); r.addColorStop(.7, 'rgba(30,20,12,.9)'); r.addColorStop(1, 'rgba(30,20,12,0)'); g.fillStyle = r; g.fillRect(0, 0, 512, 512);
+  return new THREE.CanvasTexture(c); }
+const bt = burnTex();
+const scorch = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false }));
+scorch.rotation.x = -Math.PI / 2; scorch.position.set(-22, .03, -6); scene.add(scorch);
+// highway: runs along Z (toward camera), x in [-6,6]
+function roadTex() { const c = document.createElement('canvas'); c.width = 256; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#2b2b2d'; g.fillRect(0, 0, 256, 1024);
+  for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .06})`; g.fillRect(rnd() * 256, rnd() * 1024, 2, 2); }
+  g.fillStyle = '#e8e2d0'; g.fillRect(8, 0, 6, 1024); g.fillRect(242, 0, 6, 1024);
+  g.fillStyle = '#f2c230'; g.fillRect(122, 0, 5, 1024); g.fillRect(130, 0, 5, 1024);
+  g.fillStyle = '#ddd'; for (let y = 0; y < 1024; y += 128) { g.fillRect(64, y, 5, 60); g.fillRect(188, y, 5, 60); }
+  const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 6); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 240), new THREE.MeshStandardMaterial({ map: roadTex(), roughness: .85 }));
+road.rotation.x = -Math.PI / 2; road.position.y = .02; scene.add(road);
+// shrubs / trees on both sides
+const treeMat = new THREE.MeshStandardMaterial({ color: '#4b5a2a', roughness: 1 });
+const burntMat = new THREE.MeshStandardMaterial({ color: '#1b1714', roughness: 1 });
+const trees = [];
+for (let i = 0; i < 70; i++) { const side = i < 40 ? -1 : 1; const x = side * (9 + rnd() * (side < 0 ? 30 : 10)), z = side < 0 ? -60 + rnd() * 62 : (rnd() < .5 ? -30 + rnd() * 12 : 4 + rnd() * 10); const s = .7 + rnd() * 1.4;
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.8 * s, 1), side < 0 ? treeMat.clone() : treeMat); m.scale.set(1.2, .45, 1.2); m.position.set(x, .25 * s, z); scene.add(m); trees.push([m, side, x, z]); }
+// fire sprites
+const ST = softTex();
+const FT = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
+  g.filter = 'blur(5px)'; const gr = g.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.12, 'rgba(255,250,220,1)'); gr.addColorStop(.45, 'rgba(255,200,90,.9)'); gr.addColorStop(1, 'rgba(255,120,30,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(32, 4); g.bezierCurveTo(46, 50, 58, 80, 50, 108); g.quadraticCurveTo(32, 124, 14, 108); g.bezierCurveTo(6, 80, 18, 50, 32, 4); g.fill();
+  return new THREE.CanvasTexture(c); })();
+function fireMat(col, op, tex) { return new THREE.SpriteMaterial({ map: tex || FT, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false }); }
+const flames = [];
+// main fire front on the left: a line of flames along x≈-9..-30
+for (let i = 0; i < 140; i++) { const s = new THREE.Sprite(fireMat(rnd() < .5 ? '#ff7a1a' : '#ffb13b', .8)); const x = -8.5 - rnd() * 26, z = -48 + rnd() * 58;
+  s.position.set(x, 0, z); scene.add(s); flames.push([s, x, z, rnd(), 1.5 + rnd() * 3]); }
+// smoke
+const smokes = [];
+for (let i = 0; i < 40; i++) { const m = new THREE.SpriteMaterial({ map: ST, color: '#6a5a50', transparent: true, opacity: .55, depthWrite: false });
+  const s = new THREE.Sprite(m); scene.add(s); smokes.push([s, -12 - rnd() * 22, -45 + rnd() * 50, rnd()]); }
+// embers: arcs from the left fire across the road (to x 8..18)
+const embers = [];
+for (let i = 0; i < 90; i++) { const s = new THREE.Sprite(fireMat('#ffcf6a', 1, ST)); s.scale.setScalar(.7); scene.add(s);
+  embers.push([s, V(-9 - rnd() * 6, 2 + rnd() * 3, -14 + rnd() * 16), V(8 + rnd() * 10, 0, -14 + rnd() * 16), 1.0 + rnd() * 2.4, 9 + rnd() * 6]); }
+// spot fires on the right side (after embers land)
+const spots = [V(10.5, 0, -2), V(13, 0, -7), V(9.4, 0, -10), V(15.5, 0, -3.5)];
+const spotFl = [];
+spots.forEach((p, j) => { for (let i = 0; i < 22; i++) { const s = new THREE.Sprite(fireMat(rnd() < .5 ? '#ff7a1a' : '#ffbe4a', .85)); scene.add(s);
+  spotFl.push([s, p.x + (rnd() - .5) * 2.2, p.z + (rnd() - .5) * 2.2, rnd(), 1 + rnd() * 1.8, 3.0 + j * .35]); } });
+const spotLight = new THREE.PointLight('#ff7a2a', 0, 30, 1.6); spotLight.position.set(12, 2, -5); scene.add(spotLight);
+const fireLight = new THREE.PointLight('#ff6a1a', 60, 60, 1.4); fireLight.position.set(-16, 4, -10); scene.add(fireLight);
+scene.add(new THREE.HemisphereLight('#ffb27a', '#2a1a10', .9));
+const sun = new THREE.DirectionalLight('#ffc08a', 1.4); sun.position.set(-20, 30, -40); scene.add(sun);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pS'), t0: 3.6, at: [11.5, 1.2, -4], pos: (x, y) => [cl(x - 160, 260, 820), cl(y + 260, 520, 1560)], col: '#ff4a4a' },
+  { el: E('pW'), t0: .6, t1: 2.9, at: [-1, 7, -5], pos: (x, y) => [cl(x, 260, 820), cl(y - 120, 480, 1500)], col: '#ffd9a0' },
+]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  const fl = (u, ph, sp) => .65 + .35 * Math.sin(u * sp * 6 + ph * 40);
+  flames.forEach(([s, x, z, ph, h]) => { const f = fl(t, ph, 2); const tt = (t * 1.6 + ph) % 1;
+    s.position.set(x + tt * 1.2, h * .35 + tt * h * .7, z); s.scale.set(3.4 * f, 6.2 * f * (1 - tt * .5), 1); s.material.opacity = .9 * (1 - tt * .7); });
+  smokes.forEach(([s, x, z, ph]) => { const tt = (t * .18 + ph) % 1; s.position.set(x + tt * 10, 4 + tt * 26, z); s.scale.setScalar(10 + tt * 20); s.material.opacity = .5 * Math.sin(tt * Math.PI); });
+  embers.forEach(([s, a, b, t0, hgt]) => { const u = ramp(t, t0, t0 + 1.7); const vis = u > 0 && u < 1;
+    s.visible = vis; if (!vis) return; const p = a.clone().lerp(b, eio(u)); p.y = a.y * (1 - u) + hgt * Math.sin(u * Math.PI) * .9;
+    s.position.copy(p); s.material.opacity = .9 * (.6 + .4 * Math.sin(t * 30 + t0 * 50)); });
+  let spotA = 0;
+  spotFl.forEach(([s, x, z, ph, h, ts]) => { const g = sm(ramp(t, ts, ts + 1.2)); const f = fl(t, ph, 2.4); const tt = (t * 1.8 + ph) % 1;
+    s.visible = g > 0.01; s.position.set(x + tt * .8, (h * .3 + tt * h) * g, z); s.scale.set(2.6 * f * g, 4.4 * f * g * (1 - tt * .5), 1); s.material.opacity = .6 * (1 - tt * .8); spotA = Math.max(spotA, g); });
+  spotLight.intensity = 40 * spotA * (.8 + .2 * Math.sin(t * 23));
+  fireLight.intensity = 55 + 12 * Math.sin(t * 17);
+  trees.forEach(([m, side, x]) => { if (side < 0) m.visible = false; });
+  scorch.scale.set(30, 64, 1);
+  // camera: low, near the right shoulder looking across the road at the fire, slow push + slight rise
+  const k = eio(ramp(t, 0, DUR));
+  camera.position.set(36 - 7 * k, 15 - 1.5 * k, -5 + 1.5 * k);
+  camera.lookAt(-3, 1, -5.5); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.9, 3.2))), c2 = sm(ramp(t, 3.25, 3.6));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

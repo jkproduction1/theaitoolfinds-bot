@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How a sinkhole swallows a street</title>
+<!-- nature82 r1: /explain-3d how a sinkhole swallows a street. Cutaway block of a street: asphalt, soil, limestone bedrock.
+  Slightly acidic rainwater seeps down and dissolves the limestone, a hidden cavity grows, the soil cover above can no longer
+  hold and collapses into it (USGS Water Science School "Sinkholes": cover-collapse sinkholes in karst). No numbers on screen. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Rainwater <span class="hb">dissolves limestone</span></div>
+    <div class="cap" id="c2">Then the street <span class="hb">caves in</span></div>
+    <div class="pill" id="pSoil">soil</div>
+    <div class="pill" id="pLime">limestone</div>
+    <div class="pill red" id="pCav">hidden cavity</div>
+    <div id="note">3D explainer · cutaway</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, labels, injectCSS, softTex, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(32, [.03, .035, .05], [.2, .22, .26]);
+renderer.shadowMap.enabled = true;
+const rnd = mulberry32(83);
+const S = .5, NX = 28, NZ = 14, NL = 8, NS = 5;   // voxel size, grid, limestone + soil layers, +1 asphalt
+const NY = NL + NS + 1;
+const geo = new THREE.BoxGeometry(S * .98, S * .98, S * .98);
+const mat = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0, envMapIntensity: .35 });
+const N = NX * NZ * NY;
+const im = new THREE.InstancedMesh(geo, mat, N); im.castShadow = im.receiveShadow = true; scene.add(im);
+const cells = []; const col = new THREE.Color();
+for (let ix = 0; ix < NX; ix++) for (let iz = 0; iz < NZ; iz++) for (let iy = 0; iy < NY; iy++) {
+  const x = (ix - (NX - 1) / 2) * S, z = (iz - (NZ - 1) / 2) * S, y = iy * S - NY * S;
+  const kind = iy < NL ? 0 : iy < NY - 1 ? 1 : 2; const j = rnd();
+  if (kind === 0) col.setRGB(.42 + j * .06, .43 + j * .06, .44 + j * .06);
+  else if (kind === 1) col.setRGB(.42 + j * .07, .29 + j * .05, .18 + j * .04);
+  else { const lane = Math.abs(iz - (NZ - 1) / 2) < .6 && (ix % 4 < 2); const edge = iz === 1 || iz === NZ - 2;
+    if (lane) col.setRGB(.95, .78, .2); else if (edge) col.setRGB(.85, .85, .82); else col.setRGB(.17 + j * .03, .17 + j * .03, .18 + j * .03); }
+  im.setColorAt(cells.length, col);
+  // cavity metric: ellipsoid centred at the front face, in the limestone
+  const dx = x / 3.6, dy = (y - (NL * .55 * S - NY * S)) / 1.55, dz = (z - (NZ - 1) / 2 * S) / 2.6;
+  const rc = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  const rxz = Math.sqrt((x / 3.2) ** 2 + ((z - (NZ - 1) / 2 * S) / 2.4) ** 2);
+  cells.push({ x, y, z, kind, rc, rxz, d: rnd(), c: col.clone() });
+}
+im.instanceColor.needsUpdate = true;
+// car parked on the street, over the cavity
+const car = new THREE.Group();
+const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, .55, 1.05), new THREE.MeshStandardMaterial({ color: '#2f6fd0', roughness: .35, metalness: .3 })); body.position.y = .45; car.add(body);
+const cab = new THREE.Mesh(new THREE.BoxGeometry(1.2, .45, .95), new THREE.MeshStandardMaterial({ color: '#1b2430', roughness: .2, metalness: .5 })); cab.position.set(-.1, .9, 0); car.add(cab);
+for (const [wx, wz] of [[-.7, .5], [.7, .5], [-.7, -.5], [.7, -.5]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .18, 16), new THREE.MeshStandardMaterial({ color: '#111' })); w.rotation.x = Math.PI / 2; w.position.set(wx, .24, wz); car.add(w); }
+car.traverse(o => o.castShadow = true);
+scene.add(car);
+// water droplets seeping down (blue)
+const ST = softTex(); const drops = [];
+for (let i = 0; i < 60; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ST, color: '#58b4ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  s.scale.setScalar(.32); scene.add(s); drops.push([s, (rnd() - .5) * 7, (NZ - 1) / 2 * S + .3, rnd()]); }
+// lights
+const key = new THREE.DirectionalLight('#fff4e6', 1.7); key.position.set(8, 14, 10); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); scene.add(key);
+scene.add(new THREE.HemisphereLight('#bcd4ff', '#2a2018', .7));
+const cavLight = new THREE.PointLight('#ff5a3a', 0, 8, 2); cavLight.position.set(0, (NL * .55 * S - NY * S), (NZ - 1) / 2 * S + 1); scene.add(cavLight);
+const E = id => document.getElementById(id);
+const FZ = (NZ - 1) / 2 * S + S / 2;
+const lab = labels(camera, [
+  { el: E('pSoil'), t0: .5, t1: 2.9, at: [-5.6, -1.6, FZ], pos: (x, y) => [cl(x - 40, 200, 880), cl(y - 170, 500, 1560)], col: '#d9a46a' },
+  { el: E('pLime'), t0: .8, t1: 2.9, at: [5.4, -5.2, FZ], pos: (x, y) => [cl(x + 20, 200, 880), cl(y + 200, 500, 1560)], col: '#cfd6e0' },
+  { el: E('pCav'), t0: 2.0, t1: 4.1, at: [0, -4.3, FZ], pos: (x, y) => [cl(x, 200, 880), cl(y + 260, 500, 1560)], col: '#ff4a4a' },
+]);
+const WET = new THREE.Color('#141a22');
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pv = new THREE.Vector3(), eu = new THREE.Euler();
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  const grow = eout(ramp(t, .7, 3.4)) * 1.0;        // cavity radius (in metric units 0..1)
+  const T0 = 3.5;                                    // collapse moment
+  let ci = 0;
+  for (const c of cells) {
+    let s = 1, y = c.y, rx = 0;
+    if (c.kind === 0) { const w = 1 - sm(ramp(c.rc, grow, grow + .35)); col.copy(c.c).lerp(WET, w * .85 * sm(ramp(t, .6, 1.2))); im.setColorAt(ci, col); }
+    if (c.kind === 0) { if (c.rc < grow * (.98 + c.d * .08)) s = 0; }
+    else { // soil / asphalt above the cavity fall in after T0
+      if (c.rxz < .95) { const tt = t - T0 - c.rxz * .25 - c.d * .08; if (tt > 0) { y = c.y - 4.2 * tt * tt - .5 * tt; rx = Math.min(.5, tt * (c.d - .5) * 1.2);
+        const floor = -NY * S + 1.0 + (c.rxz) * 1.2; if (y < floor) y = floor; } } }
+    // after cavity reaches the surface, layers at the very front of the cut slightly crumble
+    eu.set(rx, rx * .5, 0); q.setFromEuler(eu); pv.set(c.x, y + S / 2, c.z); sc.setScalar(s);
+    m4.compose(pv, q, sc); im.setMatrixAt(ci++, m4);
+  }
+  im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
+  // car: sits on the asphalt, then tips nose-down into the hole
+  const ct = Math.max(0, t - T0 - .15);
+  car.position.set(.3, -ct * ct * 3.8, 0); car.rotation.set(0, 0, -Math.min(.9, ct * 1.4)); car.rotation.x = Math.min(.25, ct * .4);
+  if (car.position.y < -2.6) car.position.y = -2.6;
+  // water
+  drops.forEach(([s, x, z, ph]) => { const u = (t * .45 + ph) % 1; s.position.set(x * (1 - u * .5), -.2 - u * 3.6, z); s.material.opacity = (1 - sm(ramp(t, 3.3, 3.6))) * sm(ramp(t, .2, .6)) * Math.sin(u * Math.PI); });
+  cavLight.intensity = 6 * sm(ramp(t, 1.6, 2.4)) * (1 - sm(ramp(t, 4.0, 4.6)));
+  // camera: 3/4 front, slow orbit + push; small shake at collapse
+  const k = eio(ramp(t, 0, DUR)); const sh = .08 * Math.exp(-3 * Math.max(0, t - T0)) * (t > T0 ? 1 : 0);
+  const a = -.42 + .22 * k, r = 36 - 4 * k;
+  camera.position.set(Math.sin(a) * r + Math.sin(t * 40) * sh, 9 - 1.5 * k + Math.cos(t * 33) * sh, Math.cos(a) * r);
+  camera.lookAt(0, -3.0, 0); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 3.0, 3.3))), c2 = sm(ramp(t, 3.35, 3.7));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
