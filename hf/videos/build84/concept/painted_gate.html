@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// build84 r2: /painted-story how the Golden Gate Bridge was built (painterly look of money76 painted_crash). Own painted bridge in 3/4 view,
+// generic headlands and fog, no photo or drawing copied. Facts (goldengate.org "Design & Construction Stats", "Facts & Figures",
+// "Spinning the Main Cables"): construction 1933-1937; towers 746 ft (227 m) above the water; each main cable has 27,572 wires,
+// 80,000 miles of wire in the two cables; a safety net was hung under the floor during construction; main span 4,200 ft (1,280 m).
+const g=document.getElementById('c').getContext('2d');const LERP=(a,b,t)=>a+(b-a)*t;
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const WW=1300, WH=2100, HZ=1150;
+const SKY=off(WW,HZ+40,(p,w,h)=>{const R=R0(51);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#5d7184');s.addColorStop(.55,'#9fb0b8');s.addColorStop(1,'#d9d2c0');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,2600,R,0,0,w,h,['#6a7e90','#8ea0aa','#b8bfbc','#d8d0bc'],220,26,0.04,0.06,0.16);});
+const SKYW=off(WW,HZ+40,(p,w,h)=>{const R=R0(53);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#3b3f66');s.addColorStop(.45,'#c8705a');s.addColorStop(.8,'#f2b36a');s.addColorStop(1,'#ffd99a');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,2400,R,0,0,w,h,['#4a4a70','#b0605a','#e09a62','#f8c884'],220,26,0.04,0.08,0.18);});
+const HILLS=off(WW,520,(p,w,h)=>{const R=R0(61);
+  p.fillStyle='#55604e';p.beginPath();p.moveTo(560,h);p.bezierCurveTo(700,180,900,120,1050,200);p.bezierCurveTo(1150,250,1250,230,w,260);p.lineTo(w,h);p.closePath();p.fill();
+  p.fillStyle='#6b6a52';p.beginPath();p.moveTo(0,h);p.lineTo(0,330);p.bezierCurveTo(120,300,260,360,420,h);p.closePath();p.fill();
+  strokes(p,1600,R,0,150,w,h-150,['#4a5444','#6e7258','#7e7a5c','#3e4838'],60,12,0.3,0.1,0.22);});
+const SEA=off(WW,WH-HZ,(p,w,h)=>{const R=R0(71);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#7c8e94');s.addColorStop(1,'#26363e');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,3200,R,0,0,w,h,['#90a2a6','#5a6e76','#3a4c54','#b4c0bc'],120,10,0,0.08,0.2);});
+const FOG=off(WW,360,(p,w,h)=>{const R=R0(81);for(let i=0;i<70;i++){const x=R()*w,y=120+R()*160,r=80+R()*140;const gr=p.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(236,236,230,.55)');gr.addColorStop(1,'rgba(236,236,230,0)');p.fillStyle=gr;p.fillRect(x-r,y-r,2*r,2*r);}});
+const BOIL=off(1080,1920,(p)=>{const R=R0(17);strokes(p,420,R,-50,0,1180,1920,['#f0e6d0','#2a2a3a','#8a8070'],120,22,0.1,0.02,0.05);});
+// geometry of the bridge (world px). Near tower big on the left, far tower smaller (3/4 view).
+const T1={x:360,base:1300,top:330,w:120}, T2={x:930,base:1185,top:820,w:52};
+const DECK=[[-80,990],[T1.x,1020],[T2.x,1092],[WW+40,1118]];
+const deckY=x=>{for(let i=1;i<DECK.length;i++)if(x<=DECK[i][0]){const [x0,y0]=DECK[i-1],[x1,y1]=DECK[i];return y0+(y1-y0)*(x-x0)/(x1-x0);}return DECK[DECK.length-1][1];};
+// main cable: left anchorage -> T1 top -> sag -> T2 top -> right
+const cab=x=>{ if(x<=T1.x){const u=(x+80)/(T1.x+80);return LERP(900,T1.top+12,u*u);} if(x<=T2.x){const u=(x-T1.x)/(T2.x-T1.x);const a=T1.top+12,b=T2.top+6;const sag=deckY(LERP(T1.x,T2.x,.62))-26;
+  return (1-u)*(1-u)*a+2*u*(1-u)*(2*sag-(a+b)/2)+u*u*b;} const u=(x-T2.x)/(WW+40-T2.x);return LERP(T2.top+6,1050,Math.sqrt(u));};
+const ORG='#c0392b', ORGD='#8e2a20', ORGL='#e0573e';
+function tower(T,f,warm){ if(f<=0)return; const H=T.base-T.top, y0=T.base-H*f; g.save(); g.beginPath(); g.rect(T.x-T.w*1.2,y0,T.w*2.4,T.base-y0+4); g.clip();
+  const lw=T.w*0.3; for(const s of [-1,1]){ const xb=T.x+s*T.w*0.55, xt=T.x+s*T.w*0.42; const gr=g.createLinearGradient(xb-lw,0,xb+lw,0);gr.addColorStop(0,ORGD);gr.addColorStop(.45,warm?'#f06a48':ORGL);gr.addColorStop(1,ORGD);
+    g.fillStyle=gr; g.beginPath(); g.moveTo(xb-lw/2,T.base); g.lineTo(xt-lw*0.38,T.top); g.lineTo(xt+lw*0.38,T.top); g.lineTo(xb+lw/2,T.base); g.closePath(); g.fill();
+    // setbacks (art-deco steps)
+    g.fillStyle=ORGD; for(const k of [0.25,0.5,0.75]){ const yy=T.top+H*k; g.fillRect(LERP(xt,xb,k)-lw*0.5,yy,lw,H*0.012+2);} }
+  // portal struts
+  g.fillStyle=ORG; for(const k of [0.02,0.27,0.52,0.77]){ const yy=T.top+H*k; g.fillRect(T.x-T.w*0.5,yy,T.w,H*0.045);}
+  g.restore();
+  // scaffold / crane at the growing top
+  if(f<0.995){ g.save(); g.strokeStyle='rgba(40,30,25,.8)'; g.lineWidth=Math.max(2,T.w*0.04); const yt=y0; g.beginPath(); g.moveTo(T.x,yt); g.lineTo(T.x,yt-T.w*0.9); g.lineTo(T.x+T.w*1.1,yt-T.w*0.75); g.stroke();
+    g.beginPath(); g.moveTo(T.x+T.w*1.0,yt-T.w*0.76); g.lineTo(T.x+T.w*1.0,yt-T.w*0.3); g.stroke(); g.fillStyle='#ffd36a'; g.beginPath(); g.arc(T.x,yt-T.w*0.9,T.w*0.07,0,7); g.fill(); g.restore(); } }
+function cable(f,lt){ if(f<=0)return; const x0=-80,x1=WW+40, xe=LERP(x0,x1,f); g.save(); g.strokeStyle=ORGD; g.lineWidth=11; g.lineCap='round'; g.beginPath();
+  for(let x=x0;x<=xe;x+=6){const y=cab(x); x===x0?g.moveTo(x,y):g.lineTo(x,y);} g.stroke(); g.strokeStyle=ORGL; g.lineWidth=4; g.stroke();
+  if(f<0.999){ // spinning wheel carrying wire
+    const y=cab(xe); g.fillStyle='#fff2c8'; g.beginPath(); g.arc(xe,y,14,0,7); g.fill(); g.strokeStyle='#3a2a20'; g.lineWidth=3; g.beginPath(); for(let k=0;k<4;k++){const a=lt*9+k*Math.PI/2; g.moveTo(xe,y); g.lineTo(xe+Math.cos(a)*14,y+Math.sin(a)*14);} g.stroke(); }
+  g.restore(); }
+function deck(f,net,warm){ if(f<=0)return; g.save();
+  // deck grows outward from both towers
+  const segs=[[T1.x,-80],[T1.x,(T1.x+T2.x)/2],[T2.x,(T1.x+T2.x)/2],[T2.x,WW+40]];
+  for(const [a,b] of segs){ const e=LERP(a,b,f); const lo=Math.min(a,e),hi=Math.max(a,e); g.beginPath(); for(let x=lo;x<=hi;x+=6){const y=deckY(x); x===lo?g.moveTo(x,y):g.lineTo(x,y);}
+    for(let x=hi;x>=lo;x-=6){const y=deckY(x)+LERP(30,12,(x-T1.x)/(T2.x-T1.x+1e-3)); g.lineTo(x,y);} g.closePath(); g.fillStyle=ORGD; g.fill();
+    g.strokeStyle=warm?'#f37a52':ORGL; g.lineWidth=4; g.beginPath(); for(let x=lo;x<=hi;x+=6){const y=deckY(x); x===lo?g.moveTo(x,y):g.lineTo(x,y);} g.stroke();
+    // suspenders
+    g.strokeStyle='rgba(142,42,32,.85)'; g.lineWidth=2.2; for(let x=Math.ceil(lo/22)*22;x<=hi;x+=22){ const yc=cab(x), yd=deckY(x); if(yd-yc>6){g.beginPath(); g.moveTo(x,yc); g.lineTo(x,yd); g.stroke();} }
+    // safety net under the work
+    if(net>0){ g.globalAlpha=net*0.7; g.strokeStyle='#efe6d2'; g.lineWidth=1.4; for(let x=Math.ceil(lo/14)*14;x<=hi;x+=14){ const yd=deckY(x)+34; g.beginPath(); g.moveTo(x,yd); g.lineTo(x+14,yd+10); g.moveTo(x+14,yd); g.lineTo(x,yd+10); g.stroke(); } g.globalAlpha=1; } }
+  g.restore(); }
+function cap(t,t0,t1,lt,i,y,fs,col){if(lt<t0||lt>t1+0.5)return;const e=E3((lt-t0)/0.5),o=E3((lt-t1)/0.45);g.save();g.textAlign='left';g.font='italic 500 '+fs+'px '+SERIF;const w=g.measureText(t).width+64,hh=fs*1.5;
+  g.translate(72-(1-e)*(w+160)-o*(w+160),y);g.rotate(-0.012+(1-e)*0.03);tornPath(g,0,0,w,hh,80+i,6);g.fillStyle='#f3e6c8';g.shadowColor='rgba(0,5,15,.6)';g.shadowBlur=14;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
+  g.strokeStyle='rgba(150,100,50,.35)';g.lineWidth=3;g.stroke();g.fillStyle=col||'#2c1c0e';g.fillText(t,32,hh*0.7);g.restore();}
+// gulls
+const GULL=[...Array(7)].map((_,i)=>{const R=R0(300+i*31);R();return [R()*1080,250+R()*500,0.6+R()*0.6,R()*6];});
+function gulls(lt){g.save();g.strokeStyle='rgba(30,30,36,.75)';g.lineWidth=3;g.lineCap='round';for(const [x0,y0,s,ph] of GULL){const x=(x0+lt*60*s)%1200-60,y=y0+Math.sin(lt*1.3+ph)*12,w=12+6*s,f=Math.sin(lt*8+ph)*6;
+  g.beginPath();g.moveTo(x-w,y-f);g.quadraticCurveTo(x-w/2,y-8,x,y);g.quadraticCurveTo(x+w/2,y-8,x+w,y-f);g.stroke();}g.restore();}
+function draw(lt0){const lt=Math.min(lt0*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  const push=EIO(lt/6.3), warm=EIO((lt-4.4)/1.6);
+  const z=1.04+0.14*push, cx=LERP(560,640,push), cy=LERP(960,900,push);
+  g.save();g.translate(540,960);g.scale(z,z);g.translate(-cx,-cy);
+  g.drawImage(SKY,0,0);if(warm>0){g.globalAlpha=warm;g.drawImage(SKYW,0,0);g.globalAlpha=1;}
+  g.drawImage(HILLS,0,HZ-470);
+  g.drawImage(SEA,0,HZ);
+  // shimmer
+  if(warm>0){g.globalAlpha=warm*0.5;g.fillStyle='#ffcf8a';for(let i=0;i<40;i++){const R=R0(900+i);const x=R()*WW,y=HZ+30+R()*700;g.fillRect(x+Math.sin(lt*2+i)*8,y,60+R()*90,3);}g.globalAlpha=1;}
+  g.globalAlpha=0.85-0.5*warm;g.drawImage(FOG,-200+lt*40,HZ-260);g.globalAlpha=1;
+  const tw=0.12+0.88*EIO(lt/1.7);
+  tower(T2,tw,warm>0.3); deck(EIO((lt-3.0)/1.5),EIO((lt-3.2)/0.6)*(1-EIO((lt-4.8)/0.8)),warm>0.3); cable(EIO((lt-1.7)/1.4),lt); tower(T1,tw,warm>0.3);
+  // reflection of near tower
+  g.globalAlpha=0.18*tw;g.fillStyle=ORG;g.fillRect(T1.x-T1.w*0.7,1310,T1.w*1.4,160*tw);g.globalAlpha=1;
+  g.restore();
+  gulls(lt);
+  const bk=Math.floor(lt*8+0.001),BRr=R0(1000+bk*7);BRr();g.save();g.translate(540+(BRr()-.5)*50,960+(BRr()-.5)*50);g.scale(bk%2?-1:1,(bk>>1)%2?-1:1);g.rotate((BRr()-.5)*0.04);g.drawImage(BOIL,-540,-960);g.restore();
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.drawImage(GRAIN,-540,-960);g.restore();
+  const vg=g.createRadialGradient(540,900,420,540,900,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,6,20,.5)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);
+  cap('Golden Gate, 1933',0.15,1.7,lt,0,200,62,'#8a1c10');
+  cap('Towers rise 746 ft above the sea',0.7,1.7,lt,1,315,46,'#2c1c0e');
+  cap('Each cable: 27,572 wires',1.95,3.0,lt,2,200,58,'#8a1c10');
+  cap('80,000 miles of wire in all',2.25,3.0,lt,3,315,46,'#2c1c0e');
+  cap('A safety net hangs under the work',3.25,4.45,lt,4,200,48,'#2c1c0e');
+  cap('Opened in 1937',4.55,9,lt,5,200,64,'#8a1c10');
+  cap('4,200 ft / 1,280 m main span',4.85,9,lt,6,320,46,'#2c1c0e');
+}
+window.DUR=6.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

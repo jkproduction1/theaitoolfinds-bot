@@ -68,3 +68,4 @@ Own command names, copy only the look: no logos, mascots or characters of the ch
 - space81 (2026-11-29): /what-if you stood on a neutron star, /simulate Saturn's rings raining onto the planet, /scale Jupiter's Great Red Spot versus Earth (Jan live; SYSTEM)
 - nature82 (2026-11-30): /simulate a wildfire jumping a California highway, /explain-3d how a sinkhole swallows a street, /zack-d-films what if you fell into a glacier crevasse (08:00 PROMPTS, mix v8, picklist trio)
 - money83 (2026-11-30): /paper-collage why a 100 dollar bill is so hard to fake, /explain-3d how Fort Knox guards its gold, /x-ray an armored cash truck (15:00 SYSTEM, mix v8, picklist trio)
+- build84 (2026-11-30): /explain-3d how the Hoover Dam makes electricity, /x-ray the Channel Tunnel under the sea, /painted-story how the Golden Gate Bridge was built (21:00 SYSTEM, picklist trio)

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray: the Channel Tunnel under the sea</title>
+<!-- build84 r1: /x-ray the Channel Tunnel under the sea. Our x-ray/holo look (additive wireframe, scan plane, glowing parts). Own schematic
+  cross-section, no map, no coastline, no operator logo or livery (the train is a plain orange capsule).
+  Facts (getlinkgroup.com "The Channel Tunnel"): 50 km long, 38 km of it under the sea (the longest undersea section in the world);
+  three tunnels: two single-track rail tunnels + a central service tunnel, linked by cross-passages; on average 40 m below the seabed.
+  38 km = 23.6 mi, 50 km = 31 mi. Depths/spacing on screen are schematic. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Rail tunnel</div>
+    <div class="pill hot" id="pB">Service tunnel</div>
+    <div class="pill" id="pC">Rail tunnel</div>
+    <div class="pill" id="pD">Seabed</div>
+    <div class="cap" id="cap"><span class="hb">38 km</span> under the sea<small>23.6 mi under the sea · 31 mi / 50 km in all</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:90px;right:90px;top:190px;background:rgba(4,10,22,.6);border-radius:28px;padding:22px 20px 26px;text-align:center;color:#fff;font-weight:800;font-size:72px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:33px;font-weight:600;color:#bfe6ff;margin-top:12px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}</style>`);
+const { renderer, scene, camera, bgU } = setup(34, [.004, .012, .03], [.03, .07, .13]);
+bgU.uGrid.value = .6;
+const rnd = mulberry32(8411), R = (a, b) => a + rnd() * (b - a);
+const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+const cyan = '#56c8ff';
+// units = 1 m. seabed y=0, sea surface y=55, tunnels centred at y=-40. Tunnels run along z.
+const ZL = 520, Z0 = -440;
+// ---- sea: translucent volume + animated wave surface
+const seaM = new THREE.MeshBasicMaterial({ color: '#0d4f8a', transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide });
+const sea = new THREE.Mesh(new THREE.BoxGeometry(150, 55, ZL), seaM); sea.position.set(0, 27.5, Z0 + ZL / 2); scene.add(sea);
+const surfG = new THREE.PlaneGeometry(150, ZL, 60, 120); surfG.rotateX(-Math.PI / 2);
+const surf = new THREE.Mesh(surfG, new THREE.MeshBasicMaterial({ color: '#7fd8ff', wireframe: true, ...ADD, opacity: .22 })); surf.position.set(0, 55, Z0 + ZL / 2); scene.add(surf);
+const sbase = surfG.attributes.position.array.slice();
+// ---- seabed + rock strata as glowing contour lines (x-ray)
+const rockM = new THREE.MeshBasicMaterial({ color: '#0b2236', transparent: true, opacity: .55, depthWrite: false });
+const rockB = new THREE.Mesh(new THREE.BoxGeometry(150, 80, ZL), rockM); rockB.position.set(0, -40, Z0 + ZL / 2); scene.add(rockB);
+function contour(y, amp, col, op, seed) { const r = mulberry32(seed); const pts = []; const ph = r() * 6;
+  for (let i = 0; i <= 80; i++) { const x = -75 + 150 * i / 80; pts.push(V(x, y + Math.sin(x * .05 + ph) * amp + Math.sin(x * .17 + ph * 2) * amp * .3, 100)); }
+  const g = new THREE.BufferGeometry().setFromPoints(pts); const ln = new THREE.Line(g, new THREE.LineBasicMaterial({ color: col, ...ADD, opacity: op })); scene.add(ln); return ln; }
+const strata = [contour(0, 2.2, '#9ee6ff', .9, 1), contour(-14, 3, cyan, .35, 2), contour(-26, 2.5, cyan, .3, 3), contour(-56, 3, cyan, .3, 4), contour(-68, 2, cyan, .25, 5)];
+// chalk marl band highlight (the layer the tunnels were bored in)
+const marl = new THREE.Mesh(new THREE.PlaneGeometry(150, 26), new THREE.MeshBasicMaterial({ color: '#2a6f9a', ...ADD, opacity: .18 })); marl.position.set(0, -40, 99.5); scene.add(marl);
+// seabed plane (wire grid going into depth)
+const bedG = new THREE.PlaneGeometry(150, ZL, 30, 60); bedG.rotateX(-Math.PI / 2);
+const bed = new THREE.Mesh(bedG, new THREE.MeshBasicMaterial({ color: '#7fd8ff', wireframe: true, ...ADD, opacity: .12 })); bed.position.set(0, 0, Z0 + ZL / 2); scene.add(bed);
+// ---- tunnels
+const TX = [-15, 0, 15], TR = [3.8, 2.4, 3.8], TY = -40;
+const tubes = [];
+TX.forEach((x, k) => { const g = new THREE.Group(); g.position.set(x, TY, 0);
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(TR[k], TR[k], ZL, 40, 1, true), new THREE.MeshBasicMaterial({ color: k === 1 ? '#ffb547' : cyan, ...ADD, opacity: .16, side: THREE.DoubleSide }));
+  shell.rotation.x = Math.PI / 2; shell.position.z = Z0 + ZL / 2; g.add(shell);
+  // lining rings
+  const ringG = new THREE.TorusGeometry(TR[k], .14, 6, 48), ringM = new THREE.MeshBasicMaterial({ color: k === 1 ? '#ffc870' : '#9ee6ff', ...ADD, opacity: .7 });
+  const rings = new THREE.InstancedMesh(ringG, ringM, 90); const m4 = new THREE.Matrix4();
+  for (let i = 0; i < 90; i++) { m4.makeTranslation(0, 0, 100 - i * (ZL / 90)); rings.setMatrixAt(i, m4); } g.add(rings);
+  // cut face ring at the front (bright)
+  const face = new THREE.Mesh(new THREE.RingGeometry(TR[k] - .3, TR[k] + .5, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', ...ADD, opacity: .9 })); face.position.z = 100.2; g.add(face);
+  scene.add(g); tubes.push({ g, shell, ringM, face }); });
+// cross-passages (schematic: rail -> service)
+const xpM = new THREE.MeshBasicMaterial({ color: '#ffb547', ...ADD, opacity: 0 });
+for (const z of [40, -80, -200, -320]) for (const sx of [-1, 1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 10.5, 12), xpM); c.rotation.z = Math.PI / 2; c.position.set(sx * 7.6, TY - 1.5, z); scene.add(c); }
+// ---- trains: plain glowing capsules in the rail tunnels
+const trainM = new THREE.MeshStandardMaterial({ color: '#ff8a3d', emissive: '#ff6a1f', emissiveIntensity: 1.6, metalness: .3, roughness: .4 });
+scene.add(new THREE.HemisphereLight('#bfe6ff', '#102030', .6));
+function train(n) { const g = new THREE.Group(); for (let i = 0; i < n; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(4.2, 4.6, 24), trainM); c.position.z = -i * 25.5; g.add(c);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(4.3, .7, 22), new THREE.MeshBasicMaterial({ color: '#fff2c0' })); win.position.set(0, .9, -i * 25.5); g.add(win); }
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(2.3, 16, 12), trainM); nose.scale.set(1, 1, 1.6); nose.position.z = 12.5; g.add(nose); scene.add(g); return g; }
+const trA = train(14), trB = train(14); trB.rotation.y = Math.PI;
+const headA = new THREE.PointLight('#ffd39a', 0, 60, 1.5); scene.add(headA);
+// bubbles in the sea
+const NB = 260, BP = new Float32Array(NB * 3), BG = new THREE.BufferGeometry(); BG.setAttribute('position', new THREE.BufferAttribute(BP, 3));
+const bub = new THREE.Points(BG, new THREE.PointsMaterial({ color: '#bfe9ff', size: .9, map: softTex(), ...ADD, opacity: .6 })); scene.add(bub);
+const bo = [...Array(NB)].map(() => [R(-70, 70), R(0, 55), R(-200, 100), R(.5, 1.5)]);
+// scan plane sweeping down at the start
+const scan = new THREE.Mesh(new THREE.PlaneGeometry(160, ZL), new THREE.MeshBasicMaterial({ color: '#9ee6ff', ...ADD, opacity: 0, side: THREE.DoubleSide })); scan.rotation.x = -Math.PI / 2; scan.position.z = Z0 + ZL / 2; scene.add(scan);
+// ---- camera: from above the waves, dive through the sea to the tunnel faces
+function setCam(t) { const a = eio(ramp(t, 0, 2.3)), b = eio(ramp(t, 2.3, 5.2));
+  const p0 = V(-40, 70, 250), l0 = V(0, 10, 40), p1 = V(-30, 20, 225), l1 = V(0, -24, 70), p2 = V(-26, -14, 205), l2 = V(0, -38, 70);
+  const p = p0.clone().lerp(p1, a).lerp(p2, b), l = l0.clone().lerp(l1, a).lerp(l2, b);
+  camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pD'), t0: 1.0, t1: 2.9, at: () => V(20, 0, 100), col: '#9ee6ff', pos: (x, y) => [cl(x + 60, 320, 760), cl(y - 170, 420, 1300)] },
+  { el: E('pA'), t0: 2.5, at: () => V(-15, TY + TR[0], 100), col: '#9ee6ff', pos: (x, y) => [cl(x - 20, 230, 850), cl(y - 260, 560, 1400)] },
+  { el: E('pB'), t0: 2.9, at: () => V(0, TY - TR[1], 100), col: '#ffb547', pos: (x, y) => [cl(x, 300, 780), cl(y + 260, 700, 1500)] },
+  { el: E('pC'), t0: 3.3, at: () => V(15, TY + TR[2], 100), col: '#9ee6ff', pos: (x, y) => [cl(x + 20, 230, 850), cl(y - 260, 560, 1400)] },
+]);
+const SPEED = 1.32;
+function render(t) { t = cl(t * SPEED, 0, DUR); setCam(t);
+  // waves
+  const pa = surfG.attributes.position.array; for (let i = 0; i < pa.length; i += 3) pa[i + 1] = Math.sin(sbase[i] * .08 + t * 2) * 1.1 + Math.cos(sbase[i + 2] * .05 + t * 1.6) * 1.1;
+  surfG.attributes.position.needsUpdate = true;
+  // scan sweep reveals the strata and tunnels
+  const sc = ramp(t, .5, 2.6); scan.position.y = 55 - 115 * eio(sc); scan.material.opacity = .14 * Math.sin(Math.PI * sc);
+  const rev = sm(ramp(t, 1.3, 2.6));
+  tubes.forEach((tb, k) => { const r = sm(ramp(t, 1.4 + k * .15, 2.3 + k * .15)); tb.shell.material.opacity = .18 * r; tb.ringM.opacity = .7 * r; tb.face.material.opacity = .9 * r; });
+  xpM.opacity = .8 * sm(ramp(t, 3.0, 3.6)) * (.75 + .25 * Math.sin(t * 9));
+  marl.material.opacity = .18 * rev; strata.forEach((s, i) => s.material.opacity = i ? .32 * rev : .9);
+  // trains: A comes toward camera in the left tunnel, B runs away in the right one
+  const ta = sm(ramp(t, 1.8, 2.4)); trainM.emissiveIntensity = 1.6 * ta; trA.visible = trB.visible = ta > .01;
+  trA.position.set(-15, TY - .8, Math.min(78, -130 + t * 34)); trB.position.set(15, TY - .8, 60 - t * 30);
+  headA.position.set(-15, TY, trA.position.z + 16); headA.intensity = 300 * ta;
+  for (let i = 0; i < NB; i++) { const o = bo[i]; const y = (o[1] + t * 6 * o[3]) % 55; BP.set([o[0] + Math.sin(t + i) * .6, y, o[2]], i * 3); } BG.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera); lab(t);
+  const c = sm(ramp(t, 4.5, 4.9)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
+await ready(render);
+</script>
+</body>
+</html>

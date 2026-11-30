@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How the Hoover Dam makes electricity</title>
+<!-- build84 r0: /explain-3d how the Hoover Dam makes electricity. Our explain-3d style (camera move, labels with thin lines, one caption
+  with one key number in a box). Own procedural arch dam + canyon (public landmark, no logo, no copy of any photo or drawing).
+  Facts (usbr.gov Hoover Dam FAQ / Hoover Powerplant): dam 726 ft (221 m) tall; water from Lake Mead enters intake towers, drops through
+  30-ft-diameter penstocks to the powerplant; 17 main turbines; ~4 billion kWh a year on average. Penstock path is simplified (real ones run
+  through tunnels in the canyon walls). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Lake Mead water pours in</div>
+    <div class="pill" id="pB">Down 30-ft-wide pipes</div>
+    <div class="pill hot" id="pC">Spins a turbine</div>
+    <div class="cap" id="cap">Falling water spins <span class="hb">17</span> turbines<small>726 ft / 221 m tall · ~4 billion kWh a year</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:90px;right:90px;top:190px;background:rgba(8,14,24,.55);border-radius:28px;padding:22px 20px 26px;text-align:center;color:#fff;font-weight:800;font-size:70px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:36px;font-weight:600;color:#d8e2ee;margin-top:12px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}</style>`);
+const { renderer, scene, camera, bgU } = setup(36, [.30, .42, .58], [.62, .74, .86]);
+renderer.toneMappingExposure = 1.05;
+const rnd = mulberry32(8401), R = (a, b) => a + rnd() * (b - a);
+scene.add(new THREE.HemisphereLight('#cfe3ff', '#5a3a28', .9));
+const sun = new THREE.DirectionalLight('#fff1d8', 2.6); sun.position.set(-70, 40, 12); scene.add(sun);
+// ---- arch dam: units = 10 m, crest y=22.1, upstream face radius RR, thickness from 20 (base) to 1.4 (crest)
+const RR = 30, TH = 0.62, HT = 22.1;
+const thick = v => 20 * (1 - v) ** 1.6 + 1.4;
+function damGeo() { const NU = 48, NV = 24, pos = [], idx = [];
+  const P = (u, v, face) => { const th = -TH + 2 * TH * u, y = v * HT, r = face ? RR - thick(v) : RR; return [r * Math.sin(th), y, RR - r * Math.cos(th)]; };
+  for (const face of [0, 1]) for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) pos.push(...P(i / NU, j / NV, face));
+  const off = (NU + 1) * (NV + 1);
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d); idx.push(off + a, off + b, off + c, off + b, off + d, off + c); }
+  // crest
+  const top = NV * (NU + 1); for (let i = 0; i < NU; i++) { const a = top + i, b = a + 1; idx.push(a, b, off + a, b, off + b, off + a); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+const concrete = new THREE.MeshStandardMaterial({ color: '#cfc6b4', roughness: .9, metalness: 0, side: THREE.DoubleSide });
+const dam = new THREE.Mesh(damGeo(), concrete); scene.add(dam);
+// crest road + parapet
+const crest = new THREE.Mesh(new THREE.TorusGeometry(RR - .7, .25, 6, 60, 2 * TH), new THREE.MeshStandardMaterial({ color: '#efe9dc', roughness: .7 }));
+crest.rotation.x = Math.PI / 2; crest.rotation.z = -Math.PI / 2 - TH; crest.position.set(0, HT + .1, RR); scene.add(crest);
+// ---- canyon walls: rough reddish rock boxes stacked
+const rock = new THREE.MeshStandardMaterial({ color: '#9a6244', roughness: .95, flatShading: true });
+function cliff(sx) { const g = new THREE.Group();
+  for (let k = 0; k < 26; k++) { const w = R(10, 22), h = R(18, 40), d = R(12, 26);
+    const geo = new THREE.BoxGeometry(w, h, d, 3, 4, 3); const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + R(-.9, .9), p.getY(i) + R(-.9, .9), p.getZ(i) + R(-.9, .9)); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, rock); const z = -60 + k * 6.5 + R(-2, 2); const edge = 18.5 + Math.max(0, (z - 8)) * .12 + Math.max(0, (-z - 4)) * .25;
+    m.position.set(sx * (edge + w / 2 + R(-1, 1)), h / 2 - 4 + R(0, 6), z); m.rotation.y = R(-.2, .2); g.add(m); }
+  scene.add(g); }
+cliff(1); cliff(-1);
+// ---- lake (upstream, z<0) + river (downstream)
+const water = new THREE.MeshStandardMaterial({ color: '#2a6f9a', roughness: .12, metalness: .2, transparent: true, opacity: .92 });
+const lake = new THREE.Mesh(new THREE.PlaneGeometry(60, 140), water); lake.rotation.x = -Math.PI / 2; lake.position.set(0, 20.2, -70); scene.add(lake);
+const river = new THREE.Mesh(new THREE.PlaneGeometry(40, 120), new THREE.MeshStandardMaterial({ color: '#2f7f8f', roughness: .2, metalness: .1 }));
+river.rotation.x = -Math.PI / 2; river.position.set(0, .6, 80); scene.add(river);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#7a4e36', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -.2; scene.add(floor);
+// ---- intake towers in the lake (2 shown each side)
+const towerM = new THREE.MeshStandardMaterial({ color: '#e6dfd0', roughness: .7 });
+const TOW = [[-11, -4.5], [11, -4.5]];
+for (const [x, z] of TOW) { const t = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 24, 20), towerM); t.position.set(x, 12, z); scene.add(t);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 1.7, 1.4, 20), towerM); cap.position.set(x, 24.6, z); scene.add(cap); }
+// ---- powerhouse wings at the toe (cutaway glass on the right wing)
+const phM = new THREE.MeshStandardMaterial({ color: '#e9e2d3', roughness: .75 });
+const PHZ = 24;
+const ph = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 7), phM); ph.position.set(-10, 3, PHZ); scene.add(ph);
+const phR = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 7), new THREE.MeshStandardMaterial({ color: '#e9e2d3', roughness: .75, transparent: true, opacity: 1 })); phR.position.set(10, 3, PHZ); scene.add(phR);
+// turbine + generator inside the right wing
+const TURB = V(10, 2.2, PHZ);
+const turb = new THREE.Group(); turb.position.copy(TURB); scene.add(turb);
+const metal = new THREE.MeshStandardMaterial({ color: '#9fb4c6', metalness: .85, roughness: .3, emissive: '#3aa0ff', emissiveIntensity: 0 });
+turb.add(new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 1.2, 24), metal));
+for (let i = 0; i < 12; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, .9, .14), metal); const a = i / 12 * Math.PI * 2; b.position.set(Math.cos(a) * 1.6, 0, Math.sin(a) * 1.6); b.rotation.y = -a; b.rotation.x = .5; turb.add(b); }
+const genM = new THREE.MeshStandardMaterial({ color: '#c9a640', metalness: .7, roughness: .35, emissive: '#ffb020', emissiveIntensity: 0 });
+const gen = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 1.8, 32), genM); gen.position.set(10, 4.6, PHZ); scene.add(gen);
+const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, 3, 12), metal); shaft.position.set(10, 3.4, PHZ); scene.add(shaft);
+// ---- penstock: glowing pipe from the tower foot to the turbine
+const glass = new THREE.MeshStandardMaterial({ color: '#8fd4ff', transparent: true, opacity: .0, roughness: .1, emissive: '#2a8cff', emissiveIntensity: .6, depthWrite: false });
+const curve = new THREE.CatmullRomCurve3([V(11, 21, -4.5), V(11, 3, -4.5), V(13.5, 2, 4), V(14, 2, 14), V(12, 2.2, PHZ - 1.5), TURB.clone()]);
+glass.depthTest = false; const pipe = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 1.5, 20), glass); pipe.renderOrder = 5; scene.add(pipe);
+const NWP = 520, WP = new Float32Array(NWP * 3), WG = new THREE.BufferGeometry(); WG.setAttribute('position', new THREE.BufferAttribute(WP, 3));
+const wpts = new THREE.Points(WG, new THREE.PointsMaterial({ color: '#d6f0ff', size: .9, map: softTex(), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); wpts.renderOrder = 6; scene.add(wpts);
+const wo = [...Array(NWP)].map(() => [R(0, 1), R(-1, 1), R(-1, 1), R(.8, 1.2)]);
+// outflow foam
+const NF = 300, FP = new Float32Array(NF * 3), FG = new THREE.BufferGeometry(); FG.setAttribute('position', new THREE.BufferAttribute(FP, 3));
+const foam = new THREE.Points(FG, new THREE.PointsMaterial({ color: '#ffffff', size: .7, map: softTex(), transparent: true, opacity: 0, depthWrite: false })); scene.add(foam);
+const fo = [...Array(NF)].map(() => [R(0, 1), R(-3, 3), R(0, 1)]);
+// ---- power line: pylons up the canyon + pulses
+const PY = [V(10, 6, PHZ), V(21, 22, 30), V(30, 38, 40)];
+const lineM = new THREE.LineBasicMaterial({ color: '#2a2a2a' });
+for (let i = 1; i < PY.length; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.12, .3, 6, 6), new THREE.MeshStandardMaterial({ color: '#555' })); p.position.copy(PY[i]).add(V(0, -3, 0)); scene.add(p); }
+const wire = new THREE.CatmullRomCurve3(PY); scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wire.getPoints(60)), lineM));
+const NPu = 18, PuP = new Float32Array(NPu * 3), PuG = new THREE.BufferGeometry(); PuG.setAttribute('position', new THREE.BufferAttribute(PuP, 3));
+const pulses = new THREE.Points(PuG, new THREE.PointsMaterial({ color: '#ffd23f', size: 2.2, map: softTex(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(pulses);
+// ---- camera: from the downstream overlook to a close cutaway at the turbine
+function setCam(t) { const a = eio(ramp(t, 0, 2.4)), b = eio(ramp(t, 2.4, 4.8));
+  const p0 = V(-6, 50, 112), l0 = V(0, 11, -2), p1 = V(-12, 36, 84), l1 = V(5, 9, 6), p2 = V(-4, 14, 56), l2 = V(9, 3, PHZ - 1);
+  const p = p0.clone().lerp(p1, a).lerp(p2, b), l = l0.clone().lerp(l1, a).lerp(l2, b);
+  p.x += Math.sin(t * .7) * .6; camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: .7, t1: 2.6, at: () => V(11, 25.5, -4.5), col: '#7fd4ff', pos: (x, y) => [cl(x, 360, 720), cl(y - 220, 420, 1300)] },
+  { el: E('pB'), t0: 2.0, t1: 4.4, at: () => curve.getPoint(.42), col: '#7fd4ff', pos: (x, y) => [cl(x - 80, 340, 740), cl(y + 260, 600, 1450)] },
+  { el: E('pC'), t0: 3.4, at: () => TURB, col: '#ffb547', pos: (x, y) => [cl(x - 60, 330, 750), cl(y + 300, 700, 1500)] },
+]);
+const SPEED = 1.32;
+function render(t) { t = cl(t * SPEED, 0, DUR); setCam(t);
+  const cut = sm(ramp(t, .5, 1.6)); glass.opacity = .32 * cut;
+  phR.material.opacity = 1 - .8 * sm(ramp(t, 2.6, 3.4)); phR.material.depthWrite = phR.material.opacity > .9;
+  const flow = sm(ramp(t, .9, 1.6)); wpts.material.opacity = flow;
+  for (let i = 0; i < NWP; i++) { const o = wo[i]; const u = (o[0] + t * .28 * o[3]) % 1; const p = curve.getPoint(u); WP.set([p.x + o[1] * .8, p.y + o[2] * .8, p.z + o[1] * .5], i * 3); }
+  WG.attributes.position.needsUpdate = true;
+  const spin = sm(ramp(t, 2.4, 3.2)); turb.rotation.y = -t * 4.5 * spin * (1 + t * .2); metal.emissiveIntensity = .4 * spin; genM.emissiveIntensity = 1.2 * sm(ramp(t, 3.2, 4.0)) * (.85 + .15 * Math.sin(t * 20));
+  foam.material.opacity = .8 * sm(ramp(t, 1.8, 2.6));
+  for (let i = 0; i < NF; i++) { const o = fo[i]; const u = (o[0] + t * .35) % 1; FP.set([10 + o[1] * .6 * (1 + u * 3), .8 + o[2] * .6, PHZ + 3.6 + u * 14], i * 3); } FG.attributes.position.needsUpdate = true;
+  pulses.material.opacity = sm(ramp(t, 3.6, 4.2));
+  for (let i = 0; i < NPu; i++) { const p = wire.getPoint(((i / NPu) + t * .45) % 1); PuP.set([p.x, p.y, p.z], i * 3); } PuG.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera); lab(t);
+  const c = sm(ramp(t, 4.6, 5.0)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
+await ready(render);
+</script>
+</body>
+</html>
