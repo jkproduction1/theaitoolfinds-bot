@@ -69,3 +69,6 @@ Own command names, copy only the look: no logos, mascots or characters of the ch
 - nature82 (2026-11-30): /simulate a wildfire jumping a California highway, /explain-3d how a sinkhole swallows a street, /zack-d-films what if you fell into a glacier crevasse (08:00 PROMPTS, mix v8, picklist trio)
 - money83 (2026-11-30): /paper-collage why a 100 dollar bill is so hard to fake, /explain-3d how Fort Knox guards its gold, /x-ray an armored cash truck (15:00 SYSTEM, mix v8, picklist trio)
 - build84 (2026-11-30): /explain-3d how the Hoover Dam makes electricity, /x-ray the Channel Tunnel under the sea, /painted-story how the Golden Gate Bridge was built (21:00 SYSTEM, picklist trio)
+- earth85 (2026-12-03): /zack-d-films what if Earth's magnetic field switched off, /deep-dive the cave of giant crystals in Mexico, /scale Greenland vs Africa on a world map
+- money86 (2026-12-03): /painted-story the stock crash that ruined London in 1720, /paper-collage how your credit score is calculated, /explain-3d how a bank creates money from a loan
+- tech87 (2026-12-03): /flat-science how Starlink beams internet from space, /explain-3d how Concorde flew twice the speed of sound, /x-ray the internet cable on the ocean floor
