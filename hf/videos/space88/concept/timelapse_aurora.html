@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The northern lights from the space station</title>
+<!-- space88 r2 (v2): /time-lapse the northern lights from the space station. Time-lapse look: ISS-style night pass, fast clock.
+  Facts: NASA (ISS orbits ~400 km / 250 mi up; astronauts film auroras below them). NOAA SWPC "Aurora": charged particles from the
+  Sun (solar wind) hit the upper atmosphere; green light = oxygen at ~100-250 km (~60-150 mi), red = oxygen higher up, blue/purple
+  = nitrogen. Aurora height exaggerated for visibility, city lights stylised. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">The northern lights<br><span class="hb">from the space station</span></div>
+    <div class="cap" id="c2">Solar wind hits the air:<br><span class="hb">oxygen glows green</span></div>
+    <div class="pill" id="pA">Aurora<small>60–150 miles up</small></div>
+    <div class="pill hot" id="pS">You, on the ISS<small>250 miles up</small></div>
+    <div id="note">time-lapse · aurora height exaggerated</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:60px;right:60px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(235,240,248,.9);text-shadow:0 0 10px rgba(0,0,0,.95)}</style>`);
+const { renderer, scene, camera } = setup(50, [.0, .0, .01], [.01, .015, .04]);
+camera.near = .05; camera.far = 4000; camera.updateProjectionMatrix();
+const rnd = mulberry32(8813);
+const glow = softTex();
+const R = 100;
+// night Earth: dark blue ocean/land + city-light clusters (canvas texture)
+function nightTex() { const c = document.createElement('canvas'); c.width = 4096; c.height = 2048; const g = c.getContext('2d');
+  g.fillStyle = '#02060f'; g.fillRect(0, 0, 4096, 2048);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(10,20,30,${.5 + rnd() * .5})`; g.beginPath(); g.ellipse(rnd() * 4096, 300 + rnd() * 1400, 80 + rnd() * 300, 40 + rnd() * 160, rnd() * 3, 0, 7); g.fill(); }
+  for (let k = 0; k < 0; k++) { const cx = rnd() * 4096, cy = 250 + rnd() * 900, n = 20 + rnd() * 160, sp = 20 + rnd() * 90;
+    for (let i = 0; i < n; i++) { g.fillStyle = `rgba(255,${190 + rnd() * 50},${110 + rnd() * 60},${.35 + rnd() * .6})`; const r = rnd() * 2.4 + .6; g.fillRect(cx + (rnd() - .5) * sp * 2, cy + (rnd() - .5) * sp, r, r); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const earth = new THREE.Mesh(new THREE.SphereGeometry(R, 256, 128), new THREE.MeshBasicMaterial({ map: nightTex() }));
+const earthG = new THREE.Group(); earthG.add(earth); scene.add(earthG);
+// city lights as sharp points (texture alone is blocky up close)
+{ const n = 22000, P = new Float32Array(n * 3); let i = 0;
+  while (i < n) { const cla = .42 + rnd() * .45, clo = (rnd() - .5) * 1.8, m = 30 + Math.floor(rnd() * 120), spr = .004 + rnd() * .02;
+    for (let j = 0; j < m && i < n; j++, i++) { const la = cla + (rnd() - .5) * spr * 2, lo = clo + (rnd() - .5) * spr * 3;
+      P.set([Math.cos(la) * Math.cos(lo) * R * 1.0006, Math.sin(la) * R * 1.0006, Math.cos(la) * Math.sin(lo) * R * 1.0006], i * 3); } }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  earthG.add(new THREE.Points(G, new THREE.PointsMaterial({ color: '#ffc27a', size: 2.6, sizeAttenuation: false, transparent: true, opacity: .9 }))); }
+// thin airglow limb
+const limb = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 256, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
+  vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix*normal); vP = (modelViewMatrix*vec4(position,1.)).xyz; gl_Position = projectionMatrix*vec4(vP,1.);} `,
+  fragmentShader: `varying vec3 vN; varying vec3 vP; void main(){ float f = pow(1.0-abs(dot(normalize(-vP), vN)), 6.0); gl_FragColor = vec4(vec3(.25,.85,.55)*f*1.2 + vec3(.1,.3,.9)*f*.6, f); }` }));
+scene.add(limb);
+// aurora: several curtains along latitude arcs, shader with rays + green->red gradient
+const auroraMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { uT: { value: 0 }, uA: { value: 1 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.);} `,
+  fragmentShader: `uniform float uT, uA; varying vec2 vUv;
+    float h(float x){ return fract(sin(x*127.1)*43758.5453); }
+    float n(float x){ float i=floor(x), f=fract(x); return mix(h(i),h(i+1.),f*f*(3.-2.*f)); }
+    void main(){ float x = vUv.x*60.0, y = vUv.y;
+      float rays = .18 + .82*pow(n(x*7.0 + uT*2.4),1.6) * (.5+.5*n(x*1.3 - uT*.8 + 5.0));
+      float base = smoothstep(0.0,.06,y) * (1.0 - smoothstep(.12,1.0,y));
+      float band = .55 + .45*n(vUv.x*14.0 + uT*1.2);
+      vec3 green = vec3(.25,1.0,.45), red = vec3(.95,.2,.45), purple = vec3(.45,.3,1.0);
+      vec3 col = mix(green, red, smoothstep(.35,.9,y)); col = mix(purple, col, smoothstep(0.0,.08,y));
+      float a = base*rays*band*uA*(smoothstep(0.,.06,vUv.x)*(1.-smoothstep(.94,1.,vUv.x)));
+      gl_FragColor = vec4(col*a*1.6, a); }` });
+const curtains = [];
+for (let k = 0; k < 4; k++) { const lat = .64 + k * .045, n = 400, h = 2.6 + k * .45; const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= n; i++) { const f = i / n, lon = -1.1 + f * 2.2 + k * .1; const wob = Math.sin(f * 9 + k) * .06 + Math.sin(f * 23 + k * 3) * .02;
+    const la = lat + wob; const p = V(Math.cos(la) * Math.cos(lon), Math.sin(la), Math.cos(la) * Math.sin(lon));
+    const a = p.clone().multiplyScalar(R * 1.004), b = p.clone().multiplyScalar(R + h);
+    pos.push(a.x, a.y, a.z, b.x, b.y, b.z); uv.push(f, 0, f, 1); if (i < n) { const j = i * 2; idx.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, auroraMat); earthG.add(m); curtains.push(m); }
+// green glow on the ground under the aurora
+const gl2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#2aff7a', blending: THREE.AdditiveBlending, depthWrite: false, opacity: .25 }));
+gl2.position.set(Math.cos(.7) * R, Math.sin(.7) * R, 0); gl2.scale.set(70, 30, 1); earthG.add(gl2);
+// ISS structure silhouette in the foreground (truss + solar array edge)
+const issG = new THREE.Group(); scene.add(issG);
+const metal = new THREE.MeshStandardMaterial({ color: '#8a8f98', roughness: .5, metalness: .6 });
+const truss = new THREE.Mesh(new THREE.BoxGeometry(.18, .18, 6), metal); issG.add(truss);
+for (let i = 0; i < 12; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(.2, .02, .02), metal); r.position.set(0, (i % 2 ? .08 : -.08), -3 + i * .5); r.rotation.x = .7; issG.add(r); }
+const panelTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#3a2a10'; g.fillRect(0, 0, 256, 1024);
+  for (let y = 0; y < 1024; y += 16) for (let x = 0; x < 256; x += 32) { g.fillStyle = `rgb(${120 + rnd() * 30},${80 + rnd() * 20},${30})`; g.fillRect(x + 1, y + 1, 30, 14); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 6), new THREE.MeshStandardMaterial({ map: panelTex, roughness: .35, metalness: .3, side: THREE.DoubleSide }));
+panel.position.set(-.9, 0, -.5); panel.rotation.set(-Math.PI / 2, 0, 0); issG.add(panel);
+const auroraL = new THREE.PointLight('#40ff90', 6, 40); auroraL.position.set(0, -6, -10); scene.add(auroraL);
+scene.add(new THREE.HemisphereLight('#4a6aa0', '#06140c', .5));
+const SG = new THREE.BufferGeometry(); const spp = new Float32Array(3000 * 3); for (let i = 0; i < 3000; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(2000); spp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(spp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#e8eeff', size: 1.8, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: 1.2, t1: 3.2, at: () => { const v = V(Math.cos(.7) * Math.cos(.15), Math.sin(.7), Math.cos(.7) * Math.sin(.15)).multiplyScalar(R + 2).applyMatrix4(earthG.matrixWorld); return [v.x, v.y, v.z]; }, pos: (x, y) => [cl(x, 330, 750), cl(y + 330, 560, 1650)] },
+  { el: E('pS'), t0: 3.6, at: () => { const v = issG.localToWorld(V(0, 0, 1.2)); return [v.x, v.y, v.z]; }, pos: (x, y) => [cl(x + 120, 330, 750), cl(y + 250, 560, 1650)], col: '#ffb547' }]);
+// camera: ISS altitude ~ 0.06 R above the surface, looking along the horizon toward the aurora zone
+const camPos = V(0, 0, 0);
+function render(t) { t = cl(t, 0, DUR);
+  auroraMat.uniforms.uT.value = t * 1.6; auroraMat.uniforms.uA.value = .4 + .6 * sm(ramp(t, 0, .8));
+  earthG.rotation.set(0, -.35 + t * .05, 0); earthG.updateMatrixWorld();
+  curtains.forEach((c, i) => c.scale.setScalar(1 + .0015 * Math.sin(t * 2 + i)));
+  // the camera sits above lat ~0.55, looking north (up the globe) and slightly down: Earth's curve fills the lower half
+  const k = eio(ramp(t, 0, DUR));
+  const la = .52 + .05 * k, alt = R + 6.5 - .8 * k;
+  camPos.set(Math.cos(la) * alt, Math.sin(la) * alt, 0);
+  camera.position.copy(camPos); camera.up.set(Math.cos(la), Math.sin(la), 0);
+  const look = V(Math.cos(.76) * R, Math.sin(.76) * R - 1.5, 3 - 6 * k);
+  camera.lookAt(look); camera.updateMatrixWorld();
+  // ISS truss hangs in the lower-left foreground, fixed to the camera
+  issG.position.copy(camera.localToWorld(V(-1.05, -1.25, -3.6))); issG.quaternion.copy(camera.quaternion); issG.rotateX(.25); issG.rotateY(.55);
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 3.0, 3.3))), c2 = sm(ramp(t, 3.35, 3.7));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

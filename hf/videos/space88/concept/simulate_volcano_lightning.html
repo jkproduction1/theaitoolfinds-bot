@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Volcanic lightning inside an ash cloud</title>
+<!-- space88 r0 (v2): /simulate volcanic lightning inside an ash cloud. Simulate look: one hero event, particles, one caption per beat.
+  Facts: USGS / NOAA: in an eruption plume, ash and ice particles collide and rub, separating electric charge (like static), which
+  discharges as lightning inside and around the ash cloud ("dirty thunderstorm"). Hunga Tonga-Hunga Ha'apai, 15 Jan 2022: the most
+  intense lightning ever recorded, peaking at about 2,600 flashes per minute (Vaisala GLD360 / USGS-led study, GRL 2022 and 2023).
+  Plume shape, bolt paths and colours stylised. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Volcanoes make<br><span class="hb">their own lightning</span></div>
+    <div class="cap" id="c2">Ash grains collide and<br><span class="hb">build static charge</span></div>
+    <div class="pill hot" id="pT">Tonga, 2022<small>2,600 flashes a minute</small></div>
+    <div id="note">simulation · bolts and plume stylised</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(235,240,248,.9);text-shadow:0 0 10px rgba(0,0,0,.95)}</style>`);
+const { renderer, scene, camera, bgU } = setup(40, [.04, .02, .09], [.20, .07, .22]);
+const rnd = mulberry32(8811);
+const glow = softTex();
+// --- volcano cone
+const cg = new THREE.ConeGeometry(34, 26, 160, 24, true); const cp = cg.attributes.position;
+for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i); const r = Math.hypot(x, z); if (y > 11) { const k = (y - 11) / 2; cp.setY(i, 11 - k * 1.5); }
+  const n = Math.sin(x * .5) * Math.cos(z * .45) * .8 + Math.sin(Math.atan2(z, x) * 9) * .6 * (r / 34); cp.setX(i, x * (1 + n * .03)); cp.setZ(i, z * (1 + n * .03)); }
+cg.computeVertexNormals();
+const cone = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: '#2a2024', roughness: .95, flatShading: true })); cone.position.y = 13; scene.add(cone);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.MeshStandardMaterial({ color: '#120c14', roughness: 1 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+// lava streams down the slopes (emissive tubes) + crater glow
+const lavaM = new THREE.MeshBasicMaterial({ color: '#ff6a1a' });
+for (let k = 0; k < 12; k++) { const a = rnd() * Math.PI * 2, pts = [];
+  for (let s = 0; s <= 12; s++) { const f = s / 12, r = 2.5 + f * (22 + rnd() * 6), y = 24.5 - f * 23; pts.push(V(Math.cos(a + Math.sin(f * 6 + k) * .12) * r, y, Math.sin(a + Math.sin(f * 6 + k) * .12) * r)); }
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .5 + rnd() * .3, 6), lavaM)); }
+const crater = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ff7a2a', blending: THREE.AdditiveBlending, depthWrite: false })); crater.position.set(0, 27, 0); crater.scale.set(34, 22, 1); scene.add(crater);
+const lavaL = new THREE.PointLight('#ff6a20', 900, 120, 1.6); lavaL.position.set(0, 30, 0); scene.add(lavaL);
+// --- ash plume: dark billows (normal blend), lit orange from below
+function puffTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  for (let i = 0; i < 26; i++) { const x = 64 + (rnd() - .5) * 60, y = 64 + (rnd() - .5) * 60, r = 14 + rnd() * 26; const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  return new THREE.CanvasTexture(c); }
+const puff = puffTex();
+const NP = 1400, PP = new Float32Array(NP * 3), PC = new Float32Array(NP * 3), pseed = [];
+for (let i = 0; i < NP; i++) { const h = Math.pow(rnd(), .8); pseed.push([h, rnd() * Math.PI * 2, rnd(), rnd()]); }
+const PG = new THREE.BufferGeometry(); PG.setAttribute('position', new THREE.BufferAttribute(PP, 3)); PG.setAttribute('color', new THREE.BufferAttribute(PC, 3));
+const plumeM = new THREE.PointsMaterial({ size: 26, map: puff, vertexColors: true, transparent: true, opacity: .9, depthWrite: false });
+const plume = new THREE.Points(PG, plumeM); scene.add(plume);
+// --- lightning bolts: branching tubes, additive violet-white, with glow sprites
+const bolts = [];
+function makeBolt(start, dir, len, seg, w, depth, list) {
+  const pts = [start.clone()]; let p = start.clone();
+  for (let s = 0; s < seg; s++) { p = p.clone().add(dir.clone().multiplyScalar(len / seg)).add(V((rnd() - .5) * len * .18, (rnd() - .5) * len * .12, (rnd() - .5) * len * .1)); pts.push(p); }
+  const cv = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0);
+  list.push([new THREE.TubeGeometry(cv, seg * 4, w, 5), new THREE.TubeGeometry(cv, seg * 4, w * 4, 6), new THREE.TubeGeometry(cv, seg * 4, w * 10, 6)]);
+  if (depth > 0) for (let b = 0; b < 2 + Math.floor(rnd() * 2); b++) { const i = 1 + Math.floor(rnd() * (seg - 2)); makeBolt(pts[i], dir.clone().add(V((rnd() - .5) * 1.8, (rnd() - .5) * .8, (rnd() - .5) * .6)).normalize(), len * .45, Math.max(3, seg >> 1), w * .55, depth - 1, list); }
+  return pts;
+}
+const BT = [[1.15, V(-6, 66, 4), V(.25, -1, .05)], [1.6, V(10, 78, -2), V(-.45, -.8, .1)], [2.05, V(-14, 58, 0), V(.9, -.25, .1)], [2.45, V(4, 90, 3), V(.1, -1, 0)],
+  [3.0, V(14, 62, 2), V(-.2, -1, 0)], [3.35, V(-10, 84, -3), V(.7, -.6, .2)], [3.8, V(2, 70, 5), V(-.8, -.5, 0)], [4.25, V(-4, 100, 0), V(.15, -1, 0)],
+  [4.6, V(12, 88, 0), V(-.6, -.75, 0)], [5.0, V(-12, 70, 2), V(.4, -1, 0)], [5.35, V(6, 60, -2), V(.9, -.3, .1)], [5.7, V(-2, 94, 2), V(-.3, -1, 0)]];
+for (const [t0, s, d] of BT) { const geos = []; const pts = makeBolt(s, d.normalize(), 22 + rnd() * 14, 12, .32, 2, geos);
+  const g = new THREE.Group(); const core = new THREE.MeshBasicMaterial({ color: '#f4eaff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const halo = new THREE.MeshBasicMaterial({ color: '#a45bff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .5 });
+  const halo2 = new THREE.MeshBasicMaterial({ color: '#7a3cff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .15 });
+  for (const [g0, g1, g2] of geos) { g.add(new THREE.Mesh(g0, core)); g.add(new THREE.Mesh(g1, halo)); g.add(new THREE.Mesh(g2, halo2)); }
+  g.userData.h2 = halo2;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#b47cff', blending: THREE.AdditiveBlending, depthWrite: false }));
+  sp.position.copy(pts[Math.floor(pts.length / 2)]); sp.scale.set(60, 60, 1); g.add(sp);
+  scene.add(g); bolts.push({ t0, g, core, halo, sp, at: pts[Math.floor(pts.length / 2)] }); }
+const flashL = new THREE.PointLight('#c9a2ff', 0, 300, 1.2); flashL.position.set(0, 80, 20); scene.add(flashL);
+scene.add(new THREE.HemisphereLight('#6a4aa0', '#120808', .35));
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(1500 * 3); for (let i = 0; i < 1500; i++) { const v = V(rnd() - .5, rnd() * .5 + .05, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#e8dcff', size: 2, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [{ el: E('pT'), t0: 3.6, at: () => [bolts[6].at.x, bolts[6].at.y, bolts[6].at.z], pos: (x, y) => [cl(x + 40, 330, 750), cl(y + 380, 560, 1650)], col: '#ffb547' }]);
+const cA = new THREE.Color('#2a1d22'), cB = new THREE.Color('#ff8a3a'), cF = new THREE.Color('#d8c0ff');
+function render(t) { t = cl(t, 0, DUR);
+  // flash envelope: sum of the bolts near time t (each flickers ~0.22 s)
+  let F = 0;
+  for (const b of bolts) { const d = t - b.t0; const a = d < 0 || d > .26 ? 0 : (d < .03 ? d / .03 : (1 - (d - .03) / .23)) * (.75 + .25 * Math.sin(d * 140));
+    b.core.opacity = a; b.halo.opacity = .35 * a; b.g.userData.h2.opacity = .12 * a; b.sp.material.opacity = .6 * a; b.g.visible = a > .01; F = Math.max(F, a); }
+  flashL.intensity = 1400 * F;
+  // plume: billows rise and spread, colour = dark ash, warm near the crater, violet in a flash
+  for (let i = 0; i < NP; i++) { const [h0, a, r0, ph] = pseed[i]; const h = (h0 + t * .025) % 1; const y = 27 + h * 85;
+    const rad = (2 + h * 30) * (.25 + .75 * r0) + Math.sin(ph * 20 + t) * 1.5; const ang = a + t * .05;
+    PP.set([Math.cos(ang) * rad + h * 8, y, Math.sin(ang) * rad * .7], i * 3);
+    const warm = Math.max(0, 1 - h * 3.2) * .9; const c = cA.clone().lerp(cB, warm).lerp(cF, F * .22 * (.4 + .6 * h)); c.multiplyScalar(.75 + ph * .4);
+    PC.set([c.r, c.g, c.b], i * 3); }
+  PG.attributes.position.needsUpdate = true; PG.attributes.color.needsUpdate = true;
+  bgU.uT.value.setRGB(.12 * F, .06 * F, .22 * F);
+  const k = eio(ramp(t, 0, DUR));
+  camera.position.set(-16 + 10 * k, 22 + 6 * k, 128 - 24 * k); camera.lookAt(0, 52 + 4 * k, 0); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.9, 3.2))), c2 = sm(ramp(t, 3.25, 3.6));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
