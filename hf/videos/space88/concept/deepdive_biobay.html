@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A glowing bioluminescent bay at midnight</title>
+<!-- space88 r1 (v3): /deep-dive a glowing bioluminescent bay at midnight. Deep-dive look: surface -> under water -> macro.
+  Facts: NOAA Ocean Service "bioluminescence" + Puerto Rico DNER / Guinness (2008): Mosquito Bay (Vieques, Puerto Rico) is the
+  brightest recorded bioluminescent bay; the glow comes from single-celled dinoflagellates (Pyrodinium bahamense) that flash blue
+  when the water is disturbed (luciferin-luciferase reaction); concentrations of up to ~700,000 per gallon are reported.
+  Plankton cell enlarged, wake paths stylised. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">This bay glows<br><span class="hb">when you touch it</span></div>
+    <div class="cap" id="c2">Billions of tiny plankton<br><span class="hb">flash blue</span></div>
+    <div class="pill" id="pB">Mosquito Bay, Puerto Rico<small>up to 700,000 glowing cells per gallon</small></div>
+    <div class="pill hot" id="pC">Dinoflagellate<small>one cell, flashes when touched</small></div>
+    <div id="note">deep-dive · plankton enlarged</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:60px;right:60px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:30px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center;font-size:42px}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(235,240,248,.9);text-shadow:0 0 10px rgba(0,0,0,.95)}</style>`);
+const { renderer, scene, camera, bgU } = setup(42, [.0, .01, .03], [.02, .05, .12]);
+camera.near = .02; camera.updateProjectionMatrix();
+const rnd = mulberry32(8814);
+const glow = softTex();
+// water surface: dark, glossy, gently waving
+const wg = new THREE.PlaneGeometry(200, 200, 200, 200); wg.rotateX(-Math.PI / 2); const wpos = wg.attributes.position; const w0 = Float32Array.from(wpos.array);
+const water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: '#03101c', roughness: .15, metalness: .6, side: THREE.DoubleSide, transparent: true, opacity: .92, envMapIntensity: 0 })); scene.add(water);
+// mangrove silhouettes on the far shore
+for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: '#01040a' })); m.scale.set(4 + rnd() * 6, 2 + rnd() * 3, 3); m.position.set(-90 + i * 4.6, 1, -70 - rnd() * 6); scene.add(m); }
+// stars
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2500 * 3); for (let i = 0; i < 2500; i++) { const v = V(rnd() - .5, rnd() * .6 + .02, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const stars = new THREE.Points(SG, new THREE.PointsMaterial({ color: '#e8eeff', size: 2, sizeAttenuation: false, transparent: true })); scene.add(stars);
+// glowing plankton: each particle lights up when a "disturber" passes it (tPass), then fades
+const parts = []; // [x,y,z,tPass,size]
+const wake = t => { const f = t / 3.0; return V(-9 + 14 * f, 0, -16 + 18 * f + Math.sin(f * 3) * 2); };   // surface swimmer/kayak path
+for (let i = 0; i < 9000; i++) { const tp = rnd() * 3.2; const p = wake(tp); const spread = .4 + (rnd() < .3 ? 1.6 : .5) * rnd();
+  parts.push([p.x + (rnd() - .5) * spread * 2, .16 + rnd() * .12, p.z + (rnd() - .5) * spread * 2, tp + rnd() * .1 - 1.0, 1.0]); }
+// paddle swirls on both sides every ~0.7 s
+for (let s = 0; s < 6; s++) { const tp = .3 + s * .5, c = wake(tp), side = s % 2 ? 1 : -1;
+  for (let i = 0; i < 700; i++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 1.6; parts.push([c.x + side * 1.6 + Math.cos(a) * r, .16 + rnd() * .14, c.z + Math.sin(a) * r * .7, tp + r * .12 - 1.0, 1.1]); } }
+// under water: a fish darting past leaves a glowing tunnel
+const fish = t => V(-12 + (t - 2.6) * 7, -3.2 + Math.sin(t * 3) * .3, -4 - (t - 2.6) * 1.5);
+for (let i = 0; i < 9000; i++) { const tp = 2.6 + rnd() * 3.2; const p = fish(tp); const r = .2 + rnd() * .9, a = rnd() * Math.PI * 2; parts.push([p.x + (rnd() - .5) * .6, p.y + Math.cos(a) * r, p.z + Math.sin(a) * r, tp + rnd() * .05, .9]); }
+// ambient dim plankton everywhere under water (twinkle)
+for (let i = 0; i < 7000; i++) { const p = V((rnd() - .5) * 40, -.3 - rnd() * 10, (rnd() - .5) * 40); if (p.distanceTo(V(0, -3.5, -1)) < 1.4) continue; parts.push([p.x, p.y, p.z, -100 - rnd() * 100, .8]); }
+const N = parts.length, P = new Float32Array(N * 3), C = new Float32Array(N * 3);
+parts.forEach((q, i) => P.set([q[0], q[1], q[2]], i * 3));
+const PG = new THREE.BufferGeometry(); PG.setAttribute('position', new THREE.BufferAttribute(P, 3)); PG.setAttribute('color', new THREE.BufferAttribute(C, 3));
+const pm = new THREE.PointsMaterial({ size: .22, map: glow, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+const plk = new THREE.Points(PG, pm); plk.renderOrder = 2; scene.add(plk);
+const cBlue = new THREE.Color('#0a6cff'), cCyan = new THREE.Color('#3fe0ff');
+// fish silhouette
+const fishM = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshStandardMaterial({ color: '#0a1a28', roughness: .4 })); fishM.scale.set(1.1, .38, .28); scene.add(fishM);
+const tail = new THREE.Mesh(new THREE.ConeGeometry(.35, .6, 3), fishM.material); tail.rotation.z = Math.PI / 2; tail.position.x = -1.2; fishM.add(tail);
+// the cell: armoured dinoflagellate (plated sphere) glowing inside, with a groove and a flagellum
+const cell = new THREE.Group(); cell.position.set(0, -3.5, -1); scene.add(cell);
+const plates = new THREE.Mesh(new THREE.IcosahedronGeometry(.42, 2), new THREE.MeshPhysicalMaterial({ color: '#9fe6ff', transparent: true, opacity: .35, roughness: .1, transmission: .6, flatShading: true, emissive: '#1a6aa0', emissiveIntensity: .6 }));
+cell.add(plates);
+const edges = new THREE.LineSegments(new THREE.EdgesGeometry(plates.geometry), new THREE.LineBasicMaterial({ color: '#bff4ff', transparent: true, opacity: .55 })); cell.add(edges);
+
+const inner = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#3ad0ff', blending: THREE.AdditiveBlending, depthWrite: false })); inner.scale.set(1.15, 1.15, 1); cell.add(inner);
+const fl = []; for (let s = 0; s <= 30; s++) fl.push(V(.4 + s * .04, -.1 - Math.sin(s * .5) * .08, s * .02));
+cell.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fl), 60, .012, 6), new THREE.MeshBasicMaterial({ color: '#bff4ff' })));
+const cellL = new THREE.PointLight('#3ad0ff', 0, 6); cell.add(cellL);
+scene.add(new THREE.HemisphereLight('#3a5a90', '#000510', .5));
+const moon = new THREE.DirectionalLight('#9ab8ff', .8); moon.position.set(-60, 25, 40); scene.add(moon);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pB'), t0: 1.0, t1: 2.4, at: () => { const p = wake(1.2); return [p.x, 0, p.z]; }, pos: (x, y) => [cl(x, 400, 680), cl(y + 330, 600, 1650)] },
+  { el: E('pC'), t0: 4.6, at: () => [cell.position.x, cell.position.y, cell.position.z], pos: (x, y) => [cl(x, 330, 750), cl(y + 420, 600, 1650)], col: '#ffb547' }]);
+function render(t) { t = cl(t, 0, DUR);
+  for (let i = 0; i < wpos.count; i++) { const x = w0[i * 3], z = w0[i * 3 + 2]; wpos.setY(i, Math.sin(x * .35 + t * 1.2) * .06 + Math.cos(z * .4 + t) * .05); }
+  wpos.needsUpdate = true;
+  // plankton brightness
+  for (let i = 0; i < N; i++) { const q = parts[i]; const d = t - q[3]; let b;
+    if (q[3] < -50) b = .1 + .08 * Math.sin(t * 3 + i); else b = d < 0 ? 0 : (d < .08 ? d / .08 : Math.exp(-(d - .08) / 1.1)) * q[4];
+    const c = cBlue.clone().lerp(cCyan, Math.min(1, b * .5)); C.set([c.r * b * .55, c.g * b * .55, c.b * b * .55], i * 3); }
+  PG.attributes.color.needsUpdate = true;
+  const fp = fish(t); fishM.position.copy(fp); fishM.rotation.y = .2; fishM.visible = t > 2.5 && t < 6; tail.rotation.y = Math.sin(t * 20) * .4;
+  cell.rotation.set(t * .3, t * .5, 0); const cg = sm(ramp(t, 4.0, 4.4)) * (.8 + .2 * Math.sin(t * 9)); inner.material.opacity = .9 * cg + .1; cellL.intensity = 6 * cg;
+  // camera: above water -> through the surface -> macro on one cell
+  const a = eio(ramp(t, 0, 2.6)), b = eio(ramp(t, 2.5, 3.6)), c = eio(ramp(t, 3.6, 5.6));
+  const p0 = V(6, 5.5, 7).lerp(V(5, 3.2, 5), a), p1 = V(3, -2.2, 5.5), p2 = V(1.25, -3.1, 1.15);
+  const l0 = V(-2.5, -.5, -8).lerp(V(0, -.5, -3), a), l1 = V(-2, -3.2, -4), l2 = cell.position;
+  const pos = p0.clone().lerp(p1, b).lerp(p2, c), look = l0.clone().lerp(l1, b).lerp(l2, c);
+  camera.position.copy(pos); camera.lookAt(look); camera.updateMatrixWorld(); cell.visible = camera.position.y < -.5;
+  const under = camera.position.y < 0 ? 1 : 0;
+  bgU.uA.value.setRGB(0, .01 + .02 * under, .03 + .05 * under); bgU.uB.value.setRGB(.02 * (1 - under), .05 + .12 * under, .12 + .14 * under);
+  stars.visible = !under; water.material.opacity = under ? .35 : .92;
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.9, 3.2))), c2 = sm(ramp(t, 3.25, 3.6));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
