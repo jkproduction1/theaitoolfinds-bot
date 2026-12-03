@@ -21,7 +21,7 @@ for k in range(3):
         Image.new("RGB", (280, 430), (34, 34, 34)).save(A / f"th{k}.jpg")
 
 # --- gaps after each "this." so the 3D result plays
-GAPS = {8: 2.3, 20: 2.3, 30: 0.9}
+GAPS = {10: 2.3, 23: 2.3, 33: 0.9}
 if not (A / "voice_raw.mp3").exists():
     shutil.copy(A / "voice.mp3", A / "voice_raw.mp3"); shutil.copy(A / "voice.json", A / "voice_raw.json")
 vw = json.loads((A / "voice_raw.json").read_text())
@@ -63,9 +63,9 @@ F.scenes([0])
 S, E = F.S, F.E
 
 DEMOS = [
-    (0, (2, 2), (3, 4), 5, 'simulate', 'volcanic lightning', 'Simulation', 'x', 0, 'Simulate any event, any scale'),
-    (9, (11, 11), (12, 16), 17, 'time-lapse', 'the northern lights from space', 'Time-lapse', 'x', 0, 'Speed up time on anything'),
-    (21, (23, 23), (24, 26), 27, 'explode', 'a firework shell', 'Exploded view', 'x', 0, 'Take anything apart in 3D'),
+    (0, (2, 2), (3, 6), 7, 'simulate', 'lightning inside a volcano', 'Simulation', 'x', 0, 'Simulate any event, any scale'),
+    (11, (13, 13), (14, 19), 20, 'time-lapse', 'the northern lights over planet Earth', 'Time-lapse', 'x', 0, 'Speed up time on anything'),
+    (24, (26, 26), (27, 29), 30, 'explode', 'a firework shell', 'Exploded view', 'x', 0, 'Take anything apart in 3D'),
 ]
 CMD = DEMOS[0][4]
 TY = []
@@ -234,8 +234,8 @@ TY.forEach((d,k)=>{
 tl.set(['#st0','#st1','#st2'],{opacity:0},0); tl.set(['#kbw','#inp'],{y:0,opacity:1},0); tl.set('#snd',{backgroundColor:'#3a3a3a'},0);
 // REPLAY: no end card. CTA bar over the firework, then everything returns to the frame-0 chat so the loop is seamless.
 tl.set('#cta',{opacity:0},0);
-F2('#cta',{opacity:0,y:40,scale:.9},{opacity:1,y:0,scale:1,duration:.35,ease:'back.out(1.8)'},S[31]-0.1);
-F2('#ckw',{scale:1},{scale:1.18,duration:.18,yoyo:true,repeat:1,ease:'power2.out'},S[32]);
+F2('#cta',{opacity:0,y:40,scale:.9},{opacity:1,y:0,scale:1,duration:.35,ease:'back.out(1.8)'},S[34]-0.1);
+F2('#ckw',{scale:1},{scale:1.18,duration:.18,yoyo:true,repeat:1,ease:'power2.out'},S[35]);
 F2('#cta',{opacity:1},{opacity:0,duration:.3,ease:'power2.in'},DUR-0.45);
 F2('#st2',{opacity:1},{opacity:0,duration:.35,ease:'power2.in'},DUR-0.45);
 tl.set(['#ub','#run','#bot'],{opacity:0},DUR-0.1); tl.set(['#kbw','#inp'],{y:0,opacity:1},DUR-0.1);
