@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neptune, the planet where it rains diamonds</title>
+<!-- space88 r1: /x-ray Neptune, the planet where it rains diamonds. X-ray look as inside3: hero object, cutaway wedge, leader-line labels.
+  Facts: NASA Neptune overview: atmosphere of hydrogen, helium and methane (methane gives the blue); below it a hot, dense fluid of
+  "icy" materials (water, methane, ammonia) over a rocky core about Earth-sized. Diamond rain: predicted for ice giants and reproduced
+  in the lab (Kraus et al. 2017, SLAC/HZDR; 2022 follow-up): extreme pressure splits carbon out of hydrocarbons into diamonds that
+  sink toward the core. A strongly supported theory, not observed directly. Layer thicknesses stylised. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Deep inside Neptune<br><span class="hb">it rains diamonds</span></div>
+    <div class="cap" id="c2">Crushing pressure turns<br><span class="hb">carbon into diamonds</span></div>
+    <div class="pill" id="pA">Atmosphere<small>hydrogen, helium, methane</small></div>
+    <div class="pill" id="pM">Hot slushy ice<small>water, ammonia, methane</small></div>
+    <div class="pill hot" id="pD">Diamond rain<small>sinking to the core</small></div>
+    <div class="pill" id="pC">Rocky core<small>about Earth-sized</small></div>
+    <div id="note">x-ray · cutaway not to scale · diamond rain = lab-backed theory</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center;font-size:42px}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:24px;color:rgba(235,240,248,.9);text-shadow:0 0 10px rgba(0,0,0,.95)}</style>`);
+const { renderer, scene, camera } = setup(32, [.004, .008, .02], [.03, .06, .13]);
+const rnd = mulberry32(8802);
+const glow = softTex();
+const R = 10;
+// cut planes: wedge x>k && z>k removed (clipIntersection)
+const pX = new THREE.Plane(V(-1, 0, 0), 99), pZ = new THREE.Plane(V(0, 0, -1), 99);
+const clip = { clippingPlanes: [pX, pZ], clipIntersection: true, side: THREE.DoubleSide };
+function bandTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#5f8fe0'); gr.addColorStop(.5, '#2f62d0'); gr.addColorStop(1, '#4a7ad8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 40; i++) { const y = rnd() * 512; g.fillStyle = `rgba(${rnd() < .5 ? '20,50,140' : '140,180,255'},${.08 + rnd() * .14})`; g.fillRect(0, y, 1024, 4 + rnd() * 22); }
+  g.fillStyle = 'rgba(15,30,90,.55)'; g.beginPath(); g.ellipse(380, 300, 70, 34, 0, 0, 7); g.fill(); // dark spot
+  for (let i = 0; i < 18; i++) { g.fillStyle = 'rgba(240,248,255,.55)'; g.beginPath(); g.ellipse(rnd() * 1024, 120 + rnd() * 280, 20 + rnd() * 50, 3 + rnd() * 4, 0, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const planet = new THREE.Group(); scene.add(planet);
+const atm = new THREE.Mesh(new THREE.SphereGeometry(R, 128, 96), new THREE.MeshStandardMaterial({ map: bandTex(), roughness: .7, ...clip })); planet.add(atm);
+const mantle = new THREE.Mesh(new THREE.SphereGeometry(R * .8, 96, 64), new THREE.MeshStandardMaterial({ color: '#1fb5c9', emissive: '#0a5f72', emissiveIntensity: .6, roughness: .4, ...clip })); planet.add(mantle);
+const core = new THREE.Mesh(new THREE.SphereGeometry(R * .3, 64, 48), new THREE.MeshStandardMaterial({ color: '#8a5a3c', emissive: '#c2481c', emissiveIntensity: .35, roughness: .8, ...clip })); planet.add(core);
+// cut faces: ring sectors on z=0 (x>0) and x=0 (z>0)
+const caps = new THREE.Group(); planet.add(caps);
+function capFace(r0, r1, col, em) {
+  const m = new THREE.MeshStandardMaterial({ color: col, emissive: em, emissiveIntensity: .55, roughness: .6, side: THREE.DoubleSide, transparent: true, opacity: 0 });
+  const a = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 96, 1, -Math.PI / 2, Math.PI), m); caps.add(a);
+  const b = a.clone(); b.rotation.y = -Math.PI / 2; caps.add(b); return m; }
+const capMats = [capFace(R * .8, R, '#3d6fd6', '#16306e'), capFace(R * .3, R * .8, '#1aa9bd', '#0b6a7d'), capFace(0.001, R * .3, '#d0743a', '#c2481c')];
+// pressure gradient glow on the mantle faces
+capMats[1].emissiveIntensity = .8;
+// diamond rain: sparkles sinking along the two cut faces toward the core
+const N = 650, P = new Float32Array(N * 3), seeds = [];
+for (let i = 0; i < N; i++) seeds.push([rnd() * Math.PI - Math.PI / 2, rnd(), rnd() < .5 ? 0 : 1, .6 + rnd() * .8]);
+const DG = new THREE.BufferGeometry(); DG.setAttribute('position', new THREE.BufferAttribute(P, 3));
+const dMat = new THREE.PointsMaterial({ color: '#ffffff', size: 1.0, map: glow, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const diamonds = new THREE.Points(DG, dMat); planet.add(diamonds);
+const keyL = new THREE.DirectionalLight('#ffffff', 2.2); keyL.position.set(14, 10, 18); scene.add(keyL);
+scene.add(new THREE.HemisphereLight('#9fc0ff', '#05060c', .5));
+const coreL = new THREE.PointLight('#ff8a40', 30, 12); planet.add(coreL);
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2000 * 3); for (let i = 0; i < 2000; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2.2, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const wp = (x, y, z) => () => { const v = V(x, y, z).applyMatrix4(planet.matrixWorld); return [v.x, v.y, v.z]; };
+const lab = labels(camera, [
+  { el: E('pA'), t0: 2.0, at: wp(R * .9 * .7, R * .9 * .7, 0.01), pos: (x, y) => [cl(x + 60, 300, 780), cl(y - 260, 560, 1700)] },
+  { el: E('pM'), t0: 2.5, at: wp(.01, -R * .35, R * .45), pos: (x, y) => [cl(x - 120, 300, 780), cl(y + 330, 560, 1700)] },
+  { el: E('pD'), t0: 3.1, at: wp(R * .5, R * .2, .01), pos: (x, y) => [cl(x + 120, 300, 780), cl(y - 150, 560, 1700)], col: '#ffb547' },
+  { el: E('pC'), t0: 3.7, at: wp(0, 0, 0), pos: (x, y) => [cl(x + 140, 300, 780), cl(y + 200, 560, 1700)] }]);
+function render(t) { t = cl(t, 0, DUR);
+  planet.rotation.y = -.25 + t * .03; planet.rotation.x = .12; planet.updateMatrixWorld();
+  atm.rotation.y = t * .12;
+  const op = eio(ramp(t, .9, 2.0)); const k = R * 1.15 * (1 - op);
+  pX.constant = k; pZ.constant = k;
+  // clipping planes live in world space: rotate them with the planet
+  pX.normal.set(-1, 0, 0).applyQuaternion(planet.quaternion); pZ.normal.set(0, 0, -1).applyQuaternion(planet.quaternion);
+  const capA = sm(ramp(t, 1.75, 2.05)); capMats.forEach(m => m.opacity = capA);
+  dMat.opacity = sm(ramp(t, 2.6, 3.2));
+  for (let i = 0; i < N; i++) { const [a, ph, face, sp] = seeds[i]; const f = (t * .16 * sp + ph) % 1; const r = R * (.78 - .46 * f);
+    const u = r * Math.cos(a), y = r * Math.sin(a);
+    if (face === 0) P.set([Math.abs(u), y, .08], i * 3); else P.set([.08, y, Math.abs(u)], i * 3); }
+  DG.attributes.position.needsUpdate = true;
+  const kk = eio(ramp(t, 0, DUR));
+  camera.position.set(44 - 8 * kk, 14 + 2 * kk, 64 - 16 * kk); camera.lookAt(1.5, -.5, 1.5); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 3.0, 3.3))), c2 = sm(ramp(t, 3.35, 3.7));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

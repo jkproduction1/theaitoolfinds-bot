@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Milky Way crashing into Andromeda</title>
+<!-- space88 r0: /simulate the Milky Way crashing into Andromeda. Simulate look as space81 r1: one hero event, particles, one bold caption per beat.
+  Facts: NASA/Hubble (2012): Andromeda is ~2.5 million light-years away and approaching at ~110 km/s (~250,000 mph); a head-on merger
+  was forecast in ~4-5 billion years. Sawala et al. 2025 (Nature Astronomy): only about a 50% chance of a merger within 10 billion years.
+  Galaxies are mostly empty space: stars almost never hit each other when galaxies collide. Galaxy shapes and tidal tails stylised. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Andromeda is coming<br><span class="hb">at 250,000 mph</span></div>
+    <div class="cap" id="c2">Galaxies collide,<br><span class="hb">stars almost never do</span></div>
+    <div class="pill" id="pM">Milky Way<small>you are here</small></div>
+    <div class="pill hot" id="pA">Andromeda<small>1 trillion stars</small></div>
+    <div id="note">simulation · billions of years sped up · shapes stylised</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(235,240,248,.9);text-shadow:0 0 10px rgba(0,0,0,.95)}</style>`);
+const { renderer, scene, camera } = setup(38, [.002, .003, .01], [.02, .02, .05]);
+const rnd = mulberry32(8801);
+const glow = softTex();
+// spiral galaxy as particles: core bulge + 2 arms (+ dust lanes as darker sprites not needed)
+function galaxy(n, R, armCol, coreCol, seed) {
+  const r = mulberry32(seed), P = new Float32Array(n * 3), C = new Float32Array(n * 3), base = [];
+  const ca = new THREE.Color(armCol), cc = new THREE.Color(coreCol), cb = new THREE.Color('#6f9cff');
+  for (let i = 0; i < n; i++) {
+    let rad, ang, y, col;
+    const u = r();
+    if (u < .22) { rad = Math.pow(r(), 2.2) * R * .28; ang = r() * Math.PI * 2; y = (r() - .5) * R * .12 * (1 - rad / (R * .3)); col = cc.clone(); }
+    else if (u < .45) { rad = R * Math.sqrt(r()) * .95; ang = r() * Math.PI * 2; y = (r() - .5) * R * .04; col = new THREE.Color('#8a9cc8').lerp(cc, Math.max(0, .5 - rad / R)); }
+    else { const arm = r() < .5 ? 0 : Math.PI; rad = R * (.12 + Math.pow(r(), .8) * .88); ang = arm + Math.log(rad / R * 8 + 1) * 3.4 + (r() - .5) * .9 * (1.3 - rad / R);
+      y = (r() - .5) * R * .03; col = (r() < .08 ? new THREE.Color('#ff8fb8') : r() < .4 ? cb : ca).clone().lerp(cc, Math.max(0, .6 - rad / R)); }
+    base.push([rad, ang, y]); col.multiplyScalar(.22 + r() * .38); C.set([col.r, col.g, col.b], i * 3);
+  }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  const m = new THREE.PointsMaterial({ size: .62, map: glow, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 });
+  const pts = new THREE.Points(G, m); const grp = new THREE.Group(); grp.add(pts);
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: coreCol, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .75 }));
+  core.scale.set(R * .55, R * .55, 1); grp.add(core);
+  scene.add(grp); return { grp, P, G, base, R };
+}
+const MW = galaxy(30000, 16, '#a9c4ff', '#ffe2b0', 11);
+const AN = galaxy(40000, 22, '#b8ccff', '#ffd8a0', 22);
+MW.grp.rotation.set(1.2, 0, .25); AN.grp.rotation.set(.62, .3, -.55);
+// background stars
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2500 * 3); for (let i = 0; i < 2500; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pM'), t0: .9, t1: 2.6, at: () => [MW.grp.position.x, MW.grp.position.y, MW.grp.position.z], pos: (x, y) => [cl(x, 260, 820), cl(y + 300, 600, 1650)] },
+  { el: E('pA'), t0: 1.3, t1: 2.6, at: () => [AN.grp.position.x, AN.grp.position.y, AN.grp.position.z], pos: (x, y) => [cl(x, 260, 820), cl(y - 300, 520, 1650)], col: '#ffb547' }]);
+function place(g, t, spin, tide, dir) {
+  for (let i = 0; i < g.base.length; i++) { const [r0, a0, y0] = g.base[i];
+    const a = a0 + spin * t * (1.6 / (.3 + r0 / g.R));               // differential rotation
+    // tidal stretch: outer stars pulled into long curved tails toward/away from the other galaxy
+    const k = tide * Math.pow(r0 / g.R, 1.6) * ((i % 2) ? 1 : -1);
+    const x = r0 * Math.cos(a) * (1 + .9 * Math.abs(k)) + dir * k * g.R * 1.3, z = r0 * Math.sin(a) + k * g.R * .5;
+    g.P.set([x, y0 + k * g.R * .35, z], i * 3); }
+  g.G.attributes.position.needsUpdate = true;
+}
+function render(t) { t = cl(t, 0, DUR);
+  const app = eio(ramp(t, 0, 4.6));                 // approach
+  const tide = sm(ramp(t, 2.4, 6.2)) * 1.1;
+  MW.grp.position.set(-9 + 7 * app, -24 + 22 * app, 0);
+  AN.grp.position.set(9 - 7 * app, 26 - 24 * app, -6);
+  place(MW, t, .35, tide, 1); place(AN, t, .28, tide * .8, -1);
+  const k = eio(ramp(t, 0, DUR));
+  camera.position.set(2 - 3 * k, 2 + 4 * k, 150 - 50 * k); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

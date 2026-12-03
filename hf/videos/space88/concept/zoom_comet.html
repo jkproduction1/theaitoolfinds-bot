@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A comet's tail as it flies past the Sun</title>
+<!-- space88 r2: /zoom-in a comet's tail as it flies past the Sun. Zoom-in look: one continuous camera move from wide to macro.
+  Facts: NASA "Comets" overview + ESA Rosetta (67P): a comet nucleus is ice, dust and rock, typically a few km/miles across (67P ~4 km);
+  near the Sun the ice turns to gas and jets out, forming a coma and two tails: a straight blue ion (gas) tail always pointing away
+  from the Sun (pushed by the solar wind) and a curved, yellowish dust tail. Tails can stretch for millions of km (millions of miles).
+  Distances and sizes not to scale. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Near the Sun, a comet<br><span class="hb">grows two tails</span></div>
+    <div class="cap" id="c2">At its heart: a dirty snowball<br><span class="hb">a few miles wide</span></div>
+    <div class="pill" id="pI">Ion tail<small>always points away from the Sun</small></div>
+    <div class="pill hot" id="pD">Dust tail<small>millions of miles long</small></div>
+    <div class="pill" id="pN">Nucleus<small>ice, dust and rock</small></div>
+    <div class="pill hot" id="pJ">Gas jets<small>ice boiling off</small></div>
+    <div id="note">zoom-in · sizes and distances not to scale</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:60px;right:60px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:58px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:30px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center;font-size:42px}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(235,240,248,.9);text-shadow:0 0 10px rgba(0,0,0,.95)}</style>`);
+const { renderer, scene, camera } = setup(36, [.003, .004, .012], [.02, .025, .05]);
+camera.near = .01; camera.updateProjectionMatrix();
+const rnd = mulberry32(8803);
+const glow = softTex();
+// Sun: off-screen lower left, big glow
+const SUN = V(-260, -950, -150);
+const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffd27a', blending: THREE.AdditiveBlending, depthWrite: false }));
+sun.position.copy(SUN); sun.scale.set(1100, 1100, 1); scene.add(sun);
+const away = SUN.clone().negate().normalize();           // anti-sun direction
+// nucleus: lumpy dark rock, two lobes like 67P
+function lobe(r, seed) { const g = new THREE.IcosahedronGeometry(r, 6), p = g.attributes.position, rr = mulberry32(seed);
+  const bumps = Array.from({ length: 26 }, () => [V(rr() - .5, rr() - .5, rr() - .5).normalize(), .08 + rr() * .2, (rr() - .5) * .35]);
+  for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); const n = v.clone().normalize(); let d = 0;
+    for (const [c, w, a] of bumps) d += a * Math.exp(-(1 - n.dot(c)) / w * 3); v.multiplyScalar(1 + d * .5); p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g; }
+const rockM = new THREE.MeshStandardMaterial({ color: '#3a3532', roughness: .9 });
+const nuc = new THREE.Group(); scene.add(nuc);
+const l1 = new THREE.Mesh(lobe(1, 3), rockM); l1.scale.set(1.25, .95, 1); nuc.add(l1);
+const l2 = new THREE.Mesh(lobe(.72, 9), rockM); l2.position.set(1.25, .55, .1); nuc.add(l2);
+// frost patches
+const frost = new THREE.MeshStandardMaterial({ color: '#dfe9f2', roughness: .6, flatShading: true });
+for (let i = 0; i < 0; i++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.08 + rnd() * .1, 1), frost); const n = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); s.position.copy(n.multiplyScalar(1.0)); nuc.add(s); }
+// coma
+const coma = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#bfe6ff', blending: THREE.AdditiveBlending, depthWrite: false, opacity: .8 }));
+coma.scale.set(70, 70, 1); scene.add(coma);
+const coma2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffffff', blending: THREE.AdditiveBlending, depthWrite: false, opacity: .9 }));
+coma2.scale.set(18, 18, 1); scene.add(coma2);
+// tails as particles
+function cloud(n, col, size, fn, op = .55) { const P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const v = fn(i); P.set([v.x, v.y, v.z], i * 3); }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  const m = new THREE.PointsMaterial({ color: col, size, map: glow, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pts = new THREE.Points(G, m); scene.add(pts); return { pts, m, P, G }; }
+const side = V(0, 1, 0).cross(away).normalize(), up = away.clone().cross(side).normalize();
+const ION = cloud(9000, '#58a8ff', 4.5, () => { const s = Math.pow(rnd(), .7) * 520; const w = 3 + s * .07; return away.clone().multiplyScalar(s + 6).add(side.clone().multiplyScalar((rnd() - .5) * w)).add(up.clone().multiplyScalar((rnd() - .5) * w * .6)); });
+const DUST = cloud(11000, '#ffe3b0', 5.5, () => { const s = Math.pow(rnd(), .8) * 430; const w = 4 + s * .16; const bend = -.0009 * s * s;
+  return away.clone().multiplyScalar(s * .95 + 4).add(up.clone().multiplyScalar(bend + (rnd() - .5) * w)).add(side.clone().multiplyScalar((rnd() - .5) * w * .5)); }, .45);
+// gas jets from the sun-facing side (small, visible when close)
+const toSun = away.clone().negate();
+const jets = [V(.3, .5, .2), V(-.2, .1, .6), V(.6, -.3, .3)].map(d => d.add(toSun.clone().multiplyScalar(1.2)).normalize());
+const JN = 2400, jseed = Array.from({ length: JN }, () => [Math.floor(rnd() * 3), rnd(), rnd() - .5, rnd() - .5]);
+const JET = cloud(JN, '#e6f6ff', .16, () => V(0, 0, 0), .7);
+scene.add(new THREE.HemisphereLight('#8fb0ff', '#05060c', .25));
+const sunL = new THREE.DirectionalLight('#fff1d6', 3.2); sunL.position.copy(SUN); scene.add(sunL);
+const rimL = new THREE.DirectionalLight('#7fb6ff', 1.2); rimL.position.set(300, 400, -500); scene.add(rimL);
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2500 * 3); for (let i = 0; i < 2500; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const at = v => () => [v.x, v.y, v.z];
+const lab = labels(camera, [
+  { el: E('pI'), t0: .9, t1: 2.5, at: at(away.clone().multiplyScalar(260).add(up.clone().multiplyScalar(8))), pos: (x, y) => [cl(x - 60, 330, 750), cl(y - 260, 560, 1650)] },
+  { el: E('pD'), t0: 1.3, t1: 2.5, at: at(away.clone().multiplyScalar(220).add(up.clone().multiplyScalar(-42))), pos: (x, y) => [cl(x + 40, 330, 750), cl(y + 280, 560, 1650)], col: '#ffb547' },
+  { el: E('pN'), t0: 4.1, at: at(V(-.3, -.3, .6)), pos: (x, y) => [cl(x - 60, 300, 780), cl(y + 380, 560, 1650)] },
+  { el: E('pJ'), t0: 4.6, at: () => { const d = jets[0].clone().multiplyScalar(2.6); return [d.x, d.y, d.z]; }, pos: (x, y) => [cl(x + 80, 300, 780), cl(y - 260, 560, 1650)], col: '#ffb547' }]);
+function render(t) { t = cl(t, 0, DUR);
+  nuc.rotation.set(.3, t * .25, .1);
+  // jets: particles stream out of 3 vents and spread
+  for (let i = 0; i < JN; i++) { const [j, ph, a, b] = jseed[i]; const f = (t * .5 + ph) % 1; const d = jets[j];
+    const sideA = V(0, 1, 0).cross(d).normalize(), sideB = d.clone().cross(sideA);
+    const v = d.clone().multiplyScalar(1.05 + f * 3.2).add(sideA.multiplyScalar(a * f * 1.6)).add(sideB.multiplyScalar(b * f * 1.6));
+    JET.P.set([v.x, v.y, v.z], i * 3); }
+  JET.G.attributes.position.needsUpdate = true;
+  // camera: wide shot of both tails -> dolly into the coma -> macro on the nucleus (log distance)
+  const pan = eio(ramp(t, 1.7, 2.7)), z = eio(ramp(t, 2.3, 4.4));
+  const dist = Math.exp(Math.log(680) * (1 - z) + Math.log(10.5) * z);
+  const dir = V(.15, .35, 1).normalize().lerp(V(.55, .35, .75).normalize(), z).normalize();
+  const target = away.clone().multiplyScalar(190 * (1 - pan)).add(V(.4, 0, 0).multiplyScalar(z));
+  camera.position.copy(target.clone().add(dir.multiplyScalar(dist))); camera.lookAt(target); camera.updateMatrixWorld();
+  // fade the big glows as we enter the coma so the nucleus reads
+  const ld = Math.log(dist);                               // fades follow the camera distance, not the clock
+  const tailA = sm(cl((ld - Math.log(30)) / (Math.log(160) - Math.log(30))));
+  ION.m.opacity = .55 * tailA; DUST.m.opacity = .45 * tailA;
+  const comaA = sm(cl((ld - Math.log(11)) / (Math.log(40) - Math.log(11))));
+  coma.material.opacity = .9 * comaA + .06; coma2.material.opacity = .95 * comaA + .04;
+  coma.scale.setScalar(70 * (.4 + .6 * cl(dist / 120))); coma2.scale.setScalar(18 * (.5 + .5 * cl(dist / 60)));
+  JET.m.opacity = .85 * (1 - comaA);
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 3.4, 3.7))), c2 = sm(ramp(t, 3.75, 4.1));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
