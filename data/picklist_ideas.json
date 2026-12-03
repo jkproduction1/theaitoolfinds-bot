@@ -1,50 +1,50 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "app_demo": [
     {
-      "title": "Earth what-ifs: magnetic field off, crystal cave, Greenland vs Africa",
+      "title": "Earth what-ifs: no oxygen, San Andreas, Great Barrier Reef vs Italy",
       "commands": [
-        "/zack-d-films what if Earth's magnetic field switched off",
-        "/deep-dive the cave of giant crystals in Mexico",
-        "/scale Greenland versus Africa on a real globe"
+        "/zack-d-films what if Earth lost its oxygen for 5 seconds",
+        "/simulate an earthquake ripping open the San Andreas Fault",
+        "/scale the Great Barrier Reef versus Italy"
       ],
-      "why": "Stejný mix zack-d-films + deep-dive + scale jako earth73 (231k na IG) – Earth what-if je pořád jasně nejsilnější reach."
+      "why": "Earth what-if ve stylu Zack D. Films je náš největší IG hit (earth8 1M, earth73 232k)."
     },
     {
-      "title": "Space extremes: Venus clouds, Titan's lakes, biggest black hole",
+      "title": "Space extremes: Mars without a suit, comet core, Milky Way vs Andromeda",
       "commands": [
-        "/zack-d-films what if you fell into the clouds of Venus",
-        "/deep-dive the methane lakes of Titan",
-        "/scale the biggest black hole ever found versus our Solar System"
+        "/what-if you stood on Mars without a spacesuit",
+        "/zoom-in the icy core of a comet",
+        "/scale the Milky Way versus Andromeda"
       ],
-      "why": "Vesmír je druhé nejsilnější téma (space7 201k, space14 75k na IG); hrozba + měřítko v prvním promptu."
+      "why": "Vesmír patří k top videím na IG (space7 202k, space14 75k)."
     },
     {
-      "title": "Deadly nature: mile-wide tornado, avalanche, giant hail",
+      "title": "Deadly nature: Cat 5 hurricane, lava tube, quicksand",
       "commands": [
-        "/simulate a mile-wide tornado crossing Oklahoma",
-        "/explain-3d how an avalanche buries a ski slope in seconds",
-        "/zack-d-films what if you got caught in baseball-sized hail"
+        "/simulate a Category 5 hurricane hitting Miami",
+        "/deep-dive inside a lava tube under Hawaii",
+        "/zack-d-films what if you fell into quicksand"
       ],
-      "why": "Příroda v nejnebezpečnější podobě (storm45 118k) táhne; žádná měkká roztomilá témata (around51 jen 19k)."
+      "why": "Nebezpečná příroda v 3D táhne (storm45 118k), měkká témata ne."
     },
     {
-      "title": "Money machine: credit score, ATM, the South Sea Bubble (21:00 SYSTEM)",
+      "title": "Money machine: stock exchange, Swiss watch, slot machine (21:00 SYSTEM)",
       "commands": [
-        "/paper-collage how your credit score sets your mortgage rate",
-        "/x-ray an ATM while it counts your cash",
-        "/painted-story how the South Sea Bubble ruined London in 1720"
+        "/explain-3d how the New York Stock Exchange matches a trade in a microsecond",
+        "/paper-collage why a Swiss watch costs 10,000 dollars",
+        "/x-ray a Las Vegas slot machine"
       ],
-      "why": "Buyer slot: peníze dospělých v USA/EU ve slavných stylech (paper-collage/painted-story = styles33 167k); money83 jen 3k, proto silnější háček v prvním promptu."
+      "why": "Peníze + 'what's inside' + paper-collage pro dospělé kupce z USA/EU (styles33 168k, inside3 142k)."
     },
     {
-      "title": "How famous things work: Panama Canal, Big Ben, Starlink (21:00 SYSTEM)",
+      "title": "How famous things work: GPS, Waymo, Statue of Liberty (21:00 SYSTEM)",
       "commands": [
-        "/explain-3d how the Panama Canal lifts a cargo ship over a mountain",
-        "/x-ray Big Ben's clock tower",
-        "/flat-science how Starlink beams internet down from space"
+        "/flat-science how GPS finds your phone in seconds",
+        "/x-ray a Waymo self-driving taxi",
+        "/painted-story how the Statue of Liberty crossed the Atlantic"
       ],
-      "why": "Buyer slot: jak fungují slavné věci + tech (inside3 142k, what's inside 3D); konkrétní US/EU ikony místo obecných objektů."
+      "why": "Jak fungují slavné věci v explainer stylech, americké příklady pro buyer slot (styles19 88k, styles44 106k)."
     }
   ],
   "tutorials": [],
