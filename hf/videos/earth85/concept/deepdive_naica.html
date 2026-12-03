@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The cave of giant crystals in Mexico</title>
+<!-- earth85 r1: /deep-dive the cave of giant crystals in Mexico. Same deep-dive look as earth73/earth80: depth counter, then 2 labels.
+  Facts (National Geographic 2007 + Live Science): Cave of the Crystals (Cueva de los Cristales), Naica mine, Chihuahua, Mexico, about
+  300 m (~1,000 ft) below the surface. Selenite (gypsum) beams up to ~11 m (36 ft) long (National Geographic) and up to ~55 tons. Air ~58 C (136 F) with
+  90%+ humidity (Live Science): people could only stay minutes without cooling suits. Crystal layout stylised; the 1.8 m person is to scale. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div id="ctr"><span id="dm">0</span> m<small id="df">0 ft down</small></div>
+    <div class="pill" id="pC">Crystals up to 11 m long<small>36 ft · up to 55 tons</small></div>
+    <div class="pill red" id="pT">58 °C · 136 °F<small>90%+ humidity</small></div>
+    <div class="pill" id="pP">a person<small>1.8 m · 6 ft</small></div>
+    <div id="note">deep-dive · Naica, Mexico · layout stylised</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#pP{font-size:34px;padding:6px 18px 8px}#pP small{font-size:24px}
+#ctr{position:absolute;left:0;right:0;top:200px;text-align:center;color:#fff;font-weight:800;font-size:110px;letter-spacing:-3px;font-variant-numeric:tabular-nums;text-shadow:0 6px 30px rgba(0,0,0,.8);opacity:0}
+#ctr small{display:block;font-size:40px;font-weight:600;color:#cfd8e6;letter-spacing:0;margin-top:-6px}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.75)}</style>`);
+const { renderer, scene, camera } = setup(42, [.02, .015, .01], [.12, .07, .04]);
+renderer.toneMappingExposure = 1.15;
+const rnd = mulberry32(8585);
+const glow = softTex();
+// ---- value noise for rock
+function hash(x, y, z) { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); }
+function vnoise(x, y, z) { const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf); let r = 0;
+  for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) for (let dz = 0; dz < 2; dz++)
+    r += hash(xi + dx, yi + dy, zi + dz) * (dx ? u : 1 - u) * (dy ? v : 1 - v) * (dz ? w : 1 - w); return r; }
+const fbm = (x, y, z) => vnoise(x, y, z) * .5 + vnoise(x * 2.1, y * 2.1, z * 2.1) * .27 + vnoise(x * 4.3, y * 4.3, z * 4.3) * .15 + vnoise(x * 9, y * 9, z * 9) * .08;
+// rock colour + bump texture (fractal, warm orange-brown with darker cracks and lighter mineral crust)
+function rockCanvas() { const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); const im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const f = fbm(x / 48, y / 48, 0), f2 = fbm(x / 9, y / 9, 3), crack = 1 - .35 * Math.pow(Math.abs(fbm(x / 30, y / 30, 7) - .5) < .04 ? 1 : 0, 1) * 0;
+    const k = (.3 + 1.0 * f * f + .35 * f2) * crack; const i = (y * N + x) * 4;
+    im.data[i] = Math.min(255, 140 * k + 14); im.data[i + 1] = Math.min(255, 84 * k + 8); im.data[i + 2] = Math.min(255, 50 * k + 5); im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); return c; }
+const rc = rockCanvas();
+const rt = new THREE.CanvasTexture(rc); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.colorSpace = THREE.SRGBColorSpace; rt.repeat.set(3, 3);
+const rb = new THREE.CanvasTexture(rc); rb.wrapS = rb.wrapT = THREE.RepeatWrapping; rb.repeat.set(3, 3);
+const rockMat = new THREE.MeshStandardMaterial({ map: rt, bumpMap: rb, bumpScale: 6, roughness: .88, color: '#b98a62' });
+// cave = displaced floor, two walls, back wall and ceiling (1 unit = 1 m)
+function rockPlane(w, h, seg, amp, sc, seed) { const g = new THREE.PlaneGeometry(w, h, seg, Math.round(seg * h / w)); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, amp * (fbm(x * sc + seed, y * sc, seed) - .5) * 2 + amp * .5 * (vnoise(x * sc * 4, y * sc * 4, seed + 1) - .5)); }
+  g.computeVertexNormals(); return new THREE.Mesh(g, rockMat); }
+const floor = rockPlane(40, 70, 140, 1.1, .18, 1); floor.rotation.x = -Math.PI / 2; floor.position.set(0, -6, -10); scene.add(floor);
+const wl = rockPlane(70, 24, 140, 1.6, .15, 2); wl.rotation.y = Math.PI / 2; wl.position.set(-9.5, 0, -10); scene.add(wl);
+const wr = rockPlane(70, 24, 140, 1.6, .15, 3); wr.rotation.y = -Math.PI / 2; wr.position.set(9.5, 0, -10); scene.add(wr);
+const ceil = rockPlane(40, 70, 120, 1.4, .15, 4); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 7, -10); scene.add(ceil);
+const back = rockPlane(40, 24, 100, 1.6, .15, 5); back.position.set(0, 0, -38); scene.add(back);
+scene.fog = new THREE.FogExp2('#3a2210', .022);
+// ---- selenite: thick frosted beams with striated faces, milky core (fake subsurface), each one rooted in the rock
+function striCanvas() { const c = document.createElement('canvas'); c.width = 256; c.height = 1024; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#efe2c6'); gr.addColorStop(.5, '#fbf4e4'); gr.addColorStop(1, '#eadbbd'); g.fillStyle = gr; g.fillRect(0, 0, 256, 1024);
+  for (let i = 0; i < 260; i++) { const x = rnd() * 256, w = .5 + rnd() * 3; g.fillStyle = rnd() < .5 ? `rgba(255,255,255,${.1 + rnd() * .3})` : `rgba(150,120,80,${.06 + rnd() * .14})`; g.fillRect(x, 0, w, 1024); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(120,95,60,${.05 + rnd() * .1})`; g.fillRect(0, rnd() * 1024, 256, 1 + rnd() * 3); }
+  return c; }
+const sc = striCanvas(); const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(2, 1);
+const sr = new THREE.CanvasTexture(sc); sr.wrapS = sr.wrapT = THREE.RepeatWrapping; sr.repeat.set(2, 1);
+const shellMat = new THREE.MeshPhysicalMaterial({ map: st, bumpMap: sr, bumpScale: 1.5, color: '#ffffff', roughness: .45, clearcoat: .7, clearcoatRoughness: .3, transparent: true, opacity: .86, emissive: '#d8b884', emissiveIntensity: .62, envMapIntensity: 1.2 });
+const coreMat = new THREE.MeshBasicMaterial({ color: '#fff0c8', transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, fog: true });
+function prism(len, r) { const g = new THREE.CylinderGeometry(r, r * 1.04, len, 6, 10); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = 1 + .04 * (vnoise(x * 3, y * .8, z * 3) - .5); p.setXYZ(i, x * k, y, z * k); }
+  g.computeVertexNormals(); return g; }
+// beam from a root point (inside the rock) along dir; returns group, tip point
+function beam(root, dir, len, r) { const grp = new THREE.Group(); dir = dir.clone().normalize();
+  const sh = new THREE.Mesh(prism(len, r), shellMat); sh.position.y = len / 2; grp.add(sh);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(r * 1.0, r * 1.5, 6, 1), shellMat); tip.position.y = len + r * .75; grp.add(tip);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(r * .55, r * .55, len * .96, 6), coreMat); core.position.y = len / 2; grp.add(core);
+  grp.position.copy(root); grp.quaternion.setFromUnitVectors(V(0, 1, 0), dir); scene.add(grp); return grp; }
+// [root x,y,z, dir x,y,z, length, radius]; roots sit 1 m inside floor (y<-6) or walls (|x|>9.5)
+const DEF = [
+  [-6.5, -6.8, -9.5, .78, .58, .2, 11, .6],      // hero: from the floor up toward the right wall
+  [-10.3, -1.5, -14, 1, .25, .35, 9, .5], [10.3, 1, -16, -1, -.15, .3, 10, .55], [-10.3, 3.5, -19, 1, -.35, .1, 10, .5],
+  [10.3, -3.5, -12, -1, .35, .2, 7, .4], [-2, -6.8, -21, .15, 1, -.25, 9, .55], [3, -6.8, -17, -.45, .9, .3, 6.5, .38],
+  [10.3, 3, -24, -1, -.2, .25, 11, .6], [-10.3, -4, -25, 1, .3, -.15, 9, .5], [4, 7.8, -20, -.3, -1, .4, 6, .4],
+  [-10.3, 1.5, -9, 1, -.1, .55, 5, .3], [10.3, -1, -8, -1, .25, .6, 5, .32], [-1, -6.8, -28, .4, 1, .3, 8, .45], [6.5, -6.8, -26, -.6, .7, .3, 9, .5],
+];
+const beams = DEF.map(d => beam(V(d[0], d[1], d[2]), V(d[3], d[4], d[5]), d[6], d[7]));
+const hero = beams[0];
+// small crystal clusters growing on the floor
+for (let i = 0; i < 26; i++) { const x = (rnd() - .5) * 16, z = -6 - rnd() * 26; beam(V(x, -6.4, z), V((rnd() - .5) * .8, 1, (rnd() - .5) * .8), .4 + rnd() * 1.2, .06 + rnd() * .1); }
+// person: dark silhouette with a helmet lamp (1.8 m)
+const person = new THREE.Group(); const dark = new THREE.MeshStandardMaterial({ color: '#17120e', roughness: .9 });
+const part = (g, x, y, z, rz = 0, rx = 0) => { const m = new THREE.Mesh(g, dark); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); person.add(m); return m; };
+part(new THREE.CapsuleGeometry(.17, .5, 6, 12), 0, 1.18, 0);
+part(new THREE.BoxGeometry(.34, .16, .2), 0, .86, 0);
+part(new THREE.CapsuleGeometry(.075, .62, 4, 8), -.1, .45, 0, -.04, .12); part(new THREE.CapsuleGeometry(.075, .62, 4, 8), .1, .45, 0, .05, -.15);
+part(new THREE.CapsuleGeometry(.055, .5, 4, 8), -.25, 1.13, 0, -.18); part(new THREE.CapsuleGeometry(.055, .5, 4, 8), .24, 1.28, .12, .9, -.6);
+part(new THREE.CylinderGeometry(.05, .06, .1, 10), 0, 1.5, 0);
+part(new THREE.SphereGeometry(.15, 20, 14), 0, 1.65, 0); part(new THREE.CylinderGeometry(.19, .19, .03, 20), 0, 1.6, 0);
+part(new THREE.BoxGeometry(.3, .42, .16), 0, 1.18, -.17);
+const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#fff6d8', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); lamp.scale.setScalar(.35); lamp.position.set(0, 1.7, .16); person.add(lamp);
+person.position.set(-3.2, -6, -7.2); person.rotation.y = .9; scene.add(person);
+// lights: headlamp spot onto the crystals, warm key from deeper in the cave, dim fill
+scene.add(new THREE.HemisphereLight('#ffcf9a', '#1c0f06', .3));
+const head = new THREE.SpotLight('#fff0d0', 420, 40, .6, .6, 1.4); head.position.set(-3.1, -4.3, -7.0); head.target.position.set(2, -1, -14); scene.add(head, head.target);
+const k1 = new THREE.PointLight('#ffb066', 300, 45, 1.5); k1.position.set(2, 2, -18); scene.add(k1);
+const k2 = new THREE.PointLight('#ffd7a0', 30, 30, 1.6); k2.position.set(4, 3, 2); scene.add(k2);
+const k3 = new THREE.PointLight('#ff9a50', 40, 25, 1.6); k3.position.set(-5, -3, -26); scene.add(k3);
+// floating dust in the hot air
+const DN = 300, DP = new Float32Array(DN * 3); const dseed = []; for (let i = 0; i < DN; i++) dseed.push([(rnd() - .5) * 16, (rnd() - .5) * 10, -4 - rnd() * 24, rnd()]);
+const DG = new THREE.BufferGeometry(); DG.setAttribute('position', new THREE.BufferAttribute(DP, 3));
+scene.add(new THREE.Points(DG, new THREE.PointsMaterial({ color: '#ffd9a0', size: 4, map: glow, transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false })));
+// descent shaft: dark rock plane over the camera that slides up to reveal the cave
+const lid = document.createElement('div'); lid.style.cssText = 'position:absolute;inset:0;background:repeating-linear-gradient(180deg,#2a1a10 0 90px,#3a2414 90px 150px,#22150c 150px 230px);';
+document.getElementById('stage').insertBefore(lid, document.getElementById('ov'));
+const E = id => document.getElementById(id);
+const heroTip = () => { const p = V(0, 6, 0).applyMatrix4(hero.matrixWorld); return [p.x, p.y, p.z]; };
+const lab = labels(camera, [
+  { el: E('pC'), t0: 2.0, at: () => { const p = V(0, 7, 0).applyMatrix4(hero.matrixWorld); return [p.x, p.y, p.z]; }, pos: (x, y) => [cl(x + 120, 330, 750), 560], col: '#7fd4ff' },
+  { el: E('pP'), t0: 2.3, at: () => [person.position.x, person.position.y + 1.9, person.position.z], pos: (x, y) => [cl(x - 60, 230, 850), cl(y - 140, 560, 1650)], col: '#ffb547' },
+  { el: E('pT'), t0: 3.5, at: [3.5, -5.2, -10], pos: (x, y) => [600, 1560], col: '#ff4a4a' },
+]);
+function render(t) { t = cl(t * 1.2, 0, DUR);
+  // descent: counter 0 -> 300 m while the rock strata scroll, then the rock opens onto the cave
+  const d = eio(ramp(t, 0, 1.3)); const m = Math.round(300 * d);
+  E('dm').textContent = m; E('df').textContent = (m === 300 ? '1,000' : Math.round(m * 3.281).toLocaleString('en-US')) + ' ft down';
+  E('ctr').style.opacity = sm(ramp(t, 0, .2)) * (1 - sm(ramp(t, 1.4, 1.65)));
+  lid.style.backgroundPosition = `0 ${-t * 900}px`; lid.style.opacity = 1 - sm(ramp(t, 1.15, 1.55));
+  // camera glides into the cave and slowly past the hero crystal
+  const u = eio(ramp(t, 1.1, DUR));
+  camera.position.set(2.2 - 1.8 * u, .6 - 1.6 * u, 17 - 6 * u); camera.lookAt(-.4 * u, -1.8, -9); camera.updateMatrixWorld();
+  hero.updateMatrixWorld();
+  for (let i = 0; i < DN; i++) { const [x, y, z, r] = dseed[i]; DP.set([x + Math.sin(t * .6 + r * 9) * .4, y + ((t * .25 + r * 10) % 10) - 5, z], i * 3); }
+  DG.attributes.position.needsUpdate = true;
+  
+  renderer.render(scene, camera); lab(t);
+  E('note').style.opacity = sm(ramp(t, 1.4, 1.9)); }
+await ready(render);
+</script>
+</body>
+</html>

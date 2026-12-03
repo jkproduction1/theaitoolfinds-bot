@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Greenland versus Africa</title>
+<!-- earth85 r2: /scale Greenland versus Africa on a world map. Natural Earth 1:50m country shapes (public domain, world-atlas topojson).
+  Facts: CIA World Factbook: Greenland 2,166,086 km2 (836,330 sq mi). Africa ~30.37 million km2 (11.7 million sq mi) -> ~14x Greenland.
+  Mercator (most web maps) stretches area toward the poles, so Greenland looks about as big as Africa. Shapes morph from Mercator to an
+  equal-area projection at the same scale; Greenland is then moved onto Africa at true relative size. -->
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="countries_50m.js"></script><script src="land_50m.js"></script>
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(90% 60% at 50% 55%,#173252 0%,#0b1a2e 55%,#060d18 100%);font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;color:#fff;font-weight:800;font-size:62px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(6,14,26,.86);border:2.5px solid rgba(110,210,255,.8);border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(70,180,255,.35),0 8px 30px rgba(0,0,0,.45);font-weight:800;font-size:44px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:29px;font-weight:600;color:#cfd6e0;margin-top:2px}
+.pill.hot{background:rgba(4,8,16,.94);border-color:#ffb547;box-shadow:0 0 30px rgba(255,170,60,.45),0 8px 30px rgba(0,0,0,.45)}
+#big{position:absolute;left:0;right:0;top:780px;text-align:center;color:#ffd23f;font-weight:900;font-size:190px;letter-spacing:-6px;text-shadow:0 10px 40px rgba(0,0,0,.8);opacity:0}
+#tag{position:absolute;left:50%;top:1790px;transform:translateX(-50%);font-family:"JetBrains Mono",monospace;font-size:26px;color:rgba(220,228,240,.8);background:rgba(0,0,0,.35);padding:8px 18px;border-radius:10px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">On most maps they look <span class="hb">nearly the same size</span></div>
+  <div class="cap" id="c2">Africa is <span class="hb">14× bigger</span> than Greenland</div>
+  <div class="pill" id="pG">Greenland<small>836,000 sq mi · 2.2M km²</small></div>
+  <div class="pill hot" id="pA">Africa<small>11.7M sq mi · 30.4M km²</small></div>
+  <div id="big">14×</div>
+  <div id="tag">mercator map → true size</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+const g=document.getElementById('cv').getContext('2d');
+const C=topojson.feature(COUNTRIES_50M,COUNTRIES_50M.objects.countries).features;
+const LAND=topojson.feature(LAND_50M,LAND_50M.objects.land);
+const GL=C.find(f=>f.properties.name==='Greenland');
+const AFN=new Set(['Algeria','Angola','Benin','Botswana','Burkina Faso','Burundi','Cameroon','Cape Verde','Cabo Verde','Central African Rep.','Chad','Comoros','Congo','Dem. Rep. Congo',"Côte d'Ivoire",'Djibouti','Egypt','Eq. Guinea','Eritrea','eSwatini','Swaziland','Ethiopia','Gabon','Gambia','Ghana','Guinea','Guinea-Bissau','Kenya','Lesotho','Liberia','Libya','Madagascar','Malawi','Mali','Mauritania','Mauritius','Morocco','Mozambique','Namibia','Niger','Nigeria','Rwanda','São Tomé and Principe','Senegal','Seychelles','Sierra Leone','Somalia','Somaliland','South Africa','S. Sudan','South Sudan','Sudan','Tanzania','Togo','Tunisia','Uganda','W. Sahara','Zambia','Zimbabwe']);
+const AF=C.filter(f=>AFN.has(f.properties.name));
+const S=6.4; // px per degree at the equator
+const X0=540-S*(-10), Y0=1500; // lon -10 at x=540? centre between greenland(-42) and africa(20)
+const R=180/Math.PI;
+function merc(lon,lat){const y=Math.log(Math.tan(Math.PI/4+cl(lat,-85,85)/2/R))*R;return[X0+S*lon,Y0-S*y];}
+// equal-area (Lambert cylindrical, same scale on the equator) for Africa
+function ea(lon,lat){return[X0+S*lon,Y0-S*R*Math.sin(lat/R)];}
+// Greenland at true size: azimuthal equal-area around its centre, placed on Africa's centre
+const azG=d3.geoAzimuthalEqualArea().rotate([42,-72]).scale(S*R).translate([0,0]);
+const azA=d3.geoAzimuthalEqualArea().rotate([-19,-3]).scale(S*R).translate([0,0]);
+const afC=ea(19,3);
+function pathWith(fn,geom){g.beginPath();const tr=d3.geoTransform({point(x,y){const p=fn(x,y);this.stream.point(p[0],p[1]);}});d3.geoPath(tr,g)(geom);}
+// Mercator background land (proper projection, clipped)
+const mp=d3.geoMercator().scale(S*R).translate([X0-S*0,Y0]).rotate([0,0]);
+const bgC=document.createElement('canvas');bgC.width=W;bgC.height=H;{const b=bgC.getContext('2d');
+  b.strokeStyle='rgba(140,190,240,.12)';b.lineWidth=2;const gp=d3.geoPath(mp,b);b.beginPath();gp(d3.geoGraticule10());b.stroke();
+  b.beginPath();gp(LAND);b.fillStyle='#2d4a66';b.fill();}
+const E=id=>document.getElementById(id);
+function pill(el,x,y,a,s){el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;}
+function render(t){t=cl(t*1.18,0,DUR);
+  g.clearRect(0,0,W,H);
+  const z=1+.05*t/DUR; g.save(); g.translate(540,1150); g.scale(z,z); g.translate(-540,-1150);
+  const k=eio(ramp(t,2.3,3.4));       // mercator -> equal area
+  const mv=eio(ramp(t,3.0,4.3));      // greenland flies onto africa
+  g.globalAlpha=1-.88*k; g.drawImage(bgC,0,0); g.globalAlpha=1;
+  // Africa
+  const fa=(x,y)=>{const a=merc(x,y),b=ea(x,y);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];};
+  const ap=sm(ramp(t,.15,.6));
+  g.fillStyle=`rgba(255,150,60,${.92*ap})`;g.strokeStyle=`rgba(255,220,170,${ap})`;g.lineWidth=2.5;
+  for(const f of AF){pathWith(fa,f);g.fill();}
+  // Greenland
+  const fg=(x,y)=>{const a=merc(x,y);const q=azG([x,y]);const b=[q[0]+afC[0],q[1]+afC[1]-20];
+    const m=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];  // shape shrinks to true size in place first
+    const home=[merc(-42,72)[0],merc(-42,72)[1]], tgt=[afC[0],afC[1]-20];
+    const off=[(home[0]-tgt[0])*(1-mv),(home[1]-tgt[1])*(1-mv)];
+    return[a[0]+(b[0]+off[0]-a[0])*k,a[1]+(b[1]+off[1]-a[1])*k];};
+  const gp=sm(ramp(t,.05,.45));
+  g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=30*mv;g.shadowOffsetY=18*mv;
+  g.fillStyle=`rgba(240,248,255,${.95*gp})`;pathWith(fg,GL);g.fill();g.restore();
+  g.strokeStyle=`rgba(120,200,255,${gp})`;g.lineWidth=3;pathWith(fg,GL);g.stroke();
+  g.restore();
+  // labels
+  const gc=fg(-42,72), ac=fa(20,2);
+  const lp=x=>540+(x-540)*z, lpy=y=>1150+(y-1150)*z;
+  const aG=sm(ramp(t,.5,.9))*(1-sm(ramp(t,2.2,2.5)))+sm(ramp(t,4.3,4.7));
+  const aA=sm(ramp(t,.8,1.2))*(1-sm(ramp(t,2.2,2.5)));
+  pill(E('pG'),cl(lp(gc[0]),300,780),aG>0&&t>3?1500:cl(lpy(gc[1])+160,560,1500),aG,.86+.14*popS(ramp(t,.5,.95)));
+  if(t>3) pill(E('pG'),540,1135,sm(ramp(t,4.3,4.7)),.86+.14*popS(ramp(t,4.3,4.75)));
+  pill(E('pA'),cl(lp(ac[0])+40,330,750),lpy(ac[1])-330,aA,.86+.14*popS(ramp(t,.8,1.25)));
+  const c1=sm(ramp(t,.15,.5))*(1-sm(ramp(t,2.2,2.5))),c2=sm(ramp(t,3.6,4.0));
+  E('c1').style.opacity=c1;E('c1').style.transform=`translateY(${(1-sm(ramp(t,.15,.5)))*30}px)`;
+  E('c2').style.opacity=c2;E('c2').style.transform=`translateY(${(1-c2)*30}px)`;
+  const bg=ramp(t,3.9,4.4);E('big').style.opacity=sm(bg);E('big').style.transform=`scale(${.7+.3*popS(bg)})`;
+  E('tag').textContent=t<2.6?'mercator map · the usual web map':'equal-area · true size';
+}
+window.renderAt=render;window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):5);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>

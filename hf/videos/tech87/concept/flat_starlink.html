@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// tech87 r0: /flat-science how Starlink beams internet from space (flat glowing vector look of styles62/styles70).
+// Generic dish, satellites and ground station drawn in code (no SpaceX/Starlink logo, no photo).
+// Facts (starlink.com/technology): satellites orbit roughly 480 km (~300 mi) up (lowered from ~550 km during 2026, Space.com) in low Earth orbit; the user's dish talks to satellites
+// overhead; satellites pass data to each other with space lasers; ground stations connect the network to the internet. Distances schematic.
+const g=document.getElementById('c').getContext('2d');const PI=Math.PI,LERP=(a,b,t)=>a+(b-a)*t;
+const EC=[540,2900],ER=1560;const surf=x=>EC[1]-Math.sqrt(ER*ER-(x-EC[0])**2);
+const bg=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#030617');gr.addColorStop(.55,'#0b1846');gr.addColorStop(1,'#12235e');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  p.filter='blur(90px)';[[180,520,280,'rgba(90,160,255,.20)'],[900,760,300,'rgba(150,90,255,.20)'],[540,1350,420,'rgba(80,200,255,.22)']].forEach(([x,y,r,c])=>{p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,7);p.fill();});p.filter='none';
+  const R=R0(31);for(let i=0;i<260;i++){p.fillStyle='rgba(225,235,255,'+(R()*.6)+')';p.beginPath();p.arc(R()*w,R()*h*0.7,R()*2.2,0,7);p.fill();}});
+function label(txt,x,y,tx,ty,col,fs){g.save();fs=fs||40;g.font='800 '+fs+'px '+SANS;const w=g.measureText(txt).width+52,hh=fs*.9+36;
+  if(tx!=null){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.beginPath();const ax=tx>x+w?x+w:(tx<x?x:Math.min(Math.max(tx,x+30),x+w-30));g.moveTo(ax,Math.abs(ty-y)<hh/2?y:(ty<y?y-hh/2:y+hh/2));g.lineTo(tx,ty);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(tx,ty,9,0,7);g.fill();}
+  g.fillStyle='rgba(8,12,44,.92)';g.beginPath();g.roundRect(x,y-hh/2,w,hh,hh/2);g.fill();g.strokeStyle=col||'rgba(255,255,255,.25)';g.lineWidth=3;g.shadowColor=col;g.shadowBlur=14;g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.fillText(txt,x+26,y+fs*.35);g.restore();}
+function pop(t,x,y,fn,out){if(t<=0)return;g.save();const s=EBK(t/.45)*(out==null?1:1-.3*out);g.globalAlpha*=CL(t/.15)*(out==null?1:1-out);if(g.globalAlpha<=0.001){g.restore();return;}g.translate(x,y);g.scale(s,s);g.translate(-x,-y);fn();g.restore();}
+function sat(x,y,a,glow){g.save();g.translate(x,y);g.rotate(a);g.scale(.8,.8);g.shadowColor='#7fd0ff';g.shadowBlur=20+20*glow;
+  g.fillStyle='#2b5fb8';g.strokeStyle='rgba(190,230,255,.9)';g.lineWidth=4;g.beginPath();g.roundRect(-150,-34,190,68,8);g.fill();g.stroke();g.shadowBlur=0;
+  g.strokeStyle='rgba(190,230,255,.35)';g.lineWidth=2;for(let i=1;i<6;i++){g.beginPath();g.moveTo(-150+i*32,-34);g.lineTo(-150+i*32,34);g.stroke();}g.beginPath();g.moveTo(-150,0);g.lineTo(40,0);g.stroke();
+  g.fillStyle='#e8f1ff';g.beginPath();g.roundRect(40,-26,70,52,10);g.fill();g.fillStyle='#ff6a3d';g.beginPath();g.arc(116,0,9,0,7);g.fill();g.restore();}
+function dish(x,y,s,tilt){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#cfe3ff';g.fillRect(-6,-60,12,60);g.rotate(tilt);g.shadowColor='#9be6ff';g.shadowBlur=18;g.fillStyle='#f3f8ff';g.beginPath();g.roundRect(-55,-100,110,60,10);g.fill();g.restore();}
+function house(x,y){g.save();g.fillStyle='#24407e';g.strokeStyle='rgba(190,230,255,.85)';g.lineWidth=5;g.shadowColor='#7fd0ff';g.shadowBlur=18;g.beginPath();g.moveTo(x-120,y);g.lineTo(x-120,y-130);g.lineTo(x,y-230);g.lineTo(x+120,y-130);g.lineTo(x+120,y);g.closePath();g.fill();g.stroke();g.shadowBlur=0;
+  g.fillStyle='#ffd27a';g.fillRect(x-60,y-110,46,46);g.fillRect(x+16,y-110,46,46);g.restore();}
+function station(x,y,t){g.save();g.fillStyle='#24407e';g.strokeStyle='rgba(190,230,255,.85)';g.lineWidth=5;g.beginPath();g.roundRect(x-110,y-90,220,90,8);g.fill();g.stroke();
+  for(let i=0;i<3;i++){const dx=x-70+i*70;g.save();g.translate(dx,y-90);g.fillStyle='#cfe3ff';g.fillRect(-4,-40,8,40);g.translate(0,-40);g.rotate(-0.5);g.fillStyle='#f3f8ff';g.shadowColor='#9be6ff';g.shadowBlur=14;g.beginPath();g.arc(0,0,30,PI,0);g.closePath();g.fill();g.restore();}
+  g.restore();}
+const HX=270,HY=surf(230)+6,GX=790,GY=surf(790)+6;
+const DSH=[HX+70,HY-232];
+function satPos(k,lt){const base=k?[700,600]:[340,660];return [base[0]+lt*8,base[1]+Math.sin(lt*.9+k)*6];}
+// one route: dish -> sat A -> sat B -> station; dots move along it
+function routePts(lt){const A=satPos(0,lt),B=satPos(1,lt);return [[DSH[0],DSH[1]-90],[A[0]+20,A[1]+30],[B[0]-120,B[1]],[GX-70,GY-170]];}
+function along(P,f){const L=[];let tot=0;for(let i=0;i<P.length-1;i++){const d=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);L.push(d);tot+=d;}let s=f*tot;for(let i=0;i<L.length;i++){if(s<=L[i]){const u=s/L[i];return [LERP(P[i][0],P[i+1][0],u),LERP(P[i][1],P[i+1][1],u),i];}s-=L[i];}return [...P[P.length-1],L.length-1];}
+function seg(a,b,f,col,w,dash){if(f<=0)return;g.save();g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.shadowColor=col;g.shadowBlur=24;if(dash){g.setLineDash(dash);}g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(LERP(a[0],b[0],f),LERP(a[1],b[1],f));g.stroke();g.restore();}
+function draw(lt){lt=Math.min(lt*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);const pulse=.5+.5*Math.sin(lt*6);
+  const z=1.1+.05*EIO(lt/6.3),dx=Math.sin(lt*.6)*6;const TX=(x,y)=>[540+dx+(x-540)*z,860+(y-900)*z];g.save();g.translate(540+dx,860);g.scale(z,z);g.translate(-540,-900);
+  // Earth
+  g.save();const eg=g.createLinearGradient(0,1300,0,1920);eg.addColorStop(0,'#1f6fb8');eg.addColorStop(1,'#0c2c66');g.fillStyle=eg;g.shadowColor='#5fc4ff';g.shadowBlur=60;g.beginPath();g.arc(EC[0],EC[1],ER,0,7);g.fill();g.restore();
+  g.save();g.strokeStyle='rgba(140,220,255,.6)';g.lineWidth=5;g.beginPath();g.arc(EC[0],EC[1],ER+18,PI*1.2,PI*1.8);g.stroke();g.restore();
+  // orbit ring (dashed)
+  const oa=CL((lt-0.9)/.5);if(oa>0){g.save();g.globalAlpha=oa*.5;g.strokeStyle='#9bd8ff';g.setLineDash([14,16]);g.lineWidth=3;g.beginPath();g.arc(EC[0],EC[1]+880,ER+1150-880,PI*1.12,PI*1.88);g.stroke();g.restore();}
+  pop(lt+1,HX,HY-100,()=>{house(HX,HY);dish(DSH[0],DSH[1]+60,1,0.35);});
+  pop(lt-0.15,GX,GY-60,()=>station(GX,GY,lt));
+  const sA=satPos(0,lt),sB=satPos(1,lt);
+  pop(lt-0.85,sA[0],sA[1],()=>sat(sA[0],sA[1],-0.12,pulse));
+  pop(lt-1.9,sB[0],sB[1],()=>sat(sB[0],sB[1],0.1,pulse));
+  const P=routePts(lt);
+  // beams draw in, one per beat
+  seg(P[0],P[1],EIO((lt-1.0)/.6),'rgba(120,220,255,.85)',7,[18,12]);
+  seg(P[1],P[2],EIO((lt-2.1)/.5),'#ff5a3a',9);
+  seg(P[2],P[3],EIO((lt-3.2)/.6),'rgba(120,220,255,.85)',7,[18,12]);
+  // data dots travel the drawn part
+  const reach=lt<1.6?0:lt<2.6?1:lt<3.8?2:3;
+  if(reach>0){g.save();for(let i=0;i<10;i++){const f=((lt*0.32)+i/10)%1;const [x,y,si]=along(P,f);if(si>=reach)continue;g.fillStyle=si===1?'#ffd0c0':'#e6f8ff';g.shadowColor=si===1?'#ff6a3d':'#9be6ff';g.shadowBlur=20;g.beginPath();g.arc(x,y,11,0,7);g.fill();}g.restore();}
+  g.restore();
+  const T=(p)=>TX(p[0],p[1]);const d0=T([DSH[0],DSH[1]-40]),a0=T([sA[0]-40,sA[1]-30]),l0=T([(P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2]),s0=T([GX,GY-120]);
+  pop(lt-0.4,250,1480,()=>label('Dish on your roof',70,1480,d0[0],d0[1],'#9be6ff',44));
+  pop(lt-1.3,300,480,()=>label('~480 km / 300 mi up',80,470,a0[0],a0[1],'#9be6ff',46));
+  pop(lt-2.3,560,860,()=>label('Lasers link satellites',260,880,l0[0],l0[1],'#ff8a6a',46));
+  pop(lt-3.5,700,1530,()=>label('Ground station → internet',400,1560,s0[0],s0[1],'#9be6ff',42));
+  g.drawImage(GRAIN,0,0);
+  g.save();g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font='800 88px '+SANS;g.fillText('Internet from',540,290);
+  g.fillStyle='#9be6ff';g.shadowColor='#5fc4ff';g.shadowBlur=26+16*pulse;g.fillText('space',540,388);g.restore();}
+window.DUR=6.3;window.draw=draw;draw(5.5);document.title='ok';
+</script></body></html>

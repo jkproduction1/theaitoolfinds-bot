@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Concorde flew twice the speed of sound</title>
+<!-- tech87 r1: /explain-3d how Concorde flew twice the speed of sound. Our explain-3d style (camera move, labels with thin lines, one
+  caption with one key number in a box). Own procedural delta-wing airliner in a plain white generic livery with one orange stripe:
+  no airline logo, livery or name on it.
+  Facts (British Airways "Celebrating Concorde", Aerospace Bristol): cruised at Mach 2 (~1,350 mph / 2,160 km/h) at up to 60,000 ft
+  (18 km), where the sky looks dark and you can see the curve of the Earth; London-New York in about 3.5 h; the nose drooped for take-off
+  and landing (for the pilots' view) and was raised for supersonic cruise. A Mach 2 shock cone has a half-angle of ~30° (asin 1/2). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Nose lifts for cruise</div>
+    <div class="pill hot" id="pB">Shock wave: Mach 2</div>
+    <div class="pill" id="pC">60,000 ft / 18 km up</div>
+    <div class="cap" id="cap"><span class="hb">1,350 mph</span> cruise<small>2,160 km/h · London → New York in ~3.5 h</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:90px;right:90px;top:190px;background:rgba(6,12,26,.6);border-radius:28px;padding:22px 20px 26px;text-align:center;color:#fff;font-weight:800;font-size:72px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:36px;font-weight:600;color:#d8e2ee;margin-top:12px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}</style>`);
+const { renderer, scene, camera, bgU } = setup(32, [.004, .012, .04], [.05, .14, .34]);
+renderer.toneMappingExposure = 1.1;
+const rnd = mulberry32(8701), R = (a, b) => a + rnd() * (b - a);
+scene.add(new THREE.HemisphereLight('#bcd6ff', '#203048', 1.0));
+const sun = new THREE.DirectionalLight('#fff4e2', 3.0); sun.position.set(40, 60, 50); scene.add(sun);
+// ---- Earth far below: big curved sphere with clouds + atmosphere glow (camera sees its curve)
+function earthTex() { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const q = c.getContext('2d'); const r = mulberry32(5);
+  q.fillStyle = '#1c4f8f'; q.fillRect(0, 0, 2048, 1024);
+  for (let i = 0; i < 60; i++) { q.fillStyle = `rgba(${r() < .5 ? '60,110,70' : '120,110,80'},${.5 + r() * .4})`; q.beginPath(); q.ellipse(r() * 2048, r() * 1024, 40 + r() * 160, 20 + r() * 80, r() * 3, 0, 7); q.fill(); }
+  q.filter = 'blur(6px)'; for (let i = 0; i < 900; i++) { q.fillStyle = `rgba(255,255,255,${.12 + r() * .3})`; q.beginPath(); q.ellipse(r() * 2048, r() * 1024, 10 + r() * 60, 4 + r() * 18, 0, 0, 7); q.fill(); } q.filter = 'none';
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+const eTex = earthTex();
+const ER = 900, EC = V(0, -ER - 140, -120);
+const earth = new THREE.Mesh(new THREE.SphereGeometry(ER, 96, 64), new THREE.MeshStandardMaterial({ map: eTex, roughness: .9, emissive: '#0b2a55', emissiveIntensity: .35 }));
+earth.position.copy(EC); scene.add(earth);
+const atm = new THREE.Mesh(new THREE.SphereGeometry(ER * 1.025, 96, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 n; varying vec3 vp; void main(){ n=normalize(normalMatrix*normal); vp=(modelViewMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*vec4(vp,1.);}`,
+  fragmentShader: `varying vec3 n; varying vec3 vp; void main(){ float f=pow(1.0-abs(dot(normalize(-vp),n)),3.0); gl_FragColor=vec4(vec3(.35,.65,1.0)*f*1.6,f);}` }));
+atm.position.copy(EC); scene.add(atm);
+// ---- the jet (units = m, nose +x). White generic livery, one orange cheat line.
+const paint = new THREE.MeshStandardMaterial({ color: '#f2f4f7', roughness: .32, metalness: .12 });
+const dark = new THREE.MeshStandardMaterial({ color: '#2a2f38', roughness: .5, metalness: .3 });
+const accent = new THREE.MeshStandardMaterial({ color: '#ff5a2a', roughness: .4 });
+const jet = new THREE.Group(); scene.add(jet);
+function rad(x) { // fuselage radius along x (-31..24)
+  if (x > 14) return 1.5 * (1 - 0.35 * ((x - 14) / 8) ** 2);
+  if (x < -22) return 1.5 - 1.1 * ((-22 - x) / 9) ** 1.3; return 1.5; }
+function lathe(x0, x1, f, n = 60) { const pts = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; pts.push(new THREE.Vector2(Math.max(0.02, f(x)), x)); }
+  const g = new THREE.LatheGeometry(pts, 40); g.rotateZ(-Math.PI / 2); return g; }
+jet.add(new THREE.Mesh(lathe(-31, 22, rad), paint));
+// droop nose: separate cone pivoting at x=22
+const noseP = new THREE.Group(); noseP.position.set(22, -0.2, 0); jet.add(noseP);
+const nose = new THREE.Mesh(lathe(0, 11, x => 0.975 * Math.pow(1 - x / 11, 0.8) + 0.02), paint); nose.position.y = 0.2; noseP.add(nose);
+const tip = new THREE.Mesh(lathe(9.5, 11, x => 0.33 * Math.pow(1 - (x - 9.5) / 1.5, .8) + .01), dark); tip.position.y = .2; noseP.add(tip);
+// cockpit windows (dark band on the main body, right behind the hinge)
+for (const s of [1, -1]) { const cw = new THREE.Mesh(new THREE.BoxGeometry(1.0, .1, .3), dark); cw.position.set(1.0, .9, s * .38); cw.rotation.z = -.32; noseP.add(cw); }
+// cabin windows + cheat line
+for (const s of [1, -1]) { for (let i = 0; i < 26; i++) { const w = new THREE.Mesh(new THREE.BoxGeometry(.32, .3, .05), dark); w.position.set(16 - i * 1.35, .45, s * 1.48); jet.add(w); }
+  const line = new THREE.Mesh(new THREE.BoxGeometry(46, .16, .05), accent); line.position.set(-6, -.1, s * 1.5); jet.add(line); }
+// ogival delta wing
+const ws = new THREE.Shape(); const LE = [[15, 0], [11, 1.3], [6, 2.6], [0, 4.4], [-6, 6.6], [-12, 9.2], [-18, 11.4], [-23, 12.6], [-26.5, 12.8]];
+ws.moveTo(15, 0); for (const [x, z] of LE.slice(1)) ws.lineTo(x, z); ws.lineTo(-27.5, 12.2); ws.lineTo(-28.5, 0);
+for (const [x, z] of [...LE].reverse().slice(0, -1).map(([x, z]) => [x, -z])) ws.lineTo(x, z); ws.lineTo(-28.5, -0) ;
+const wg = new THREE.ExtrudeGeometry(ws, { depth: .45, bevelEnabled: true, bevelThickness: .12, bevelSize: .12, bevelSegments: 2 }); wg.rotateX(Math.PI / 2);
+const wing = new THREE.Mesh(wg, paint); wing.position.y = -.55; jet.add(wing);
+// engine nacelles (2 per side, paired boxes)
+for (const s of [1, -1]) { const nac = new THREE.Mesh(new THREE.BoxGeometry(13, 1.5, 3.6, 1, 1, 1), paint); nac.position.set(-21, -1.55, s * 5.0); jet.add(nac);
+  for (const d of [-0.85, 0.85]) { const ex = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, .6, 20), dark); ex.rotation.z = Math.PI / 2; ex.position.set(-27.7, -1.55, s * 5 + d); jet.add(ex); } }
+// fin
+const fs = new THREE.Shape(); fs.moveTo(-17, 0); fs.lineTo(-27, 9.5); fs.lineTo(-30, 9.5); fs.lineTo(-31, 0); fs.lineTo(-17, 0);
+const fin = new THREE.Mesh(new THREE.ExtrudeGeometry(fs, { depth: .35, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 1 }), paint); fin.position.set(0, 1.0, -.17); jet.add(fin);
+const finS = new THREE.Mesh(new THREE.BoxGeometry(3.2, .5, .5), accent); finS.position.set(-28.4, 8.4, 0); jet.add(finS);
+// afterburner glow (reheat) - faint, cruise
+const flames = []; for (const s of [1, -1]) for (const d of [-0.85, 0.85]) { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex(), color: '#ffb46a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set(-28.6, -1.55, s * 5 + d); f.scale.set(2.2, 1.4, 1); jet.add(f); flames.push(f); }
+// ---- Mach cone from the nose tip: half-angle 30 deg
+const MC = 70, mcR = MC * Math.tan(Math.PI / 6);
+const coneG = new THREE.ConeGeometry(mcR, MC, 64, 1, true); coneG.translate(0, -MC / 2, 0); coneG.rotateZ(-Math.PI / 2);
+const coneM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 }, uT: { value: 0 } },
+  vertexShader: `varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `uniform float uA,uT; varying vec3 p; void main(){ float d=-p.x/${MC.toFixed(1)}; float ring=0.5+0.5*sin(d*60.0-uT*14.0); float a=uA*(1.0-d)*(0.25+0.75*ring)*smoothstep(0.0,0.05,d);
+    gl_FragColor=vec4(vec3(.55,.85,1.0)*a,a*.6);}` });
+const cone = new THREE.Mesh(coneG, coneM); scene.add(cone);
+// ---- speed streaks (thin lines rushing back past the jet) + passing cloud wisps far below
+const NS = 70, sPos = new Float32Array(NS * 6), sG = new THREE.BufferGeometry(); sG.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+const streaks = new THREE.LineSegments(sG, new THREE.LineBasicMaterial({ color: '#cfe8ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(streaks);
+const so = [...Array(NS)].map(() => [R(0, 1), R(-22, 22), R(-30, 30), R(6, 16)]);
+// ---- camera: close on the nose (nose lifting) -> pull back to a 3/4 wide view with the cone and the curved Earth
+function setCam(t) { const a = eio(ramp(t, 1.4, 3.8));
+  const p0 = V(68, 12, 46), l0 = V(23, -1, 0), p1 = V(0, 72, 205), l1 = V(-7, -6, 0);
+  const p = p0.clone().lerp(p1, a), l = l0.clone().lerp(l1, a); const r = .42 * a;
+  p.y += Math.sin(t * .9) * .3; camera.position.copy(p); camera.up.set(Math.sin(r), Math.cos(r), 0); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const tipW = () => { const v = V(11, .2, 0); nose.localToWorld(v.set(11, 0, 0)); return v; };
+const lab = labels(camera, [
+  { el: E('pA'), t0: .35, t1: 2.2, at: () => { const v = V(6, 0, 0); nose.localToWorld(v); return [v.x, v.y, v.z]; }, col: '#7fd4ff', pos: (x, y) => [cl(x - 60, 330, 750), cl(y + 330, 700, 1450)] },
+  { el: E('pB'), t0: 2.7, at: () => { const v = tipW(); return [v.x - 34, v.y + 34 * Math.tan(Math.PI / 6) * .95, v.z]; }, col: '#ffb547', pos: (x, y) => [cl(x - 60, 330, 750), cl(y - 200, 420, 1300)] },
+  { el: E('pC'), t0: 3.5, at: () => [-20, -6, 0], col: '#7fd4ff', pos: (x, y) => [cl(x - 40, 330, 750), cl(y + 330, 900, 1480)] },
+]);
+const SPEED = 1.32;
+function render(t) { t = cl(t * SPEED, 0, DUR); setCam(t);
+  noseP.rotation.z = -0.22 * (1 - eio(ramp(t, .5, 1.6)));     // drooped at the start, lifts for cruise
+  jet.position.y = Math.sin(t * 1.3) * .15; jet.rotation.x = Math.sin(t * .8) * .01;
+  const tw = tipW(); cone.position.copy(tw);
+  coneM.uniforms.uA.value = .9 * sm(ramp(t, 2.2, 3.0)); coneM.uniforms.uT.value = t;
+  eTex.offset.x = t * .012; earth.rotation.z = Math.PI / 2 + t * .004;
+  const sa = sm(ramp(t, 1.8, 2.6)); streaks.material.opacity = .55 * sa;
+  for (let i = 0; i < NS; i++) { const o = so[i]; const x = 60 - ((o[0] * 140 + t * 90 * (o[3] / 10)) % 140); sPos.set([x, o[1], o[2], x - o[3], o[1], o[2]], i * 6); } sG.attributes.position.needsUpdate = true;
+  for (const f of flames) { f.material.opacity = .55 + .2 * Math.sin(t * 30 + f.position.z); }
+  renderer.render(scene, camera); lab(t);
+  const c = sm(ramp(t, 4.3, 4.8)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
+await ready(render);
+</script>
+</body>
+</html>

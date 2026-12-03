@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray: the internet cable on the ocean floor</title>
+<!-- tech87 r2: /x-ray the internet cable on the ocean floor. Our x-ray look (scan ring, glowing inner parts, labels with thin lines).
+  Own schematic cutaway of a generic lightweight deep-sea cable (not any company's product, no logo), not to scale.
+  Facts (TeleGeography Submarine Cable FAQ + 2023 "mythbusting"): subsea cables carry over 99% of intercontinental data; a deep-sea cable is
+  about as thick as a garden hose; from the outside in: polyethylene jacket, steel strength wires, a copper tube that carries power to the
+  repeaters along the route, then the optical fibers in gel. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Plastic jacket</div>
+    <div class="pill" id="pB">Copper: powers repeaters</div>
+    <div class="pill" id="pC">Steel wires</div>
+    <div class="pill hot" id="pD">Glass fibers carry the data</div>
+    <div class="cap" id="cap">Carries <span class="hb">99%</span> of data<small>between continents · garden-hose thick</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:90px;right:90px;top:190px;background:rgba(4,10,22,.6);border-radius:28px;padding:22px 20px 26px;text-align:center;color:#fff;font-weight:800;font-size:72px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:34px;font-weight:600;color:#bfe6ff;margin-top:12px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.pill{font-size:42px}</style>`);
+const { renderer, scene, camera, bgU } = setup(34, [.004, .02, .04], [.03, .16, .26]);
+renderer.toneMappingExposure = 1.15;
+const rnd = mulberry32(8721), R = (a, b) => a + rnd() * (b - a);
+scene.add(new THREE.HemisphereLight('#9fdcff', '#0a2030', 1.1));
+const key = new THREE.DirectionalLight('#dff4ff', 2.4); key.position.set(6, 20, 10); scene.add(key);
+const rim = new THREE.DirectionalLight('#5fc8ff', 1.6); rim.position.set(-10, 6, -12); scene.add(rim);
+scene.fog = new THREE.FogExp2('#0a3448', .022);
+// ---- seabed: rippled sand
+const sg = new THREE.PlaneGeometry(220, 220, 180, 180); sg.rotateX(-Math.PI / 2);
+{ const p = sg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, Math.sin(x * .55 + z * .2) * .18 + Math.sin(z * 1.3 + x * .1) * .06 + Math.sin(x * .07) * .8 - 1.6); } sg.computeVertexNormals(); }
+const sand = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: '#7d8a80', roughness: 1 })); scene.add(sand);
+// rocks
+for (let i = 0; i < 40; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(R(.3, 1.4), 0), new THREE.MeshStandardMaterial({ color: '#4b5a5a', roughness: 1, flatShading: true }));
+  r.position.set(R(-60, -8), -1.4, R(-30, 6)); if (Math.abs(r.position.z) < 4) r.position.z -= 8; r.rotation.set(R(0, 3), R(0, 3), 0); scene.add(r); }
+// ---- cable along x; the cut end at x=0, cable runs to -x. Layers telescope out of the jacket.
+const cable = new THREE.Group(); scene.add(cable);
+const tube = (r, x0, x1, mat, seg = 48) => { const g = new THREE.CylinderGeometry(r, r, 1, seg, 1, false); g.rotateZ(Math.PI / 2); g.translate(.5, 0, 0); const m = new THREE.Mesh(g, mat); m.userData = { x0 }; m.position.x = x0; m.scale.x = x1 - x0; cable.add(m); return m; };
+const jacketM = new THREE.MeshStandardMaterial({ color: '#1c242c', roughness: .55, metalness: 0 });
+const copperM = new THREE.MeshStandardMaterial({ color: '#d07a45', roughness: .32, metalness: .9, emissive: '#ff7a30', emissiveIntensity: 0 });
+const steelM = new THREE.MeshStandardMaterial({ color: '#b9c3cc', roughness: .28, metalness: 1 });
+const stubeM = new THREE.MeshStandardMaterial({ color: '#8d99a4', roughness: .35, metalness: .9 });
+const fibM = new THREE.MeshStandardMaterial({ color: '#bfefff', emissive: '#5fd0ff', emissiveIntensity: .6, roughness: .2 });
+const L0 = -90;
+const jacket = tube(1.35, L0, 0, jacketM);
+const capJ = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.35, 48), new THREE.MeshStandardMaterial({ color: '#2b343d', roughness: .6, side: THREE.DoubleSide })); capJ.rotation.y = Math.PI / 2; cable.add(capJ);
+const wires = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; const w = tube(.16, L0, 0, steelM, 12); w.position.y = Math.cos(a) * .98; w.position.z = Math.sin(a) * .98; wires.push(w); }
+const copper = tube(.66, L0, 0, copperM);
+const gel = tube(.5, L0, 0, new THREE.MeshStandardMaterial({ color: '#cfe9ff', transparent: true, opacity: .25, roughness: .1, depthWrite: false }), 32);
+const fibers = []; const FC = ['#5fd0ff', '#7dffb0', '#ffd25f', '#ff7aa8', '#b08cff', '#ffffff', '#6af0ff', '#ff9c5f'];
+for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; const m = fibM.clone(); m.color.set(FC[i]); m.emissive.set(FC[i]); const f = tube(.085, L0, 0, m, 10); f.position.y = Math.cos(a) * .27; f.position.z = Math.sin(a) * .27; fibers.push(f); }
+const setEnd = (m, x1) => { m.scale.x = Math.max(.01, x1 - m.userData.x0); };
+// light pulses running along the fibers
+const NP = 60, PP = new Float32Array(NP * 3), PG = new THREE.BufferGeometry(); PG.setAttribute('position', new THREE.BufferAttribute(PP, 3));
+const pulses = new THREE.Points(PG, new THREE.PointsMaterial({ color: '#e8fbff', size: .55, map: softTex(), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); pulses.renderOrder = 8; scene.add(pulses);
+const po = [...Array(NP)].map((_, i) => [R(0, 1), i % 8]);
+// x-ray scan ring sliding along the cable
+const ringM = new THREE.MeshBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1.75, .05, 8, 64), ringM); ring.rotation.y = Math.PI / 2; scene.add(ring);
+const ring2 = new THREE.Mesh(new THREE.CircleGeometry(1.75, 64), new THREE.MeshBasicMaterial({ color: '#2a9cff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); ring2.rotation.y = Math.PI / 2; scene.add(ring2);
+// marine snow + god rays
+const NS = 500, SP = new Float32Array(NS * 3), SG = new THREE.BufferGeometry(); SG.setAttribute('position', new THREE.BufferAttribute(SP, 3));
+const snow = new THREE.Points(SG, new THREE.PointsMaterial({ color: '#cfefff', size: .12, map: softTex(), transparent: true, opacity: .6, depthWrite: false })); scene.add(snow);
+const so = [...Array(NS)].map(() => [R(-40, 15), R(-1.5, 16), R(-20, 20), R(.2, .6)]);
+const rayM = new THREE.MeshBasicMaterial({ color: '#7fdcff', transparent: true, opacity: .05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.PlaneGeometry(R(1.5, 4), 60), rayM); r.position.set(R(-30, 10), 22, R(-14, 6)); r.rotation.set(0, R(-.6, .6), R(-.35, -.15)); scene.add(r); }
+// ---- camera: low along the cable on the seabed -> push in to the cut end, 3/4 view
+function setCam(t) { const a = eio(ramp(t, 0, 3.6));
+  const p0 = V(-26, 2.2, 9), l0 = V(-4, .2, 0), p1 = V(12, 7.5, 19), l1 = V(2.6, -.3, 0);
+  const p = p0.clone().lerp(p1, a), l = l0.clone().lerp(l1, a);
+  p.y += Math.sin(t * .8) * .08; camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+// layer end positions (telescoped)
+const XJ = 0, XW = () => 1.8 * eout(ramp(T, 1.0, 1.7)), XC = () => 3.6 * eout(ramp(T, 1.4, 2.1)), XG = () => 4.6 * eout(ramp(T, 1.8, 2.5)), XF = () => 6.2 * eout(ramp(T, 2.1, 2.9));
+let T = 0;
+const lab = labels(camera, [
+  { el: E('pA'), t0: .9, at: () => [-1.2, 1.3, .3], col: '#7fd4ff', pos: [330, 1330] },
+  { el: E('pB'), t0: 2.0, at: () => [XC() - .5, .62, .2], col: '#ffb547', pos: [470, 520] },
+  { el: E('pC'), t0: 1.6, at: () => [XW() - .4, -.75, .65], col: '#7fd4ff', pos: [700, 1450] },
+  { el: E('pD'), t0: 2.8, at: () => [XF() - .4, .1, .25], col: '#ffb547', pos: [600, 650] },
+]);
+const SPEED = 1.3;
+function render(t) { t = cl(t * SPEED, 0, DUR); T = t; setCam(t);
+  for (const w of wires) setEnd(w, XW()); setEnd(copper, XC()); setEnd(gel, XG()); for (const f of fibers) setEnd(f, XF());
+  copperM.emissiveIntensity = .25 * sm(ramp(t, 2.0, 2.6)) * (.7 + .3 * Math.sin(t * 9));
+  const sc = sm(ramp(t, .2, .6)) * (1 - sm(ramp(t, 2.4, 2.9))); const sx = -14 + 14 * eio(ramp(t, .2, 1.6)); ring.position.x = sx; ring2.position.x = sx; ringM.opacity = sc; ring2.material.opacity = .18 * sc;
+  jacketM.transparent = true; jacketM.opacity = 1 - .45 * sm(ramp(t, .4, 1.2)) * (1 - sm(ramp(t, 2.6, 3.2)));
+  const pa = sm(ramp(t, 2.6, 3.2)); pulses.material.opacity = pa; const fe = XF();
+  for (let i = 0; i < NP; i++) { const o = po[i]; const a = o[1] / 8 * Math.PI * 2; const u = (o[0] + t * .5) % 1; PP.set([-30 + u * (fe + 30), Math.cos(a) * .27, Math.sin(a) * .27], i * 3); } PG.attributes.position.needsUpdate = true;
+  for (let i = 0; i < NS; i++) { const o = so[i]; SP.set([o[0] + Math.sin(t * .5 + i) * .3, o[1] - ((t * o[3]) % 18), o[2]], i * 3); } SG.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera); lab(t);
+  const c = sm(ramp(t, 3.6, 4.1)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
+await ready(render);
+</script>
+</body>
+</html>

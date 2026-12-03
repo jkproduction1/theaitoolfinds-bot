@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How a bank creates money from a loan</title>
+<!-- money86 r2: /explain-3d how a bank creates money from a loan. Own procedural scene (no bank name, no logo).
+  Facts (Bank of England Quarterly Bulletin 2014 Q1, "Money creation in the modern economy"): commercial banks create most money as bank
+  deposits; whenever a bank makes a loan, it simultaneously creates a matching deposit in the borrower's account, so the bank's balance
+  sheet grows on both sides (loan = asset, deposit = liability). $300,000 is a labelled example amount. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">You sign a loan</div>
+    <div class="pill" id="pB">Bank's side: your loan</div>
+    <div class="pill hot" id="pC">Your side: a NEW deposit</div>
+    <div class="cap" id="cap">The bank <span class="hb">creates new money</span> when it lends<small><span class="sub">Bank of England, 2014</span></small></div>
+    <div class="ex" id="ex">example amount</div>
+    <div class="acct" id="acct"><b>Your account</b><span id="av">$0</span><i id="an">+ new deposit</i></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:1330px;text-align:center;color:#fff;font-weight:800;font-size:66px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:34px;font-weight:600;color:#cfd8e6;margin-top:14px;letter-spacing:0}
+.sub{display:inline-block;background:rgba(10,12,16,.86);color:#fff;padding:8px 26px 12px;border-radius:16px}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.acct{position:absolute;left:50%;top:1330px;transform:translateX(-50%);width:640px;background:rgba(8,14,20,.9);border:3px solid #33404f;border-radius:30px;padding:26px 40px;font-family:Inter,Arial;opacity:0;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.acct b{display:block;color:#9aa6b8;font-size:40px;font-weight:600}.acct span{display:block;color:#fff;font-size:104px;font-weight:800;letter-spacing:-2px}.acct i{display:block;font-style:normal;color:#4dff8f;font-size:40px;font-weight:700;opacity:0}
+.ex{position:absolute;left:0;right:0;top:1340px;text-align:center;font:600 30px Inter,Arial;color:#9aa6b8;opacity:0}</style>`);
+const { renderer, scene, camera, bgU } = setup(32, [.02, .025, .035], [.11, .13, .16]);
+const rnd = mulberry32(8602);
+scene.add(new THREE.HemisphereLight('#cfd9ee', '#15130f', .8));
+const key = new THREE.DirectionalLight('#fff0dc', 1.6); key.position.set(30, 50, 40); scene.add(key);
+const rim = new THREE.DirectionalLight('#7fb0ff', 1.1); rim.position.set(-40, 25, -40); scene.add(rim);
+const greenL = new THREE.PointLight('#5dff9a', 0, 40, 1.5); greenL.position.set(4, 8, 4); scene.add(greenL);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(80, 64), new THREE.MeshStandardMaterial({ color: '#15181e', roughness: .55, metalness: .3 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+// ---- contract on a desk
+const ctC = document.createElement('canvas'); ctC.width = 600; ctC.height = 800; const cg = ctC.getContext('2d');
+const ctT = new THREE.CanvasTexture(ctC); ctT.colorSpace = THREE.SRGBColorSpace; ctT.anisotropy = 8;
+function drawContract(sig) { cg.fillStyle = '#f7f3ea'; cg.fillRect(0, 0, 600, 800);
+  cg.fillStyle = '#1b2230'; cg.font = '800 46px Inter,Arial'; cg.fillText('LOAN AGREEMENT', 50, 90);
+  cg.fillStyle = '#c8c2b4'; for (let i = 0; i < 9; i++) cg.fillRect(50, 140 + i * 34, 500 - (i % 3) * 70, 12);
+  cg.fillStyle = '#1b2230'; cg.font = '700 40px Inter,Arial'; cg.fillText('Amount:', 50, 500); cg.fillStyle = '#c0392b'; cg.font = '800 58px Inter,Arial'; cg.fillText('$300,000', 230, 504);
+  cg.strokeStyle = '#1b2230'; cg.lineWidth = 3; cg.beginPath(); cg.moveTo(50, 690); cg.lineTo(550, 690); cg.stroke();
+  cg.fillStyle = '#6b6559'; cg.font = '500 26px Inter,Arial'; cg.fillText('Borrower signature', 50, 730);
+  if (sig > 0) { cg.strokeStyle = '#1d3fa0'; cg.lineWidth = 6; cg.lineCap = 'round'; cg.beginPath(); const n = Math.floor(120 * sig);
+    for (let i = 0; i <= n; i++) { const u = i / 120, x = 70 + u * 400, y = 660 - Math.sin(u * 18) * 26 * (1 - u * .5) - Math.sin(u * 5) * 12; i ? cg.lineTo(x, y) : cg.moveTo(x, y); } cg.stroke(); }
+  ctT.needsUpdate = true; }
+drawContract(0);
+const desk = new THREE.Mesh(new RoundedBoxGeometry(9, 1.2, 6, 4, .2), new THREE.MeshStandardMaterial({ color: '#3b2c22', roughness: .6 })); desk.position.set(10, 3.4, 6); scene.add(desk);
+const legM = new THREE.MeshStandardMaterial({ color: '#2a2018', roughness: .7 });
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.4, 2.8, .4), legM); l.position.set(10 + sx * 4, 1.4, 6 + sz * 2.5); scene.add(l); }
+const paper = new THREE.Mesh(new THREE.PlaneGeometry(3, 4), new THREE.MeshStandardMaterial({ map: ctT, roughness: .9 }));
+const paperG = new THREE.Group(); paperG.add(paper); paper.rotation.x = -Math.PI / 2; scene.add(paperG);
+const pen = new THREE.Group(); const penB = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 2.2, 16), new THREE.MeshStandardMaterial({ color: '#111', metalness: .6, roughness: .3 }));
+const penT = new THREE.Mesh(new THREE.ConeGeometry(.09, .3, 16), new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 1, roughness: .2 })); penT.position.y = -1.25; penT.rotation.x = Math.PI;
+pen.add(penB, penT); scene.add(pen);
+// ---- the bank's balance sheet: a glass case with two columns
+const glass = new THREE.MeshPhysicalMaterial({ color: '#bfe3ff', transparent: true, opacity: .12, roughness: .05, metalness: 0, side: THREE.DoubleSide, depthWrite: false });
+const caseM = new THREE.Mesh(new RoundedBoxGeometry(9.4, 11, 5, 4, .3), glass); caseM.position.set(0, 5.5, 0); scene.add(caseM);
+const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(9.4, 11, 5)), new THREE.LineBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: .45 })); edge.position.copy(caseM.position); scene.add(edge);
+const divider = new THREE.Mesh(new THREE.BoxGeometry(.15, 10.6, 4.6), new THREE.MeshStandardMaterial({ color: '#7fd4ff', emissive: '#2a6c96', emissiveIntensity: .6, transparent: true, opacity: .6 })); divider.position.set(0, 5.5, 0); scene.add(divider);
+const plinth = new THREE.Mesh(new RoundedBoxGeometry(10.4, .6, 6, 3, .2), new THREE.MeshStandardMaterial({ color: '#2b3039', metalness: .7, roughness: .35 })); plinth.position.set(0, .3, 0); scene.add(plinth);
+const blkG = new RoundedBoxGeometry(3.6, 1.05, 3.6, 3, .12);
+const aM = new THREE.MeshStandardMaterial({ color: '#4f78b8', metalness: .2, roughness: .35 }), dM = new THREE.MeshStandardMaterial({ color: '#3a8f5c', metalness: .2, roughness: .35 });
+for (let i = 0; i < 4; i++) { const a = new THREE.Mesh(blkG, aM); a.position.set(-2.3, 1.15 + i * 1.15, 0); scene.add(a); const d = new THREE.Mesh(blkG, dM); d.position.set(2.3, 1.15 + i * 1.15, 0); scene.add(d); }
+const newA = new THREE.Mesh(blkG, new THREE.MeshStandardMaterial({ color: '#f2e9d8', roughness: .8 })); scene.add(newA); // contract becomes this block
+const newD = new THREE.Mesh(blkG, new THREE.MeshStandardMaterial({ color: '#4dff8f', emissive: '#19c45e', emissiveIntensity: 1.2, metalness: .1, roughness: .3 })); scene.add(newD);
+const yTop = 1.15 + 4 * 1.15;
+// column headers (sprites with canvas text)
+function textSprite(t, col, w = 560) { const c = document.createElement('canvas'); c.width = w; c.height = 120; const g = c.getContext('2d'); g.font = '800 64px Inter,Arial'; g.fillStyle = col; g.textAlign = 'center'; g.fillText(t, w / 2, 84);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false })); s.scale.set(w / 120 * .8, .8, 1); return s; }
+const hA = textSprite('ASSETS', '#9cc0ff'); hA.position.set(-2.3, 11.9, 0); scene.add(hA);
+const hD = textSprite('DEPOSITS', '#7dffae'); hD.position.set(2.3, 11.9, 0); scene.add(hD);
+// account screen (floating panel)
+const scC = document.createElement('canvas'); scC.width = 700; scC.height = 380; const sg = scC.getContext('2d');
+const scT = new THREE.CanvasTexture(scC); scT.colorSpace = THREE.SRGBColorSpace;
+function drawScreen(v, glow) { sg.fillStyle = '#0d1219'; sg.fillRect(0, 0, 700, 380); sg.strokeStyle = glow > .1 ? '#4dff8f' : '#33404f'; sg.lineWidth = 8; sg.strokeRect(4, 4, 692, 372);
+  sg.fillStyle = '#9aa6b8'; sg.font = '600 46px Inter,Arial'; sg.fillText('Your account', 46, 92);
+  sg.fillStyle = glow > .1 ? '#4dff8f' : '#e8edf4'; sg.font = '800 112px Inter,Arial'; sg.fillText('$' + Math.round(v).toLocaleString('en-US'), 46, 250);
+  if (glow > .1) { sg.fillStyle = '#4dff8f'; sg.font = '700 42px Inter,Arial'; sg.fillText('+ new deposit', 46, 330); } scT.needsUpdate = true; }
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.8), new THREE.MeshBasicMaterial({ map: scT, transparent: true }));
+// sparkles
+const sp = softTex(); const sparks = []; for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sp, color: '#8dffb8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(s); sparks.push([s, rnd() * 6.28, .5 + rnd(), rnd()]); }
+function setCam(t) { const a = eio(ramp(t, 1.5, 3.0)), b = eio(ramp(t, 3.6, 5.2));
+  const p0 = V(10.5, 14.6, 14.8), l0 = V(10, 3.7, 6.3), p1 = V(-2, 12, 38), l1 = V(0, 6, 0), p2 = V(-0.5, 10, 27), l2 = V(0.6, 6.4, 0);
+  const drift = V(Math.sin(t * .6) * .4, 0, 0);
+  camera.position.copy(p0.clone().lerp(p1, a).lerp(p2, b).add(drift)); camera.lookAt(l0.clone().lerp(l1, a).lerp(l2, b)); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: 0.2, t1: 1.6, at: () => V(10, 4.1, 5.2), pos: (x, y) => [cl(x, 320, 760), cl(y - 520, 330, 1300)] },
+  { el: E('pB'), t0: 2.75, t1: 4.4, at: () => V(-2.3, yTop + .6, 1.8), pos: (x, y) => [cl(x - 60, 340, 480), cl(y - 170, 380, 1400)] },
+  { el: E('pC'), t0: 3.15, t1: 4.4, at: () => V(2.3, yTop + .6, 1.8), col: '#ffb547', pos: (x, y) => [cl(x + 120, 560, 700), cl(y - 340, 330, 1300)] },
+]);
+const SPEED = 1.45;
+function render(t) { t = cl(t * SPEED, 0, DUR); setCam(t);
+  // signature + pen
+  const sig = ramp(t, 0.3, 1.4); drawContract(sig);
+  const fly = eio(ramp(t, 2.0, 3.0));
+  // paper on the desk -> flies into the assets column and becomes a block
+  const pd = V(10, 4.02, 6), pt = V(-2.3, yTop, 0);
+  paperG.position.copy(pd.clone().lerp(pt, fly)).add(V(0, Math.sin(fly * Math.PI) * 4, 0)); paperG.rotation.set(0, fly * .4 * (1 - fly), 0); paperG.scale.setScalar(1 - .1 * fly);
+  paperG.visible = fly < .98; newA.visible = fly >= .98; newA.position.copy(pt); newA.scale.setScalar(.7 + .3 * popS(ramp(t, 3.0, 3.35)));
+  const u = 70 + 400 * sig; pen.visible = t < 1.45; pen.position.set(9.17 + sig * 2.0, 4.96 + Math.sin(sig * 40) * .04, 7.9 + Math.sin(sig * 18) * .08); pen.rotation.set(.55, 0, -.3);
+  // deposit appears from nothing at the same moment
+  const dp = ramp(t, 3.0, 3.6); newD.visible = dp > 0; newD.position.set(2.3, yTop, 0); newD.scale.set(Math.max(.001, popS(dp)), Math.max(.001, popS(dp)), Math.max(.001, popS(dp)));
+  newD.material.emissiveIntensity = 1.4 - .9 * ramp(t, 3.6, 5.0); greenL.intensity = 260 * dp * (1 - .5 * ramp(t, 4.2, 5.5));
+  sparks.forEach(([s, a, r, p], i) => { const k = ramp(t, 3.0 + p * .3, 3.9 + p * .3); s.material.opacity = Math.sin(k * Math.PI) * .9; s.position.set(2.3 + Math.cos(a) * (1 + k * 3.5 * r), yTop + Math.sin(a * 2) * 1.2 + k * 2, Math.sin(a) * 2.6); s.scale.setScalar(.5 + .4 * r); });
+  const sv = ramp(t, 3.2, 4.2), ao = sm(ramp(t, 3.0, 3.35)) * (1 - sm(ramp(t, 4.25, 4.55))); E('acct').style.opacity = ao; E('acct').style.transform = `translateX(-50%) translateY(${(1 - ao) * 40}px)`;
+  E('av').textContent = '$' + Math.round(300000 * eout(sv)).toLocaleString('en-US'); E('av').style.color = sv > .05 ? '#4dff8f' : '#fff'; E('acct').style.borderColor = sv > .05 ? '#4dff8f' : '#33404f'; E('an').style.opacity = sm(ramp(t, 4.0, 4.3));
+  const hdr = sm(ramp(t, 2.7, 3.1)); hA.material.opacity = hdr; hD.material.opacity = hdr;
+  bgU.uGrid.value = .25;
+  renderer.render(scene, camera); lab(t);
+  const cc = sm(ramp(t, 4.5, 4.85)); E('cap').style.opacity = cc; E('cap').style.transform = `translateY(${(1 - cc) * 30}px)`;
+  E('ex').style.opacity = sm(ramp(t, 0.4, 0.8)) * (1 - sm(ramp(t, 1.4, 1.7))); }
+await ready(render);
+</script>
+</body>
+</html>

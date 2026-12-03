@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if Earth's magnetic field switched off</title>
+<!-- earth85 r0: /zack-d-films what if Earth's magnetic field switched off. Same what-if look as earth73/earth80.
+  Facts: NASA: Earth's magnetic field (magnetosphere) deflects most of the solar wind. Mars lost its global field ~4 billion years ago and
+  NASA's MAVEN mission showed the solar wind then stripped most of its atmosphere into space over hundreds of millions of years.
+  Without a field compasses have nothing to point to; charged particles hit the upper atmosphere directly and satellites/power grids
+  lose their shield. Not instantly deadly: the air loss is very slow (said on screen). Field shape and solar wind stylised. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Earth's <span class="hb">invisible shield</span> is gone</div>
+    <div class="cap" id="c2">Solar wind starts <span class="hb">stripping our air</span></div>
+    <div class="pill hot" id="pW">Solar wind<small>1 million mph from the Sun</small></div>
+    <div class="pill red" id="pA">Air leaks into space<small>slowly, like it did on Mars</small></div>
+    <div id="comp"><svg viewBox="-60 -60 120 120" width="150" height="150"><circle r="54" fill="rgba(8,14,24,.85)" stroke="#cfd8e6" stroke-width="4"/><text y="-30" text-anchor="middle" fill="#cfd8e6" font-size="18" font-weight="800" font-family="Inter">N</text><g id="ndl"><path d="M0 -40 L9 0 L-9 0Z" fill="#ff4a3d"/><path d="M0 40 L9 0 L-9 0Z" fill="#e8eef6"/></g><circle r="5" fill="#111"/></svg></div>
+    <div id="note">what-if · field and solar wind stylised</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#comp{position:absolute;right:90px;top:1380px;width:150px;text-align:center;opacity:0;font-family:"JetBrains Mono",monospace;font-size:24px;color:#cfd8e6}
+#comp span{display:block;margin-top:6px}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(34, [.01, .012, .03], [.05, .06, .13]);
+const rnd = mulberry32(85);
+const glow = softTex();
+function globeTex() { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#2f6fb0'; g.fillRect(0, 0, 2048, 1024);
+  const pr = d3.geoEquirectangular().fitSize([2048, 1024], { type: 'Sphere' }); const pth = d3.geoPath(pr, g);
+  g.beginPath(); pth(topojson.feature(LAND_50M, LAND_50M.objects.land)); g.fillStyle = '#7fbf6a'; g.fill();
+  const gg = g.createLinearGradient(0, 0, 0, 1024); gg.addColorStop(0, 'rgba(255,255,255,.9)'); gg.addColorStop(.08, 'rgba(255,255,255,0)'); gg.addColorStop(.92, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(255,255,255,.9)'); g.fillStyle = gg; g.fillRect(0, 0, 2048, 1024);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const RE = 3;
+const earth = new THREE.Group(); scene.add(earth); earth.position.set(-.6, 0, 0);
+const eMesh = new THREE.Mesh(new THREE.SphereGeometry(RE, 128, 96), new THREE.MeshStandardMaterial({ map: globeTex(), roughness: .75, envMapIntensity: .55 }));
+earth.add(eMesh); eMesh.rotation.set(.35, -1.4, 0);
+const atmMat = new THREE.MeshBasicMaterial({ color: '#7cc4ff', transparent: true, opacity: .22, side: THREE.BackSide });
+const atm = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.07, 64, 48), atmMat); earth.add(atm);
+// ---- dipole field lines r = L cos^2(lat), squashed on the Sun side, stretched on the night side
+const fieldMat = new THREE.LineBasicMaterial({ color: '#59c6ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const fieldLines = [];
+for (const L of [1.7, 2.3, 3.0, 3.9]) for (let a = 0; a < 8; a++) {
+  const az = (a + .5) / 8 * Math.PI * 2, pts = [];
+  const lat0 = Math.acos(Math.sqrt(1 / L));
+  for (let k = 0; k <= 80; k++) { const lat = -lat0 + 2 * lat0 * k / 80; const r = RE * L * Math.cos(lat) ** 2;
+    let x = r * Math.cos(lat) * Math.cos(az), z = r * Math.cos(lat) * Math.sin(az), y = r * Math.sin(lat);
+    x *= x < 0 ? .8 : 1.35; pts.push(V(x, y, z)); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), fieldMat); earth.add(l); fieldLines.push(l); }
+// bubble (magnetopause) glow
+const shell = new THREE.Mesh(new THREE.SphereGeometry(RE * 3.3, 64, 48), new THREE.MeshBasicMaterial({ color: '#4fb6ff', transparent: true, opacity: 0, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+shell.scale.set(.85, 1, 1); shell.position.x = -.4; earth.add(shell);
+// ---- solar wind particles from the left
+const N = 900, P = new Float32Array(N * 6), PC = new Float32Array(N * 6), seeds = [];
+for (let i = 0; i < N; i++) { seeds.push([rnd(), (rnd() - .5) * 24, (rnd() - .5) * 12, .7 + rnd() * .6]); PC.set([1, .78, .42, .12, .06, 0], i * 6); }
+const PG = new THREE.BufferGeometry(); PG.setAttribute('position', new THREE.BufferAttribute(P, 3)); PG.setAttribute('color', new THREE.BufferAttribute(PC, 3));
+const windMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+scene.add(new THREE.LineSegments(PG, windMat));
+const hit = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffb35c', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+hit.scale.set(5, 9, 1); scene.add(hit);
+// ---- air escaping on the night side (tail)
+const NT = 600, TP = new Float32Array(NT * 6), TC = new Float32Array(NT * 6), tseeds = [];
+for (let i = 0; i < NT; i++) { tseeds.push([rnd(), rnd() * 6.28, Math.acos(2 * rnd() - 1), rnd()]); TC.set([.7, .95, 1, .08, .14, .25], i * 6); }
+const TG = new THREE.BufferGeometry(); TG.setAttribute('position', new THREE.BufferAttribute(TP, 3)); TG.setAttribute('color', new THREE.BufferAttribute(TC, 3));
+const tailMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+scene.add(new THREE.LineSegments(TG, tailMat));
+// hits flashes on the day side
+const sunL = new THREE.DirectionalLight('#fff1d6', 3.0); sunL.position.set(-14, 4, 8); scene.add(sunL);
+scene.add(new THREE.HemisphereLight('#9fb8ff', '#05060c', .3));
+const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffd28a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+sun.position.set(-26, 2, -6); sun.scale.setScalar(16); scene.add(sun);
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(1500 * 3); for (let i = 0; i < 1500; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2.2, sizeAttenuation: false })));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pW'), t0: .6, t1: 2.6, at: [-7.5, 1.2, 2], pos: (x, y) => [cl(x, 300, 760), cl(y - 260, 560, 1500)], col: '#ffb547' },
+  { el: E('pA'), t0: 3.6, at: [4.6, 2.2, 0], pos: (x, y) => [cl(x - 60, 330, 750), cl(y - 330, 560, 1560)], col: '#ff4a4a' },
+]);
+function render(t) { t = cl(t * 1.2, 0, DUR);
+  const on = 1 - sm(ramp(t, 2.3, 3.0));         // field strength
+  fieldMat.opacity = 1.0 * sm(ramp(t, 0, .4)) * on * (.85 + .15 * Math.sin(t * 7));
+  fieldLines.forEach((l, i) => l.scale.setScalar(1 + .25 * (1 - on) * (i % 4) / 3));
+  shell.material.opacity = 0 * sm(ramp(t, 0, .4));
+  windMat.opacity = .95 * sm(ramp(t, .1, .5));
+  eMesh.rotation.y = -1.4 + t * .08;
+  const Rb = RE * 2.7, ex = earth.position.x;
+  const wp = (x, y0, z0) => { let y = y0, z = z0; const d = Math.hypot(y, z), rx = x - ex;
+    const ds = rx > -Rb ? Math.sqrt(2 * Rb * (rx + Rb)) : 0; const dd = Math.max(d, ds * on);
+    if (d > 0.001) { y *= dd / d; z *= dd / d; } return [x, y, z]; };
+  for (let i = 0; i < N; i++) { const [ph, y0, z0, sp] = seeds[i];
+    const x = -20 + ((ph * 34 + t * 10 * sp) % 34); const a = wp(x, y0, z0), b = wp(x - 1.6 * sp, y0, z0);
+    const rx = x - ex, dyz = Math.hypot(y0, z0);
+    let vis = 1;
+    if (on < .5 && dyz < RE * 1.05 && rx > -Math.sqrt(Math.max(0, (RE * 1.05) ** 2 - dyz * dyz))) vis = 0; // absorbed by the air
+    if (vis) { P.set(a, i * 6); P.set(b, i * 6 + 3); } else { P.set([0, 0, -999, 0, 0, -999], i * 6); } }
+  hit.position.set(ex - RE * 1.05, 0, 0); hit.material.opacity = .85 * (1 - on) * (.8 + .2 * Math.sin(t * 17));
+  PG.attributes.position.needsUpdate = true;
+  // atmosphere gets ripped into a tail once the field is gone (exaggerated, slow in reality)
+  const strip = sm(ramp(t, 3.0, 3.8));
+  tailMat.opacity = .9 * strip; atmMat.opacity = .22 + .12 * strip * (.6 + .4 * Math.sin(t * 13));
+  for (let i = 0; i < NT; i++) { const [ph, a, b, r] = tseeds[i]; const u = (ph + t * .35) % 1;
+    const sx = Math.sin(b) * Math.cos(a), sy = Math.cos(b), sz = Math.sin(b) * Math.sin(a);
+    const R0 = RE * 1.06; const f = (uu) => { const sc = 1 + uu * 1.2; return [ex + R0 * sx + uu * 13, R0 * sy * sc, R0 * sz * sc]; };
+    if (sx < -.2) { TP.set([0, 0, -999, 0, 0, -999], i * 6); continue; }
+    TP.set(f(u), i * 6); TP.set(f(Math.max(0, u - .12)), i * 6 + 3); }
+  TG.attributes.position.needsUpdate = true;
+  camera.position.set(1.0 - 1.0 * eio(ramp(t, 0, DUR)), 3.2, 34 - 6 * eio(ramp(t, 0, DUR))); camera.lookAt(.9, -.5, 0); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  // compass: steady north, then spins aimlessly
+  const wob = (1 - on) * (t - 2.5) * 260 + on * Math.sin(t * 3) * 4;
+  E('ndl').setAttribute('transform', `rotate(${wob})`); E('comp').style.opacity = sm(ramp(t, 1.0, 1.4));
+  const c1 = sm(ramp(t, 2.3, 2.6)) * (1 - sm(ramp(t, 3.4, 3.7))), c2 = sm(ramp(t, 3.7, 4.0));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, 2.3, 2.6))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

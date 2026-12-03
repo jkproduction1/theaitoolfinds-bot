@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money86 r1: /paper-collage how your credit score is calculated. Torn-paper pie of the 5 FICO factors + 300-850 gauge, drawn in code, no logos.
+// Facts (myFICO "What's in my FICO Scores?"): payment history 35%, amounts owed 30%, length of credit history 15%, new credit 10%,
+// credit mix 10%; FICO Scores range 300-850. Small 'FICO' tag: the weights are FICO's. Gauge needle position is illustrative (no specific score claimed).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+function dots(p,w,h,step,rad,col){for(let y=0;y<h;y+=step)for(let x=(y/step%2)*step/2;x<w;x+=step){p.fillStyle=col;p.beginPath();p.arc(x,y,rad,0,7);p.fill();}}
+const BG=off(1080,1920,(p,w,h)=>{p.fillStyle='#ece3cf';p.fillRect(0,0,w,h);const R=R0(4);
+  for(let i=0;i<9000;i++){p.strokeStyle='rgba(120,95,60,'+(R()*.08)+')';p.lineWidth=1;const x=R()*w,y=R()*h,a=R()*6.28,l=4+R()*14;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}
+  p.strokeStyle='rgba(60,90,120,.10)';p.lineWidth=2;for(let y=40;y<h;y+=58){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();}});
+const F=[['Payment history',35,'#e4572e','paying on time'],['Amounts owed',30,'#3d6b8c','how much you use'],['Length of history',15,'#e9b949','how long'],['New credit',10,'#5fae6a','recent applications'],['Credit mix',10,'#9b6fb0','types of credit']];
+const PR=290;
+// pre-cut each wedge as a torn paper piece
+let acc=-Math.PI/2; const W=F.map((f,i)=>{const a0=acc,a1=acc+f[1]/100*Math.PI*2;acc=a1;const S=PR+40;
+  const img=off(2*S,2*S,(p,w,h)=>{const R=R0(20+i*17);p.save();p.beginPath();p.moveTo(S+(R()-.5)*6,S+(R()-.5)*6);const n=Math.max(8,Math.round((a1-a0)*30));
+    for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n,r=PR+(R()-.5)*9;p.lineTo(S+Math.cos(a)*r,S+Math.sin(a)*r);}p.closePath();p.fillStyle=f[2];p.fill();p.clip();dots(p,w,h,10,1.8,'rgba(0,0,0,.16)');
+    p.fillStyle='rgba(255,255,255,.10)';p.beginPath();p.arc(S-80,S-120,260,0,7);p.fill();p.restore();});
+  return {a0,a1,img:sticker(img,4),f};});
+const T=[0.2,0.75,1.2,1.6,1.95];
+function draw(lt0){const lt=Math.min(lt0*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.drawImage(BG,0,0);
+  const s=1.0+0.04*EIO(lt/6.3);g.save();g.translate(540,960);g.scale(s,s);g.translate(-540,-960);
+  const CX=540,CY=960;
+  // wedges pop out from the centre, then settle with a small gap
+  W.forEach((w,i)=>{if(lt<T[i])return;const a=EBK((lt-T[i])/0.45),m=(w.a0+w.a1)/2,j=jit(lt,i+3,1.1),off2=10+30*(1-a);
+    const hov=i===0?22*EIO((lt-4.3)/0.4):0;
+    g.save();g.translate(CX+Math.cos(m)*(off2+hov)+j[0],CY+Math.sin(m)*(off2+hov)+j[1]);g.rotate((1-a)*0.5+j[2]);g.scale(0.5+0.5*a,0.5+0.5*a);g.globalAlpha=CL((lt-T[i])/0.1);
+    g.drawImage(w.img,-w.img.ox-PR-40,-w.img.oy-PR-40);
+    const rr=w.f[1]>=20?PR*0.58:PR*0.72;g.fillStyle='#fbf8f0';g.font="400 "+(w.f[1]>=20?96:62)+"px "+DISP;g.textAlign='center';g.textBaseline='middle';
+    g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=6;g.fillText(w.f[1]+'%',Math.cos(m)*rr,Math.sin(m)*rr);g.restore();});
+  // legend strips (paper slips) under the pie
+  W.forEach((w,i)=>{const t0=T[i]+0.15;if(lt<t0)return;const a=E3((lt-t0)/0.35),y=1330+i*64,j=jit(lt,i+30,0.8);g.save();g.translate(150-(1-a)*80+j[0],y+j[1]);g.globalAlpha=a;g.rotate((i%2?0.008:-0.01));
+    tornPath(g,0,-30,780,58,40+i,5);g.fillStyle='#f6f1e4';g.shadowColor='rgba(30,20,10,.3)';g.shadowBlur=10;g.shadowOffsetY=5;g.fill();g.shadowColor='transparent';
+    g.fillStyle=w.f[2];g.fillRect(18,-18,34,34);g.fillStyle='#17222b';g.font="400 40px "+DISP;g.textBaseline='middle';g.fillText(w.f[0],70,0);
+    g.font="italic 500 32px "+SERIF;g.fillStyle='#4c4338';g.textAlign='right';g.fillText(w.f[3],760,2);g.restore();});
+  g.restore();
+  if(lt>0.4){const a=EBK((lt-0.4)/0.4);g.save();g.translate(915,655);g.rotate(0.06);g.scale(a,a);tornPath(g,-80,-36,160,72,91,5);g.fillStyle='#17222b';g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=10;g.fill();g.shadowColor='transparent';
+    g.fillStyle='#ffd23f';g.font="400 46px "+DISP;g.textAlign='center';g.textBaseline='middle';g.fillText('FICO',0,3);g.restore();}
+  // header -> gauge
+  const hx=1-CL((lt-3.0)/0.3);if(hx>0){g.save();g.globalAlpha=hx;mtext(lt,0.1,0.6,"What's in your credit score?",88,330,62,'#17222b',-0.02);g.restore();}
+  if(lt>3.1){const a=EBK((lt-3.1)/0.5);g.save();g.translate(540,560);g.scale(a,a);
+    const segs=[['#c4473a',300,580],['#e9b949',580,670],['#9fc46a',670,740],['#5fae6a',740,800],['#2f8a3e',800,850]],ang=v=>Math.PI+(v-300)/550*Math.PI;
+    g.lineWidth=46;segs.forEach(([c,v0,v1])=>{g.strokeStyle=c;g.beginPath();g.arc(0,0,230,ang(v0),ang(v1));g.stroke();});
+    g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=4;for(let v=300;v<=850;v+=50){const q=ang(v);g.beginPath();g.moveTo(Math.cos(q)*205,Math.sin(q)*205);g.lineTo(Math.cos(q)*255,Math.sin(q)*255);g.stroke();}
+    const nv=300+EIO((lt-3.4)/1.4)*450+Math.sin(lt*3)*6,q=ang(nv);g.strokeStyle='#17222b';g.lineWidth=12;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(q)*190,Math.sin(q)*190);g.stroke();
+    g.fillStyle='#17222b';g.beginPath();g.arc(0,0,22,0,7);g.fill();
+    g.font="400 56px "+DISP;g.textAlign='center';g.fillText('300',-230,70);g.fillText('850',230,70);g.restore();
+    mtext(lt,3.5,0.5,'Scores run 300 to 850',210,300,62,'#17222b',-0.02);}
+  if(lt>4.3){const k=CL((lt-4.3)/0.5);g.save();g.strokeStyle='#b3261e';g.lineWidth=7;g.lineCap='round';g.beginPath();for(let q=0;q<=k*6.6;q+=0.05){const x=540+Math.cos(q-2.2)*(430+q*3),y=1330+Math.sin(q-2.2)*(46+q*1.5);q?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.restore();
+    mtext(lt,4.6,0.4,'the big one',740,1268,46,'#b3261e',-0.05);}
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.globalAlpha=.6;g.drawImage(GRAIN,-540,-960);g.restore();
+}
+function mtext(lt,t0,dur,t,x,y,size,col,rot){if(lt<t0)return 0;g.save();g.translate(x,y);g.rotate(rot||0);g.font=size+"px "+MK;const w=g.measureText(t).width;
+  const k=CL((lt-t0)/dur);g.beginPath();g.rect(-10,-size*1.2,(w+20)*k,size*1.8);g.clip();g.fillStyle=col;g.fillText(t,0,0);g.restore();return w;}
+window.DUR=6.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'Permanent Marker'"),document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
