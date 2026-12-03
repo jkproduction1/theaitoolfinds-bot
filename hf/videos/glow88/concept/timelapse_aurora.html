@@ -98,7 +98,7 @@ SG.setAttribute('position', new THREE.BufferAttribute(spp, 3)); scene.add(new TH
 const E = id => document.getElementById(id);
 const lab = labels(camera, [
   { el: E('pA'), t0: 1.2, t1: 3.2, at: () => { const v = V(Math.cos(.7) * Math.cos(.15), Math.sin(.7), Math.cos(.7) * Math.sin(.15)).multiplyScalar(R + 2).applyMatrix4(earthG.matrixWorld); return [v.x, v.y, v.z]; }, pos: (x, y) => [cl(x, 330, 750), cl(y + 330, 560, 1400)] },
-  { el: E('pS'), t0: 3.6, at: () => { const v = issG.localToWorld(V(0, 0, 1.2)); return [v.x, v.y, v.z]; }, pos: (x, y) => [cl(x + 120, 330, 750), cl(y + 250, 560, 1400)], col: '#ffb547' }]);
+  { el: E('pS'), t0: 3.6, at: () => { const v = issG.localToWorld(V(0, 0, 1.2)); return [v.x, v.y, v.z]; }, pos: () => [360, 1330], col: 'rgba(0,0,0,0)' }]);
 // camera: ISS altitude ~ 0.06 R above the surface, looking along the horizon toward the aurora zone
 const camPos = V(0, 0, 0);
 function render(t) { t = cl(t, 0, DUR);

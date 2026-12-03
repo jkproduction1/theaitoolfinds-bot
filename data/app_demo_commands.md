@@ -72,3 +72,4 @@ Own command names, copy only the look: no logos, mascots or characters of the ch
 - earth85 (2026-12-03): /zack-d-films what if Earth's magnetic field switched off, /deep-dive the cave of giant crystals in Mexico, /scale Greenland vs Africa on a world map
 - money86 (2026-12-03): /painted-story the stock crash that ruined London in 1720, /paper-collage how your credit score is calculated, /explain-3d how a bank creates money from a loan
 - tech87 (2026-12-03): /flat-science how Starlink beams internet from space, /explain-3d how Concorde flew twice the speed of sound, /x-ray the internet cable on the ocean floor
+- glow88 (2026-12-03): /simulate lightning inside a volcano, /time-lapse the northern lights over planet Earth, /explode a firework shell (Jan live; REPLAY test: ~21 s, no end card, loops back to frame 0)

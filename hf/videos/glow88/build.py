@@ -201,6 +201,7 @@ __SCENES__
 // ================= chat + timeline =================
 let lastKey='';
 function apply(t){
+  if(t>=DUR-1.0){ const key='loop'; if(lastKey!==key){ lastKey=key; it.innerHTML='<span class="cmd">/</span>'; sug.textContent='"/"'; cn.textContent='1/3'; pop.style.opacity=0; } return; }
   let d=TY[0], k=0; for(let i=0;i<TY.length;i++){ if(TY[i].T<=t){ d=TY[i]; k=i; } }
   let html='<span class="ph">Reply…</span>', sg='', pk='';
   if(t>=d.slash && t<d.send){ let s='/'; let ch='';
@@ -236,9 +237,10 @@ tl.set(['#st0','#st1','#st2'],{opacity:0},0); tl.set(['#kbw','#inp'],{y:0,opacit
 tl.set('#cta',{opacity:0},0);
 F2('#cta',{opacity:0,y:40,scale:.9},{opacity:1,y:0,scale:1,duration:.35,ease:'back.out(1.8)'},S[34]-0.1);
 F2('#ckw',{scale:1},{scale:1.18,duration:.18,yoyo:true,repeat:1,ease:'power2.out'},S[35]);
-F2('#cta',{opacity:1},{opacity:0,duration:.3,ease:'power2.in'},DUR-0.45);
-F2('#st2',{opacity:1},{opacity:0,duration:.35,ease:'power2.in'},DUR-0.45);
-tl.set(['#ub','#run','#bot'],{opacity:0},DUR-0.1); tl.set(['#kbw','#inp'],{y:0,opacity:1},DUR-0.1);
+// reset the chat to the exact frame-0 state BEFORE the last result fades (nothing old may show through)
+tl.set(['#ub','#run','#bot','#chipc'],{opacity:0},DUR-1.0); tl.set(['#kbw','#inp'],{y:0,opacity:1},DUR-1.0); tl.set('#snd',{backgroundColor:'#3a3a3a'},DUR-1.0);
+F2('#cta',{opacity:1},{opacity:0,duration:.35,ease:'power2.in'},DUR-0.8);
+F2('#st2',{opacity:1},{opacity:0,duration:.45,ease:'power2.in'},DUR-0.8);
 {let gx=[-200,260,-120,300,-260],gy=[200,700,-100,500,0];for(let i=0;i<Math.ceil(DUR/2.6);i++){const a=i%5,b=(i+1)%5;F2('#glow',{x:gx[a]+200,y:gy[a]-200},{x:gx[b]+200,y:gy[b]-200,duration:2.6,ease:'sine.inOut'},i*2.6);}}
 """
 JS = JS.replace("__SCENES__", "").replace("__TY__", json.dumps(TY)).replace("__KP__", json.dumps(KEYPOS)).replace("__CMD__", CMD).replace("__END__", str(END))
