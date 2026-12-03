@@ -31,7 +31,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cap{position:absolute;left:60px;right:60px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:62px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
 .hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pill small{display:block;font-size:30px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center;font-size:42px}
-#key{position:absolute;left:40px;right:40px;top:1640px;display:flex;justify-content:center;gap:28px;flex-wrap:wrap;font-weight:800;font-size:38px;opacity:0;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+#key{position:absolute;left:40px;right:40px;top:1330px;display:flex;justify-content:center;gap:28px;flex-wrap:wrap;font-weight:800;font-size:38px;opacity:0;text-shadow:0 2px 14px rgba(0,0,0,.9)}
 #note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(235,240,248,.9);text-shadow:0 0 10px rgba(0,0,0,.95)}</style>`);
 const { renderer, scene, camera } = setup(34, [.01, .01, .03], [.06, .05, .12]);
 const rnd = mulberry32(8815);
@@ -84,7 +84,7 @@ const lab = labels(camera, [
   { el: E('pS'), t0: 1.5, t1: 3.1, at: () => { const s = starData[30]; const v = s.d.clone().multiplyScalar(1.15 * expo).applyQuaternion(shell.quaternion); return [v.x, v.y, v.z]; }, pos: () => [270, 500], col: '#ffb547' },
   { el: E('pB'), t0: 1.8, t1: 3.1, at: wp(core, 0, 0, .7), pos: (x, y) => [cl(x - 180, 330, 750), cl(y + 300, 560, 1600)] },
   { el: E('pF'), t0: 2.1, t1: 3.1, at: wp(fuse, 0, .4, 0), pos: () => [810, 500] },
-  { el: E('pL'), t0: 2.4, t1: 3.1, at: wp(lift, .9, 0, .3), pos: (x, y) => [cl(x + 140, 330, 750), cl(y + 150, 560, 1650)] }]);
+  { el: E('pL'), t0: 2.4, t1: 3.1, at: wp(lift, .9, 0, .3), pos: (x, y) => [cl(x + 140, 330, 750), cl(y + 150, 560, 1400)] }]);
 let expo = 1;
 const tmpM = new THREE.Matrix4(), tmpC = new THREE.Color();
 function render(t) { t = cl(t, 0, DUR);

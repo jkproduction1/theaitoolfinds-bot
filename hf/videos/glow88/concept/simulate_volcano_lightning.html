@@ -84,7 +84,7 @@ scene.add(new THREE.HemisphereLight('#6a4aa0', '#120808', .35));
 const SG = new THREE.BufferGeometry(); const sp = new Float32Array(1500 * 3); for (let i = 0; i < 1500; i++) { const v = V(rnd() - .5, rnd() * .5 + .05, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
 SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#e8dcff', size: 2, sizeAttenuation: false })));
 const E = id => document.getElementById(id);
-const lab = labels(camera, [{ el: E('pT'), t0: 3.6, at: () => [bolts[6].at.x, bolts[6].at.y, bolts[6].at.z], pos: (x, y) => [cl(x + 40, 330, 750), cl(y + 380, 560, 1650)], col: '#ffb547' }]);
+const lab = labels(camera, [{ el: E('pT'), t0: 3.6, at: () => [bolts[6].at.x, bolts[6].at.y, bolts[6].at.z], pos: (x, y) => [cl(x + 40, 330, 750), cl(y + 380, 560, 1400)], col: '#ffb547' }]);
 const cA = new THREE.Color('#2a1d22'), cB = new THREE.Color('#ff8a3a'), cF = new THREE.Color('#d8c0ff');
 function render(t) { t = cl(t, 0, DUR);
   // flash envelope: sum of the bolts near time t (each flickers ~0.22 s)
