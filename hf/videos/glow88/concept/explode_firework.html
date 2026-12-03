@@ -81,9 +81,9 @@ SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THR
 const E = id => document.getElementById(id);
 const wp = (o, x, y, z) => () => { const v = o.localToWorld(V(x, y, z)); return [v.x, v.y, v.z]; };
 const lab = labels(camera, [
-  { el: E('pS'), t0: 1.5, t1: 3.1, at: () => { const s = starData[30]; const v = s.d.clone().multiplyScalar(1.15 * expo).applyQuaternion(shell.quaternion); return [v.x, v.y, v.z]; }, pos: (x, y) => [cl(x + 80, 330, 750), cl(y - 260, 560, 1600)], col: '#ffb547' },
+  { el: E('pS'), t0: 1.5, t1: 3.1, at: () => { const s = starData[30]; const v = s.d.clone().multiplyScalar(1.15 * expo).applyQuaternion(shell.quaternion); return [v.x, v.y, v.z]; }, pos: () => [270, 500], col: '#ffb547' },
   { el: E('pB'), t0: 1.8, t1: 3.1, at: wp(core, 0, 0, .7), pos: (x, y) => [cl(x - 180, 330, 750), cl(y + 300, 560, 1600)] },
-  { el: E('pF'), t0: 2.1, t1: 3.1, at: wp(fuse, 0, .4, 0), pos: (x, y) => [cl(x + 160, 330, 750), cl(y - 120, 560, 1600)] },
+  { el: E('pF'), t0: 2.1, t1: 3.1, at: wp(fuse, 0, .4, 0), pos: () => [810, 500] },
   { el: E('pL'), t0: 2.4, t1: 3.1, at: wp(lift, .9, 0, .3), pos: (x, y) => [cl(x + 140, 330, 750), cl(y + 150, 560, 1650)] }]);
 let expo = 1;
 const tmpM = new THREE.Matrix4(), tmpC = new THREE.Color();
@@ -107,10 +107,10 @@ function render(t) { t = cl(t, 0, DUR);
       const fade = on ? (1 - k / TR) * (1 - sm(ramp(B, 2.0, 2.7))) * (k === 0 ? 1.6 : .7) : 0;
       tmpC.set(COLS[s.ci]).lerp(new THREE.Color('#ffffff'), k === 0 ? .35 : 0); BC.set([tmpC.r * fade, tmpC.g * fade, tmpC.b * fade], (i * TR + k) * 3); } }
   BG.attributes.position.needsUpdate = true; BG.attributes.color.needsUpdate = true;
-  flash.material.opacity = on ? Math.max(0, 1 - B * 2.2) : 0; burstL.intensity = on ? 400 * Math.max(0, 1 - B * .8) : 0;
+  flash.material.opacity = on ? .55 * Math.max(0, 1 - B * 3.5) : 0; burstL.intensity = on ? 400 * Math.max(0, 1 - B * .8) : 0;
   // camera: close on the shell -> pull way back for the burst
   const k1 = eio(ramp(t, 0, 2.8)), k2 = eout(ramp(t, 3.25, 4.6));
-  const dist = 9.5 + 2.5 * k1 + 38 * k2;
+  const dist = 12 + 2.5 * k1 + 36 * k2;
   camera.position.set(dist * .3, 1.2 + dist * .08, dist); camera.lookAt(0, -.3 - 2 * k2, 0); camera.updateMatrixWorld();
   renderer.render(scene, camera); lab(t);
   const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 3.0, 3.25))), c2 = sm(ramp(t, 3.6, 3.95));

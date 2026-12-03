@@ -14,7 +14,10 @@ args = sys.argv[2:]
 video = args and args[0] == "video"
 K = args[1] if video else None
 tmp = Path(tempfile.mkdtemp(prefix=f"{NAME}_")) if video else HERE
-jobs = [(i / 30, tmp / f"f{i:04d}.jpg") for i in range(190)] if video else \
+import os, math
+SPEED = float(os.environ.get("SPEED", "1"))
+NF = int(math.ceil(6.33 / SPEED * 30))
+jobs = [(i / 30 * SPEED, tmp / f"f{i:04d}.jpg") for i in range(NF)] if video else \
        [(float(a), HERE / f"{NAME}_t{float(a):.2f}.jpg") for a in (args or ["0.8", "3.0", "5.6"])]
 
 t0 = time.time()
@@ -39,8 +42,8 @@ with sync_playwright() as pw:
 print("frames", len(jobs), f"{time.time() - t0:.0f}s", errs[:6], flush=True)
 if video:
     MEDIA.mkdir(exist_ok=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", str(tmp / "f%04d.jpg"), "-frames:v", "190",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", str(tmp / "f%04d.jpg"), "-frames:v", str(NF),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-an", str(MEDIA / f"r{K}.mp4")], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "f0168.jpg"), "-vf",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / f"f{NF - 20:04d}.jpg"), "-vf",
                     "scale=280:-2,crop=280:430", "-q:v", "3", str(MEDIA / f"th{K}.jpg")], check=True)
     print("ok", MEDIA / f"r{K}.mp4")
