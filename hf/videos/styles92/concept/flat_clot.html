@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// styles92 concept: /flat-science how your body stops a bleeding cut (look of styles33 flat_tattoo: big glowing cells, micro level).
+// Facts (NHLBI "How blood clots"; Merck Manual "How Blood Clots"; MedlinePlus "Blood clotting"): 1) the injured vessel narrows,
+// 2) platelets stick to the damaged spot, change shape (spiky) and clump into a plug, 3) clotting factors make fibrin strands that
+// weave a net over the plug and trap red blood cells = the clot; at the skin surface it dries into a scab. No numbers used.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+function blobPath(g,cx,cy,r,seed,amp,n,t){ const R=R0(seed); const ph=[],fq=[]; for(let i=0;i<4;i++){ ph.push(R()*6.28); fq.push(2+Math.floor(R()*4)); }
+  g.beginPath(); for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2; let rr=r; for(let k=0;k<4;k++) rr+=r*amp*Math.sin(a*fq[k]+ph[k]+t*(0.6+k*0.3))/(k+1);
+    const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr; i?g.lineTo(x,y):g.moveTo(x,y); } g.closePath(); }
+const g=document.getElementById('c').getContext('2d');
+const WT=1290, WB=1420, TW0=430, TW1=530, CX=540;   // bottom wall band (with the cut), top wall band
+const bg=off(1080,1920,(p,w,h)=>{ p.fillStyle='#07051f'; p.fillRect(0,0,w,h);
+  const gr=p.createLinearGradient(0,TW1,0,WT); gr.addColorStop(0,'#2a0f4e'); gr.addColorStop(.5,'#4a1452'); gr.addColorStop(1,'#34104c'); p.fillStyle=gr; p.fillRect(0,TW1-20,w,WT-TW1+40);
+  p.filter='blur(90px)'; [[200,820,300,'rgba(255,70,120,.34)'],[900,1050,330,'rgba(255,90,90,.26)'],[760,700,240,'rgba(170,110,255,.26)'],[540,1700,300,'rgba(255,60,100,.22)'],[120,1250,200,'rgba(90,180,255,.16)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  const og=p.createLinearGradient(0,0,0,TW0); og.addColorStop(0,'#090625'); og.addColorStop(1,'#150a3a'); p.fillStyle=og; p.fillRect(0,0,w,TW0); });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+const RR=R0(31);
+const DOTS=[]; for(let i=0;i<60;i++) DOTS.push([RR()*1080,560+RR()*720,2+RR()*6,RR()*.35+.1,RR()<.5?'#ff9ad0':'#ffc27a',RR()*6,30+RR()*60]);
+// red cells in the flow: [x0, y, r, speed, tilt, phase, layer]
+const FLOW=[]; for(let i=0;i<17;i++){ FLOW.push([RR()*1500, 640+ (i%6)*108 + RR()*40, 58+RR()*34, 150+RR()*110, RR()*1.2-.6, RR()*6, 1]); }
+const FAR=[]; for(let i=0;i<12;i++){ FAR.push([RR()*1500, 600+RR()*640, 26+RR()*16, 60+RR()*50, RR()*1.2-.6, RR()*6]); }
+const NEAR=[[200,720,150,260,.5,1],[900,900,160,300,-.4,3]];
+const IDLE=[]; for(let i=0;i<9;i++){ IDLE.push([RR()*1500, 620+RR()*600, 20+RR()*8, 170+RR()*90, RR()*6]); }
+// plug platelets: target offsets inside the gap
+const PLUG=[]; { const Q=R0(9); const rows=[[1400,3],[1330,4],[1262,3],[1196,2]]; rows.forEach(([y,n],ri)=>{ for(let i=0;i<n;i++){ const u=(i+.5)/n-.5; PLUG.push({tx:CX+u*(ri<2?350:ri<3?270:150)+(Q()-.5)*16, ty:y+(Q()-.5)*14, r:54+Q()*12, seed:Math.floor(Q()*900)+3, t0:1.9+ri*0.36+Q()*0.3, sx:-140-Q()*300, sy:700+Q()*450, rot:Q()*6}); } }); }
+// trapped red cells in the net
+const TRAP=[[420,1120,66,-.5,4.25],[650,1090,72,.4,4.5],[545,985,60,.1,4.85],[330,1235,54,.7,4.6],[760,1225,58,-.3,4.95]];
+function redCell(x,y,r,rot,a,blur){ g.save(); g.translate(x,y); g.rotate(rot); g.globalAlpha=a==null?1:a; if(blur) g.filter='blur('+blur+'px)';
+  g.shadowColor='rgba(255,70,110,.75)'; g.shadowBlur=blur?0:38; g.fillStyle='#e23a5a'; g.beginPath(); g.ellipse(0,r*.07,r,r*.74,0,0,7); g.fill(); g.shadowBlur=0;
+  g.fillStyle='#ff5d76'; g.beginPath(); g.ellipse(0,-r*.03,r*.97,r*.70,0,0,7); g.fill();
+  g.fillStyle='#d42f52'; g.beginPath(); g.ellipse(0,r*.02,r*.50,r*.33,0,0,7); g.fill();
+  g.fillStyle='#ef4a68'; g.beginPath(); g.ellipse(0,r*.10,r*.42,r*.22,0,0,7); g.fill();
+  g.fillStyle='rgba(255,255,255,.34)'; g.beginPath(); g.ellipse(-r*.45,-r*.40,r*.26,r*.09,-.35,0,7); g.fill(); g.restore(); }
+function platelet(x,y,r,act,seed,rot,lt){ g.save(); g.translate(x,y); g.rotate(rot);
+  const Q=R0(seed); const n=8; g.shadowColor=act>.3?'rgba(210,170,255,.95)':'rgba(190,140,255,.6)'; g.shadowBlur=18+act*26;
+  if(act>0.02){ g.strokeStyle='#b792ff'; g.lineCap='round'; for(let k=0;k<n;k++){ const an=k/n*6.283+Q()*.5, L=r*(1+act*(0.45+Q()*.4)); g.lineWidth=r*.24; g.beginPath(); g.moveTo(Math.cos(an)*r*.5,Math.sin(an)*r*.5); g.quadraticCurveTo(Math.cos(an+.25)*L*.8,Math.sin(an+.25)*L*.8,Math.cos(an)*L,Math.sin(an)*L); g.stroke(); } }
+  g.fillStyle='#a87cf6'; g.beginPath(); g.ellipse(0,r*.06,r*(1-act*.12),r*(.66+act*.2),0,0,7); g.fill(); g.shadowBlur=0;
+  g.fillStyle='#c9a8ff'; g.beginPath(); g.ellipse(-r*.04,-r*.04,r*(.86-act*.1),r*(.54+act*.18),0,0,7); g.fill();
+  g.fillStyle='#8c62e2'; g.beginPath(); g.arc(r*.12,r*.05,r*.2,0,7); g.fill();
+  g.fillStyle='rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(-r*.36,-r*.26,r*.2,r*.08,-.5,0,7); g.fill(); g.restore(); }
+function label(txt,x,y,tx,ty,col,a){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); g.font='800 40px '+SANS; const w=g.measureText(txt).width+52;
+  g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=4; g.beginPath(); g.moveTo(x+w/2,y); g.lineTo(tx,ty); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(tx,ty,9,0,7); g.fill();
+  g.translate(x+w/2,y); g.scale(s,s); g.translate(-w/2,0);
+  g.fillStyle='rgba(12,8,44,.9)'; g.beginPath(); g.roundRect(0,-36,w,72,36); g.fill(); g.strokeStyle=col||'rgba(255,255,255,.25)'; g.lineWidth=2.5; g.stroke(); g.fillStyle='#fff'; g.fillText(txt,26,14); g.restore(); }
+function wallBand(y0,y1,x0,x1,lt,glow,edge){ // endothelial band between x0..x1, rounded cells inside; edge: -1 torn at left end, 1 torn at right end
+  if(x1<=x0) return; g.save(); g.fillStyle='#f2a7b8'; g.shadowColor='rgba(255,150,190,'+(.7+glow*.3)+')'; g.shadowBlur=46+glow*40;
+  g.beginPath(); const R=R0(edge>0?5:8);
+  g.moveTo(x0,y0+Math.sin(x0*.012+lt)*7); for(let x=x0;x<=x1;x+=30) g.lineTo(x,y0+Math.sin(x*.012+lt)*7); g.lineTo(x1,y0+Math.sin(x1*.012+lt)*7);
+  if(edge>0){ for(let i=1;i<=6;i++) g.lineTo(x1+(R()-.35)*34,y0+(y1-y0)*i/6); } else g.lineTo(x1,y1);
+  for(let x=x1;x>=x0;x-=30) g.lineTo(x,y1+Math.sin(x*.01+lt*.8)*6);
+  if(edge<0){ for(let i=5;i>=0;i--) g.lineTo(x0-(R()-.35)*34,y0+(y1-y0)*i/6); } g.closePath(); g.fill(); g.shadowBlur=0;
+  g.save(); g.clip(); g.fillStyle='#e58aa2'; const cw=112, h=y1-y0; const st=edge>0?x1-18-cw:x0+18; for(let k=0;k<12;k++){ const x=edge>0?st-k*(cw+14):st+k*(cw+14); if(x>1100||x<-140) break; g.beginPath(); g.roundRect(x,y0+18,cw,h-36,30); g.fill(); g.fillStyle='#d6728f'; g.beginPath(); g.ellipse(x+cw/2,y0+h/2,22,13,0,0,7); g.fill(); g.fillStyle='#e58aa2'; } g.restore(); g.restore(); }
+// fibrin net geometry (fixed after the squeeze): arcs over the plug + radial strands
+const HW1=190; const ARCS=[], RAD=[];
+for(let i=0;i<6;i++){ const sp=HW1+70+i*34, top=1215-i*62; ARCS.push({x0:CX-sp,x1:CX+sp,y:WT+10+(i%2)*14,top:top,t0:3.55+i*0.2}); }
+for(let k=0;k<9;k++){ const u=k/8, an=-Math.PI*(0.08+0.84*u); RAD.push({an:an,len:300+Math.sin(u*Math.PI)*190,t0:3.75+((k*5)%9)*0.11}); }
+function arcPt(A,u){ const x=A.x0+(A.x1-A.x0)*u; const y=A.y+(A.top-A.y)*Math.sin(u*Math.PI)+Math.sin(u*9+A.top)*8; return [x,y]; }
+function strand(pts,f,w){ const n=Math.max(1,Math.floor((pts.length-1)*CL(f))); g.beginPath(); for(let i=0;i<=n;i++){ i?g.lineTo(pts[i][0],pts[i][1]):g.moveTo(pts[i][0],pts[i][1]); } g.lineWidth=w; g.stroke(); return pts[n]; }
+function draw(lt){ g.drawImage(bg,0,0);
+  const sq=EIO((lt-1.15)/0.9), hw=250-(250-HW1)*sq;        // the vessel squeezes: gap half-width
+  const plugA=CL((lt-1.9)/1.7), leak=1-CL((lt-2.1)/1.5), net=CL((lt-3.55)/1.6);
+  // flow streaks
+  g.save(); g.lineCap='round'; for(let i=0;i<14;i++){ const y=600+i*50+Math.sin(i*3)*14, sp=380+i*23, x=((lt*sp+i*211)%1500)-200; g.strokeStyle='rgba(255,170,200,'+(0.05+(i%3)*.03)+')'; g.lineWidth=4+i%3*2; g.beginPath(); g.moveTo(x,y); g.lineTo(x+150+i*9,y); g.stroke(); } g.restore();
+  DOTS.forEach(([x,y,r,a,c,ph,sp])=>{ g.globalAlpha=a*(.6+.4*Math.sin(lt*2+ph)); g.fillStyle=c; g.beginPath(); g.arc(((x+lt*sp)%1120)-20,y+Math.sin(lt+ph)*8,r,0,7); g.fill(); }); g.globalAlpha=1;
+  // far layer of small red cells (depth)
+  FAR.forEach(([x0,y,r,sp,tilt,ph])=>{ const x=((x0+lt*sp)%1400)-160; redCell(x,y+Math.sin(lt*1.2+ph)*8,r,tilt+lt*.3,0.45,2); });
+  // outside the vessel (below the cut): red cells that already escaped, drifting down
+  for(let i=0;i<7;i++){ const u=((lt*.22+i/7)%1), a=(i/7<leak+.15?1:CL(1-(lt-2.6-i*.12)/0.8)); if(a<=0) continue; redCell(CX+Math.sin(i*2.3)*150+Math.sin(u*5+i)*30,WB+70+u*520,44+(i%3)*10,i+lt*.6,0.9*a*(1-u*.5)); }
+  // top wall (intact) and bottom wall with the cut
+  wallBand(TW0,TW1,-40,1120,lt,0,0);
+  wallBand(WT-sq*10,WB+sq*10,-40,CX-hw,lt,sq*(1-CL((lt-2.6)/1)),1); wallBand(WT-sq*10,WB+sq*10,CX+hw,1120,lt,sq*(1-CL((lt-2.6)/1)),-1);
+  // squeeze chevrons
+  { const a=Math.sin(Math.PI*CL((lt-1.15)/1.3)); if(a>0.01){ g.save(); g.globalAlpha=a; g.strokeStyle='#fff'; g.lineWidth=9; g.lineCap='round'; g.lineJoin='round'; for(let s=-1;s<=1;s+=2) for(let k=0;k<3;k++){ const x=CX+s*(hw+150+k*46-EIO((lt-1.15)/1.1)*40), y=(WT+WB)/2; g.globalAlpha=a*(1-k*.28); g.beginPath(); g.moveTo(x+s*18,y-26); g.lineTo(x,y); g.lineTo(x+s*18,y+26); g.stroke(); } g.restore(); } }
+  // main red cells in the flow; near the cut they get pulled down and out while it still leaks
+  FLOW.forEach(([x0,y,r,sp,tilt,ph],i)=>{ let x=((x0+lt*sp)%1500)-210, yy=y+Math.sin(lt*1.4+ph)*12; const pull=leak*Math.exp(-Math.pow((x-CX+60)/260,2))*CL((yy-760)/380); yy+=pull*190; x+=pull*(CX-x)*.45;
+    if(net>0.5&&yy>930&&Math.abs(x-CX)<430-(yy-930)*.2) yy-=(yy-930)*.55*CL((net-.5)*2); redCell(x,yy,r,tilt+Math.sin(lt*.8+ph)*.4+pull*1.2,1); });
+  // leak stream through the gap
+  for(let i=0;i<9;i++){ if(i/9>=leak) continue; const u=((lt*.75+i/9)%1); const x=CX-150+u*150+Math.sin(i*4.1)*hw*.5*(1-u*.3), y=1060+u*u*640; const fa=CL(leak*9-i); redCell(x+Math.sin(u*6+i)*14,y,50+(i%3)*9,u*3+i,fa); }
+  // idle (inactive, smooth) platelets drifting by
+  IDLE.forEach(([x0,y,r,sp,ph])=>{ const x=((x0+lt*sp)%1500)-200; platelet(x,y+Math.sin(lt*1.6+ph)*10,r,0,7,lt*.5+ph,lt); });
+  // platelets rush in, turn spiky, pile into a plug
+  PLUG.forEach((p)=>{ const u=CL((lt-p.t0)/0.75); if(u<=0) return; const e=E3(u); const x=p.sx+(p.tx-p.sx)*e, y=p.sy+(p.ty-p.sy)*EIO(u)+Math.sin(u*Math.PI)*-60; const act=CL((u-.35)/.5); const sc=1+0.12*Math.sin(Math.PI*CL((lt-p.t0-0.7)/0.3)); platelet(x,y+Math.sin(lt*2+p.rot)*2*act,p.r*sc,act,p.seed,p.rot+(1-e)*3,lt); });
+  // trapped red cells
+  TRAP.forEach(([x,y,r,rot,t0],i)=>{ const a=CL((lt-t0)/0.35); if(a<=0) return; const s=EBK(a); redCell(x+Math.sin(lt*1.5+i)*3,y+(1-E3(a))*-70,r*s,rot,a); });
+  // fibrin net (golden threads)
+  if(net>0){ g.save(); g.strokeStyle='#ffd36a'; g.lineCap='round'; g.lineJoin='round'; g.shadowColor='rgba(255,200,80,.95)'; g.shadowBlur=22; const tips=[];
+    ARCS.forEach((A,i)=>{ const f=E3((lt-A.t0)/0.8); if(f<=0) return; const pts=[]; for(let k=0;k<=40;k++) pts.push(arcPt(A,i%2?1-k/40:k/40)); const e=strand(pts,f,10-i*.6); if(f<1) tips.push(e); });
+    RAD.forEach((S)=>{ const f=E3((lt-S.t0)/0.7); if(f<=0) return; const pts=[]; for(let k=0;k<=24;k++){ const u=k/24; pts.push([CX+Math.cos(S.an)*150+Math.cos(S.an)*(S.len-80)*u*1.15+Math.sin(u*7+S.an*3)*12, WB-10+Math.sin(S.an)*S.len*u+Math.cos(u*6+S.an)*8]); } const e=strand(pts,f,7); if(f<1) tips.push(e); });
+    g.strokeStyle='rgba(255,246,214,.9)'; g.shadowBlur=0; ARCS.forEach((A,i)=>{ const f=E3((lt-A.t0)/0.8); if(f<=0) return; const pts=[]; for(let k=0;k<=40;k++) pts.push(arcPt(A,i%2?1-k/40:k/40)); strand(pts,f,3); });
+    g.fillStyle='#fff6d6'; g.shadowColor='#ffd36a'; g.shadowBlur=26; tips.forEach(([x,y])=>{ g.beginPath(); g.arc(x,y,9,0,7); g.fill(); });
+    // knots where threads cross
+    ARCS.forEach((A,i)=>{ if(lt<A.t0+0.8) return; [0.22,0.5,0.78].forEach((u)=>{ const p=arcPt(A,u); g.beginPath(); g.arc(p[0],p[1],8,0,7); g.fill(); }); }); g.restore(); }
+  // big blurred foreground cells (depth)
+  NEAR.forEach(([x0,y,r,sp,tilt,ph])=>{ const x=((x0+lt*sp)%1700)-320; redCell(x,y,r,tilt+lt*.2,0.5*(1-CL((lt-3.2)/0.6)),9); });
+  g.drawImage(GRAIN,0,0);
+  // labels
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.3),t1?CL((t1-lt)/0.3):1);
+  label('Blood escapes through the cut',70,905,CX-40,WT+50,'#ff8fa6',fo(0.25,1.55));
+  label('The vessel squeezes tight',70,1080,CX-hw-70,WT+20,'#ffb3c6',fo(1.35,2.75));
+  label('Platelets turn sticky and pile in',70,1500,CX-60,WB-30,'#c9a8ff',fo(2.7));
+  label('Fibrin threads net it into a clot',330,800,CX+110,945,'#ffd36a',fo(4.35));
+  // headline
+  g.save(); g.textAlign='center'; g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 78px '+SANS; g.fillText('A scab starts as',540,240);
+  const a='a net of ', b='protein threads'; const wa=g.measureText(a).width, wb=g.measureText(b).width, x0=540-(wa+wb)/2; g.textAlign='left'; g.fillText(a,x0,335); g.fillStyle='#ffd36a'; g.shadowColor='rgba(255,200,80,.9)'; g.shadowBlur=30; g.fillText(b,x0+wa,335); g.restore(); }
+window.DUR=6.3; window.draw=draw; document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>
