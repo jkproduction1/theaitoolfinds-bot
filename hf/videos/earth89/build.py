@@ -20,7 +20,7 @@ for k in range(3):
         Image.new("RGB", (280, 430), (34, 34, 34)).save(A / f"th{k}.jpg")
 
 # --- gaps after each "this." so the 3D result plays
-GAPS = {17: 3.2, 31: 3.2, 44: 3.2}
+GAPS = {17: 4.7, 31: 4.7, 44: 4.7}
 if not (A / "voice_raw.mp3").exists():
     shutil.copy(A / "voice.mp3", A / "voice_raw.mp3"); shutil.copy(A / "voice.json", A / "voice_raw.json")
 vw = json.loads((A / "voice_raw.json").read_text())
@@ -57,7 +57,7 @@ for j, w in enumerate(vw):
     if j in GAPS: shift += GAPS[j]
 (A / "voice.json").write_text(json.dumps(vw))
 
-F = Film(W, (HERE / "script.txt").read_text(), A / "voice.json", tail=1.0)
+F = Film(W, (HERE / "script.txt").read_text(), A / "voice.json", tail=0.6)
 F.scenes([0])
 S, E = F.S, F.E
 
@@ -241,8 +241,8 @@ tl.set(['#end','#e1','#e2','#e3','#th0','#th1','#th2','#handle','#eser','#efol']
 F2('#eser',{opacity:0,y:20},{opacity:1,y:0,duration:.3,ease:A},END+0.6);
 F2('#efol',{opacity:0,y:20},{opacity:1,y:0,duration:.3,ease:A},END+0.75);
 tl.set('#serl',{opacity:0},END);
-F2('#end',{scale:1},{scale:1.045,duration:Math.max(1,DUR-END-0.3),ease:'none'},END+0.3);
-[0,1,2].forEach(k=>F2('#th'+k,{y:0},{y:-14+k*7,duration:Math.max(1,DUR-END-1.0),ease:'sine.inOut'},END+0.95));
+F2('#end',{scale:1},{scale:1.1,duration:Math.max(1,DUR-END-0.3),ease:'none'},END+0.3);
+[0,1,2].forEach(k=>F2('#th'+k,{y:0},{y:-50+k*30,duration:Math.max(1,DUR-END-0.95),ease:'sine.inOut'},END+0.95));
 """
 JS = JS.replace("__SCENES__", "").replace("__TY__", json.dumps(TY)).replace("__KP__", json.dumps(KEYPOS)).replace("__CMD__", CMD).replace("__END__", str(END))
 F.write(CSS, JS, music_vol=0.10)

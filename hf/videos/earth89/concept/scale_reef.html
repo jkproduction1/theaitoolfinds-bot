@@ -25,11 +25,11 @@ canvas{position:absolute;inset:0}
 <body>
 <div id="stage">
   <canvas id="cv" width="1080" height="1920"></canvas>
-  <div class="cap" id="c1">The Great Barrier Reef <span class="hb">Marine Park</span></div>
+  <div class="cap" id="c1">Great Barrier Reef<br><span class="hb">Marine Park</span></div>
   <div class="cap" id="c2">It's <span class="hb">bigger than Italy</span></div>
   <div class="pill" id="pR">Great Barrier Reef<small>133,000 sq mi · 344,400 km²</small></div>
   <div class="pill hot" id="pI">Italy<small>116,000 sq mi · 301,000 km²</small></div>
-  <div class="pill" id="pL">1,400 mi long<small>2,300 km of coast</small></div>
+  <div class="pill" id="pL">~2,300 km (1,400 mi) long</div>
   <div class="place" id="qA">AUSTRALIA</div>
   <div class="place" id="qE">EUROPE</div>
   <div id="tag">simplified outline · equal-area · true size</div>
@@ -104,8 +104,8 @@ function render(t){t=cl(t*1.18,0,DUR);
   const c1=sm(ramp(t,.1,.45))*(1-sm(ramp(t,2.0,2.3))),c2=sm(ramp(t,3.7,4.1));
   E('c1').style.opacity=c1;E('c1').style.transform=`translateY(${(1-sm(ramp(t,.1,.45)))*30}px)`;
   E('c2').style.opacity=c2;E('c2').style.transform=`translateY(${(1-c2)*30}px)`;
-  const aL=sm(ramp(t,1.1,1.5))*(1-sm(ramp(t,2.0,2.3)));
-  pill(E('pL'),770,1080,aL,.86+.14*popS(ramp(t,1.1,1.55)));
+  const aL=sm(ramp(t,1.0,1.3))*(1-sm(ramp(t,2.15,2.35)));
+  pill(E('pL'),640,1250,aL,.86+.14*popS(ramp(t,1.0,1.45)));
   const aI=sm(ramp(t,3.5,3.9)), aR=sm(ramp(t,4.0,4.4));
   pill(E('pI'),300,lpy(CY+pic[1])+470,aI,.86+.14*popS(ramp(t,3.5,3.95)));
   pill(E('pR'),760,lpy(CY+pic[1])-520,aR,.86+.14*popS(ramp(t,4.0,4.45)));

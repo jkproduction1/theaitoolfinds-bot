@@ -119,7 +119,7 @@ function render(t){t=cl(t*1.0,0,DUR);
   if(t<b1)beat1(t);else if(t<b2)beat2(t-b1);else beat3(t-b2);
   // white flash on cuts
   const fl=Math.max(1-cl(Math.abs(t-b1)/.08),1-cl(Math.abs(t-b2)/.08));if(fl>0){g.fillStyle=`rgba(255,255,255,${.35*fl})`;g.fillRect(0,0,W,H);}
-  const sec=Math.max(0,5-Math.floor(t/DUR*5.6));E('clk').textContent='0:0'+sec;E('clk').style.opacity=sm(ramp(t,.05,.3));
+  const sec=Math.max(0,5-Math.floor(t/4.9*5));E('clk').textContent='0:0'+sec;E('clk').style.opacity=sm(ramp(t,.05,.3));
   const c1=sm(ramp(t,.1,.4))*(1-sm(ramp(t,b1-.2,b1))),c2=sm(ramp(t,b1+.5,b1+.8))*(1-sm(ramp(t,b2-.2,b2))),c3=sm(ramp(t,b2+.15,b2+.45));
   [['c1',c1],['c2',c2],['c3',c3]].forEach(([id,a])=>{E(id).style.opacity=a;E(id).style.transform=`translateY(${(1-a)*30}px)`;});
   const pp=sm(ramp(t,b1+.95,b1+1.25))*(1-sm(ramp(t,b2-.15,b2)));pill(E('pP'),540,440,pp,.86+.14*popS(ramp(t,b1+.95,b1+1.35)));
