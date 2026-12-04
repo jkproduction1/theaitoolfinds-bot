@@ -115,7 +115,7 @@ function seaScene(t,wave){
   // sound rings sweeping out over the sea and sky
   for(let k=0;k<4;k++){const d=t-0.3-k*0.42;if(d<=0)continue;const r=600+E3(d/2.2)*1100,a=(1-CL(d/2.2))*.8;if(a<=0)continue;const Rr=R0(900+k);g.save();g.translate(IX,HZ-120);g.scale(1,.42);g.lineCap='round';
     for(let i=0;i<46;i++){const a0=Rr()*6.28,len=0.08+Rr()*Rr()*0.5,rr=r*(1+(Rr()-.5)*0.045);g.strokeStyle=['#fff0d2','#ffd9a0','#ffb060','#f6e2c0'][Math.floor(Rr()*4)];g.globalAlpha=a*(.25+Rr()*.6);g.lineWidth=(4+Rr()*Rr()*26)*(1-k*.12);g.beginPath();g.arc(0,0,rr,a0,a0+len);g.stroke();}g.restore();}g.globalAlpha=1;
-  const wu=wave?(t-wave):-1, wv=wu>0?E3(wu/0.85)*(1+0.05*CL((wu-0.85)/2)):0, dr=wu>0?wu*26:0, cr=wu>0?EIO((wu-1.15)/1.5):0;  // cr: the lip crashing forward
+  const wu=wave?(t-wave):-1, wv=wu>0?E3(wu/0.85)*(1+0.05*CL((wu-0.85)/2)):0, dr=wu>0?wu*26:0, cr=wu>0?EIO((wu-0.8)/1.1):0;  // cr: the lip crashing forward
   const bob=Math.sin(t*1.7)*10;
   if(wv>0){ // a breaking wave: back, curling lip, hollow face lit by the fire
     const Rw=R0(52);const Y=(y)=>1600+(y-1600)*wv, X=(x)=>x+dr-40;const TX=X(985+cr*70),TY=Y(990+cr*250);
@@ -157,13 +157,13 @@ function globeScene(u){ // u local seconds
   lab('Krakatoa',k[0]+34,k[1]-40,'left',0);lab('Rodrigues Island',r[0]+10,r[1]+84,'center',0.42);
   g.restore();}
 function draw(t){
-  const B0=1.6,B1=3.0,XF=0.2;
+  const B0=1.4,B1=3.05,XF=0.16;
   if(t<B0+XF)seaScene(t,0);
   if(t>=B0&&t<B1+XF){g.save();g.globalAlpha=CL((t-B0)/XF);globeScene(t-B0);g.restore();}
   if(t>=B1){g.save();g.globalAlpha=CL((t-B1)/XF);seaScene(t,B1+0.02);g.restore();}
-  if(t<B0+0.1){strip(t,0.05,'August 1883. Sunda Strait.',70,270,-0.02,70,false,80);strip(t,0.25,'Krakatoa blows itself apart.',70,380,0.012,72,true,81);strip(t,0.5,'The loudest sound ever recorded.',70,492,-0.008,62,false,82);}
-  else if(t<B1+0.1){const u=t-B0;strip(u,0.08,'Heard 3,000 miles away',70,270,-0.02,78,true,83);strip(u,0.18,'4,800 km, across the Indian Ocean',70,388,0.012,56,false,84);strip(u,0.3,'The shock wave circled the Earth',70,1392,0.01,58,false,85);strip(u,0.38,'several times.',70,1484,-0.012,58,true,86);}
-  else{const u=t-B1;strip(u,0.1,'Then came the waves:',70,270,-0.02,66,false,87);strip(u,0.4,'over 100 ft (30 m) high.',70,376,0.012,78,true,88);strip(u,0.8,'About 36,000 people died.',70,496,-0.008,64,false,89);}
+  if(t<B0+0.1){strip(t,0.05,'August 1883. Sunda Strait.',70,270,-0.02,70,false,80);strip(t,0.15,'Krakatoa blows itself apart.',70,380,0.012,72,true,81);strip(t,0.3,'The loudest sound ever recorded.',70,492,-0.008,62,false,82);}
+  else if(t<B1+0.1){const u=t-B0;strip(u,0.04,'Heard 3,000 miles away',70,270,-0.02,78,true,83);strip(u,0.14,'4,800 km, across the Indian Ocean',70,388,0.012,44,false,84);strip(u,0.06,'The shock wave circled the Earth',70,1392,0.01,58,false,85);strip(u,0.1,'several times.',70,1484,-0.012,58,true,86);}
+  else{const u=t-B1;strip(u,0.04,'Then came the waves:',70,270,-0.02,66,false,87);strip(u,0.14,'over 100 ft (30 m) high.',70,376,0.012,78,true,88);strip(u,0.26,'About 36,000 people died.',70,496,-0.008,64,false,89);}
   g.drawImage(BOIL,0,0);g.drawImage(GRAIN,0,0);
   const vg=g.createRadialGradient(540,1000,380,540,1000,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(6,2,8,.62)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);}
 window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
