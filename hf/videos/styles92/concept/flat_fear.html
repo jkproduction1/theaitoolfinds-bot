@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// styles92 r0: /flat-science what fear does to your body in seconds (flat glowing vector look of styles48 flat_goosebumps).
+// Facts / sources (Harvard Health Publishing, "Understanding the stress response", health.harvard.edu/staying-healthy/understanding-the-stress-response):
+//  - eyes/ears send the information to the amygdala; when it perceives danger it sends a distress signal to the hypothalamus
+//  - the hypothalamus activates the sympathetic nervous system -> adrenal glands pump epinephrine (adrenaline) into the bloodstream
+//  - heart beats faster, pushing blood to the muscles and heart; breathing speeds up, small airways in the lungs open wide; senses sharpen;
+//    blood sugar (glucose) and fats are released for energy. It happens before you are fully aware of it.
+//  - adrenal glands sit on top of the kidneys (NIH/NICHD "About adrenal gland disorders"); pupils dilate and digestion slows under the
+//    sympathetic "fight or flight" system (Cleveland Clinic, "Sympathetic Nervous System").
+const g=document.getElementById('c').getContext('2d');
+const LERP=(a,b,t)=>a+(b-a)*t;
+const bg=off(1080,1920,(p,w,h)=>{const gr=p.createRadialGradient(w*.5,h*.52,60,w*.5,h*.52,1300);gr.addColorStop(0,'#2a1d6c');gr.addColorStop(.5,'#160f4a');gr.addColorStop(1,'#05041a');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  p.filter='blur(90px)';[[200,600,300,'rgba(90,190,255,.18)'],[880,1000,300,'rgba(150,90,255,.24)'],[240,1400,280,'rgba(255,110,170,.14)'],[760,1750,420,'rgba(80,140,255,.16)']].forEach(([x,y,r,c])=>{p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,7);p.fill();});p.filter='none';
+  const R=R0(11);for(let i=0;i<180;i++){p.fillStyle='rgba(225,235,255,'+(R()*.5)+')';p.beginPath();p.arc(R()*w,R()*h,R()*2.2,0,7);p.fill();}});
+function label(txt,x,y,tx,ty,col,fs){g.save();fs=fs||40;g.font='800 '+fs+'px '+SANS;const w=g.measureText(txt).width+52,hh=fs*.9+36;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.beginPath();g.moveTo(tx<x?x:tx>x+w?x+w:x+w/2,ty<y?y-hh/2:y+hh/2);g.lineTo(tx,ty);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(tx,ty,9,0,7);g.fill();
+  g.fillStyle='rgba(12,8,44,.94)';g.beginPath();g.roundRect(x,y-hh/2,w,hh,hh/2);g.fill();g.strokeStyle=col||'rgba(255,255,255,.25)';g.lineWidth=3;g.stroke();g.fillStyle='#fff';g.fillText(txt,x+26,y+fs*.35);g.restore();}
+function pop(t,x,y,fn,d,out){if(t<=0)return;const o=out===undefined?1:out;if(o<=0)return;g.save();const s=EBK(t/(d||.45));g.globalAlpha*=CL(t/.15)*o;g.translate(x,y);g.scale(s,s);g.translate(-x,-y);fn();g.restore();}
+// ---------- geometry ----------
+const HD={x:540,y:700,r:142}, HEART={x:592,y:1075}, LUL={x:452,y:1070}, LUR={x:640,y:1070}, STO={x:505,y:1290}, KL={x:436,y:1420}, KR={x:644,y:1420}, AMY={x:563,y:668}, HYP={x:540,y:690};
+function bodyPath(){g.beginPath();g.moveTo(HD.x-60,HD.y+120);g.lineTo(HD.x-60,890);g.bezierCurveTo(430,930,300,920,250,1000);g.bezierCurveTo(200,1080,190,1300,180,1960);
+  g.lineTo(300,1960);g.lineTo(318,1180);g.lineTo(340,1960);g.lineTo(740,1960);g.lineTo(762,1180);g.lineTo(780,1960);g.lineTo(900,1960);
+  g.bezierCurveTo(890,1300,880,1080,830,1000);g.bezierCurveTo(780,920,650,930,HD.x+60,890);g.lineTo(HD.x+60,HD.y+120);g.closePath();}
+function body(lt,musc){g.save();g.shadowColor='rgba(120,160,255,.65)';g.shadowBlur=50;const bgd=g.createLinearGradient(0,560,0,1900);bgd.addColorStop(0,'#4b3fc0');bgd.addColorStop(1,'#2a1f86');g.fillStyle=bgd;
+  bodyPath();g.fill();g.beginPath();g.arc(HD.x,HD.y,HD.r,0,7);g.fill();g.restore();
+  g.save();g.strokeStyle='rgba(170,200,255,.55)';g.lineWidth=4;bodyPath();g.stroke();g.beginPath();g.arc(HD.x,HD.y,HD.r,0,7);g.stroke();g.restore();
+  // inner torso window (darker) so organs read
+  g.save();g.fillStyle='rgba(14,9,54,.55)';g.beginPath();g.moveTo(350,990);g.bezierCurveTo(420,950,660,950,730,990);g.lineTo(735,1960);g.lineTo(345,1960);g.closePath();g.fill();g.restore();
+  if(musc>0){g.save();g.globalAlpha=musc*(.8+.2*Math.sin(lt*14));g.shadowColor='#ff8a3a';g.shadowBlur=46;const mg=g.createLinearGradient(0,1000,0,1700);mg.addColorStop(0,'#ffb04a');mg.addColorStop(1,'#ff6a3d');g.fillStyle=mg;
+    [[250,1160,42,150,.06],[832,1160,42,150,-.06],[238,1530,34,160,.02],[842,1530,34,160,-.02]].forEach(([x,y,rx,ry,r])=>{g.beginPath();g.ellipse(x,y,rx,ry,r,0,7);g.fill();});g.restore();}}
+function brain(lt,al){g.save();g.shadowColor='#ff8ad0';g.shadowBlur=24;g.fillStyle='#f58fc4';blobPath(g,HD.x,HD.y-52,82,7,.07,40,0);g.save();g.scale(1,1);g.fill();g.restore();
+  g.shadowBlur=0;g.strokeStyle='rgba(150,50,120,.55)';g.lineWidth=4;g.lineCap='round';[[-50,-80,-20,-50],[10,-110,30,-70],[-10,-40,40,-30],[-60,-30,-30,-10],[50,-80,62,-40]].forEach(([a,b,c,d])=>{g.beginPath();g.moveTo(HD.x+a,HD.y+b);g.quadraticCurveTo(HD.x+(a+c)/2+14,HD.y+(b+d)/2-12,HD.x+c,HD.y+d);g.stroke();});
+  // amygdala
+  const p=.5+.5*Math.sin(lt*16);g.fillStyle=al>0?'#ff3d55':'#c85a9a';g.shadowColor='#ff3d55';g.shadowBlur=al*(30+30*p);g.beginPath();g.ellipse(AMY.x,AMY.y-10,17+5*al*p,13+4*al*p,-.4,0,7);g.fill();
+  if(al>0){g.globalAlpha=al*(1-((lt*1.6)%1));g.strokeStyle='#ff6a7a';g.lineWidth=4;g.shadowBlur=14;g.beginPath();g.arc(AMY.x,AMY.y-10,22+70*((lt*1.6)%1),0,7);g.stroke();}
+  g.restore();}
+function eyes(lt,wide){[[-50],[50]].forEach(([dx])=>{const x=HD.x+dx,y=HD.y+52;g.save();g.fillStyle='#f4f6ff';g.shadowColor='#bcd0ff';g.shadowBlur=14;g.beginPath();g.ellipse(x,y,27,17+7*wide,0,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#14103c';g.beginPath();g.arc(x+6*(1-wide),y,8+7*wide,0,7);g.fill();g.restore();});
+  g.save();g.strokeStyle='#14103c';g.lineWidth=7;g.lineCap='round';g.beginPath();const m=wide;g.ellipse(HD.x,HD.y+104,20-4*m,3+14*m,0,0,7);g.fillStyle='#14103c';g.fill();g.restore();}
+function lungs(lt,act){const br=1+.07*act*Math.sin(lt*11);[[LUL,1],[LUR,-1]].forEach(([c,s])=>{g.save();g.translate(c.x,c.y);g.scale(br,br);g.shadowColor='#7fd8ff';g.shadowBlur=14+40*act;g.fillStyle=act>0?'#7fd8ff':'#5a6fd0';g.globalAlpha=.55+.45*act;
+  g.beginPath();g.moveTo(s*14,-110);g.bezierCurveTo(-s*60,-120,-s*96,-10,-s*82,100);g.bezierCurveTo(-s*40,128,s*10,110,s*18,70);g.closePath();g.fill();
+  g.shadowBlur=0;g.globalAlpha=1;g.strokeStyle='rgba(20,30,90,.55)';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(s*8,-70);g.quadraticCurveTo(-s*20,-10,-s*50,40);g.moveTo(-s*12,-20);g.quadraticCurveTo(-s*30,-30,-s*56,-30);g.stroke();g.restore();});
+  g.save();g.strokeStyle=act>0?'#bfeaff':'#7f8fe0';g.lineWidth=14+8*act;g.lineCap='round';g.shadowColor='#7fd8ff';g.shadowBlur=20*act;g.beginPath();g.moveTo(546,900);g.lineTo(546,985);g.stroke();g.restore();}
+function heart(lt,act){const bt=lt*(4+10*act);const s=1+(.05+.13*act)*Math.pow(Math.max(0,Math.sin(bt)),6);g.save();g.translate(HEART.x,HEART.y);g.scale(s*1.25,s*1.25);g.shadowColor='#ff3d63';g.shadowBlur=18+50*act;g.fillStyle=act>0?'#ff3d63':'#b8456e';
+  g.beginPath();g.moveTo(0,34);g.bezierCurveTo(-64,-10,-34,-58,0,-28);g.bezierCurveTo(34,-58,64,-10,0,34);g.fill();g.restore();
+  if(act>0){g.save();g.strokeStyle='#ff6a7a';g.lineWidth=4;[0,.5].forEach(o=>{const u=((lt*2.4+o)%1);g.globalAlpha=act*(1-u);g.beginPath();g.arc(HEART.x,HEART.y,48+70*u,0,7);g.stroke();});g.restore();}}
+function stomach(lt,off_){g.save();g.translate(STO.x,STO.y);g.shadowColor='#ffb86a';g.shadowBlur=18*(1-off_);g.fillStyle=off_>0.5?'#8576b8':'#f0a25c';
+  g.beginPath();g.moveTo(-30,-78);g.bezierCurveTo(40,-88,96,-30,70,34);g.bezierCurveTo(44,92,-60,84,-78,30);g.bezierCurveTo(-60,36,-10,20,-22,-30);g.closePath();g.fill();g.restore();
+  if(off_>0){pop(off_*1,STO.x+6,STO.y+4,()=>{g.save();g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=10;g.beginPath();g.roundRect(STO.x-20,STO.y-26,15,54,5);g.roundRect(STO.x+12,STO.y-26,15,54,5);g.fill();g.restore();},.6);}}
+function kidneys(lt,act){[[KL,1],[KR,-1]].forEach(([c,s])=>{g.save();g.translate(c.x,c.y);g.fillStyle='#8a5ad0';g.shadowColor='#a070ff';g.shadowBlur=12;g.beginPath();g.ellipse(0,0,44,66,s*.18,0,7);g.fill();g.fillStyle='rgba(20,10,60,.55)';g.beginPath();g.ellipse(s*20,4,13,26,0,0,7);g.fill();
+  const p=.5+.5*Math.sin(lt*18);g.fillStyle=act>0?'#ffd23d':'#b99a55';g.shadowColor='#ffd23d';g.shadowBlur=act*(34+34*p);g.beginPath();g.moveTo(-40,-56);g.quadraticCurveTo(0,-112-10*act*p,40,-56);g.quadraticCurveTo(0,-74,-40,-56);g.fill();g.restore();});}
+// nerve path: hypothalamus -> spine -> adrenals
+function bez(u,a,b,c,d){return (1-u)**3*a+3*(1-u)**2*u*b+3*(1-u)*u*u*c+u**3*d;}
+function nerve(lt,f){if(f<=0)return;g.save();g.lineCap='round';g.strokeStyle='rgba(255,220,110,.9)';g.shadowColor='#ffd06a';g.shadowBlur=22;g.lineWidth=7;
+  const y1=LERP(HYP.y,1290,CL(f/.7));g.beginPath();g.moveTo(HYP.x+2,HYP.y);g.lineTo(540,y1);g.stroke();
+  if(f>.7){const u=(f-.7)/.3;[KL,KR].forEach(k=>{g.beginPath();g.moveTo(540,1290);g.quadraticCurveTo(540,1340,LERP(540,k.x,u),LERP(1290,k.y-78,u));g.stroke();});}
+  const yy=LERP(HYP.y,1290,CL(f/.7));g.fillStyle='#fff6c8';g.shadowBlur=30;g.beginPath();g.arc(540,yy,11,0,7);g.fill();g.restore();}
+// adrenaline particles flowing from adrenals up into the body
+const PR=R0(5),PART=[...Array(70)].map((_,i)=>({k:i%2,ph:PR(),tx:[HEART.x,250,832,LUL.x,LUR.x,HD.x][i%6]+(PR()-.5)*50,ty:[HEART.y,1160,1160,LUL.y,LUR.y,HD.y+60][i%6]+(PR()-.5)*70,r:4+PR()*5,w:(PR()-.5)*160}));
+function adrenaline(lt,a){if(a<=0)return;g.save();g.globalCompositeOperation='lighter';PART.forEach(p=>{const u=((lt*.55+p.ph)%1),k=p.k?KR:KL;const x=bez(u,k.x,k.x+p.w,p.tx-p.w*.4,p.tx),y=bez(u,k.y-80,k.y-200,p.ty+140,p.ty);
+  g.globalAlpha=a*Math.sin(u*Math.PI);g.fillStyle='#ffc24a';g.shadowColor='#ff9a2a';g.shadowBlur=16;g.beginPath();g.arc(x,y,p.r,0,7);g.fill();});g.restore();}
+// the threat: a pair of glowing eyes in the dark
+function threat(lt,a){if(a<=0)return;const x=905,y=640,p=.5+.5*Math.sin(lt*9);g.save();g.globalAlpha=a;g.fillStyle='rgba(5,3,22,.9)';g.shadowColor='rgba(255,40,60,.5)';g.shadowBlur=60;blobPath(g,x,y,120,3,.12,40,lt*2);g.fill();
+  g.fillStyle='#ff3348';g.shadowColor='#ff3348';g.shadowBlur=26+16*p;[[-1],[1]].forEach(([s])=>{g.beginPath();g.moveTo(x+s*16,y+12);g.lineTo(x+s*74,y-26);g.quadraticCurveTo(x+s*60,y+26,x+s*16,y+12);g.fill();});
+  g.strokeStyle='#ff3348';g.lineWidth=6;g.lineCap='round';g.beginPath();for(let i=0;i<=6;i++){const xx=x-48+i*16,yy=y+62+(i%2?-12:8);i?g.lineTo(xx,yy):g.moveTo(xx,yy);}g.stroke();g.restore();}
+// pupil inset
+function pupil(lt,t0){if(lt<t0)return;const a=EBK((lt-t0)/.45),w=EIO((lt-t0-.25)/.7),x=880,y=650,r=128;g.save();g.globalAlpha=CL((lt-t0)/.15);g.translate(x,y);g.scale(a,a);
+  g.shadowColor='rgba(140,220,255,.8)';g.shadowBlur=40;g.fillStyle='#f4f6ff';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.shadowBlur=0;
+  const ig=g.createRadialGradient(0,0,10,0,0,88);ig.addColorStop(0,'#3ad0c0');ig.addColorStop(1,'#1c6fb8');g.fillStyle=ig;g.beginPath();g.arc(0,0,88,0,7);g.fill();
+  g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=3;for(let i=0;i<18;i++){const an=i/18*6.283;g.beginPath();g.moveTo(Math.cos(an)*40,Math.sin(an)*40);g.lineTo(Math.cos(an)*84,Math.sin(an)*84);g.stroke();}
+  g.fillStyle='#0a0822';g.beginPath();g.arc(0,0,LERP(26,68,w),0,7);g.fill();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(-26,-30,13,0,7);g.fill();
+  g.strokeStyle='rgba(180,235,255,.95)';g.lineWidth=6;g.beginPath();g.arc(0,0,r,0,7);g.stroke();g.restore();
+  g.save();g.globalAlpha=CL((lt-t0)/.3)*.8;g.strokeStyle='rgba(180,235,255,.8)';g.lineWidth=4;g.setLineDash([10,10]);g.beginPath();g.moveTo(x-r*.86,y+r*.5);g.lineTo(HD.x+78,HD.y+56);g.stroke();g.restore();}
+// ---------- main ----------
+function draw(lt){g.drawImage(bg,0,0);const pulse=.5+.5*Math.sin(lt*6);
+  const alarm=CL((lt-.55)/.25), sig=EIO((lt-1.5)/1.0), adr=CL((lt-2.45)/.3), flood=CL((lt-2.7)/.5), hl=CL((lt-3.1)/.35), late=CL((lt-4.6)/.4);
+  const cam=1.04-.04*EIO(lt/6.3), shake=alarm*(1-CL((lt-1.5)/.5))*4;
+  g.save();g.translate(540+Math.sin(lt*47)*shake,1050+Math.cos(lt*53)*shake);g.scale(cam,cam);g.translate(-540,-1050);
+  threat(lt,E3(lt/.35)*(1-CL((lt-4.2)/.3)));
+  // signal eye -> amygdala
+  body(lt,late);lungs(lt,hl);stomach(lt,late);kidneys(lt,adr);heart(lt,hl);brain(lt,alarm);eyes(lt,CL((lt-.3)/.25));
+  if(lt>.25&&lt<.9){const u=E3((lt-.25)/.45);g.save();g.strokeStyle='#ff6a7a';g.shadowColor='#ff3d55';g.shadowBlur=18;g.lineWidth=6;g.lineCap='round';g.setLineDash([14,12]);g.beginPath();g.moveTo(820,650);g.lineTo(LERP(820,HD.x+62,u),LERP(650,HD.y+50,u));g.stroke();g.restore();}
+  nerve(lt,sig*(1-CL((lt-3.6)/.5)*.6));adrenaline(lt,flood);
+  pupil(lt,4.65);
+  g.restore();
+  // labels (max 2-3 on screen)
+  const o1=1-CL((lt-1.75)/.25), o2=1-CL((lt-3.25)/.25), o3=1-CL((lt-4.6)/.25);
+  pop(lt-.7,300,500,()=>label('amygdala: ALARM!',96,500,AMY.x,AMY.y-12,'#ff6a7a',46),.45,o1);
+  pop(lt-1.2,820,845,()=>label('before you even think',590,890,HD.x+100,HD.y+90,'#ff6a7a',36),.45,o1);
+  pop(lt-2.45,400,1560,()=>label('adrenal glands fire adrenaline',96,1552,KL.x,KL.y-84,'#ffd23d',44),.45,o2);
+  pop(lt-3.2,800,1250,()=>label('heart beats faster',600,1252,HEART.x+30,HEART.y+30,'#ff6a7a',40),.45,o3);
+  pop(lt-3.6,250,1250,()=>label('airways open wide',80,925,LUL.x-30,LUL.y-70,'#8fe3ff',40),.45,o3);
+  pop(lt-4.9,880,840,()=>label('pupils widen',748,842,880,790,'#8fe3ff',40));
+  pop(lt-5.2,300,1560,()=>label('digestion: paused',96,1552,STO.x-30,STO.y+50,'#c9b8ff',42));
+  pop(lt-5.5,800,1380,()=>label('fuel to your muscles',560,1400,838,1250,'#ffa45a',38));
+  if(lt>.5&&lt<1.2){const fa=(1-CL((lt-.5)/.7))*.10;g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,50,70,'+fa+')';g.fillRect(0,0,1080,1920);g.restore();}
+  g.drawImage(GRAIN,0,0);
+  g.save();g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font='800 86px '+SANS;g.fillText('What fear does',540,300);
+  g.fillStyle='#ff8a9a';g.shadowColor='rgba(255,90,110,.95)';g.shadowBlur=26+16*pulse;g.fillText('to your body',540,392);g.restore();}
+window.DUR=6.3;window.draw=draw;document.fonts.load('800 40px Inter').then(()=>{draw(5.5);document.title='ok';});
+</script></body></html>

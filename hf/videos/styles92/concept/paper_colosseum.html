@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles92: /paper-collage why half the Colosseum is missing. Own paper drawing (no photo).
+// Facts: opened AD 80, ~50,000 spectators (Britannica "Colosseum"); 1349 earthquake brought down the outer south side, which stood on
+// less stable alluvial ground (Protezione Civile "Some historical earthquakes did damage the Colosseum?"; Wikipedia "Colosseum");
+// fallen stone reused for Rome's palaces and churches; iron clamps pulled out of the walls left the holes (Britannica / Parco Colosseo).
+const g=document.getElementById('c').getContext('2d');
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const BG=off(1080,1920,(p,w,h)=>{p.fillStyle='#ece3cf';p.fillRect(0,0,w,h);const R=R0(4);
+  for(let i=0;i<9000;i++){p.strokeStyle='rgba(120,95,60,'+(R()*.08)+')';p.lineWidth=1;const x=R()*w,y=R()*h,a=R()*6.28,l=4+R()*14;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}
+  p.fillStyle='rgba(60,50,40,.09)';for(let c=0;c<4;c++)for(let y=30;y<h;y+=22){const x0=30+c*262,L=(R()<.08)?60+R()*100:210+R()*30;p.fillRect(x0,y,L,7);}});
+// sky sheet (torn blue paper with halftone) behind the building
+const SKY=off(1040,960,(p,w,h)=>{p.save();p.translate(20,20);tornPath(p,0,0,w-40,h-40,5,14);const sk=p.createLinearGradient(0,0,0,h);sk.addColorStop(0,'#6fa9c6');sk.addColorStop(1,'#d6e4dc');
+  p.shadowColor='rgba(60,40,20,.35)';p.shadowBlur=16;p.shadowOffsetY=8;p.fillStyle=sk;p.fill();p.shadowColor='transparent';p.clip();
+  for(let y=0;y<h;y+=12)for(let x=(y/12%2)*6;x<w;x+=12){p.fillStyle='rgba(20,60,90,.14)';p.beginPath();p.arc(x,y,0.5+2.6*(1-y/h),0,7);p.fill();}p.restore();});
+function cloud(seed,w){return sticker(off(w,w*0.42,(p)=>{const R=R0(seed);p.fillStyle='#fbf8f0';for(let i=0;i<6;i++){const x=w*(0.18+0.64*i/5),r=w*(0.12+R()*0.08);p.beginPath();p.arc(x,w*0.42-r*0.9-R()*w*0.05,r,0,7);p.fill();}
+  p.fillRect(w*0.1,w*0.3,w*0.8,w*0.12);}),5);}
+const C1=cloud(11,260),C2=cloud(23,200);
+// ---------- geometry: cylinder wall in projection ----------
+const CX=540, RO=455, RI=425, YB=1105;
+const TIER=[0,128,256,384,520]; // outer tier boundaries (height above base); 3 arcades + attic
+const NB=13, TH0=-1.36, TH1=1.36, dTH=(TH1-TH0)/NB;
+function P(th,hgt,R,bowB,bowT,H){const lv=hgt/H; return [CX+R*Math.sin(th), YB-hgt+(bowB+(bowT-bowB)*lv)*Math.cos(th)-bowB];}
+const PO=(th,h)=>P(th,h,RO,46,-10,520), PI=(th,h)=>P(th,h,RI,40,6,300);
+function quad(p,F,a,b,h0,h1){p.beginPath();const n=6;for(let i=0;i<=n;i++){const q=F(a+(b-a)*i/n,h0);i?p.lineTo(q[0],q[1]):p.moveTo(q[0],q[1]);}for(let i=n;i>=0;i--){const q=F(a+(b-a)*i/n,h1);p.lineTo(q[0],q[1]);}p.closePath();}
+function archPath(p,F,a,b,h0,h1){ // opening between angles a..b, from h0 up to h1 with a round head
+  const hs=h1-(h1-h0)*0.34; p.beginPath(); let q=F(a,h0);p.moveTo(q[0],q[1]); q=F(a,hs);p.lineTo(q[0],q[1]);
+  for(let i=1;i<10;i++){const u=i/10, th=a+(b-a)*u, hh=hs+(h1-hs)*Math.sin(u*Math.PI); q=F(th,hh); p.lineTo(q[0],q[1]);}
+  q=F(b,hs);p.lineTo(q[0],q[1]); q=F(b,h0);p.lineTo(q[0],q[1]); p.closePath();}
+function halftone(p,x0,y0,w,h,col,s){for(let y=y0;y<y0+h;y+=s)for(let x=x0+((Math.round((y-y0)/s))%2)*s/2;x<x0+w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,s*0.17,0,7);p.fill();}}
+// one bay x tier of the OUTER wall, drawn into context p (absolute coords)
+function bayTier(p,i,k,holes){const a=TH0+i*dTH,b=a+dTH,h0=TIER[k],h1=TIER[k+1],m=(a+b)/2,sh=0.5+0.5*Math.cos(m*0.9+0.5);
+  const base=['#d9c59a','#e2cfa5','#ead9b2','#e6d4ab'][k];
+  quad(p,PO,a,b,h0,h1); p.fillStyle=base; p.fill();
+  p.save(); p.clip(); p.fillStyle='rgba(90,60,25,'+(0.05+0.28*(1-sh))+')'; p.fillRect(0,0,1080,1920);
+  const A=PO(a,h1),B=PO(b,h0); halftone(p,Math.min(A[0],B[0])-10,A[1]-30,Math.abs(B[0]-A[0])+20,B[1]-A[1]+80,'rgba(110,75,35,.20)',9); p.restore();
+  if(k<3){archPath(p,PO,a+dTH*0.24,b-dTH*0.24,h0+10,h1-26); p.fillStyle='#3d2f22'; p.fill();
+    // half columns + cornice
+    p.fillStyle='rgba(255,250,235,.55)'; quad(p,PO,a+dTH*0.04,a+dTH*0.13,h0+6,h1-14); p.fill(); quad(p,PO,b-dTH*0.13,b-dTH*0.04,h0+6,h1-14); p.fill();
+  } else { const q0=PO(m-dTH*0.14,h0+62),q1=PO(m+dTH*0.14,h0+104); if(i%2==0){p.fillStyle='#3d2f22';p.fillRect(q0[0],q1[1],q1[0]-q0[0],q0[1]-q1[1]);}
+    p.fillStyle='rgba(255,250,235,.5)'; quad(p,PO,a+dTH*0.44,a+dTH*0.56,h0+8,h1-12); p.fill(); }
+  p.fillStyle='rgba(120,85,45,.55)'; quad(p,PO,a,b,h1-12,h1); p.fill(); p.fillStyle='rgba(255,250,235,.45)'; quad(p,PO,a,b,h1-12,h1-7); p.fill();
+  if(holes>0){const R=R0(100+i*7+k); p.fillStyle='rgba(45,30,18,'+0.85*holes+')'; for(let n=0;n<7;n++){const th=(R()<.5?a+dTH*(0.02+R()*0.2):b-dTH*(0.02+R()*0.2)), hh=h0+14+R()*(h1-h0-34); const q=PO(th,hh); p.beginPath(); p.arc(q[0],q[1],3.4+R()*1.6,0,7); p.fill(); }}
+}
+// inner ring sheet (lower, darker, more arches) - what you see today on the south side
+const INNER=sticker(off(1080,1300,(p)=>{ p.translate(0,-0); const n=17, d=(TH1-TH0)/n;
+  quad(p,PI,TH0,TH1,0,300); p.fillStyle='#b99c6c'; p.fill(); p.save(); p.clip(); halftone(p,60,780,960,360,'rgba(70,45,20,.28)',9);
+  const gr=p.createLinearGradient(80,0,1000,0);gr.addColorStop(0,'rgba(60,35,10,.35)');gr.addColorStop(.5,'rgba(60,35,10,0)');gr.addColorStop(1,'rgba(60,35,10,.4)');p.fillStyle=gr;p.fillRect(0,0,1080,1300);p.restore();
+  for(let i=0;i<n;i++)for(let k=0;k<2;k++){const a=TH0+i*d; archPath(p,PI,a+d*0.2,a+d*0.8,k*140+12,k*140+118); p.fillStyle='#33271c'; p.fill();}
+  p.fillStyle='rgba(90,60,30,.6)'; quad(p,PI,TH0,TH1,132,142); p.fill(); quad(p,PI,TH0,TH1,288,300); p.fill();
+  // ragged top
+  const R=R0(9); p.fillStyle='#b99c6c'; for(let i=0;i<n;i++){const a=TH0+i*d; if(R()<.6){quad(p,PI,a+d*0.1,a+d*(0.5+R()*0.4),298,312+R()*34);p.fill();}}
+}),5);
+function ipos(){return [-INNER.ox,-INNER.oy];}
+// standing part of the outer wall (bays 0..6; bay 6 keeps 3 tiers, bay 7 keeps 1 = stepped break)
+function stays(i,k){ return i<6 || (i==6&&k<3) || (i==7&&k<2) || (i==8&&k<1); }
+function mkStand(holes){return sticker(off(1080,1300,(p)=>{ for(let k=0;k<4;k++)for(let i=0;i<NB;i++) if(stays(i,k)) bayTier(p,i,k,holes); }),5);}
+const STAND=mkStand(0), STANDH=mkStand(1);
+// fragments
+const FR=[]; {const R=R0(31); for(let i=6;i<NB;i++)for(let k=3;k>=0;k--) if(!stays(i,k)){ const a=TH0+i*dTH, A=PO(a,TIER[k+1]), B=PO(a+dTH,TIER[k]); const x0=Math.min(A[0],B[0])-8,y0=A[1]-40,w=Math.abs(B[0]-A[0])+16,h=B[1]-A[1]+90;
+  const c=off(Math.ceil(w),Math.ceil(h),(p)=>{p.translate(-x0,-y0);bayTier(p,i,k,0);}); const s=sticker(c,3);
+  FR.push({s,x0,y0,w,h,i,k,t0:1.62+(NB-1-i)*0.035+(3-k)*0.07+R()*0.05, px:600+R()*400, py:1150+R()*50-((3-k)%2)*18, pr:(R()-.5)*1.6, lt:3.05+R()*0.9, sd:Math.floor(R()*999)}); }}
+// Rome: church dome + palace (own generic paper shapes)
+const ROME=sticker(off(400,260,(p)=>{ // palace
+  p.fillStyle='#d8a86a';p.fillRect(150,110,240,150);p.fillStyle='#b9854a';p.fillRect(142,100,256,14);
+  for(let r=0;r<2;r++)for(let c=0;c<5;c++){p.fillStyle='#4a3626';const x=170+c*44,y=128+r*60;p.fillRect(x,y,20,34);p.fillStyle='#f3e6c8';p.fillRect(x-3,y-6,26,5);}
+  halftone(p,150,110,240,150,'rgba(110,60,20,.22)',9);
+  // church with dome
+  p.fillStyle='#e9dcc0';p.fillRect(10,140,150,120);p.fillStyle='#cdbb95';p.fillRect(4,132,162,12);
+  p.fillStyle='#7fa39a';p.beginPath();p.moveTo(28,134);p.bezierCurveTo(28,40,142,40,142,134);p.closePath();p.fill();
+  p.strokeStyle='rgba(255,255,255,.35)';p.lineWidth=3;for(let i=1;i<5;i++){p.beginPath();p.moveTo(28+i*22.8,134);p.quadraticCurveTo(85,40,85,64);p.stroke();}
+  p.fillStyle='#e9dcc0';p.fillRect(77,36,16,26);p.fillStyle='#b9854a';p.fillRect(83,14,4,24);p.fillRect(76,22,18,4);
+  p.fillStyle='#4a3626';p.beginPath();p.moveTo(70,260);p.lineTo(70,206);p.quadraticCurveTo(85,186,100,206);p.lineTo(100,260);p.fill();
+  for(const x of [26,126]){p.fillRect(x,170,16,40);} halftone(p,10,40,150,220,'rgba(60,60,40,.16)',9);
+}),5);
+// labels
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+0.25) return; const a=EBK((lt-t0)/0.45), o=1-CL((lt-t1)/0.22);
+  let H=30; lines.forEach(L=>{L._y=H+L.s*0.8;H+=L.s*1.08;}); H+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+H/2+j[1]); g.rotate(rot+j[2]+(1-a)*0.25); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*o; g.translate(-W/2,-H/2);
+  tornPath(g,0,0,W,H,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.4)'; g.shadowBlur=18; g.shadowOffsetY=10; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle='rgba(240,232,200,.85)'; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+const D=(s)=>"400 "+s+"px "+DISP, I=(s)=>"italic 500 "+s+"px "+SERIF, INK='#17222b', RED='#b3261e', SUB='#4c4338';
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(BG,0,0);
+  const push=1.0+0.035*CL(lt/6.3);
+  // quake shake
+  const q=lt>1.4&&lt<2.5?Math.exp(-(lt-1.4)*2.2):0, sx=Math.sin(lt*61)*13*q, sy=Math.cos(lt*47)*7*q;
+  g.save(); g.translate(540,860); g.scale(push,push); g.translate(-540,-860);
+  g.drawImage(SKY,20,300);
+  {let j=jit(lt,1,1.5);g.drawImage(C1,90+lt*12+j[0],360+j[1]);j=jit(lt,2,1.5);g.drawImage(C2,640-lt*9+j[0],470+j[1]);}
+  // ground strip: firm (left) / softer (right)
+  g.save(); tornPath(g,30,YB-6,1020,150,13,9); g.shadowColor='rgba(30,20,10,.35)';g.shadowBlur=14;g.shadowOffsetY=6; g.fillStyle='#a8905f'; g.fill(); g.shadowColor='transparent'; g.clip();
+  g.fillStyle='#8d9a6a'; g.fillRect(30,YB-10,1020,26);
+  const soft=EIO((lt-1.9)/0.6); g.globalAlpha=soft; g.fillStyle='#c9b98e'; g.beginPath(); g.moveTo(560,YB+16); for(let x=560;x<=1060;x+=25) g.lineTo(x,YB+16+Math.sin(x*.05)*5); g.lineTo(1060,YB+160); g.lineTo(520,YB+160); g.closePath(); g.fill();
+  for(let y=YB+26;y<YB+150;y+=14)for(let x=560+((y/14|0)%2)*9;x<1050;x+=18){g.fillStyle='rgba(120,95,50,.5)';g.beginPath();g.arc(x,y,2.4,0,7);g.fill();} g.globalAlpha=1;
+  halftone(g,30,YB+16,1020,140,'rgba(60,40,20,.16)',10); g.restore();
+  // inner ring
+  {const j=jit(lt,5,0.6); g.drawImage(INNER,-INNER.ox+sx*0.6+j[0],-INNER.oy+sy*0.6+j[1]);}
+  // fragments on the wall / falling / lying / hauled away
+  const TX=870,TY=470;
+  const order=FR.slice().sort((a,b)=>a.k-b.k);
+  for(const f of order){ let x=f.x0,y=f.y0,r=0,sc=1,al=1;
+    if(lt<f.t0){ x+=sx; y+=sy; }
+    else if(lt<f.lt){ const u=CL((lt-f.t0)/0.55), e=u*u; const tx=f.px-f.w/2, ty=f.py-f.h+30; x=f.x0+(tx-f.x0)*(u), y=f.y0+(ty-f.y0)*e; r=f.pr*u; if(u>=1){const b=jit(lt,f.sd,0.8);x+=b[0];y+=b[1];} }
+    else { const u=EIO((lt-f.lt)/0.8); const sx0=f.px-f.w/2, sy0=f.py-f.h+30; x=sx0+(TX-f.w/2-sx0)*u; y=sy0+(TY-sy0)*u-Math.sin(u*Math.PI)*120; r=f.pr+u*1.2; sc=1-0.62*u; al=1-CL((u-0.85)/0.15); }
+    if(al<=0) continue; g.save(); g.globalAlpha=al; g.translate(x+f.w/2,y+f.h/2); g.rotate(r); g.scale(sc,sc); g.drawImage(f.s,-f.w/2-f.s.ox,-f.h/2-f.s.oy); g.restore(); }
+  // standing outer wall (holes fade in late)
+  {const j=jit(lt,6,0.6), hf=CL((lt-4.55)/0.4); g.drawImage(STAND,-STAND.ox+sx+j[0],-STAND.oy+sy+j[1]); if(hf>0){g.globalAlpha=hf; g.drawImage(STANDH,-STANDH.ox+sx+j[0],-STANDH.oy+sy+j[1]); g.globalAlpha=1;}}
+  // crack marker at the break
+  const cf=CL((lt-1.45)/0.35); if(cf>0&&lt<3.2){g.globalAlpha=1-CL((lt-2.8)/0.4); marker(g,[[575,575],[600,690],[568,800],[640,930],[655,1090]],cf,8,'#d7262e'); g.globalAlpha=1;}
+  // Rome buildings + haul arrow
+  const rf=EBK((lt-2.95)/0.45); if(lt>2.95){const j=jit(lt,8,1); g.save(); g.translate(850+j[0],440+j[1]); g.scale(rf*0.86,rf*0.86); g.rotate(0.03); g.drawImage(ROME,-200-ROME.ox,-130-ROME.oy); g.restore();
+    const af=CL((lt-3.2)/0.7); const e=marker(g,[[820,1120],[990,930],[985,720],[900,585]],af,7,'#17222b',[20,16]); if(af>0.95) arrowHead(g,e[0],e[1],e[2],22,7,'#17222b'); }
+  // hole call-out: red circle on the standing wall
+  const hf=CL((lt-4.8)/0.5); if(hf>0){ g.save(); g.strokeStyle='#d7262e'; g.lineWidth=8; g.lineCap='round'; g.beginPath(); g.ellipse(318,880,62,96,0.1,-1.2,-1.2+6.6*hf); g.stroke(); g.restore();
+    const e=marker(g,[[330,985],[352,1130],[420,1290],[470,1400]],CL((lt-5.0)/0.4),7,'#d7262e'); }
+  g.restore();
+  // labels (screen space)
+  tag(lt,0.25,2.75,80,268,-0.015,560,[{t:'Opened in AD 80',f:D(66),s:66,c:INK,hl:0.3},{t:'room for about 50,000',f:I(46),s:46,c:SUB}],21,0);
+  tag(lt,1.75,9,80,1232,0.012,640,[{t:'1349: an earthquake',f:D(64),s:64,c:INK,hl:0.3},{t:'brought down the south side',f:D(44),s:44,c:RED},{t:'it stood on softer ground',f:I(42),s:42,c:SUB}],12,0);
+  tag(lt,3.35,9,70,268,-0.015,520,[{t:'The fallen stone',f:D(60),s:60,c:INK},{t:'built Rome’s palaces',f:D(60),s:60,c:INK,hl:0.3},{t:'and churches',f:D(60),s:60,c:INK,hl:0.5}],17,0);
+  tag(lt,5.0,9,440,1418,-0.012,560,[{t:'Those holes?',f:D(62),s:62,c:INK,hl:0.25},{t:'iron clamps, pulled out',f:I(46),s:46,c:SUB}],33,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.3;window.draw=draw;draw(5.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
