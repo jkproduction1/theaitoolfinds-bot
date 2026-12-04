@@ -85,3 +85,12 @@ Watch time: data/retention.md is still EMPTY -> nothing about length vs. retenti
   Script-only mode adds ~7 s for the 3 result clips. In-sample Spearman vs IG views +0.45 (n=28); the 6 videos scoring >=90 are exactly
   the 72k-1M hits. Fitted on the same data, so treat 90 as "looks like our hits", not a guarantee. Rule from Jan: release only at >=90.
 - Not explained by topic: shares fell from 1-2.6k (11-13..11-17) to 7-18 (11-25..26), and there was a 4-day posting gap 11-21..11-25.
+
+## 2026-12-04 Sales funnel + new sales page (Jan, live)
+- 2026-11-10..12-03: ~1.19M IG views -> ~14.7k comments (auto-DM) -> 6,360 Launchpad page views -> 25 paid ($19 LAUNCH, 1 refund) = 0.4 % page->sale.
+  Week 1: 636 views / 7 sales (1.1 %); week 2 after the DM "Get the system" button: 3,125 views / 7 sales (0.22 %); then ~0.46-0.49 %.
+- Sources of 24 itemised sales: bio link 9, DM button 5, untagged page URL 5, direct 3, Gumroad 2. Buyers: US 8, India 4, DE 3, rest EU/other.
+- Free prompts: 330 downloads (India 159), 0 later paid.
+- 2026-12-04 Jan: rewrote the Launchpad page mobile-first and simple ("Type a topic. Get a viral video. Right from your phone.",
+  works on phone or computer, Claude Pro needed, 7-day refund). Jan: keep copy as simple as possible, no technical words.
+  OPEN: the Installation Guide inside the zip still describes the computer path only -> add a phone path (needs the buyer pack zip from Jan).
