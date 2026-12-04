@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// tech91 r0: /flat-science how GPS finds your phone in seconds (flat glowing look of tech87 r0).
+// Generic satellites + phone drawn in code (no map app UI, no logo).
+// Facts (gps.gov/systems/gps/space, gps.gov How GPS Works poster): ~31 operational GPS satellites in medium Earth orbit ~20,200 km (12,550 mi) up,
+// each circles Earth twice a day; each broadcasts its time + position; a receiver times the signals from at least 4 satellites -> position.
+// Distances schematic (not to scale).
+const g=document.getElementById('c').getContext('2d');const PI=Math.PI,LERP=(a,b,t)=>a+(b-a)*t;
+const EC=[540,2980],ER=1600;const surf=x=>EC[1]-Math.sqrt(ER*ER-(x-EC[0])**2);
+const bg=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#030617');gr.addColorStop(.55,'#0b1846');gr.addColorStop(1,'#12235e');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  p.filter='blur(90px)';[[180,520,280,'rgba(90,160,255,.20)'],[900,760,300,'rgba(150,90,255,.20)'],[540,1350,420,'rgba(80,200,255,.22)']].forEach(([x,y,r,c])=>{p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,7);p.fill();});p.filter='none';
+  const R=R0(31);for(let i=0;i<260;i++){p.fillStyle='rgba(225,235,255,'+(R()*.6)+')';p.beginPath();p.arc(R()*w,R()*h*0.7,R()*2.2,0,7);p.fill();}});
+function label(txt,x,y,tx,ty,col,fs){g.save();fs=fs||40;g.font='800 '+fs+'px '+SANS;const w=g.measureText(txt).width+52,hh=fs*.9+36;
+  if(tx!=null){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.beginPath();const ax=tx>x+w?x+w:(tx<x?x:Math.min(Math.max(tx,x+30),x+w-30));g.moveTo(ax,Math.abs(ty-y)<hh/2?y:(ty<y?y-hh/2:y+hh/2));g.lineTo(tx,ty);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(tx,ty,9,0,7);g.fill();}
+  g.fillStyle='rgba(8,12,44,.92)';g.beginPath();g.roundRect(x,y-hh/2,w,hh,hh/2);g.fill();g.strokeStyle=col||'rgba(255,255,255,.25)';g.lineWidth=3;g.shadowColor=col;g.shadowBlur=14;g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.fillText(txt,x+26,y+fs*.35);g.restore();}
+function pop(t,x,y,fn,out){if(t<=0)return;g.save();const s=EBK(t/.45)*(out==null?1:1-.3*out);g.globalAlpha*=CL(t/.15)*(out==null?1:1-out);if(g.globalAlpha<=0.001){g.restore();return;}g.translate(x,y);g.scale(s,s);g.translate(-x,-y);fn();g.restore();}
+function sat(x,y,a,glow){g.save();g.translate(x,y);g.rotate(a);g.scale(.8,.8);g.shadowColor='#7fd0ff';g.shadowBlur=20+20*glow;
+  g.fillStyle='#2b5fb8';g.strokeStyle='rgba(190,230,255,.9)';g.lineWidth=4;g.beginPath();g.roundRect(-150,-34,190,68,8);g.fill();g.stroke();g.shadowBlur=0;
+  g.strokeStyle='rgba(190,230,255,.35)';g.lineWidth=2;for(let i=1;i<6;i++){g.beginPath();g.moveTo(-150+i*32,-34);g.lineTo(-150+i*32,34);g.stroke();}g.beginPath();g.moveTo(-150,0);g.lineTo(40,0);g.stroke();
+  g.fillStyle='#e8f1ff';g.beginPath();g.roundRect(40,-26,70,52,10);g.fill();g.fillStyle='#ff6a3d';g.beginPath();g.arc(116,0,9,0,7);g.fill();g.restore();}
+function dish(x,y,s,tilt){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#cfe3ff';g.fillRect(-6,-60,12,60);g.rotate(tilt);g.shadowColor='#9be6ff';g.shadowBlur=18;g.fillStyle='#f3f8ff';g.beginPath();g.roundRect(-55,-100,110,60,10);g.fill();g.restore();}
+function house(x,y){g.save();g.fillStyle='#24407e';g.strokeStyle='rgba(190,230,255,.85)';g.lineWidth=5;g.shadowColor='#7fd0ff';g.shadowBlur=18;g.beginPath();g.moveTo(x-120,y);g.lineTo(x-120,y-130);g.lineTo(x,y-230);g.lineTo(x+120,y-130);g.lineTo(x+120,y);g.closePath();g.fill();g.stroke();g.shadowBlur=0;
+  g.fillStyle='#ffd27a';g.fillRect(x-60,y-110,46,46);g.fillRect(x+16,y-110,46,46);g.restore();}
+function station(x,y,t){g.save();g.fillStyle='#24407e';g.strokeStyle='rgba(190,230,255,.85)';g.lineWidth=5;g.beginPath();g.roundRect(x-110,y-90,220,90,8);g.fill();g.stroke();
+  for(let i=0;i<3;i++){const dx=x-70+i*70;g.save();g.translate(dx,y-90);g.fillStyle='#cfe3ff';g.fillRect(-4,-40,8,40);g.translate(0,-40);g.rotate(-0.5);g.fillStyle='#f3f8ff';g.shadowColor='#9be6ff';g.shadowBlur=14;g.beginPath();g.arc(0,0,30,PI,0);g.closePath();g.fill();g.restore();}
+  g.restore();}
+
+const PH=[540,surf(540)-4];
+const SATS=[[130,760,-0.25],[340,610,-0.1],[690,600,0.12],[870,760,0.28]];
+function phone(x,y,glow){g.save();g.translate(x,y);g.scale(1.35,1.35);g.shadowColor='#9be6ff';g.shadowBlur=24+20*glow;g.fillStyle='#1b2f6a';g.strokeStyle='rgba(220,240,255,.95)';g.lineWidth=5;g.beginPath();g.roundRect(-46,-170,92,170,16);g.fill();g.stroke();g.shadowBlur=0;
+  g.fillStyle='rgba(120,200,255,.35)';g.beginPath();g.roundRect(-36,-156,72,140,8);g.fill();g.fillStyle='#ff6a3d';g.beginPath();g.arc(0,-92,10+4*glow,0,7);g.fill();g.restore();}
+function pin(x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.shadowColor='#ff6a3d';g.shadowBlur=30;g.fillStyle='#ff5a3a';g.beginPath();g.arc(0,-70,40,PI,0);g.lineTo(0,0);g.closePath();g.fill();g.shadowBlur=0;g.fillStyle='#fff';g.beginPath();g.arc(0,-72,15,0,7);g.fill();g.restore();}
+function draw(lt){lt=Math.min(lt*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);const pulse=.5+.5*Math.sin(lt*6);
+  const z=1.04+.07*EIO(lt/6.3),dx=Math.sin(lt*.6)*6;const TX=(x,y)=>[540+dx+(x-540)*z,900+(y-900)*z];g.save();g.translate(540+dx,900);g.scale(z,z);g.translate(-540,-900);
+  g.save();const eg=g.createLinearGradient(0,1380,0,1920);eg.addColorStop(0,'#1f6fb8');eg.addColorStop(1,'#0c2c66');g.fillStyle=eg;g.shadowColor='#5fc4ff';g.shadowBlur=60;g.beginPath();g.arc(EC[0],EC[1],ER,0,7);g.fill();g.restore();
+  g.save();g.strokeStyle='rgba(140,220,255,.6)';g.lineWidth=5;g.beginPath();g.arc(EC[0],EC[1],ER+18,PI*1.2,PI*1.8);g.stroke();g.restore();
+  // orbit arc
+  const oa=CL((lt-0.3)/.5);if(oa>0){g.save();g.globalAlpha=oa*.5;g.strokeStyle='#9bd8ff';g.setLineDash([14,16]);g.lineWidth=3;g.beginPath();g.arc(540,1650,1060,PI*1.2,PI*1.8);g.stroke();g.restore();}
+  // distance rings (signal travel time -> distance), grow from each satellite to the phone
+  SATS.forEach((s,k)=>{const f=EIO((lt-2.7-k*0.22)/1.0);if(f<=0)return;const R=Math.hypot(PH[0]-s[0],PH[1]-90-s[1]);g.save();g.globalAlpha=.55*(1-0.4*CL((lt-4.6)/0.8));g.strokeStyle=k%2?'#ff8a6a':'#9be6ff';g.lineWidth=5;g.shadowColor=g.strokeStyle;g.shadowBlur=16;g.beginPath();g.arc(s[0],s[1],R*f,0,7);g.stroke();g.restore();});
+  // signals: dashed beams sat -> phone
+  SATS.forEach((s,k)=>{const f=EIO((lt-1.6-k*0.18)/.5);if(f<=0)return;g.save();g.strokeStyle='rgba(120,220,255,.85)';g.lineWidth=6;g.setLineDash([16,14]);g.lineDashOffset=-lt*80;g.shadowColor='#9be6ff';g.shadowBlur=18;g.beginPath();g.moveTo(s[0],s[1]+20);g.lineTo(LERP(s[0],PH[0],f),LERP(s[1]+20,PH[1]-230,f));g.stroke();g.restore();
+    // travelling time packets
+    if(f>=1){for(let i=0;i<2;i++){const u=((lt*0.7)+i*0.5+k*0.13)%1;g.save();g.fillStyle='#e6f8ff';g.shadowColor='#9be6ff';g.shadowBlur=20;g.beginPath();g.arc(LERP(s[0],PH[0],u),LERP(s[1]+20,PH[1]-230,u),10,0,7);g.fill();g.restore();}}});
+  pop(lt+1,PH[0],PH[1]-80,()=>phone(PH[0],PH[1],lt>4.4?pulse:0));
+  SATS.forEach((s,k)=>{const lx=s[0]+Math.sin(lt*.8+k)*5,ly=s[1]+Math.cos(lt*.7+k)*5;pop(lt-0.05-k*0.12,lx,ly,()=>sat(lx+40,ly,s[2],pulse));});
+  // clock tags on satellites (time + position)
+  SATS.forEach((s,k)=>{pop(lt-1.2-k*0.12,s[0],s[1]-80,()=>{g.save();g.fillStyle='rgba(8,12,44,.9)';g.strokeStyle='#9be6ff';g.lineWidth=3;g.beginPath();g.arc(s[0],s[1]-82,26,0,7);g.fill();g.stroke();g.strokeStyle='#fff';g.lineWidth=4;g.lineCap='round';const a=lt*3+k;g.beginPath();g.moveTo(s[0],s[1]-82);g.lineTo(s[0]+Math.cos(a)*16,s[1]-82+Math.sin(a)*16);g.moveTo(s[0],s[1]-82);g.lineTo(s[0],s[1]-96);g.stroke();g.restore();});});
+  pop(lt-4.5,PH[0],PH[1]-250,()=>pin(PH[0],PH[1]-250,1.2));
+  g.restore();
+  const T=(p)=>TX(p[0],p[1]);
+  const s1=T([SATS[1][0]+40,SATS[1][1]-30]),s2=T([SATS[2][0]+40,SATS[2][1]+30]),ph=T([PH[0]+40,PH[1]-110]),pn=T([PH[0],PH[1]-260]);
+  pop(lt-0.5,300,470,()=>label('31 GPS satellites',70,470,s1[0],s1[1],'#9be6ff',46));
+  pop(lt-0.7,560,900,()=>label('20,200 km / 12,550 mi up',150,900,s2[0],s2[1],'#9be6ff',42),CL((lt-2.9)/.3));
+  pop(lt-1.7,540,1010,()=>label('Each sends: time + position',140,1010,null,null,'#9be6ff',42),CL((lt-2.9)/.3));
+  pop(lt-3.0,540,960,()=>label('Travel time → distance',230,960,null,null,'#ff8a6a',46),CL((lt-4.4)/.3));
+  pop(lt-4.6,540,1620,()=>label('4 satellites → you are here',130,1620,ph[0],ph[1],'#ff8a6a',48));
+  g.drawImage(GRAIN,0,0);
+  g.save();g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font='800 88px '+SANS;g.fillText('How GPS finds',540,290);
+  g.fillStyle='#9be6ff';g.shadowColor='#5fc4ff';g.shadowBlur=26+16*pulse;g.fillText('your phone',540,388);g.restore();}
+window.DUR=6.3;window.draw=draw;draw(5.5);document.title='ok';
+</script></body></html>

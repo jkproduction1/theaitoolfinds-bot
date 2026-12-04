@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray: a self-driving car</title>
+<!-- tech91 r1: /x-ray a self-driving car. Our x-ray look (scan ring, ghost shell, glowing inner parts, labels with leader lines).
+  Generic car built from primitives in code (no brand, no Waymo/Tesla look, no logo). Typical sensor set of robotaxis:
+  spinning roof lidar (laser 3D map), cameras, radar in the bumpers, a computer that decides. No numbers on screen. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill hot" id="pA">Lidar: lasers map in 3D</div>
+    <div class="pill" id="pB">Cameras read lights &amp; signs</div>
+    <div class="pill" id="pC">Radar in the bumpers</div>
+    <div class="pill hot" id="pD">Computer decides</div>
+    <div class="cap" id="cap">It sees <span class="hb">all around</span><small>lasers · cameras · radar</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:90px;right:90px;top:190px;background:rgba(4,10,22,.6);border-radius:28px;padding:22px 20px 26px;text-align:center;color:#fff;font-weight:800;font-size:76px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:36px;font-weight:600;color:#bfe6ff;margin-top:12px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.pill{font-size:42px}</style>`);
+const { renderer, scene, camera, bgU } = setup(34, [.006, .012, .03], [.04, .09, .16]);
+bgU.uGrid.value = .6;
+renderer.toneMappingExposure = 1.1;
+const rnd = mulberry32(9131), R = (a, b) => a + rnd() * (b - a);
+scene.add(new THREE.HemisphereLight('#9fdcff', '#0a1424', .9));
+const key = new THREE.DirectionalLight('#e8f4ff', 2.2); key.position.set(8, 14, 10); scene.add(key);
+const rim = new THREE.DirectionalLight('#5fc8ff', 1.4); rim.position.set(-10, 6, -12); scene.add(rim);
+// ---- ground: dark road with lane lines
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: `varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader: `varying vec2 vU; void main(){ float d = length(vU); vec2 g = abs(fract(vU/2.)-.5); float gl = 1.-smoothstep(0.,.03,min(g.x,g.y)); gl_FragColor = vec4(vec3(.02,.05,.09)+gl*vec3(.04,.11,.17), 1.-smoothstep(25.,58.,d)); }` }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const laneM = new THREE.MeshBasicMaterial({ color: '#4a6a86' });
+for (let i = -10; i < 12; i++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .12), laneM); d.rotation.x = -Math.PI / 2; d.position.set(i * 3.2, .01, 2.1); scene.add(d); }
+for (const z of [-2.1, 6.3]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(80, .1), laneM); l.rotation.x = -Math.PI / 2; l.position.set(0, .01, z); scene.add(l); }
+// ---- car body: side profile extruded (generic hatch/sedan)
+const prof = [[-2.3,.32],[-2.36,.72],[-2.15,.98],[-1.35,1.04],[-.95,1.44],[.35,1.48],[1.05,1.02],[2.15,.88],[2.36,.6],[2.3,.32]];
+const sh = new THREE.Shape(); prof.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); sh.closePath();
+const bodyG = new THREE.ExtrudeGeometry(sh, { depth: 1.7, bevelEnabled: true, bevelSize: .1, bevelThickness: .12, bevelSegments: 3, curveSegments: 4 });
+bodyG.translate(0, 0, -.85); bodyG.computeVertexNormals();
+const solidM = new THREE.MeshStandardMaterial({ color: '#dfe6ee', roughness: .3, metalness: .6, transparent: true, opacity: 1 });
+const ghostM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uA: { value: 0 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.-abs(dot(vN,vV)),2.2); gl_FragColor = vec4(vec3(.35,.75,1.)*(f*1.1+.05),uA*(f+.08)); }` });
+const body = new THREE.Mesh(bodyG, solidM); scene.add(body);
+const ghost = new THREE.Mesh(bodyG, ghostM); scene.add(ghost);
+const edgeM = new THREE.LineBasicMaterial({ color: '#8fdcff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(bodyG, 25), edgeM));
+// windows (dark glass) on the solid car
+const glassM = new THREE.MeshStandardMaterial({ color: '#0d1822', roughness: .1, metalness: .8, transparent: true, opacity: 1 });
+const ws = new THREE.Shape(); [[-1.25,1.08],[-.9,1.4],[.32,1.43],[.98,1.07]].forEach(([x,y],i)=>i?ws.lineTo(x,y):ws.moveTo(x,y)); ws.closePath();
+const winG = new THREE.ExtrudeGeometry(ws, { depth: 1.86, bevelEnabled: false }); winG.translate(0, 0, -.93);
+const win = new THREE.Mesh(winG, glassM); scene.add(win);
+// wheels
+const tireM = new THREE.MeshStandardMaterial({ color: '#15181c', roughness: .8 }), rimM = new THREE.MeshStandardMaterial({ color: '#9aa6b2', roughness: .3, metalness: 1 });
+const wheels = [];
+for (const x of [-1.45, 1.45]) for (const z of [-.93, .93]) { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(.3, .13, 14, 32), tireM); g.add(t);
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .12, 24), rimM); r.rotation.x = Math.PI / 2; g.add(r); g.position.set(x, .43, z); scene.add(g); wheels.push(g); }
+// ---- sensors (always drawn on top of the ghost)
+const glow = (c, i = 1) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: .3, metalness: .2 });
+// roof lidar
+const lidar = new THREE.Group(); lidar.position.set(-.25, 1.6, 0); scene.add(lidar);
+lidar.add(new THREE.Mesh(new THREE.CylinderGeometry(.3, .34, .08, 32), new THREE.MeshStandardMaterial({ color: '#2a3540', roughness: .4, metalness: .7 })));
+const lidHead = new THREE.Group(); lidHead.position.y = .2; lidar.add(lidHead);
+lidHead.add(new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .3, 32), new THREE.MeshStandardMaterial({ color: '#1b232b', roughness: .25, metalness: .8 })));
+const lens = new THREE.Mesh(new THREE.BoxGeometry(.06, .16, .2), glow('#ff5a3a', 2.5)); lens.position.x = .21; lidHead.add(lens);
+const fanM = new THREE.MeshBasicMaterial({ color: '#ff6a3d', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const fanG = new THREE.BufferGeometry(); { const P = [0, 0, 0, 16, -1.8, 0, 16, .6, 0]; fanG.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); }
+const fan = new THREE.Mesh(fanG, fanM); lidHead.add(fan);
+// cameras
+const camM = glow('#5fd0ff', 2);
+const cams = [[1.0, 1.36, 0, 0], [1.05, 1.02, .98, .9], [1.05, 1.02, -.98, -.9], [-2.2, 1.0, 0, Math.PI]].map(([x, y, z, ry]) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = -ry;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(.16, .12, .14), new THREE.MeshStandardMaterial({ color: '#1a2129' })); g.add(b);
+  const l = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .05, 16), camM); l.rotation.z = Math.PI / 2; l.position.x = .09; g.add(l);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.2, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#5fd0ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  cone.rotation.z = Math.PI / 2; cone.position.x = 1.7; g.add(cone); g.userData.cone = cone; scene.add(g); return g; });
+// radar (front + rear bumper) + waves
+const radM = glow('#ffd25f', 1.6);
+const radars = [[2.42, .55, 1], [-2.45, .55, -1]].map(([x, y, s]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.08, .18, .5), radM); m.position.set(x, y, 0); scene.add(m); return { x, y, s }; });
+const waves = []; for (const r of radars) for (let i = 0; i < 4; i++) { const w = new THREE.Mesh(new THREE.TorusGeometry(1, .025, 6, 40, 1.4), new THREE.MeshBasicMaterial({ color: '#ffd25f', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  w.rotation.set(Math.PI / 2, 0, r.s > 0 ? -.7 : Math.PI - .7); w.position.set(r.x, r.y, 0); w.userData = { r, i }; scene.add(w); waves.push(w); }
+// computer in the trunk + cables to the sensors
+const compM = glow('#ff7a30', .4);
+const comp = new THREE.Mesh(new THREE.BoxGeometry(.6, .26, .9), compM); comp.position.set(-1.7, .72, 0); scene.add(comp);
+for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(.62, .02, .9), new THREE.MeshBasicMaterial({ color: '#3a1a08' })); f.position.set(-1.7, .62 + i * .05, 0); scene.add(f); }
+const wireM = new THREE.MeshBasicMaterial({ color: '#ff8a4a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const wirePaths = [[V(-1.7, .85, 0), V(-1.0, 1.2, 0), V(-.25, 1.55, 0)], [V(-1.4, .72, 0), V(0, .7, .1), V(1.0, 1.3, 0)], [V(-1.4, .72, .3), V(.2, .65, .6), V(1.05, 1.0, .95)],
+  [V(-1.4, .72, -.3), V(.2, .65, -.6), V(1.05, 1.0, -.95)], [V(-1.4, .6, 0), V(.6, .45, 0), V(2.4, .55, 0)], [V(-2.0, .7, 0), V(-2.4, .55, 0)]].map(p => new THREE.CatmullRomCurve3(p));
+wirePaths.forEach(c => scene.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, .018, 6), wireM)));
+const NB = 30, BP = new Float32Array(NB * 3), BG = new THREE.BufferGeometry(); BG.setAttribute('position', new THREE.BufferAttribute(BP, 3));
+const bits = new THREE.Points(BG, new THREE.PointsMaterial({ color: '#fff0d8', size: .16, map: softTex(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(bits);
+// ---- world around: obstacles that the lidar "sees"
+const obs = [];
+const box = (x, z, w, h, d) => obs.push({ k: 'b', x, z, w, h, d });
+box(9.5, 0, 4.4, 1.5, 1.8); box(-9, 4.2, 4.4, 1.5, 1.8); box(4, 4.2, 4.4, 1.6, 1.9);
+const peds = [[5.2, -3.4], [6.0, -3.9], [-3.5, -3.6]]; const trees = [[-6, -5.5], [0, -6], [7, -6.2], [12, -5.6], [-12, -5.8]];
+// point cloud
+const pts = [], ang = [], col = [];
+const L = V(-.25, 1.8, 0);
+const add = (x, y, z) => { pts.push(x, y, z); const a = Math.atan2(-(z - L.z), x - L.x); ang.push((a + Math.PI * 2) % (Math.PI * 2)); const d = Math.hypot(x - L.x, z - L.z); const c = new THREE.Color().setHSL(.55 - Math.min(.5, d / 30), .9, .6); col.push(c.r, c.g, c.b); };
+for (let ri = 0; ri < 26; ri++) { const r = 3.2 + ri * ri * .045 + ri * .35; const n = Math.floor(120 + r * 26); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; const x = L.x + Math.cos(a) * r, z = L.z - Math.sin(a) * r; if (Math.abs(x) < 2.6 && Math.abs(z) < 1.1) continue; add(x, .02, z); } }
+for (const o of obs) for (let i = 0; i < 700; i++) { const s = R(0, 1); let x, y = R(.05, o.h), z; if (s < .5) { x = o.x + R(-o.w / 2, o.w / 2); z = o.z + (o.z > L.z ? -o.d / 2 : o.d / 2); } else { x = o.x + (o.x > L.x ? -o.w / 2 : o.w / 2); z = o.z + R(-o.d / 2, o.d / 2); } y = Math.round(y / .09) * .09; add(x, y, z); }
+for (const [x, z] of peds) for (let i = 0; i < 160; i++) { const a = R(0, 6.28), y = Math.round(R(0, 1.75) / .08) * .08; const r = y > 1.45 ? .12 : .2; add(x + Math.cos(a) * r, y, z + Math.sin(a) * r); }
+for (const [x, z] of trees) for (let i = 0; i < 260; i++) { const y = Math.round(R(0, 4.2) / .1) * .1; const r = y < 1.8 ? .18 : 1.1 * Math.sin((y - 1.8) / 2.4 * Math.PI) + .1; const a = R(0, 6.28); add(x + Math.cos(a) * r, y, z + Math.sin(a) * r); }
+const PCG = new THREE.BufferGeometry(); PCG.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); PCG.setAttribute('aAng', new THREE.Float32BufferAttribute(ang, 1)); PCG.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+const pcM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uS: { value: 0 }, uA: { value: 0 } },
+  vertexShader: `attribute float aAng; attribute vec3 color; uniform float uS; varying float vA; varying vec3 vC; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.);
+    float seen = step(aAng, uS) + step(6.2832, uS); float d = mod(uS - aAng, 6.2832); float hot = seen > 0. ? exp(-d*3.) : 0.; vA = min(1., seen)*(.55 + hot*1.2); vC = mix(color, vec3(1.,.55,.35), hot*.8);
+    gl_PointSize = (4.5 + hot*5.) * (24. / -mv.z); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform float uA; varying float vA; varying vec3 vC; void main(){ vec2 q = gl_PointCoord-.5; float r = length(q); if(r>.5) discard; gl_FragColor = vec4(vC, uA*vA*(1.-r*1.6)); }` });
+const cloud = new THREE.Points(PCG, pcM); scene.add(cloud);
+// x-ray scan ring sliding over the car
+const ringM = new THREE.MeshBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, .04, 8, 64), ringM); ring.scale.set(1, 1.15, 1); ring.rotation.y = Math.PI / 2; scene.add(ring);
+const disc = new THREE.Mesh(new THREE.CircleGeometry(1.5, 64), new THREE.MeshBasicMaterial({ color: '#2a9cff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); disc.scale.set(1, 1.15, 1); disc.rotation.y = Math.PI / 2; scene.add(disc);
+// ---- camera: 3/4 front, then rises to show the cloud around the car
+function setCam(t) { const a = eio(ramp(t, 0, 6.0));
+  const p0 = V(10.6, 3.6, 13.4), l0 = V(.1, .6, 0), p1 = V(11, 10.5, 15.5), l1 = V(1.0, .1, 0);
+  const p = p0.clone().lerp(p1, a), l = l0.clone().lerp(l1, a); p.y += Math.sin(t * .8) * .06;
+  camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+let T = 0;
+const lab = labels(camera, [
+  { el: E('pA'), t0: 1.0, at: () => [-.25, 1.95, 0], col: '#ffb547', pos: [540, 600] },
+  { el: E('pB'), t0: 1.7, at: () => [1.05, 1.36, 0], col: '#7fd4ff', pos: [650, 1300] },
+  { el: E('pC'), t0: 2.4, at: () => [2.42, .55, 0], col: '#ffd25f', pos: [720, 1440] },
+  { el: E('pD'), t0: 3.0, at: () => [-1.7, .85, 0], col: '#ffb547', pos: [300, 1180] },
+]);
+const SPEED = 1.3;
+function render(t) { t = cl(t * SPEED, 0, DUR); T = t; setCam(t);
+  // x-ray: scan ring passes front->back, shell turns into ghost
+  const sc = sm(ramp(t, .05, .35)) * (1 - sm(ramp(t, 1.3, 1.6))); const sx = 3 - 6 * eio(ramp(t, .05, 1.4)); ring.position.set(sx, .85, 0); disc.position.set(sx, .85, 0); ringM.opacity = sc; disc.material.opacity = .2 * sc;
+  const x = sm(ramp(t, .2, 1.2)); solidM.opacity = 1 - x; glassM.opacity = 1 - x; body.visible = solidM.opacity > .01; win.visible = body.visible; ghostM.uniforms.uA.value = .2 + .8 * x; edgeM.opacity = .55 * x;
+  for (const w of wheels) w.children.forEach(m => { m.material.transparent = true; m.material.opacity = 1 - .55 * x; });
+  // lidar spin + fan + cloud
+  lidHead.rotation.y = -t * 5.5; const sweep = Math.max(0, t - 1.0) * 5.5; pcM.uniforms.uS.value = sweep; pcM.uniforms.uA.value = sm(ramp(t, 1.0, 1.3));
+  fanM.opacity = .14 * sm(ramp(t, .9, 1.2)); fan.scale.set(1, 1, 1);
+  // cameras: view cones
+  const ca = sm(ramp(t, 1.7, 2.1)) * (1 - .5 * sm(ramp(t, 3.4, 4))); cams.forEach((c, i) => { c.userData.cone.material.opacity = .1 * ca * (i ? .7 : 1); }); camM.emissiveIntensity = 1 + 2 * ca;
+  // radar waves
+  const ra = sm(ramp(t, 2.4, 2.7)); for (const w of waves) { const u = ((t * .9) + w.userData.i / 4) % 1; const s = .4 + u * 4.5; w.scale.set(s, s, s); w.material.opacity = ra * (1 - u) * .9; }
+  radM.emissiveIntensity = 1 + 2 * ra;
+  // computer + data
+  const da = sm(ramp(t, 3.0, 3.35)); compM.emissiveIntensity = .4 + 2.4 * da * (.75 + .25 * Math.sin(t * 10)); wireM.opacity = .8 * da; bits.material.opacity = da;
+  for (let i = 0; i < NB; i++) { const c = wirePaths[i % wirePaths.length]; const u = 1 - ((t * .8 + i / NB * 3) % 1); BP.set(c.getPoint(u).toArray(), i * 3); } BG.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera); lab(t);
+  const c = sm(ramp(t, 4.0, 4.5)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
+await ready(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// tech91 r2: /painted-story how the Statue of Liberty crossed the Atlantic (painterly look of build84 painted_gate / money76).
+// Own painted figure, ship, Paris roofs and harbour, drawn in code; no photo or artwork copied (the statue itself is public domain).
+// Facts (NPS nps.gov/stli "Statue of Liberty" history + Statue of Liberty-Ellis Island Foundation "Liberty arrives in NYC"): finished in Paris 1884;
+// taken apart into 350 pieces packed in 214 crates; carried by the French frigate Isère; arrived New York Harbor June 17, 1885; reassembled
+// on its pedestal and dedicated October 28, 1886; copper statue 151 ft (46 m) tall. Copper-brown colour (green patina came later).
+const g=document.getElementById('c').getContext('2d');const LERP=(a,b,t)=>a+(b-a)*t;
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+
+const WW=3400, HZ=1130;
+const SKY=off(WW,HZ+40,(p,w,h)=>{const R=R0(51);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#5a6e86');s.addColorStop(.6,'#a7b4ba');s.addColorStop(1,'#e2d6bc');p.fillStyle=s;p.fillRect(0,0,w,h);
+  const s2=p.createLinearGradient(0,0,w,0);s2.addColorStop(0,'rgba(0,0,0,0)');s2.addColorStop(.7,'rgba(0,0,0,0)');s2.addColorStop(1,'rgba(240,150,90,.45)');p.fillStyle=s2;p.fillRect(0,0,w,h);
+  strokes(p,7000,R,0,0,w,h,['#6a7e90','#8ea0aa','#b8bfbc','#d8d0bc','#c9a88c'],220,26,0.04,0.06,0.16);});
+const SEA=off(WW,1920-HZ,(p,w,h)=>{const R=R0(71);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#7c8e94');s.addColorStop(1,'#1f2f38');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,8000,R,0,0,w,h,['#90a2a6','#5a6e76','#3a4c54','#b4c0bc'],120,10,0,0.08,0.2);});
+// Paris (left): quay + mansard roofs
+const PARIS=off(1200,1920,(p,w,h)=>{const R=R0(91);p.fillStyle='#6d6a62';p.fillRect(0,1150,720,770);p.fillStyle='#3e3a34';p.fillRect(700,1150,22,770);strokes(p,900,R,0,1150,700,770,['#5a574f','#7d796e','#4a4842'],80,14,0,.15,.25);
+  for(let i=0;i<9;i++){const x=-40+i*140+R()*30,bw=150+R()*40,by=640+R()*220;p.fillStyle=['#8a8a90','#9a978c','#7e828c'][i%3];p.fillRect(x,by,bw,1190-by);
+    p.fillStyle='#4e5866';p.beginPath();p.moveTo(x-8,by);p.lineTo(x+14,by-70);p.lineTo(x+bw-14,by-70);p.lineTo(x+bw+8,by);p.closePath();p.fill();
+    p.fillStyle='#3e3a36';p.fillRect(x+bw*0.7,by-110,22,50);
+    p.fillStyle='rgba(50,46,40,.65)';for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(by+40+r*90<1150)p.fillRect(x+20+c*(bw-40)/3,by+40+r*90,22,46);}
+  strokes(p,1400,R,0,500,1200,700,['#706c66','#8b8a86','#5a5e66'],60,10,1.57,.06,.14);});
+// New York (right): low 1880s skyline + Bedloe's Island with pedestal
+const NY=off(1300,1920,(p,w,h)=>{const R=R0(97);for(let i=0;i<22;i++){const x=600+i*34+R()*10,bh=60+R()*120;p.fillStyle=['#6a6064','#7a6c66','#5c5a62'][i%3];p.fillRect(x,HZ-bh,30,bh);if(i%6===2){p.beginPath();p.moveTo(x+4,HZ-bh);p.lineTo(x+15,HZ-bh-110);p.lineTo(x+26,HZ-bh);p.fill();}}
+  p.fillStyle='#5f6a4e';p.beginPath();p.ellipse(330,HZ+70,330,60,0,0,7);p.fill();strokes(p,500,R,0,HZ+20,660,110,['#4e5a40','#727a58'],40,9,0,.2,.3);});
+const BOIL=off(1080,1920,(p)=>{const R=R0(17);strokes(p,420,R,-50,0,1180,1920,['#f0e6d0','#2a2a3a','#8a8070'],120,22,0.1,0.02,0.05);});
+// the statue (own drawing) on an offscreen canvas 320x900, feet at bottom
+const SW=320,SH=900;
+const STAT=off(SW,SH,(p)=>{const R=R0(5);const cu='#b9733f',cd='#7e4723',cl='#e09a5e';
+  const gr=p.createLinearGradient(60,0,260,0);gr.addColorStop(0,cd);gr.addColorStop(.45,cl);gr.addColorStop(1,cd);p.fillStyle=gr;
+  // robe
+  p.beginPath();p.moveTo(70,900);p.bezierCurveTo(80,700,95,520,118,330);p.lineTo(206,330);p.bezierCurveTo(226,520,245,700,262,900);p.closePath();p.fill();
+  // folds
+  p.strokeStyle='rgba(80,40,18,.55)';p.lineWidth=5;for(let i=0;i<6;i++){p.beginPath();p.moveTo(122+i*16,360);p.bezierCurveTo(118+i*18,560,108+i*24,720,96+i*30,900);p.stroke();}
+  // left arm + tablet
+  p.fillStyle=cd;p.beginPath();p.moveTo(110,350);p.lineTo(82,520);p.lineTo(104,530);p.lineTo(130,380);p.closePath();p.fill();
+  p.fillStyle=cl;p.save();p.translate(70,450);p.rotate(-0.12);p.fillRect(0,0,58,150);p.fillStyle=cd;p.fillRect(4,6,50,4);p.restore();
+  // raised right arm
+  p.fillStyle=gr;p.beginPath();p.moveTo(196,340);p.lineTo(232,120);p.lineTo(256,124);p.lineTo(222,350);p.closePath();p.fill();
+  // torch + flame
+  p.fillStyle=cd;p.beginPath();p.moveTo(232,124);p.lineTo(262,124);p.lineTo(256,70);p.lineTo(238,70);p.closePath();p.fill();
+  p.fillStyle='#e8b24a';p.beginPath();p.moveTo(232,70);p.bezierCurveTo(226,40,244,22,248,0);p.bezierCurveTo(258,24,272,42,262,70);p.closePath();p.fill();
+  // head + crown
+  p.fillStyle=gr;p.beginPath();p.arc(162,292,34,0,7);p.fill();p.fillRect(150,315,24,24);
+  p.fillStyle=cl;for(let k=0;k<7;k++){const a=-Math.PI*0.95+k*Math.PI*0.9/6;p.beginPath();p.moveTo(162+Math.cos(a)*30,286+Math.sin(a)*30);p.lineTo(162+Math.cos(a)*78,286+Math.sin(a)*70);p.lineTo(162+Math.cos(a+0.12)*30,286+Math.sin(a+0.12)*30);p.closePath();p.fill();}
+  strokes(p,300,R,70,120,190,780,['rgba(255,200,140,.5)','rgba(90,45,20,.5)'],40,6,1.57,.1,.2);
+  p.globalCompositeOperation='destination-in';p.fillStyle='#000';p.fillRect(0,0,SW,SH);});
+const PED=off(360,420,(p)=>{const R=R0(8);p.fillStyle='#c9b48e';p.strokeStyle='#5e4e36';p.lineWidth=5;p.beginPath();p.moveTo(40,420);p.lineTo(70,160);p.lineTo(50,140);p.lineTo(80,90);p.lineTo(280,90);p.lineTo(310,140);p.lineTo(290,160);p.lineTo(320,420);p.closePath();p.fill();p.stroke();
+  p.fillStyle='rgba(90,80,64,.5)';for(let i=0;i<4;i++)p.fillRect(120+i*36,200,18,90);p.save();p.clip();strokes(p,200,R,40,90,280,330,['#9e8a66','#e2d2b0'],30,6,1.57,.1,.2);p.restore();});
+// tiles: the statue split into pieces (each flies into a crate and back out)
+const TW=40,TH=60,TILES=[];for(let r=0;r<SH/TH;r++)for(let c=0;c<SW/TW;c++){const R=R0(1000+r*17+c*3);TILES.push({sx:c*TW,sy:r*TH,k:Math.floor(R()*12),d:R()*.35,rot:(R()-.5)*3});}
+const PX=600, PY=1150, SC=0.85;   // statue in Paris (feet)
+const NX=3080, NY_=905, NSC=0.6; // statue on the pedestal in New York (feet)
+function crateXY(k,shipx,shipy){return [shipx-200+(k%6)*62, shipy-62-Math.floor(k/6)*50];}
+function shipPos(lt){const u=EIO((lt-2.3)/2.1);return [LERP(1030,2780,u), 1210+Math.sin(lt*2.2)*6, Math.sin(lt*2.2+0.5)*0.015];}
+function crate(x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#a27a4a';g.fillRect(-28,-24,56,46);g.strokeStyle='#5c3f22';g.lineWidth=4;g.strokeRect(-28,-24,56,46);g.beginPath();g.moveTo(-28,-24);g.lineTo(28,22);g.stroke();g.restore();}
+function ship(x,y,a,lt,nC){g.save();g.translate(x,y);g.rotate(a);
+  g.fillStyle='#e9e2cf';for(const [mx,h] of [[-170,330],[0,380],[170,300]]){g.fillStyle='#3a2a1e';g.fillRect(mx-5,-h,10,h);g.fillStyle='rgba(236,228,206,.95)';for(let s=0;s<3;s++){const sy=-h+20+s*h*0.28,sw=110-s*14+ (s*0);g.beginPath();g.moveTo(mx-sw/2,sy);g.quadraticCurveTo(mx,sy+18+Math.sin(lt*3+s)*4,mx+sw/2,sy);g.lineTo(mx+sw/2-6,sy+h*0.22);g.quadraticCurveTo(mx,sy+h*0.22+22,mx-sw/2+6,sy+h*0.22);g.closePath();g.fill();}}
+  for(let k=0;k<nC;k++){const [cx,cy]=[-200+(k%6)*62-x+x,-62-Math.floor(k/6)*50];crate(cx+0,cy+0,1);}
+  g.fillStyle='#2a2420';g.beginPath();g.moveTo(-300,-10);g.lineTo(290,-10);g.lineTo(250,60);g.lineTo(-260,60);g.closePath();g.fill();g.fillStyle='#e8e0cc';g.fillRect(-280,4,550,7);
+  g.fillStyle='rgba(30,20,16,.6)';for(let i=0;i<9;i++)g.fillRect(-230+i*52,20,14,10);g.restore();}
+function drawStat(x,y,s,alpha){g.save();g.globalAlpha=alpha;g.drawImage(STAT,x-SW*s/2,y-SH*s,SW*s,SH*s);g.restore();}
+function cap(t,t0,t1,lt,i,y,fs,col){if(lt<t0||lt>t1+0.5)return;const e=E3((lt-t0)/0.5),o=E3((lt-t1)/0.45);g.save();g.textAlign='left';g.font='italic 500 '+fs+'px '+SERIF;const w=g.measureText(t).width+64,hh=fs*1.5;
+  g.globalAlpha=CL(e)*(1-CL(o));g.translate(72+(1-e)*50-o*20,y);g.rotate(-0.012+(1-e)*0.02);tornPath(g,0,0,w,hh,80+i,6);g.fillStyle='#f3e6c8';g.shadowColor='rgba(0,5,15,.6)';g.shadowBlur=14;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
+  g.strokeStyle='rgba(150,100,50,.35)';g.lineWidth=3;g.stroke();g.fillStyle=col||'#2c1c0e';g.fillText(t,32,hh*0.7);g.restore();}
+
+function draw(lt0){const lt=Math.min(lt0*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  const [sx,sy,sa]=shipPos(lt);
+  const camX=lt<2.2?LERP(770,830,EIO(lt/2.2)):LERP(830,2860,EIO((lt-2.2)/2.3)), z=1.2+0.04*Math.sin(lt*.5);
+  g.save();g.translate(540,960);g.scale(z,z);g.translate(-camX,-840);
+  g.drawImage(SKY,0,0);g.drawImage(SEA,0,HZ);g.drawImage(PARIS,-40,0);g.drawImage(NY,WW-1300,0);
+  g.drawImage(PED,NX-125,NY_-60,250,290);
+  // Paris: statue stands, then splits into tiles that fly into crates on the ship
+  const split=lt>=1.2, back=lt>=4.4;
+  const nC=Math.min(12,Math.max(0,Math.floor((lt-1.45)/0.06)));
+  if(!split) drawStat(PX,PY,SC,1);
+  if(split&&!back){ for(const T of TILES){const u=EIO((lt-1.2-T.d)/0.75);const [cx,cy]=crateXY(T.k,sx,sy);const x0=PX-SW*SC/2+T.sx*SC,y0=PY-SH*SC+T.sy*SC;
+      if(u>=1)continue;const x=LERP(x0,cx-12,u),y=LERP(y0,cy-14,u)-Math.sin(u*Math.PI)*160;g.save();g.translate(x,y);g.rotate(T.rot*u);g.scale(1-0.6*u,1-0.6*u);g.drawImage(STAT,T.sx,T.sy,TW,TH,0,0,TW*SC,TH*SC);g.restore();} }
+  if(back){ for(const T of TILES){const u=EIO((lt-4.45-T.d)/0.8);const [cx,cy]=crateXY(T.k,sx,sy);const x1=NX-SW*NSC/2+T.sx*NSC,y1=NY_-SH*NSC+T.sy*NSC;
+      const x=LERP(cx-12,x1,u),y=LERP(cy-14,y1,u)-Math.sin(u*Math.PI)*180;g.save();g.translate(x,y);g.rotate(T.rot*(1-u));g.scale(LERP(0.4,1,u)*NSC/SC,LERP(0.4,1,u)*NSC/SC);g.drawImage(STAT,T.sx,T.sy,TW,TH,0,0,TW*SC,TH*SC);g.restore();}
+    if(lt>5.5)drawStat(NX,NY_,NSC,CL((lt-5.5)/0.3)); }
+  ship(sx,sy,sa,lt,back?Math.max(0,12-Math.floor((lt-4.4)/0.06)):nC);
+  // spray at the bow while sailing
+  if(lt>2.3&&lt<4.5){g.save();g.globalAlpha=.6;g.fillStyle='#eef2ee';for(let i=0;i<14;i++){const R=R0(400+i+Math.floor(lt*12));g.beginPath();g.arc(sx+280+R()*60,sy+40-R()*50,4+R()*8,0,7);g.fill();}g.restore();}
+  if(lt>5.6){const f=CL((lt-5.6)/0.4);g.save();g.globalAlpha=f*(.6+.4*Math.sin(lt*9));const tx=NX+(250-162)*NSC,ty=NY_-SH*NSC+30*NSC;const rg=g.createRadialGradient(tx,ty,0,tx,ty,90);rg.addColorStop(0,'rgba(255,220,130,.9)');rg.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=rg;g.fillRect(tx-90,ty-90,180,180);g.restore();}
+  g.restore();
+  const bk=Math.floor(lt*8+0.001),BRr=R0(1000+bk*7);BRr();g.save();g.translate(540+(BRr()-.5)*50,960+(BRr()-.5)*50);g.scale(bk%2?-1:1,(bk>>1)%2?-1:1);g.rotate((BRr()-.5)*0.04);g.drawImage(BOIL,-540,-960);g.restore();
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.drawImage(GRAIN,-540,-960);g.restore();
+  const vg=g.createRadialGradient(540,900,420,540,900,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,6,20,.5)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);
+  cap('Paris, 1884',0.05,1.1,lt,0,200,64,'#8a1c10');
+  cap('A copper giant, 151 ft / 46 m',0.3,1.1,lt,1,315,46,'#2c1c0e');
+  cap('Taken apart: 350 pieces',1.35,2.35,lt,2,200,60,'#8a1c10');
+  cap('packed in 214 crates',1.6,2.35,lt,3,315,48,'#2c1c0e');
+  cap('Across the Atlantic',2.5,4.2,lt,4,200,64,'#8a1c10');
+  cap('on the French ship Isère',2.75,4.2,lt,5,315,48,'#2c1c0e');
+  cap('New York, June 1885',4.35,9,lt,6,200,62,'#8a1c10');
+  cap('Rebuilt and unveiled in 1886',4.7,9,lt,7,315,46,'#2c1c0e');
+}
+window.DUR=6.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
