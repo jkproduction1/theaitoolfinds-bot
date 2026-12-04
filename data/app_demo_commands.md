@@ -73,3 +73,6 @@ Own command names, copy only the look: no logos, mascots or characters of the ch
 - money86 (2026-12-03): /painted-story the stock crash that ruined London in 1720, /paper-collage how your credit score is calculated, /explain-3d how a bank creates money from a loan
 - tech87 (2026-12-03): /flat-science how Starlink beams internet from space, /explain-3d how Concorde flew twice the speed of sound, /x-ray the internet cable on the ocean floor
 - glow88 (2026-12-03): /simulate lightning inside a volcano, /time-lapse the northern lights over planet Earth, /explode a firework shell (Jan live; REPLAY test: ~21 s, no end card, loops back to frame 0)
+- earth89 (2026-12-04): /zack-d-films what if Earth lost its oxygen for 5 seconds, /simulate the San Andreas Fault slipping 20 feet, /scale the Great Barrier Reef versus Italy (08:00 PROMPTS, mix v8, picklist trio, San Andreas reworded to a true strike-slip)
+- money90 (2026-12-04): /explain-3d how the New York Stock Exchange matches a trade, /paper-collage why a Swiss watch can cost 10,000 dollars, /x-ray a Las Vegas slot machine (15:00 SYSTEM, picklist trio)
+- tech91 (2026-12-04): /flat-science how GPS finds your phone in seconds, /x-ray a self-driving car, /painted-story how the Statue of Liberty crossed the Atlantic (21:00 SYSTEM, picklist trio, Waymo swapped for a generic car)

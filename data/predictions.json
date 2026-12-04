@@ -6863,5 +6863,253 @@
    "visuals": 12,
    "ending": 4
   }
+ },
+ {
+  "name": "earth89",
+  "date": "2026-12-04",
+  "score": 63,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 18,
+   "hook_end_s": 6.92,
+   "tool_named_s": null,
+   "payoff": 0.5,
+   "wps": 2.6,
+   "dur_s": 22.0,
+   "words": 53,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": null,
+   "topic": 0.5
+  },
+  "flags": [
+   "hook má 18 slov (cíl ≤10)",
+   "hook končí v 6.9 s (cíl ≤2,5 s)",
+   "post.json nemá \"angle\" (typ tématu) → topic 0,5"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "money90",
+  "date": "2026-12-04",
+  "score": 61,
+  "mode": "script",
+  "features": {
+   "hook": 0.25,
+   "hook_words": 17,
+   "hook_end_s": 6.54,
+   "tool_named_s": null,
+   "payoff": 0.5,
+   "wps": 2.6,
+   "dur_s": 23.1,
+   "words": 56,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": null,
+   "topic": 0.5
+  },
+  "flags": [
+   "hook má 17 slov (cíl ≤10)",
+   "hook končí v 6.5 s (cíl ≤2,5 s)",
+   "po CTA ještě 5.8 s",
+   "post.json nemá \"angle\" (typ tématu) → topic 0,5"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "tech91",
+  "date": "2026-12-04",
+  "score": 60,
+  "mode": "script",
+  "features": {
+   "hook": 0.1,
+   "hook_words": 15,
+   "hook_end_s": 5.77,
+   "tool_named_s": null,
+   "payoff": 0.5,
+   "wps": 2.6,
+   "dur_s": 21.6,
+   "words": 52,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": null,
+   "topic": 0.5
+  },
+  "flags": [
+   "hook má 15 slov (cíl ≤10)",
+   "hook končí v 5.8 s (cíl ≤2,5 s)",
+   "po CTA ještě 5.8 s",
+   "post.json nemá \"angle\" (typ tématu) → topic 0,5"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "tech91",
+  "date": "2026-12-04",
+  "score": 53,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 5.3,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.68,
+   "dur_s": 32.6,
+   "words": 52,
+   "pace": 0.0,
+   "length": 0.69,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.75,
+   "visual_changes": 71,
+   "visuals": 0.9,
+   "ending": 0.65,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 33 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "earth89",
+  "date": "2026-12-04",
+  "score": 61,
+  "mode": "full",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 18,
+   "hook_end_s": 5.85,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.68,
+   "dur_s": 33.1,
+   "words": 53,
+   "pace": 0.0,
+   "length": 0.59,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 3.75,
+   "visual_changes": 63,
+   "visuals": 0.5,
+   "ending": 0.89,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 33 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "3.8 s bez změny obrazu (cíl ≤3 s)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "money90",
+  "date": "2026-12-04",
+  "score": 58,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 17,
+   "hook_end_s": 5.47,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.86,
+   "dur_s": 31.8,
+   "words": 56,
+   "pace": 0.13,
+   "length": 0.84,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.0,
+   "visual_changes": 83,
+   "visuals": 1.0,
+   "ending": 0.69,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
  }
 ]
