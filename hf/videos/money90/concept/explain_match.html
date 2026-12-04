@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How a stock exchange matches a trade</title>
+<!-- money90 r0: /explain-3d how the New York Stock Exchange matches a trade. Generic order book drawn in code (no NYSE logo, building or UI).
+  Facts (NYSE "Parity and Priority" fact sheet / Pillar rules): orders wait in the book by price; an incoming order trades against the best
+  price first, and among orders at the same price, the one that arrived first has priority (NYSE adds floor parity rules; simplified here).
+  Prices and share counts are labelled "example". No speeds or volumes claimed. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill red" id="pS">Sell orders</div>
+    <div class="pill grn" id="pB">Buy orders</div>
+    <div class="pill hot" id="pP">1. Best price first</div>
+    <div class="pill hot" id="pT">2. Then first in line</div>
+    <div class="cap" id="cap"><span class="hb">MATCH</span><small><span class="sub">100 shares at $101 · example</span></small></div>
+    <div class="ex" id="ex">example prices</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:250px;text-align:center;color:#fff;font-weight:900;font-size:120px;line-height:1.1;letter-spacing:-2px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:40px;font-weight:600;color:#cfd8e6;margin-top:18px;letter-spacing:0}
+.sub{display:inline-block;background:rgba(10,12,16,.86);color:#fff;padding:8px 26px 12px;border-radius:16px}
+.hb{background:#ffd23f;color:#141414;padding:0 .25em;border-radius:16px}
+.pill.grn{border-color:#3ee07a;box-shadow:0 0 30px rgba(60,220,120,.45),0 8px 30px rgba(0,0,0,.45)}
+.ex{position:absolute;left:0;right:0;top:1560px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:30px;color:#8a97a8;opacity:0}</style>`);
+const { renderer, scene, camera, bgU } = setup(32, [.015, .02, .03], [.07, .09, .12]);
+scene.add(new THREE.HemisphereLight('#c8d4ea', '#14120e', .8));
+const key = new THREE.DirectionalLight('#fff0dc', 1.8); key.position.set(30, 50, 60); scene.add(key);
+const rim = new THREE.DirectionalLight('#8fb0ff', 1.2); rim.position.set(-50, 30, -40); scene.add(rim);
+const flash = new THREE.PointLight('#ffd23f', 0, 40, 1.4); flash.position.set(0, 3, 4); scene.add(flash);
+// price spine
+function labelTex(txt, col, w = 256, h = 128, fs = 64) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.font = `800 ${fs}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const spine = new THREE.Mesh(new RoundedBoxGeometry(3.2, 15.5, 1.2, 3, 0.4), new THREE.MeshPhysicalMaterial({ color: '#1b2230', roughness: 0.3, metalness: 0.4, clearcoat: 1 }));
+scene.add(spine);
+const LV = [[103, 5.4], [102, 3.6], [101, 1.8], [100, -1.8], [99, -3.6], [98, -5.4]];
+const priceLabels = LV.map(([p, y]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.4), new THREE.MeshBasicMaterial({ map: labelTex('$' + p, p >= 101 ? '#ff8a7a' : '#7dffb0'), transparent: true, toneMapped: false }));
+  m.position.set(0, y, 0.65); scene.add(m); return m; });
+const gapM = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.08), new THREE.MeshBasicMaterial({ color: '#ffd23f', toneMapped: false })); gapM.position.set(0, 0, 0.65); scene.add(gapM);
+// orders: sells to the right of the spine, buys to the left. queue order = arrival order (1 nearest the spine)
+const sellM = c => new THREE.MeshPhysicalMaterial({ color: c, emissive: c, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.1, clearcoat: 1 });
+const SELL = sellM('#e2483d'), BUY = sellM('#21b35f');
+const orders = [];
+const R = mulberry32(90);
+LV.forEach(([p, y], li) => { const n = [2, 3, 3, 3, 2, 3][li]; const sell = p >= 101;
+  let x = 2.2;
+  for (let k = 0; k < n; k++) { const len = 1.2 + R() * 0.9; const m = new THREE.Mesh(new RoundedBoxGeometry(len, 1.4, 1.4, 3, 0.3), sell ? SELL.clone() : BUY.clone());
+    const cx = (sell ? 1 : -1) * (x + len / 2); m.position.set(cx, y, 0); scene.add(m);
+    orders.push({ m, li, k, sell, x0: cx, y, len, t0: 0.15 + li * 0.07 + k * 0.09 }); x += len + 0.25; }
+});
+// queue numbers on the best sell level
+const best = orders.filter(o => o.li === 2);
+const nums = best.map((o, i) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: labelTex(String(i + 1), '#fff', 128, 128, 84), transparent: true, toneMapped: false, opacity: 0 }));
+  s.position.set(o.x0, o.y, 0.75); scene.add(s); return s; });
+// incoming buy order (bright) flies in from the left at the $101 level
+const inc = new THREE.Mesh(new RoundedBoxGeometry(2.4, 1.4, 1.4, 3, 0.3), new THREE.MeshPhysicalMaterial({ color: '#41ff8a', emissive: '#41ff8a', emissiveIntensity: 0.35, roughness: 0.2, clearcoat: 1 }));
+scene.add(inc);
+const incTag = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.1), new THREE.MeshBasicMaterial({ map: labelTex('BUY at $101', '#fff', 512, 128, 60), transparent: true, toneMapped: false }));
+scene.add(incTag);
+// trade coin
+const coin = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.35, 48), new THREE.MeshStandardMaterial({ color: '#e0a520', emissive: '#6a3c00', emissiveIntensity: 0.5, metalness: 0.7, roughness: 0.3 }));
+coin.rotation.x = Math.PI / 2; scene.add(coin);
+// spark ring
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.0, 64), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, toneMapped: false, side: THREE.DoubleSide }));
+scene.add(ring);
+// floor glow
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ map: softTex(), color: '#2a4060', transparent: true, opacity: 0.6, depthWrite: false })); glow.position.z = -3; scene.add(glow);
+function setCam(t) {
+  const u = cl(t / DUR), s = 0.25 * u + 0.75 * eio(u);
+  const az = -0.32 + 0.22 * s, el = 0.10 + 0.04 * s, d = 56 - 8 * s;
+  const tx = 0.3 * s, ty = 0.6 * s;
+  camera.position.set(tx + Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
+  camera.lookAt(tx, ty, 0); camera.updateMatrixWorld();
+}
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pS'), t0: 0.7, t1: 2.4, at: [6, 3.6, 0.7], col: '#ff6a5a', pos: (x, y) => [cl(x + 60, 260, 820), cl(y - 520, 300, 1400)] },
+  { el: E('pB'), t0: 0.9, t1: 2.4, at: [-6, -3.6, 0.7], col: '#3ee07a', pos: (x, y) => [cl(x - 40, 260, 820), cl(y + 420, 300, 1500)] },
+  { el: E('pP'), t0: 1.5, t1: 3.4, at: [0, 1.8, 0.7], col: '#ffb547', pos: (x, y) => [cl(x - 60, 330, 700), cl(y - 380, 300, 1400)] },
+  { el: E('pT'), t0: 2.2, t1: 3.4, at: () => [best[0].x0, 1.8 + 0.7, 0.7], col: '#ffb547', pos: (x, y) => [830, cl(y + 160, 300, 1500)] },
+]);
+const SPEED = 1.32;
+function render(t) {
+  t = cl(t * SPEED, 0, DUR);
+  setCam(t);
+  bgU.uGrid.value = 0.4 + 0.5 * sm(ramp(t, 0.2, 2.0));
+  const sp = popS(ramp(t, 0.0, 0.45)); spine.scale.set(1, Math.max(0.01, sp), 1);
+  priceLabels.forEach((m, i) => m.material.opacity = sm(ramp(t, 0.25 + i * 0.05, 0.5 + i * 0.05)));
+  gapM.scale.x = Math.max(0.01, sm(ramp(t, 0.5, 0.9)));
+  const MT = 3.5; // match moment
+  const shift = sm(ramp(t, 4.0, 4.7));
+  orders.forEach(o => { const a = popS(ramp(t, o.t0, o.t0 + 0.4)); o.m.scale.setScalar(Math.max(0.001, a));
+    let x = o.x0;
+    if (o.li === 2) { if (o.k === 0) { const g = 1 - sm(ramp(t, MT + 0.12, MT + 0.42)); o.m.scale.setScalar(Math.max(0.001, a * g)); o.m.position.x = o.x0 - 0.3 * sm(ramp(t, MT, MT + 0.3)); }
+      else x = o.x0 - shift * (best[0].len + 0.25); }
+    if (!(o.li === 2 && o.k === 0)) o.m.position.x = x;
+    const hi = o.li === 2 ? sm(ramp(t, 1.5, 1.9)) * (1 - sm(ramp(t, 4.2, 4.6))) : 0; o.m.material.emissiveIntensity = 0.25 + 0.6 * hi * (0.8 + 0.2 * Math.sin(t * 8)) + ((o.li === 2 && o.k === 0) ? 1.2 * Math.sin(Math.PI * cl(ramp(t, 3.5, 3.92))) : 0);
+    const dim = (o.li !== 2 ? 0.55 * sm(ramp(t, 1.6, 2.0)) * (1 - sm(ramp(t, 4.3, 4.8))) : 0); o.m.material.opacity = 1 - dim; o.m.material.transparent = dim > 0.01; });
+  nums.forEach((s, i) => { s.material.opacity = sm(ramp(t, 2.2 + i * 0.12, 2.45 + i * 0.12)) * (1 - sm(ramp(t, 3.9, 4.1))) * (i === 0 ? 1 - sm(ramp(t, 3.55, 3.75)) : 1);
+    s.position.x = best[i].x0 - (i ? shift * (best[0].len + 0.25) : 0); });
+  // incoming buy: enters from far left at t 2.5, reaches the spine/first sell at MT
+  const u = ramp(t, 2.6, MT), ux = eio(u);
+  const mg = sm(ramp(t, MT, MT + 0.3)); const ix = -16 + (best[0].x0 - best[0].len / 2 - 1.2 + 16) * ux + mg * (best[0].len / 2 + 1.2 - 0.3), ia = sm(ramp(t, 2.5, 2.7));
+  const ig = 1 - sm(ramp(t, MT + 0.12, MT + 0.42)); inc.material.emissiveIntensity = 0.35 + 1.2 * Math.sin(Math.PI * cl(ramp(t, MT, MT + 0.42)));
+  inc.position.set(ix, 1.8 + 1.5 * Math.sin(Math.PI * cl((ux - 0.55) / 0.45)) * (ux > 0.55 ? 1 : 0), 1.4); inc.scale.setScalar(Math.max(0.001, ia * ig)); inc.visible = t > 2.45;
+  incTag.position.set(ix, 3.0 + 1.5 * Math.sin(Math.PI * cl((ux - 0.55) / 0.45)) * (ux > 0.55 ? 1 : 0), 1.9); incTag.material.opacity = ia * (1 - sm(ramp(t, MT - 0.2, MT))); incTag.visible = t > 2.45;
+  // match: green BUY block slides into the red #1 sell block, both flare and merge away; quick ring (<0.3 s)
+  const f = ramp(t, MT, MT + 0.28); flash.intensity = 160 * Math.sin(Math.PI * cl(f));
+  ring.position.set(best[0].x0, 1.8, 0.9); ring.scale.setScalar(1 + 2.2 * eout(f)); ring.material.opacity = (t > MT) ? 0.9 * (1 - f) : 0; ring.visible = t > MT && f < 1;
+  coin.visible = false;
+  const cap = E('cap'), ca = sm(ramp(t, MT + 0.3, MT + 0.6)); cap.style.opacity = ca; cap.style.transform = `scale(${0.85 + 0.15 * popS(ramp(t, MT + 0.3, MT + 0.7))})`;
+  E('ex').style.opacity = 0.9 * sm(ramp(t, 0.6, 1.0));
+  renderer.render(scene, camera);
+  lab(t);
+}
+await ready(render);
+</script>
+</body>
+</html>

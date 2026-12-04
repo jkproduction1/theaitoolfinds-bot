@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money90 r1: /paper-collage why a Swiss watch can cost 10,000 dollars. Our own generic paper-cut watch (no brand, no real model's design).
+// Facts: a mechanical movement is made of many tiny parts (gears, springs, jewels; complicated ones run to hundreds) assembled, adjusted and
+// finished by hand by watchmakers; "Swiss made" on a watch needs at least 60% of the manufacturing cost in Switzerland (Swiss Ordinance on the
+// use of "Swiss" for watches, in force since 1 Jan 2017, FH / Federation of the Swiss Watch Industry); luxury cases in gold/platinum.
+// The $10,000 tag repeats the prompt ("can cost"), no specific watch priced.
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+function dots(p,w,h,step,rad,col){for(let y=0;y<h;y+=step)for(let x=(y/step%2)*step/2;x<w;x+=step){p.fillStyle=col;p.beginPath();p.arc(x,y,rad,0,7);p.fill();}}
+const BG=off(1080,1920,(p,w,h)=>{p.fillStyle='#ece3cf';p.fillRect(0,0,w,h);const R=R0(9);
+  for(let i=0;i<9000;i++){p.strokeStyle='rgba(120,95,60,'+(R()*.08)+')';p.lineWidth=1;const x=R()*w,y=R()*h,a=R()*6.28,l=4+R()*14;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}
+  p.strokeStyle='rgba(60,90,120,.10)';p.lineWidth=2;for(let y=40;y<h;y+=58){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();}});
+// torn paper gear
+function gearImg(r,teeth,col,seed,hole){const S=r+30;return sticker(off(2*S,2*S,(p)=>{const R=R0(seed);p.beginPath();const n=teeth*4;
+  for(let k=0;k<=n;k++){const a=k/n*Math.PI*2,tt=(k%4<2)?1:0,rr=(tt?r:r*0.86)+(R()-.5)*3;p.lineTo(S+Math.cos(a)*rr,S+Math.sin(a)*rr);}p.closePath();
+  p.fillStyle=col;p.fill();p.save();p.clip();dots(p,2*S,2*S,9,1.6,'rgba(0,0,0,.15)');p.restore();
+  p.globalCompositeOperation='destination-out';const sp=hole?5:0;for(let k=0;k<sp;k++){const a=k/sp*6.283;p.beginPath();p.arc(S+Math.cos(a)*r*0.5,S+Math.sin(a)*r*0.5,r*0.2,0,7);p.fill();}
+  p.beginPath();p.arc(S,S,r*0.12,0,7);p.fill();}),3);}
+const GEARS=[[400,860,150,30,'#c9a24a',1,0.6],[610,760,95,20,'#b87333',2,-0.95],[650,985,120,24,'#9aa4ad',3,0.75],[455,1080,70,14,'#c9a24a',4,-1.3],[760,880,55,12,'#d9b75e',5,1.6]].map(a=>({x:a[0],y:a[1],r:a[2],img:gearImg(a[2],a[3],a[4],a[5]*13,a[2]>90),sp:a[6]}));
+const CASE=sticker(off(760,760,(p)=>{p.beginPath();const R=R0(3);for(let k=0;k<=90;k++){const a=k/90*6.283,r=350+(R()-.5)*7;p.lineTo(380+Math.cos(a)*r,380+Math.sin(a)*r);}p.closePath();
+  const gr=p.createLinearGradient(0,0,760,760);gr.addColorStop(0,'#f2d27a');gr.addColorStop(.5,'#c9962f');gr.addColorStop(1,'#8c6420');p.fillStyle=gr;p.fill();p.save();p.clip();dots(p,760,760,10,1.8,'rgba(0,0,0,.14)');p.restore();
+  p.globalCompositeOperation='destination-out';p.beginPath();p.arc(380,380,300,0,7);p.fill();}),5);
+const DIAL=sticker(off(610,610,(p)=>{p.beginPath();const R=R0(5);for(let k=0;k<=80;k++){const a=k/80*6.283,r=300+(R()-.5)*5;p.lineTo(305+Math.cos(a)*r,305+Math.sin(a)*r);}p.closePath();
+  p.fillStyle='#f8f3e6';p.fill();p.fillStyle='#17222b';for(let k=0;k<12;k++){const a=k/12*6.283;p.save();p.translate(305+Math.cos(a)*245,305+Math.sin(a)*245);p.rotate(a+Math.PI/2);p.fillRect(-6,-22,12,k%3?30:46);p.restore();}
+  p.font="italic 500 38px "+SERIF;p.textAlign='center';p.fillStyle='#4c4338';p.fillText('mechanical',305,420);}),4);
+const T0=[1.3,2.25,3.15,4.05];
+function hand(x,y,len,w,a,col){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col;g.beginPath();g.moveTo(-w/2,20);g.lineTo(0,-len);g.lineTo(w/2,20);g.closePath();g.fill();g.restore();}
+function draw(lt0){const lt=Math.min(lt0*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.drawImage(BG,0,0);
+  const s=1.0+0.05*EIO(lt/6.3);g.save();g.translate(540,800);g.scale(s*0.9,s*0.9);g.translate(-540,-920);
+  const CX=540,CY=920;
+  // movement (behind dial): gears spin
+  const open=EIO((lt-1.0)/0.6);
+  if(open>0) GEARS.forEach((gg,i)=>{const a=EBK((lt-1.0-i*0.08)/0.45);if(a<=0)return;const tick=Math.floor(lt*8)/8;g.save();g.translate(gg.x,gg.y);g.rotate(gg.sp*tick*1.4);g.scale(a,a);g.drawImage(gg.img,-gg.img.ox-gg.r-30,-gg.img.oy-gg.r-30);g.restore();});
+  if(open>0){ // balance wheel + jewels
+    const bw=Math.sin(lt*10)*0.9;g.save();g.translate(700,1110);g.rotate(bw);g.strokeStyle='#8c6420';g.lineWidth=12;g.beginPath();g.arc(0,0,62,0,7);g.stroke();g.lineWidth=8;g.beginPath();g.moveTo(-62,0);g.lineTo(62,0);g.stroke();g.restore();
+    [[400,860],[610,760],[650,985],[455,1080],[700,1110],[760,880]].forEach(([x,y],i)=>{const a=EBK((lt-1.35-i*0.06)/0.3);if(a<=0)return;g.fillStyle='#c0182b';g.beginPath();g.arc(x,y,14*a,0,7);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x-4,y-4,4*a,0,7);g.fill();});}
+  // dial slides off up-left like a lifted paper
+  const dl=open;if(dl<1){g.save();g.translate(CX-dl*700,CY-dl*500);g.rotate(-dl*0.6);g.drawImage(DIAL,-DIAL.ox-305,-DIAL.oy-305);
+    const hm=lt*0.25,hs=Math.floor(lt*4)/4;hand(0,0,170,22,-1.0+hm*0.2,'#17222b');hand(0,0,240,16,0.9+hm,'#17222b');hand(0,0,250,6,hs*1.0,'#c0182b');g.fillStyle='#17222b';g.beginPath();g.arc(0,0,16,0,7);g.fill();g.restore();}
+  // case ring on top
+  const ca=EBK(lt/0.45);g.save();g.translate(CX,CY);g.scale(0.6+0.4*ca,0.6+0.4*ca);g.drawImage(CASE,-CASE.ox-380,-CASE.oy-380);
+  g.fillStyle='#c9962f';tornPath(g,350,-50,70,100,8,5);g.fill();g.restore();
+  g.restore();
+  // header
+  const hx=1-CL((lt-5.0)/0.3);if(hx>0){g.save();g.globalAlpha=hx;mtext(lt,0.1,0.6,'Why so expensive?',150,330,74,'#17222b',-0.02);g.restore();}
+  // tags
+  paperTag(g,lt,T0[0],70,1150,-0.02,'Hundreds of tiny parts','gears, springs, ruby jewels',11,0);
+  paperTag(g,lt,T0[1],250,1290,0.015,'Put together by hand','adjusted & finished by watchmakers',12,1);
+  paperTag(g,lt,T0[2],70,1430,-0.012,'"Swiss made" = 60%+','of the cost must be in Switzerland',13,0);
+  paperTag(g,lt,T0[3],60,400,-0.03,'Gold case','or platinum',14,1);
+  // price tag swings in
+  if(lt>4.9){const a=EBK((lt-4.9)/0.45),sw=Math.sin((lt-4.9)*5)*0.12*Math.exp(-(lt-4.9)*1.2);g.save();g.translate(840,470);g.rotate(0.3+sw);g.scale(a,a);
+    g.strokeStyle='#4c4338';g.lineWidth=4;g.beginPath();g.moveTo(-120,-10);g.quadraticCurveTo(-200,-80,-260,-30);g.stroke();
+    tornPath(g,-130,-60,300,130,77,6);g.fillStyle='#b3261e';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=14;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
+    g.fillStyle='#fbf8f0';g.font="400 76px "+DISP;g.textAlign='center';g.textBaseline='middle';g.fillText('$10,000',20,8);g.restore();}
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.globalAlpha=.6;g.drawImage(GRAIN,-540,-960);g.restore();
+}
+function mtext(lt,t0,dur,t,x,y,size,col,rot){if(lt<t0)return 0;g.save();g.translate(x,y);g.rotate(rot||0);g.font=size+"px "+MK;const w=g.measureText(t).width;
+  const k=CL((lt-t0)/dur);g.beginPath();g.rect(-10,-size*1.2,(w+20)*k,size*1.8);g.clip();g.fillStyle=col;g.fillText(t,0,0);g.restore();return w;}
+window.DUR=6.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'Permanent Marker'"),document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
