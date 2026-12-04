@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>San Andreas Fault slipping 20 feet</title>
+<!-- earth89 r1: /simulate the San Andreas Fault slipping 20 feet. 2D canvas drawn in code (own look, no map).
+  Facts: USGS (1906 San Francisco earthquake pages / "The San Andreas Fault" GIP): the San Andreas is a strike-slip (right-lateral) fault:
+  the two sides slide past each other sideways, the ground does not open into a chasm. In 1906 roads and fences crossing the fault were
+  offset by up to ~21 ft (6.4 m) near Point Reyes. Here a road and a fence get offset 20 ft (6.1 m); far side moves to the right (right-lateral). -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#1d1a12;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:210px;text-align:center;color:#fff;font-weight:800;font-size:62px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(10,10,10,.88);border:2.5px solid #ffb547;border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(255,170,60,.35),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:44px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:30px;font-weight:600;color:#d6d6d6;margin-top:2px}
+#meas{position:absolute;opacity:0;transform:translate(-50%,-50%);font-weight:900;font-size:64px;color:#ffd23f;text-shadow:0 4px 20px rgba(0,0,0,.9);white-space:nowrap}
+#meas small{font-size:36px;color:#fff;font-weight:700}
+#fl{position:absolute;opacity:0;font-family:"JetBrains Mono",monospace;font-size:28px;color:#fff;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:8px;transform:translate(-50%,-50%);white-space:nowrap}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(240,236,225,.75)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">San Andreas Fault, <span class="hb">California</span></div>
+  <div class="cap" id="c2">The ground <span class="hb">slides sideways</span>, it doesn't open up</div>
+  <div id="meas">20 ft <small>(6 m)</small></div>
+  <div id="fl">fault line</div>
+  <div class="pill" id="pU">1906: up to 21 ft (6.4 m) of slip<small>USGS</small></div>
+  <div id="note">simulation · drawn in code</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33,PX=26; // px per metre in world canvas
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,4), popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+// world: x across (m), y along the road (m). Fault at y=0. Half = 70 m x 45 m.
+const WX=130,WY=80; // metres per half
+function half(seed,far){const c=document.createElement('canvas');c.width=WX*PX;c.height=WY*PX;const b=c.getContext('2d');const r=mulberry32(seed);
+  // dry golden grass
+  const bg=b.createLinearGradient(0,0,c.width,c.height);bg.addColorStop(0,'#b99a52');bg.addColorStop(.5,'#c9a95e');bg.addColorStop(1,'#a88947');b.fillStyle=bg;b.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<260;i++){b.fillStyle=`rgba(${r()<.5?'90,80,40':'235,210,140'},${.05+r()*.08})`;b.beginPath();b.ellipse(r()*c.width,r()*c.height,40+r()*160,20+r()*70,r()*3,0,6.283);b.fill();}
+  for(let i=0;i<9000;i++){const x=r()*c.width,y=r()*c.height;b.strokeStyle=`rgba(${r()<.5?'110,90,45':'240,220,160'},${.25+r()*.3})`;b.lineWidth=1.3;b.beginPath();b.moveTo(x,y);b.lineTo(x+(r()-.5)*6,y-4-r()*8);b.stroke();}
+  // dirt track along the fault side
+  const ox=WX*PX/2; // world x=0 at canvas centre
+  // road (along y) at x=0, 7 m wide
+  const rw=7*PX;b.fillStyle='#4a4945';b.fillRect(ox-rw/2,0,rw,c.height);
+  for(let i=0;i<1400;i++){b.fillStyle=`rgba(${r()<.5?'30,30,30':'110,108,100'},.35)`;b.fillRect(ox-rw/2+r()*rw,r()*c.height,2,2);}
+  b.fillStyle='#e9e6dc';b.fillRect(ox-rw/2+10,0,7,c.height);b.fillRect(ox+rw/2-17,0,7,c.height);
+  b.fillStyle='#f2c230';b.fillRect(ox-9,0,6,c.height);b.fillRect(ox+3,0,6,c.height);
+  b.fillStyle='rgba(120,100,60,.6)';b.fillRect(ox-rw/2-14,0,14,c.height);b.fillRect(ox+rw/2,0,14,c.height);
+  // fence (along y) at x=+11 m: posts every 2.5 m + 3 wires
+  const fx=ox+11*PX;
+  for(let k=0;k<3;k++){b.strokeStyle='rgba(60,55,45,.9)';b.lineWidth=2.5;b.beginPath();b.moveTo(fx-6+k*6,0);b.lineTo(fx-6+k*6,c.height);b.stroke();}
+  for(let y=PX*1.2;y<c.height;y+=PX*2.5){b.fillStyle='rgba(0,0,0,.25)';b.beginPath();b.ellipse(fx+16,y+10,16,8,0,0,6.283);b.fill();b.fillStyle='#ece6d6';b.fillRect(fx-9,y-9,18,18);b.fillStyle='#9d8f74';b.fillRect(fx-9,y+5,18,4);}
+  // oak trees + a mailbox
+  const trees=far?[[-30,-20],[-22,-36],[24,-30],[34,-14],[-38,-8]]:[[-28,16],[28,24],[-18,38],[36,40]];
+  for(const [tx,ty] of trees){const x=ox+tx*PX,y=(far?c.height:0)+ty*PX;const s=PX*(3+r()*1.5);
+    b.fillStyle='rgba(30,25,10,.35)';b.beginPath();b.ellipse(x+s*.6,y+s*.5,s*1.15,s*.8,.3,0,6.283);b.fill();
+    for(let j=0;j<9;j++){const a=r()*6.283,d=r()*s*.6;const gx=x+Math.cos(a)*d,gy=y+Math.sin(a)*d;const gr=b.createRadialGradient(gx-s*.2,gy-s*.2,2,gx,gy,s*.55);gr.addColorStop(0,'#7d8a45');gr.addColorStop(1,'#3d4a22');b.fillStyle=gr;b.beginPath();b.arc(gx,gy,s*.5,0,6.283);b.fill();}}
+  // broken soil along the fault edge
+  const ey=far?c.height:0;for(let i=0;i<500;i++){const x=r()*c.width,y=ey+(far?-1:1)*r()*r()*PX*1.6;b.fillStyle=`rgba(${r()<.5?'90,70,40':'150,120,80'},.55)`;b.beginPath();b.arc(x,y,2+r()*5,0,6.283);b.fill();}
+  return c;}
+const FAR=half(11,true),NEAR=half(23,false);
+const DUST=[];{const r=mulberry32(5);for(let i=0;i<160;i++)DUST.push({x:(r()-.5)*WX,y:(r()-.5)*2,vx:(r()-.5)*2,vy:-1-r()*2,s:20+r()*50,d:r()});}
+// camera: world (m) -> screen
+let cam={x:0,y:0,z:1,rot:-.32,tilt:.78};
+function toS(x,y){const c=Math.cos(cam.rot),s=Math.sin(cam.rot);const xx=(x-cam.x)*PX*cam.z,yy=(y-cam.y)*PX*cam.z;return[540+xx*c-yy*s,1060+(xx*s+yy*c)*cam.tilt];}
+function setT(){const c=Math.cos(cam.rot),s=Math.sin(cam.rot);g.setTransform(c*cam.z,s*cam.z*cam.tilt,-s*cam.z,c*cam.z*cam.tilt,540,1060);g.translate(-cam.x*PX,-cam.y*PX);}
+function pill(el,x,y,a,sc){el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${sc})`;}
+function render(t){t=cl(t,0,DUR);
+  const slip=6.1*eout(ramp(t,1.0,2.3)); // metres, far side moves right
+  const shake=Math.sin(Math.PI*ramp(t,.9,2.6))*(1-ramp(t,.9,2.6)*.4);
+  const sx=shake*(Math.sin(t*61)*9+Math.sin(t*37)*6),sy=shake*(Math.cos(t*53)*7);
+  cam.z=1.25-.22*eio(ramp(t,0,DUR));cam.x=slip*.5;cam.y=-1+2*eio(ramp(t,0,DUR));cam.rot=-.32+.06*eio(ramp(t,0,DUR));
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#1d1a12';g.fillRect(0,0,W,H);
+  g.save();g.translate(sx,sy);setT();
+  g.drawImage(NEAR,-WX*PX/2,0);
+  g.save();g.translate(slip*PX,0);g.drawImage(FAR,-WX*PX/2,-WY*PX);g.restore();
+  // fault crack: dark jagged seam with a thin shadowed groove
+  const r=mulberry32(3);g.strokeStyle='rgba(40,28,14,.95)';g.lineWidth=7;g.beginPath();
+  for(let x=-WX/2;x<=WX/2+slip;x+=.8){const y=(r()-.5)*.35;x===-WX/2?g.moveTo(x*PX,y*PX):g.lineTo(x*PX,y*PX);}g.stroke();
+  g.strokeStyle='rgba(255,240,200,.25)';g.lineWidth=2;g.stroke();
+  // dust during slip
+  const da=Math.sin(Math.PI*ramp(t,1.0,3.2));
+  if(da>0){for(const d of DUST){const k=ramp(t,1.0+d.d*.4,3.2);if(k<=0||k>=1)continue;const x=(d.x+d.vx*k*3)*PX,y=(d.y+d.vy*k*2)*PX;const gr=g.createRadialGradient(x,y,1,x,y,d.s);gr.addColorStop(0,`rgba(210,185,140,${.4*(1-k)})`);gr.addColorStop(1,'rgba(210,185,140,0)');g.fillStyle=gr;g.fillRect(x-d.s,y-d.s,d.s*2,d.s*2);}}
+  g.restore();
+  // vignette + sun warmth
+  g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(540,1000,300,540,1000,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+  // measurement bracket between road centre lines across the fault
+  const ma=sm(ramp(t,2.5,2.9));
+  if(ma>0){const a=toS(0,0),b=toS(slip,0);const off=-130;g.save();g.translate(sx,sy);g.globalAlpha=ma;g.strokeStyle='#ffd23f';g.lineWidth=6;g.lineCap='round';
+    g.beginPath();g.moveTo(a[0],a[1]+off);g.lineTo(b[0],b[1]+off);g.stroke();
+    for(const p of [a,b]){g.beginPath();g.moveTo(p[0],p[1]+off-26);g.lineTo(p[0],p[1]+off+26);g.stroke();}
+    g.setLineDash([10,10]);g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[0],a[1]+off);g.moveTo(b[0],b[1]);g.lineTo(b[0],b[1]+off);g.stroke();g.restore();
+    pill(E('meas'),(a[0]+b[0])/2+sx,(a[1]+b[1])/2+off-70+sy,ma,.8+.2*popS(ramp(t,2.5,2.95)));} else E('meas').style.opacity=0;
+  const fp=toS(-7,0);pill(E('fl'),fp[0],fp[1]+46,sm(ramp(t,.4,.8))*(1-sm(ramp(t,2.3,2.6))),1);
+  const c1=sm(ramp(t,.1,.4))*(1-sm(ramp(t,2.1,2.4))),c2=sm(ramp(t,2.4,2.75));
+  E('c1').style.opacity=c1;E('c1').style.transform=`translateY(${(1-sm(ramp(t,.1,.4)))*30}px)`;
+  E('c2').style.opacity=c2;E('c2').style.transform=`translateY(${(1-c2)*30}px)`;
+  pill(E('pU'),540,1470,sm(ramp(t,3.4,3.8)),.86+.14*popS(ramp(t,3.4,3.85)));
+}
+window.renderAt=render;window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Great Barrier Reef versus Italy</title>
+<!-- earth89 r2: /scale the Great Barrier Reef versus Italy. Natural Earth 1:50m shapes (public domain, world-atlas topojson).
+  Facts: GBRMPA "Reef facts": Great Barrier Reef Marine Park 344,400 km2 (~133,000 sq mi), ~2,300 km (~1,400 mi) along the Queensland coast.
+  Italy ~301,000 km2 (~116,000 sq mi, CIA World Factbook 301,340 km2). The Marine Park outline is a SIMPLIFIED band built from the Natural
+  Earth Queensland coast (10.7S..24.5S) and scaled with d3.geoArea to exactly 344,400 km2; both views use azimuthal equal-area at the same
+  scale, so the size comparison is true. -->
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="countries_50m.js"></script><script src="land_50m.js"></script>
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(90% 60% at 50% 52%,#0f3a55 0%,#0a2238 55%,#050f1c 100%);font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;color:#fff;font-weight:800;font-size:62px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(6,14,26,.86);border:2.5px solid rgba(80,235,215,.85);border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(60,230,210,.35),0 8px 30px rgba(0,0,0,.45);font-weight:800;font-size:44px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:29px;font-weight:600;color:#cfd6e0;margin-top:2px}
+.pill.hot{background:rgba(4,8,16,.94);border-color:#ffb547;box-shadow:0 0 30px rgba(255,170,60,.45),0 8px 30px rgba(0,0,0,.45)}
+#tag{position:absolute;left:50%;top:1790px;transform:translateX(-50%);font-family:"JetBrains Mono",monospace;font-size:26px;color:rgba(220,228,240,.8);background:rgba(0,0,0,.35);padding:8px 18px;border-radius:10px;white-space:nowrap}
+.place{position:absolute;transform:translate(-50%,-50%);font-family:"JetBrains Mono",monospace;font-size:26px;color:rgba(230,236,245,.75);opacity:0;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">The Great Barrier Reef <span class="hb">Marine Park</span></div>
+  <div class="cap" id="c2">It's <span class="hb">bigger than Italy</span></div>
+  <div class="pill" id="pR">Great Barrier Reef<small>133,000 sq mi · 344,400 km²</small></div>
+  <div class="pill hot" id="pI">Italy<small>116,000 sq mi · 301,000 km²</small></div>
+  <div class="pill" id="pL">1,400 mi long<small>2,300 km of coast</small></div>
+  <div class="place" id="qA">AUSTRALIA</div>
+  <div class="place" id="qE">EUROPE</div>
+  <div id="tag">simplified outline · equal-area · true size</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33,R=180/Math.PI;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+const g=document.getElementById('cv').getContext('2d');
+const C=topojson.feature(COUNTRIES_50M,COUNTRIES_50M.objects.countries).features;
+const LAND=topojson.feature(LAND_50M,LAND_50M.objects.land);
+const AU=C.find(f=>f.properties.name==='Australia'), IT=C.find(f=>f.properties.name==='Italy');
+// ---- build the simplified Marine Park band from the Queensland coast
+let ring=null,best=0;for(const poly of AU.geometry.coordinates){if(poly[0].length>best){best=poly[0].length;ring=poly[0];}}
+const bins={};for(const [lon,lat] of ring){if(lat>-10.6||lat<-24.6)continue;if(lat>-12.5&&lon<142.5)continue;if(lon<142)continue;
+  const b=Math.round(lat*4)/4;if(!(b in bins)||lon>bins[b])bins[b]=lon;}
+const lats=Object.keys(bins).map(Number).sort((a,b)=>b-a);
+const wk=[[-10.7,1.3],[-14,1.5],[-17,1.6],[-19,2.2],[-21,3.4],[-22.5,3.2],[-24.5,1.4]];
+function wf(lat){for(let i=0;i<wk.length-1;i++){const [a,wa]=wk[i],[b,wb]=wk[i+1];if(lat<=a&&lat>=b)return wa+(wb-wa)*(a-lat)/(a-b);}return 1.3;}
+function band(s){const inner=lats.map(l=>[bins[l]+.05,l]);const outer=lats.map(l=>[bins[l]+.05+s*wf(l),l]).reverse();
+  const r=inner.concat(outer);r.push(r[0]);return{type:'Feature',geometry:{type:'Polygon',coordinates:[r.reverse()]}};}
+let s=1;for(let i=0;i<30;i++){const a=d3.geoArea(band(s))*6371.0088*6371.0088;s*=344400/a;}
+const REEF=band(s);
+const REEF_KM2=Math.round(d3.geoArea(REEF)*6371.0088*6371.0088);
+const SC=0.62*6371.0088; // px per radian (0.62 px/km)
+const azR=d3.geoAzimuthalEqualArea().rotate([-147.5,17.5]).scale(SC).translate([0,0]);
+const azI=d3.geoAzimuthalEqualArea().rotate([-12.5,-42.2]).scale(SC).translate([0,0]);
+// reef axis (north tip -> south end) vs italy axis (Alps -> Calabria)
+const rN=azR([142.6,-10.8]),rS=azR([152.5,-24.3]); const iN=azI([7.6,45.9]),iS=azI([16.0,38.0]);
+const angR=Math.atan2(rS[1]-rN[1],rS[0]-rN[0]),angI=Math.atan2(iS[1]-iN[1],iS[0]-iN[0]);
+const cR=d3.geoCentroid(REEF),pcR=azR(cR);
+const CX=540,CY=1080;
+function drawGeo(proj,geom,tf){g.beginPath();const tr=d3.geoTransform({point(x,y){const p=proj([x,y]);if(!p)return;const q=tf(p);this.stream.point(q[0],q[1]);}});d3.geoPath(tr,g)(geom);}
+const pre=(proj,cam)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const b=c.getContext('2d');
+  const gp=d3.geoPath(d3.geoAzimuthalEqualArea().rotate(proj.rotate()).scale(SC*cam.z).translate([CX+cam.x,CY+cam.y]).clipAngle(60),b);
+  b.strokeStyle='rgba(140,200,240,.10)';b.lineWidth=2;b.beginPath();gp(d3.geoGraticule10());b.stroke();
+  b.beginPath();gp(LAND);b.fillStyle='#3d6580';b.fill();b.strokeStyle='rgba(190,220,245,.35)';b.lineWidth=1.5;b.stroke();return c;};
+const bgA=pre(azR,{x:-pcR[0],y:-pcR[1],z:1}), bgE=pre(azI,{x:0,y:0,z:1});
+const E=id=>document.getElementById(id);
+function pill(el,x,y,a,sc){el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${sc})`;}
+function render(t){t=cl(t*1.18,0,DUR);
+  g.clearRect(0,0,W,H);
+  const z=1.0+.06*t/DUR; g.save(); g.translate(540,1080); g.scale(z,z); g.translate(-540,-1080);
+  const k=eio(ramp(t,2.1,3.5));        // australia -> europe
+  g.globalAlpha=1-k; g.drawImage(bgA,0,0); g.globalAlpha=k; g.drawImage(bgE,0,0); g.globalAlpha=1;
+  // Italy
+  const ia=sm(ramp(t,2.7,3.2));
+  g.fillStyle=`rgba(255,150,60,${.9*ia})`;g.strokeStyle=`rgba(255,220,170,${ia})`;g.lineWidth=2.5;
+  drawGeo(azI,IT,p=>[CX+p[0],CY+p[1]]);g.fill();g.stroke();
+  // Reef band: drawn along the coast (wipe north->south), then lifts and lays over Italy
+  const dr=sm(ramp(t,.15,1.4));
+  const rot=(angI-angR)*k, tx=(-pcR[0])*(1-k)+0*k, ty=(-pcR[1])*(1-k)+0*k;
+  const ic=d3.geoCentroid(IT),pic=azI(ic);
+  const tf=p=>{const x=p[0]-pcR[0],y=p[1]-pcR[1];const c=Math.cos(rot),s_=Math.sin(rot);const xr=x*c-y*s_,yr=x*s_+y*c;
+    return[CX+xr+pcR[0]*(1-k)+tx*0+(pic[0])*k, CY+yr+pcR[1]*(1-k)+(pic[1])*k+ty+(pcR[1])*(1-k)*0-pcR[1]*(1-k)+(-pcR[1])*0];};
+  // simpler, explicit: australia view = reef at its true spot relative to centre; europe view = centred on italy, rotated.
+  const tf2=p=>{const x=p[0]-pcR[0],y=p[1]-pcR[1];const c=Math.cos(rot),s_=Math.sin(rot);const xr=x*c-y*s_,yr=x*s_+y*c;
+    const ax=CX, ay=CY;                      // in the australia view the reef centroid sits at screen centre (bg drawn around it)
+    const bx=CX+pic[0], by=CY+pic[1];        // in the europe view: italy centroid
+    return[ax+(bx-ax)*k+xr, ay+(by-ay)*k+yr];};
+  const lift=sm(ramp(t,2.0,2.5))*(1-sm(ramp(t,3.3,3.8)));
+  g.save();
+  // wipe while drawing: clip to a band growing north->south in reef space
+  if(dr<1){const top=-700,bot=700;g.beginPath();g.rect(0,0,W,CY+top+(bot-top)*dr);g.clip();}
+  g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=10+30*lift;g.shadowOffsetY=6+24*lift;
+  g.fillStyle=`rgba(70,235,215,${k>0.5?.62:.78})`;drawGeo(azR,REEF,tf2);g.fill();g.restore();
+  g.save();if(dr<1){g.beginPath();g.rect(0,0,W,CY-700+1400*dr);g.clip();}
+  g.strokeStyle='rgba(200,255,248,.95)';g.lineWidth=3;drawGeo(azR,REEF,tf2);g.stroke();g.restore();
+  g.restore();
+  const lp=x=>540+(x-540)*z, lpy=y=>1080+(y-1080)*z;
+  // labels
+  const c1=sm(ramp(t,.1,.45))*(1-sm(ramp(t,2.0,2.3))),c2=sm(ramp(t,3.7,4.1));
+  E('c1').style.opacity=c1;E('c1').style.transform=`translateY(${(1-sm(ramp(t,.1,.45)))*30}px)`;
+  E('c2').style.opacity=c2;E('c2').style.transform=`translateY(${(1-c2)*30}px)`;
+  const aL=sm(ramp(t,1.1,1.5))*(1-sm(ramp(t,2.0,2.3)));
+  pill(E('pL'),770,1080,aL,.86+.14*popS(ramp(t,1.1,1.55)));
+  const aI=sm(ramp(t,3.5,3.9)), aR=sm(ramp(t,4.0,4.4));
+  pill(E('pI'),300,lpy(CY+pic[1])+470,aI,.86+.14*popS(ramp(t,3.5,3.95)));
+  pill(E('pR'),760,lpy(CY+pic[1])-520,aR,.86+.14*popS(ramp(t,4.0,4.45)));
+  const qa=sm(ramp(t,.3,.8))*(1-k); const au=azR([135,-25]); E('qA').style.opacity=qa*.9; E('qA').style.left=lp(CX+au[0]-pcR[0])+'px'; E('qA').style.top=lpy(CY+au[1]-pcR[1])+'px';
+  const eu=azI([10,49.5]); E('qE').style.opacity=sm(ramp(t,3.0,3.5))*.9; E('qE').style.left=lp(CX+eu[0])+'px'; E('qE').style.top=lpy(CY+eu[1])+'px';
+}
+window.renderAt=render;window.DUR=DUR;window.REEF_KM2=REEF_KM2;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):5);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>
