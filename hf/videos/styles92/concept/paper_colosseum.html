@@ -6,7 +6,7 @@
 html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
 // styles92 r2: /paper-collage why half the Colosseum is missing. v2 = FULL-BLEED (Jan 2026-12-04), bar = styles33 Pisa.
 // Own drawing of the amphitheatre (no photo). Claims on screen (to re-verify before voicing; see fork report):
-//  opened AD 80, room for about 50,000 · 1349 earthquake brought down the outer south side (softer ground) ·
+//  finished AD 80, room for about 50,000 · 1349 earthquake brought down the outer south side (softer ground) ·
 //  fallen stone reused for Rome's palaces and churches · holes = iron clamps pulled out.
 const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
 const STEP=(t)=>Math.floor(t*12)/12;
@@ -58,7 +58,8 @@ const INN={Rx:RX*.87,Ry:RY*.87,yb:YB-4,H:262,th0:-90,th1:90,n:18,cols:['#a98458'
 const FULL=off(1080,WH,(p)=>wall(p,OUT));
 // keep-mask: stepped break edge (theta limit per tier, top to bottom)
 const EDGE=[[.77,2,-4],[.52,.77,5],[.26,.52,11],[-1,.26,17]];
-function keepPath(p){p.beginPath();EDGE.forEach(([h0,h1,th])=>{const yo=YB+RY*Math.cos(8*D2R)-Y0,x=CX+RX*Math.sin(th*D2R);p.rect(0,yo-H*h1+4,x,H*(h1-h0));});}
+function keepPath(p){const R=R0(57),yo=YB+RY*Math.cos(8*D2R)-Y0;const ex=(y)=>{const hh=(yo-y)/H;let th=17;for(const [h0,h1,t] of EDGE)if(hh>=h0&&hh<h1)th=t;return CX+RX*Math.sin(th*D2R);};
+  p.beginPath();p.moveTo(0,0);let px=ex(0);p.lineTo(px,0);for(let y=0;y<=WH;y+=9){const x=ex(y);if(Math.abs(x-px)>4){for(let k=1;k<=4;k++)p.lineTo(px+(x-px)*k/4+(R()-.5)*8,y-9+(R()-.5)*10);}p.lineTo(x+(R()-.5)*15+(R()<.14?-16*R():0),y);px=x;}p.lineTo(0,WH);p.closePath();}
 const KEEP=sticker(off(1080,WH,(p)=>{p.save();keepPath(p);p.clip();p.drawImage(FULL,0,0);p.restore();}),5);
 const FALL=off(1080,WH,(p)=>{p.drawImage(FULL,0,0);p.globalCompositeOperation='destination-out';keepPath(p);p.fillStyle='#000';p.fill();});
 const INNER=sticker(off(1080,WH,(p)=>{wall(p,INN);
@@ -74,13 +75,20 @@ function bowl(hOuterRight){return off(1080,WH,(p)=>{p.translate(0,-Y0);for(let k
 const BOWL0=bowl(H),BOWL1=bowl(INN.H+6);
 // ---------- falling chunks ----------
 const CH=[];{const R=R0(21);const xs=[530,628,720,812,900,985],ys=[100,214,318,424,WH-70];let k=0;
-  for(let r=0;r<4;r++)for(let c=0;c<5;c++){const w=xs[c+1]-xs[c],h=ys[r+1]-ys[r];CH.push({sx:xs[c],sy:ys[r],w,h,t0:1.5+r*.07+c*.05+R()*.08,px:610+R()*360,py:1196-R()*46-(k%3)*10,pr:(R()-.5)*2.4,ps:.42+R()*.14,stay:k%3==1,fl:3.0+R()*.9,k});k++;}}
+  for(let r=0;r<4;r++)for(let c=0;c<5;c++){const w=xs[c+1]-xs[c],h=ys[r+1]-ys[r];CH.push({sx:xs[c],sy:ys[r],w,h,t0:1.15+r*.07+c*.05+R()*.08,px:620+R()*340,py:1190-R()*40-(k%3)*10,pr:(R()-.5)*2.4,ps:.5+R()*.14,stay:k%4==1,fl:2.35+R()*.6,k});k++;}}
+const BLK=[0,1,2].map(i=>sticker(off(118,74,(p,w,h)=>{p.fillStyle=['#efe0bd','#e6d3aa','#f3e7c8'][i];p.fillRect(0,0,w,h);p.fillStyle='rgba(120,88,48,.35)';p.fillRect(0,h-12,w,12);p.fillRect(w-10,0,10,h);
+  p.strokeStyle='rgba(150,115,70,.35)';p.lineWidth=2;for(let y=14+i*5;y<h-14;y+=17){p.beginPath();p.moveTo(6,y);p.lineTo(w-14,y+((i+y)%3-1)*2);p.stroke();}p.fillStyle='rgba(255,250,235,.5)';p.fillRect(0,0,w-10,4);dotsOn(p,w,h,'rgba(110,70,35,.25)',8,1.4);}),4));
+const BK=[];{const R=R0(73);[[640,1196],[742,1200],[850,1198],[948,1196],[694,1150],[800,1148],[902,1152],[748,1104],[852,1106]].forEach(([x,y],k)=>BK.push({x,y,r:(R()-.5)*.5,i:k%3,t0:1.55+k*.05,stay:k<4&&k!=1,fl:2.4+(8-k)*.09}));}
 // ---------- palace + church built from the stone ----------
 const PAL=sticker(off(380,300,(p,w,h)=>{
   p.fillStyle='#e3a45f';p.fillRect(150,96,220,204);p.fillStyle='#c98445';p.fillRect(142,84,236,16);p.fillStyle='#f0c58a';for(let y=118;y<280;y+=46)for(let x=168;x<350;x+=40){p.fillRect(x-4,y-4,24,34);p.fillStyle='#5a3a26';p.fillRect(x,y,16,26);p.fillStyle='#f0c58a';}
   p.fillStyle='#efe3c8';p.fillRect(14,150,150,150);p.fillStyle='#d9c9a6';p.beginPath();p.moveTo(6,150);p.lineTo(89,108);p.lineTo(172,150);p.closePath();p.fill();
   p.fillStyle='#6f9a90';p.beginPath();p.ellipse(89,112,58,62,0,Math.PI,0);p.fill();p.fillStyle='#efe3c8';p.fillRect(30,104,118,14);p.fillRect(80,34,18,22);p.fillStyle='#6f9a90';p.beginPath();p.ellipse(89,36,12,10,0,Math.PI,0);p.fill();
   p.fillStyle='#5a3a26';p.beginPath();p.moveTo(72,300);p.lineTo(72,236);p.quadraticCurveTo(89,212,106,236);p.lineTo(106,300);p.fill();p.beginPath();p.arc(89,186,13,0,7);p.fill();
+  p.fillStyle='#b5553a';p.fillRect(138,72,244,14);p.fillStyle='rgba(255,240,210,.5)';for(let x=146;x<378;x+=14)p.fillRect(x,74,3,10);
+  p.fillStyle='#c98445';for(let y=104;y<280;y+=46)p.fillRect(150,y,220,4);p.fillStyle='#b5753c';for(let y=118;y<280;y+=46)for(let x=168;x<350;x+=40){p.beginPath();p.moveTo(x-7,y-6);p.lineTo(x+8,y-15);p.lineTo(x+23,y-6);p.closePath();p.fill();}
+  p.strokeStyle='rgba(40,70,64,.55)';p.lineWidth=3;for(let a=-2;a<=2;a++){p.beginPath();p.moveTo(89+a*26,110);p.quadraticCurveTo(89+a*17,70,89+a*4,52);p.stroke();}
+  p.fillStyle='#d9c9a6';for(const x of [22,58,112,148])p.fillRect(x,150,10,150);p.fillRect(8,146,162,8);p.fillStyle='#8a6a3c';p.fillRect(87,8,4,26);p.fillRect(80,16,18,4);
   dotsOn(p,w,h,'rgba(110,70,35,.2)',8,1.4);}),5);
 // ---------- ground cross-section (world x from -140) ----------
 const SOIL=off(1360,760,(p,w,h)=>{const R=R0(3);const bx=(y)=>760-y*.16+Math.sin(y*.02)*16; // boundary firm | soft (canvas x)
@@ -108,7 +116,7 @@ const HOLES=[];{const R=R0(44);for(let i=1;i<13;i++){const th=-90+i*(180/22);for
 const PX=470,PY=770; let S=1;
 const W2S=(x,y)=>[PX+(x-PX)*S,PY+(y-PY)*S];
 function draw(lt){
-  S=1+0.05*EIO((lt-4.35)/1.0)+0.012*CL(lt/6.3);
+  S=1+0.05*EIO((lt-3.2)/1.2)+0.03*CL((lt-4.2)/2.1);
   g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(SKY,0,0);
   {let j=jit(lt,1,1.5);g.drawImage(C1,-90+lt*12+j[0],20+j[1]);j=jit(lt,2,1.5);g.drawImage(C2,800-lt*9+j[0],170+j[1]);j=jit(lt,3,1.5);g.drawImage(C3,640+lt*7+j[0],640+j[1]);}
   birds(lt,690,470);
@@ -118,47 +126,51 @@ function draw(lt){
    const a=EBK((lt-0.15)/0.5);if(a>0){g.save();g.translate(250+j[0],668+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-190,-56,400,108,19,8);g.fillStyle='#e8501f';g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
      g.fillStyle='#fff7ea';g.font="500 82px "+SERIF;g.fillText("is missing",-166,24);g.restore();}}
   // ---- world ----
-  const q=lt>1.42&&lt<2.3?Math.sin(lt*70)*7*Math.exp(-(lt-1.42)*3.2):0;
+  const q=lt>1.07&&lt<1.95?Math.sin(lt*70)*7*Math.exp(-(lt-1.07)*3.2):0;
   g.save(); g.translate(PX,PY); g.scale(S,S); g.translate(-PX+q,-PY+q*.4);
   {const j=jit(lt,6,.8);g.drawImage(ROOFS,-160+j[0]*.4,YB+62-260);}
   g.drawImage(P1,-150,YB+60-470-P1.oy);g.drawImage(P3,-10,YB+60-330-P3.oy);g.drawImage(P2,868,YB+60-430-P2.oy);
   // palace/church rise behind the broken side
-  const pb=CL((lt-3.35)/1.1);if(pb>0){const a=EBK(pb);g.save();g.translate(800,1010);g.scale(1,a);g.rotate((1-a)*-.05);g.drawImage(PAL,-190-PAL.ox,-300-PAL.oy);g.restore();}
+  const pb=CL((lt-2.65)/0.9);if(pb>0){const a=EBK(pb);g.save();g.translate(800,1010);g.scale(1,a);g.rotate((1-a)*-.05);g.drawImage(PAL,-190-PAL.ox,-300-PAL.oy);g.restore();}
   // bowl (far interior), inner ring, outer wall
-  const col=CL((lt-1.5)/0.5);
+  const col=CL((lt-1.15)/0.5);
   if(col<1)g.drawImage(BOWL0,0,Y0);if(col>0){g.globalAlpha=col;g.drawImage(BOWL1,0,Y0);g.globalAlpha=1;}
   {const j=jit(lt,8,.6);g.drawImage(INNER,-INNER.ox+j[0],Y0-INNER.oy+j[1]);}
-  if(lt<1.5)g.drawImage(FALL,0,Y0);
+  if(lt<1.15)g.drawImage(FALL,0,Y0);
   {const j=jit(lt,9,.6);g.drawImage(KEEP,-KEEP.ox+j[0],Y0-KEEP.oy+j[1]);}
   // holes
-  if(lt>4.5){HOLES.forEach(([x,y,r,rr])=>{const a=EBK((lt-4.5-rr*.5)/0.25);if(a<=0)return;g.fillStyle='#2a1c12';g.beginPath();g.ellipse(x,y,r*a,r*1.25*a,0,0,7);g.fill();g.fillStyle='rgba(255,240,210,.5)';g.beginPath();g.ellipse(x+1,y+r*1.25,r*.8*a,1.2,0,0,7);g.fill();});}
+  if(lt>3.3){HOLES.forEach(([x,y,r,rr])=>{const a=EBK((lt-3.3-rr*.45)/0.25);if(a<=0)return;g.fillStyle='#2a1c12';g.beginPath();g.ellipse(x,y,r*a,r*1.25*a,0,0,7);g.fill();g.fillStyle='rgba(255,240,210,.5)';g.beginPath();g.ellipse(x+1,y+r*1.25,r*.8*a,1.2,0,0,7);g.fill();});}
   // crack before the fall
-  if(lt>1.05&&lt<1.75){marker(g,[[536,742],[556,850],[572,960],[612,1060],[640,1210]],CL((lt-1.05)/0.35),7,'#d7262e');}
+  if(lt>0.75&&lt<1.4){marker(g,[[536,742],[556,850],[572,960],[612,1060],[640,1210]],CL((lt-0.75)/0.35),7,'#d7262e');}
   // dust
-  if(lt>1.6&&lt<3.2){const R=R0(31);for(let i=0;i<14;i++){const u=CL((lt-1.6-R()*.5)/1.2);const x=600+R()*380,y=1190-u*90*R(),r=(30+R()*60)*u;g.globalAlpha=(1-u)*.55;g.fillStyle='#efe2c4';g.beginPath();g.arc(x,y,r,0,7);g.fill();}g.globalAlpha=1;}
+  if(lt>1.25&&lt<2.9){const R=R0(31);for(let i=0;i<14;i++){const u=CL((lt-1.25-R()*.5)/1.2);const x=600+R()*380,y=1190-u*90*R(),r=(30+R()*60)*u;g.globalAlpha=(1-u)*.55;g.fillStyle='#efe2c4';g.beginPath();g.arc(x,y,r,0,7);g.fill();}g.globalAlpha=1;}
   // soil in front of the wall foot
   g.drawImage(SOIL,-140,YB+58);
   // chunks
-  CH.forEach((c)=>{ if(lt<1.5)return; const u=CL((lt-c.t0)/0.62), e=u*u, bo=u>=1?Math.max(0,Math.sin((lt-c.t0-.62)*18))*10*Math.exp(-(lt-c.t0-.62)*7):0;
+  CH.forEach((c)=>{ if(lt<1.15)return; const u=CL((lt-c.t0)/0.62), e=u*u, bo=u>=1?Math.max(0,Math.sin((lt-c.t0-.62)*18))*10*Math.exp(-(lt-c.t0-.62)*7):0;
     let x=c.sx+c.w/2+(c.px-(c.sx+c.w/2))*e, y=Y0+c.sy+c.h/2+(c.py-(Y0+c.sy+c.h/2))*e-bo, r=c.pr*e, s=1+(c.ps-1)*e, al=1;
     if(!c.stay&&lt>c.fl){const v=EIO((lt-c.fl)/0.85);x+= (790-c.px)*v; y+=(930-c.py)*v-Math.sin(v*3.14)*150; s*=1-.55*v; r+=v*2; al=1-CL((v-.8)/.2);}
     g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(r);g.scale(s,s);g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=10;g.shadowOffsetY=6;g.drawImage(FALL,c.sx,c.sy,c.w,c.h,-c.w/2,-c.h/2,c.w,c.h);g.restore();});
+  BK.forEach((b)=>{ if(lt<b.t0)return; const u=CL((lt-b.t0)/0.4),e=u*u; let x=b.x,y=b.y-(1-e)*330,r=b.r+(1-e)*1.2,s=.9,al=CL((lt-b.t0)/.1);
+    if(u>=1)y-=Math.max(0,Math.sin((lt-b.t0-.4)*18))*9*Math.exp(-(lt-b.t0-.4)*7);
+    if(!b.stay&&lt>b.fl){const v=EIO((lt-b.fl)/0.8);x+=(800-b.x)*v;y+=(930-b.y)*v-Math.sin(v*3.14)*170;s*=1-.6*v;r+=v*2.5;al=1-CL((v-.8)/.2);}
+    const B=BLK[b.i];g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(r);g.scale(s,s);g.drawImage(B,-59-B.ox,-37-B.oy);g.restore();});
   g.globalAlpha=1;
   // "softer ground" hand note inside the soil
-  if(lt>2.0){const a=CL((lt-2.0)/0.3);g.globalAlpha=a;g.save();g.translate(668,1298);g.rotate(-0.04);g.font="42px "+MK;g.fillStyle='#17222b';g.fillText("softer ground",0,0);g.restore();
-    const e=marker(g,[[660,1288],[632,1274],[628,1246]],CL((lt-2.2)/0.3),6,'#17222b');if(lt>2.5)arrowHead(g,e[0],e[1],-1.45,15,6,'#17222b');g.globalAlpha=1;}
+  if(lt>1.6){const a=CL((lt-1.6)/0.3);g.globalAlpha=a;g.save();g.translate(634,1300);g.rotate(-0.03);g.font="47px "+MK;g.fillStyle='#17222b';g.fillText("softer ground",0,0);g.restore();
+    const e=marker(g,[[632,1286],[608,1274],[604,1246]],CL((lt-1.8)/0.3),6,'#17222b');if(lt>2.1)arrowHead(g,e[0],e[1],-1.45,15,6,'#17222b');g.globalAlpha=1;}
   // carry-away arrow
-  if(lt>2.95){const e=marker(g,[[968,1160],[1018,1040],[990,900],[930,850]],CL((lt-2.95)/0.6),6,'#17222b',[20,14]);if(lt>3.5)arrowHead(g,e[0],e[1],e[2],18,6,'#17222b');}
+  if(lt>2.3){const e=marker(g,[[968,1160],[1018,1040],[990,900],[930,850]],CL((lt-2.3)/0.5),6,'#17222b',[20,14]);if(lt>2.75)arrowHead(g,e[0],e[1],e[2],18,6,'#17222b');}
   g.restore();
   // red circle around clamp holes + leader to the note (screen space)
-  if(lt>4.95){const f=CL((lt-4.95)/0.45),[cx,cy]=W2S(322,1050);g.save();g.strokeStyle='#d7262e';g.lineWidth=7;g.lineCap='round';g.beginPath();g.ellipse(cx,cy,60,96,0.1,-1.4,-1.4+6.6*f);g.stroke();g.restore();
-    if(lt>5.3){marker(g,[[cx+34,cy+88],[cx+150,cy+250],[660,1418]],CL((lt-5.3)/0.35),6,'#d7262e');}}
+  if(lt>3.6){const f=CL((lt-3.6)/0.4),[cx,cy]=W2S(322,1050);g.save();g.strokeStyle='#d7262e';g.lineWidth=7;g.lineCap='round';g.beginPath();g.ellipse(cx,cy,60,96,0.1,-1.4,-1.4+6.6*f);g.stroke();g.restore();
+    if(lt>3.9){marker(g,[[cx+34,cy+88],[cx+150,cy+250],[660,1418]],CL((lt-3.9)/0.3),6,'#d7262e');}}
   // ---- notes ----
   const D="400 ",c0='#17222b';
-  tag(lt,0.45,3.0,70,1300,-0.02,496,[{t:'Opened in AD 80',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'room for about 50,000',f:"italic 500 42px "+SERIF,s:42,c:'#4c4338'}],21,0);
-  tag(lt,1.85,3.2,404,1436,0.018,606,[{t:'1349: an earthquake',f:D+"58px "+DISP,s:58,c:c0,hl:0.3},{t:'brought down the south side',f:D+"42px "+DISP,s:42,c:'#b3261e'}],12,1);
-  tag(lt,3.3,99,70,1292,-0.015,548,[{t:'The fallen stone',f:D+"56px "+DISP,s:56,c:c0},{t:"built Rome’s palaces",f:D+"56px "+DISP,s:56,c:c0,hl:0.3},{t:'and churches',f:D+"56px "+DISP,s:56,c:c0,hl:0.5}],17,0);
-  tag(lt,5.1,99,628,1418,0.02,382,[{t:'Those holes?',f:D+"58px "+DISP,s:58,c:c0,hl:0.3},{t:'iron clamps, pulled out',f:"italic 500 36px "+SERIF,s:36,c:'#4c4338'}],29,1);
+  tag(lt,0.3,2.75,70,1268,-0.02,496,[{t:'Finished in AD 80',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'room for about 50,000',f:"italic 500 42px "+SERIF,s:42,c:'#4c4338'}],21,0);
+  tag(lt,1.35,2.95,404,1436,0.018,606,[{t:'1349: an earthquake',f:D+"58px "+DISP,s:58,c:c0,hl:0.3},{t:'brought down the south side',f:D+"42px "+DISP,s:42,c:'#b3261e'}],12,1);
+  tag(lt,3.0,99,70,1292,-0.015,548,[{t:'The fallen stone',f:D+"56px "+DISP,s:56,c:c0},{t:"built Rome’s palaces",f:D+"56px "+DISP,s:56,c:c0,hl:0.3},{t:'and churches',f:D+"56px "+DISP,s:56,c:c0,hl:0.5}],17,0);
+  tag(lt,3.75,99,628,1418,0.02,382,[{t:'Those holes?',f:D+"58px "+DISP,s:58,c:c0,hl:0.3},{t:'iron clamps, pulled out',f:"italic 500 36px "+SERIF,s:36,c:'#4c4338'}],29,1);
   g.drawImage(GRAIN,0,0);}
 window.DUR=6.3;window.draw=draw;draw(5.9);document.title='ok';
 </script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
