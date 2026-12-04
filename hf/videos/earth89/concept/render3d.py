@@ -41,6 +41,6 @@ if video:
     MEDIA.mkdir(exist_ok=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", str(tmp / "f%04d.jpg"), "-frames:v", "190",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-an", str(MEDIA / f"r{K}.mp4")], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "f0158.jpg"), "-vf",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "f0130.jpg"), "-vf",
                     "scale=280:-2,crop=280:430", "-q:v", "3", str(MEDIA / f"th{K}.jpg")], check=True)
     print("ok", MEDIA / f"r{K}.mp4")
