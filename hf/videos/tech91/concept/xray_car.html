@@ -152,7 +152,7 @@ function render(t) { t = cl(t * SPEED, 0, DUR); T = t; setCam(t);
   const da = sm(ramp(t, 3.0, 3.35)); compM.emissiveIntensity = .4 + 2.4 * da * (.75 + .25 * Math.sin(t * 10)); wireM.opacity = .8 * da; bits.material.opacity = da;
   for (let i = 0; i < NB; i++) { const c = wirePaths[i % wirePaths.length]; const u = 1 - ((t * .8 + i / NB * 3) % 1); BP.set(c.getPoint(u).toArray(), i * 3); } BG.attributes.position.needsUpdate = true;
   renderer.render(scene, camera); lab(t);
-  const c = sm(ramp(t, 4.0, 4.5)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
+  const c = sm(ramp(t, 2.9, 3.35)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
 await ready(render);
 </script>
 </body>

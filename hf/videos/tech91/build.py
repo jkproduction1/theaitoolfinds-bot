@@ -1,6 +1,6 @@
 """tech91 - Type it, get it #76 (template money86, mix v8 21:00 SYSTEM buyer video): /flat-science how GPS finds your phone in seconds,
 /x-ray a self-driving car, /painted-story how the Statue of Liberty crossed the Atlantic. Results drawn in code (concept/), clips x1.3
-(~4.8 s); gaps 3.1 s, tail 0.7. Keyword STYLES (system CTA). Music t3.
+(~4.8 s); gaps 4.6/4.4/4.8 s (director r1: hold each finished result >=1.2 s), tail 0.7. Keyword STYLES (system CTA). Music t3.
 Facts: r0 gps.gov (Space Segment, How GPS Works): ~31 operational satellites, ~20,200 km (12,550 mi) up, each circles Earth twice a day,
 broadcasts time + position; receiver uses signal travel time from at least 4 satellites. r1 generic car, typical robotaxi sensor set
 (lidar, cameras, radar, computer), no brand, no numbers. r2 NPS (nps.gov/stli) + Statue of Liberty-Ellis Island Foundation: finished in Paris
@@ -21,7 +21,7 @@ for k in range(3):
         Image.new("RGB", (280, 430), (34, 34, 34)).save(A / f"th{k}.jpg")
 
 # --- gaps after each "this." so the 3D result plays
-GAPS = {14: 3.1, 24: 3.1, 40: 3.1}
+GAPS = {14: 4.6, 24: 4.4, 40: 4.8}
 if not (A / "voice_raw.mp3").exists():
     shutil.copy(A / "voice.mp3", A / "voice_raw.mp3"); shutil.copy(A / "voice.json", A / "voice_raw.json")
 vw = json.loads((A / "voice_raw.json").read_text())
@@ -117,7 +117,7 @@ for k, (a, _c, _p, _a, cmd, prompt, title, cap, hi, desc) in enumerate(DEMOS):
     _d = TY[k]
     stages += (f'<div class="stage" id="st{k}"><video id="rv{k}" class="clip" src="assets/r{k}.mp4" data-start="{round(_d["card"], 2)}" data-duration="{round(min(8.3, _d["end"] - _d["card"] + 0.35), 2)}" data-track-index="{30 + k}" muted playsinline></video>'
                               f'<div class="ttl"><b>{title}</b><i>with Claude</i></div></div>')
-thumbs = "".join(f'<div class="th" id="th{k}" style="left:{x}px"><img src="assets/th{k}.jpg" alt=""></div>' for k, x in enumerate([90, 400, 710]))
+thumbs = "".join(f'<div class="th" id="th{k}" style="left:{x}px"><img src="assets/th{k}.jpg" alt=""></div>' for k, x in enumerate([100, 400, 700]))
 end = ('<div id="end">' + SPARK + '<div class="c" id="e1">Comment</div><div class="kw" id="e2">“STYLES”</div>'
        '<div class="g" id="e3">to get the system that makes these</div>' + thumbs + '<div class="series" id="eser" style="left:0;right:0;margin:0 auto;width:fit-content;top:1400px">Type it, get it <b>#76</b></div>' + FOLLOW_LINE.replace('class="follow"', 'class="follow" id="efol" style="top:1490px;color:#fff"') + '</div>')
 F.body.append('<div class="layer" id="serl">' + series("Type it, get it", 76, x=70, y=116, dark=True) + '</div>')
@@ -178,6 +178,7 @@ html,body,#root{background:#121212!important}
 .ttl b{display:block;font-weight:700;font-size:44px;color:#fff}.ttl i{display:block;font-family:var(--serif);font-size:44px;color:#bdbdbd}
 #glow{position:absolute;left:-200px;top:200px;width:1500px;height:1500px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,40,.20) 0%,rgba(255,90,40,.07) 40%,rgba(255,90,40,0) 70%);pointer-events:none}
 #serl{z-index:25}
+.stage{z-index:12}
 #serl .series{background:rgba(18,18,18,.88)!important;color:#ececec!important;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #end{position:absolute;inset:0;background:#121212;opacity:0;font-family:var(--sans);z-index:30}
 #end svg{position:absolute;left:490px;top:300px;width:100px;height:100px}
@@ -245,8 +246,8 @@ tl.set(['#end','#e1','#e2','#e3','#th0','#th1','#th2','#handle','#eser','#efol']
 F2('#eser',{opacity:0,y:20},{opacity:1,y:0,duration:.3,ease:A},END+0.6);
 F2('#efol',{opacity:0,y:20},{opacity:1,y:0,duration:.3,ease:A},END+0.75);
 tl.set('#serl',{opacity:0},END);
-F2('#end',{scale:1},{scale:1.1,duration:Math.max(1,DUR-END-0.3),ease:'none'},END+0.3);
-[0,1,2].forEach(k=>F2('#th'+k,{y:0,rotation:(k-1)*3},{y:-60+k*40,rotation:(k-1)*-4,duration:Math.max(1,DUR-END-0.8),ease:'sine.inOut'},END+0.75));
+F2('#end',{scale:1},{scale:1.03,duration:Math.max(1,DUR-END-0.3),ease:'none'},END+0.3);
+[0,1,2].forEach(k=>F2('#th'+k,{y:0,rotation:(k-1)*3},{y:-60+k*40,rotation:(k-1)*-2,duration:Math.max(1,DUR-END-0.8),ease:'sine.inOut'},END+0.75));
 {let gx=[-200,260,-120,300,-260],gy=[200,700,-100,500,0];for(let i=0;i<Math.ceil(DUR/2.6);i++){const a=i%5,b=(i+1)%5;F2('#glow',{x:gx[a]+200,y:gy[a]-200},{x:gx[b]+200,y:gy[b]-200,duration:2.6,ease:'sine.inOut'},i*2.6);}}
 """
 JS = JS.replace("__SCENES__", "").replace("__TY__", json.dumps(TY)).replace("__KP__", json.dumps(KEYPOS)).replace("__CMD__", CMD).replace("__END__", str(END))
