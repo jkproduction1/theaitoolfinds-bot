@@ -126,10 +126,10 @@ function draw(lt){
   g.drawImage(GRAIN,0,0);
   const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.1),t1?CL((t1-lt)/0.1):1); const T=(x)=>CX+(x-CX)*z, TY=(y)=>FY+(y-FY)*z;
   if(lt<1.9){ const p=PCS[3]; label('A harmless piece of the germ',380,640,T(p.cx||NX),TY((p.cy||NY)-20),'#ff9ac0',fo(0.55,1.85)); }
-  if(lt>=1.85&&lt<3.4) label('Your cells learn it and make antibodies',70,1625,T(BX),TY(BY+BR*.55),'#7fe0ff',fo(1.95,3.35));
-  if(lt>=3.35&&lt<4.9){ const [mx,my]=memPos(0,lt); label('Memory cells remember it',300,1625,T(mx+30),TY(my+40),'#ffd36a',fo(3.45,4.85)); }
-  if(lt>=4.85){ const [vx,vy]=vPos(lt); label('The real germ gets caught fast',230,1625,T(vx-40),TY(vy+VR+30),'#ffd36a',fo(4.95)); }
-  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 76px '+SANS;
+  if(lt>=1.85&&lt<3.4) label('Your cells learn it and make antibodies',70,1470,T(BX),TY(BY+BR*.55),'#7fe0ff',fo(1.95,3.35));
+  if(lt>=3.35&&lt<4.9){ const [mx,my]=memPos(0,lt); label('Memory cells remember it',300,1470,T(mx+30),TY(my+40),'#ffd36a',fo(3.45,4.85)); }
+  if(lt>=4.85){ const [vx,vy]=vPos(lt); label('The real germ gets caught fast',230,1470,T(vx-40),TY(vy+VR+30),'#ffd36a',fo(4.95)); }
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 68px '+SANS;
   const a='A vaccine is a ', b='practice run'; const wa=g.measureText(a).width, wb=g.measureText(b).width, x0=540-(wa+wb)/2; g.textAlign='left'; g.fillText(a,x0,260);
   g.save(); g.fillStyle='#7fe0ff'; g.shadowColor='rgba(110,220,255,.9)'; g.shadowBlur=30; g.fillText(b,x0+wa,260); g.restore();
   g.textAlign='center'; g.fillText('for your immune system',540,358); g.restore(); }

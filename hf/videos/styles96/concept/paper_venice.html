@@ -136,7 +136,7 @@ function draw(lt){
     const e=marker(g,[[px+20,py+10],[px+26,py-40],[px+22,py-92]],CL((lt-2.6)/0.3),7,'#16324a'); if(lt>2.9) arrowHead(g,e[0],e[1],e[2],15,7,'#16324a');
     g.save(); g.translate(90,1500); g.rotate(0.03); g.font="46px "+MK; g.fillStyle='#fff6e0'; g.fillText("ground settles",0,0); g.restore(); g.globalAlpha=1; }
   if(lt>4.55){ const a=CL((lt-4.55)/0.25); g.globalAlpha=a; let [px,py]=W2S(1700,WL-surge(lt)); g.save(); g.translate(Math.min(px-20,790),py+90); g.fillStyle='#fff6e0'; g.rotate(-0.05); g.font="44px "+MK; g.fillText("high tide",0,0); g.restore();
-    { const [gx,gy]=W2S(HX+Math.cos(-Math.PI/2*0.62)*GLEN*0.9,SEABED+Math.sin(-Math.PI/2*0.62)*GLEN*0.9); const f=CL((lt-4.7)/0.3); g.save(); g.translate(gx+40,gy-150); g.rotate(-0.04); g.font="54px "+MK; g.fillStyle='#16324a'; g.fillText("MOSE gates",0,0); g.restore();
+    { const [gx,gy]=W2S(HX+Math.cos(-Math.PI/2*0.62)*GLEN*0.9,SEABED+Math.sin(-Math.PI/2*0.62)*GLEN*0.9); const f=CL((lt-4.7)/0.3); g.save(); g.translate(gx-20,gy-150); g.rotate(-0.04); g.font="54px "+MK; g.fillStyle='#16324a'; g.fillText("MOSE gates",0,0); g.restore();
       const e=marker(g,[[gx+110,gy-125],[gx+70,gy-80],[gx+18,gy-24]],f,7,'#16324a'); if(f>.9) arrowHead(g,e[0],e[1],e[2],15,7,'#16324a'); }
     [px,py]=W2S(1150,WL-tide(lt)); g.save(); g.translate(70,py+90); g.rotate(0.03); g.font="44px "+MK; g.fillStyle='#fff6e0';  g.restore(); g.globalAlpha=1; }
   // ---- title ----
@@ -145,9 +145,9 @@ function draw(lt){
       g.fillStyle='#fff7ea'; g.font="italic 500 74px "+SERIF; g.fillText(lt<3.95?"is slowly sinking":"fights back with gates",-300,22); g.restore(); } }
   // ---- notes ----
   const D="400 ",c0='#17222b';
-  tag(lt,0.35,1.85,70,1500,-0.02,[{t:'Built on wooden piles',f:D+"62px "+DISP,s:62,c:c0,hl:0.3},{t:'driven into the mud of the lagoon',f:"italic 500 42px "+SERIF,s:42,c:'#4c4338'}],21,0);
-  tag(lt,2.1,3.85,70,1600,0.015,[{t:'The ground slowly sinks',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'and the sea keeps rising',f:D+"60px "+DISP,s:60,c:c0,hl:0.7},{t:"St Mark's Square floods at high tide",f:"italic 500 40px "+SERIF,s:40,c:'#b3261e'}],12,1);
-  tag(lt,4.25,99,70,1450,-0.015,[{t:'The fix: MOSE',f:D+"64px "+DISP,s:64,c:c0,hl:0.3},{t:'gates rise from the seabed',f:D+"50px "+DISP,s:50,c:c0},{t:'to hold back high tides',f:D+"50px "+DISP,s:50,c:c0},{t:'first raised in 2020',f:"italic 500 42px "+SERIF,s:42,c:'#b3261e'}],17,0);
+  tag(lt,0.35,1.85,70,1330,-0.02,[{t:'Built on wooden piles',f:D+"62px "+DISP,s:62,c:c0,hl:0.3},{t:'driven into the mud of the lagoon',f:"italic 500 42px "+SERIF,s:42,c:'#4c4338'}],21,0);
+  tag(lt,2.1,3.85,70,1350,0.015,[{t:'The ground slowly sinks',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'and the sea keeps rising',f:D+"60px "+DISP,s:60,c:c0,hl:0.7},{t:"St Mark's Square floods at high tide",f:"italic 500 40px "+SERIF,s:40,c:'#b3261e'}],12,1);
+  tag(lt,4.25,99,70,1330,-0.015,[{t:'The fix: MOSE',f:D+"64px "+DISP,s:64,c:c0,hl:0.3},{t:'gates rise from the seabed',f:D+"50px "+DISP,s:50,c:c0},{t:'to hold back high tides',f:D+"50px "+DISP,s:50,c:c0},{t:'first raised in 2020',f:"italic 500 42px "+SERIF,s:42,c:'#b3261e'}],17,0);
   g.drawImage(GRAIN,0,0);}
 window.DUR=6.3;window.draw=draw;draw(5.9);document.title='ok';
 </script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
