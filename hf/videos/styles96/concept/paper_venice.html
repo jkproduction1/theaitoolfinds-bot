@@ -1,0 +1,153 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles96 r2: /paper-collage why Venice is sinking (look of paper_brooklyn / styles92 paper_colosseum; full bleed, own drawing, no photo/logo).
+// Claims on screen: buildings stand on wooden piles driven into the lagoon mud (Wikipedia "Venice", Britannica "Venice") ·
+//  the ground slowly sinks while the sea rises; St Mark's Square floods at high tide (acqua alta) (Wikipedia "Venice", Nat Geo) ·
+//  MOSE gates rise from the seabed at the lagoon inlets to hold back high tides, first raised 3 Oct 2020 (fully operational only in 2023) (Wikipedia "MOSE (Venice)", Yale e360).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const STEP=(t)=>Math.floor(t*12)/12;
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+// ---------- world ----------
+const WL=1000, CITYMUD=1060, SEABED=1150, HX=1350, GL=360;  // water level, city mud top, inlet seabed, gate hinge x, gate length
+const SKY=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,1150);sk.addColorStop(0,'#4f86ad');sk.addColorStop(.6,'#a9cbd6');sk.addColorStop(1,'#f3dfb4');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<1150;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(20,55,90,.13)';p.beginPath();p.arc(x,y,0.4+3*(1-y/1150),0,7);p.fill();}
+  const R=R0(9);for(let i=0;i<5000;i++){p.strokeStyle='rgba(255,250,235,'+(R()*.07)+')';p.lineWidth=1;const x=R()*w,y=R()*1150,a=R()*6.28,l=4+R()*16;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}});
+function cloud(seed,w){return sticker(off(w,w*0.42,(p)=>{const R=R0(seed);p.fillStyle='#fbf8f0';for(let i=0;i<6;i++){const x=w*(0.18+0.64*i/5),r=w*(0.12+R()*0.08);p.beginPath();p.arc(x,w*0.42-r*0.9-R()*w*0.05,r,0,7);p.fill();}p.fillRect(w*0.1,w*0.3,w*0.8,w*0.12);}),5);}
+const C1=cloud(11,320),C2=cloud(23,230);
+const MUDP=off(400,400,(p,w,h)=>{p.fillStyle='#7d6a52';p.fillRect(0,0,w,h);const R=R0(3);
+  for(let i=0;i<900;i++){const x=R()*w,y=R()*h,r=2+R()*6;p.fillStyle=['#958064','#6b5a44','#a89273','#5f4f3c'][Math.floor(R()*4)];p.beginPath();p.ellipse(x,y,r*1.4,r,R()*3,0,7);p.fill();}
+  for(let y=0;y<h;y+=11)for(let x=(y/11%2)*5.5;x<w;x+=11){p.fillStyle='rgba(30,22,15,.2)';p.beginPath();p.arc(x,y,1.9,0,7);p.fill();}});
+let MPAT=null;
+// palazzo facade (gothic arches), 360 x 330
+const PAL=sticker(off(360,330,(p,w,h)=>{p.fillStyle='#e7a98a';p.fillRect(0,30,w,h-30);p.fillStyle='#c97c5d';p.fillRect(0,0,w,34);
+  for(let x=0;x<w;x+=30){p.fillStyle='#e7a98a';p.fillRect(x+6,10,18,24);}  // merlons
+  p.fillStyle='#f4e7d2';p.fillRect(0,128,w,12);p.fillRect(0,232,w,10);
+  const arch=(x,y,aw,ah,col)=>{p.fillStyle=col;p.beginPath();p.moveTo(x,y+ah);p.lineTo(x,y+aw*.55);p.quadraticCurveTo(x,y,x+aw/2,y-aw*.28);p.quadraticCurveTo(x+aw,y,x+aw,y+aw*.55);p.lineTo(x+aw,y+ah);p.closePath();p.fill();};
+  for(let i=0;i<6;i++){arch(22+i*56,62,34,58,'#f4e7d2');arch(26+i*56,66,26,52,'#2f4a5c');}
+  for(let i=0;i<4;i++){arch(46+i*76,164,40,58,'#f4e7d2');arch(50+i*76,168,32,54,'#2f4a5c');}
+  arch(130,256,100,74,'#f4e7d2');arch(138,262,84,68,'#3a2a22');
+  p.fillStyle='rgba(120,60,40,.18)';p.fillRect(w-60,30,60,h-30);dotsOn(p,w,h,'rgba(110,50,30,.20)',8,1.4);}),5);
+const PLAT=sticker(off(420,40,(p,w,h)=>{p.fillStyle='#e9e3d3';p.fillRect(0,0,w,h);p.strokeStyle='rgba(120,110,90,.5)';p.lineWidth=2;for(let x=0;x<w;x+=42){p.beginPath();p.moveTo(x,0);p.lineTo(x,h);p.stroke();}p.beginPath();p.moveTo(0,20);p.lineTo(w,20);p.stroke();dotsOn(p,w,h,'rgba(90,80,60,.2)',8,1.3);}),3);
+// St Mark's-like square: campanile + domed church (simplified own silhouettes)
+const CAMP=sticker(off(110,560,(p,w,h)=>{p.fillStyle='#b8503e';p.fillRect(15,150,80,h-150);p.fillStyle='#e9dcc4';p.fillRect(10,120,90,34);
+  p.fillStyle='#2f4a5c';for(let i=0;i<3;i++)p.fillRect(22+i*25,126,14,24);p.fillStyle='#e9dcc4';p.fillRect(18,86,74,34);
+  p.fillStyle='#4f7d6a';p.beginPath();p.moveTo(14,88);p.lineTo(55,0);p.lineTo(96,88);p.closePath();p.fill();
+  p.strokeStyle='rgba(90,30,20,.35)';p.lineWidth=3;for(let x=30;x<95;x+=16){p.beginPath();p.moveTo(x,160);p.lineTo(x,h);p.stroke();}dotsOn(p,w,h,'rgba(80,30,20,.22)',8,1.4);}),5);
+const CHURCH=sticker(off(330,250,(p,w,h)=>{p.fillStyle='#ead9b8';p.fillRect(0,110,w,h-110);
+  [[60,110,46],[165,90,62],[270,110,46]].forEach(([x,y,r])=>{p.fillStyle='#8aa79a';p.beginPath();p.arc(x,y,r,Math.PI,0);p.fill();p.fillStyle='#e9dcc4';p.fillRect(x-4,y-r-22,8,22);p.beginPath();p.arc(x,y-r-26,7,0,7);p.fill();});
+  const arch=(x,aw,col)=>{p.fillStyle=col;p.beginPath();p.moveTo(x,h);p.lineTo(x,170);p.arc(x+aw/2,170,aw/2,Math.PI,0);p.lineTo(x+aw,h);p.closePath();p.fill();};
+  for(let i=0;i<5;i++){arch(14+i*64,48,'#d6a24a');arch(20+i*64,36,'#344a5a');}dotsOn(p,w,h,'rgba(110,80,40,.2)',8,1.4);}),5);
+const GOND=sticker(off(230,46,(p,w,h)=>{p.fillStyle='#1d1b1e';p.beginPath();p.moveTo(0,8);p.quadraticCurveTo(40,40,115,40);p.quadraticCurveTo(190,40,226,4);p.lineTo(222,0);p.quadraticCurveTo(180,26,115,26);p.quadraticCurveTo(50,26,8,2);p.closePath();p.fill();
+  p.fillStyle='#d7262e';p.fillRect(92,16,46,12);}),3);
+// MOSE gate: a hollow steel flap panel (face spanned by the depth vector and the tilt direction) + visible thickness + hinge
+const GD=[-60,-20], GLEN=300, GTH=34;
+function gateDraw(x,y,ang,sc){ const GLEN0=GLEN; { } const L=GLEN*(sc||1); const u=[Math.cos(ang),Math.sin(ang)], d=[GD[0]*0.88,GD[1]*0.88], n=[-u[1]*GTH*-1,u[0]*GTH*-1];
+  const A=[x,y], B=[x+d[0],y+d[1]], Ct=[B[0]+u[0]*L,B[1]+u[1]*L], Dt=[x+u[0]*L,y+u[1]*L];
+  const T=(q)=>[q[0]+n[0],q[1]+n[1]];   // thickness offset (towards the sea side)
+  const poly=(pts,fill,stroke,w)=>{ g.beginPath(); pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.closePath(); if(fill){g.fillStyle=fill;g.fill();} if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke();} };
+  g.save(); g.lineJoin='round'; g.shadowColor='rgba(20,30,45,.35)'; g.shadowBlur=14; g.shadowOffsetY=8;
+  poly([A,Dt,T(Dt),T(A)],'#fbfaf5'); g.shadowColor='transparent';
+  poly([A,Dt,T(Dt),T(A)],'#c46a0c','#fbfaf5',7);                   // thick front edge
+  poly([Dt,Ct,T(Ct),T(Dt)],'#e08a12','#fbfaf5',7);                  // top edge
+  const gr=g.createLinearGradient(A[0],A[1],Dt[0],Dt[1]); gr.addColorStop(0,'#f29a16'); gr.addColorStop(1,'#ffc23a');
+  poly([A,B,Ct,Dt],gr,'#fbfaf5',7);                                  // face
+  g.strokeStyle='rgba(120,60,0,.4)'; g.lineWidth=3; for(const f of [0.33,0.66]){ g.beginPath(); g.moveTo(A[0]+u[0]*L*f,A[1]+u[1]*L*f); g.lineTo(B[0]+u[0]*L*f,B[1]+u[1]*L*f); g.stroke(); }
+  g.strokeStyle='#3a3f47'; g.lineWidth=16; g.lineCap='round'; g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke();   // hinge
+  g.restore(); }
+// ---------- tag ----------
+function tag(lt,t0,t1,x,y,rot,lines,seed,side,anchorRight){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30,W=0; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width);}); HH+=18; W+=72; if(anchorRight) x=x-W; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle='rgba(240,232,200,.85)'; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+// ---------- camera ----------
+let S=1.6,P=[300,1000],C=[540,1000];
+const W2S=(x,y)=>[C[0]+(x-P[0])*S,C[1]+(y-P[1])*S];
+const lerp=(a,b,u)=>a+(b-a)*u;
+function cam(lt){ const u=EIO((lt-1.95)/0.8), v=EIO((lt-3.85)/1.0);
+  S=lerp(lerp(1.75,1.22,u),1.4,v); P=[lerp(lerp(290,530,u),1400,v), lerp(lerp(920,880,u),985,v)]; }
+const sink=(lt)=>16*EIO((lt-2.3)/1.3);                                 // city settles
+const tide=(lt)=>34*EIO((lt-2.4)/1.1)*(1-EIO((lt-4.7)/0.8));            // high water inside the lagoon (falls once gates are up)
+const surge=(lt)=>34*EIO((lt-2.4)/1.1)+76*EIO((lt-4.4)/0.9);            // sea outside the inlet keeps rising
+const gateA=(lt)=>EBK((lt-4.25)/0.75);                                 // 0 = lying in the seabed, 1 = raised
+function XB(lt){ const ang=-(Math.PI/2)*0.62*gateA(lt); const sy=WL-surge(lt), dy=Math.sin(ang); if(dy>-0.05) return HX+GLEN; const r=Math.min(GLEN,(sy-SEABED)/dy); return HX+Math.cos(ang)*r; }
+function seaPoly(lt,bottom){ const ang=-(Math.PI/2)*0.62*gateA(lt), sy=WL-surge(lt), xb=XB(lt); g.beginPath(); g.moveTo(HX,SEABED); g.lineTo(xb,sy); g.lineTo(3400,sy); g.lineTo(3400,bottom); g.lineTo(HX,bottom); g.closePath(); }
+function draw(lt){
+  cam(lt); g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(SKY,0,0);
+  {let j=jit(lt,1,1.5);g.drawImage(C1,-40+lt*12+j[0],440+j[1]);j=jit(lt,2,1.5);g.drawImage(C2,830-lt*9+j[0],560+j[1]);}
+  if(!MPAT) MPAT=g.createPattern(MUDP,'repeat');
+  g.save(); g.translate(C[0],C[1]); g.scale(S,S); g.translate(-P[0],-P[1]);
+  const sk=sink(lt), wy=WL-tide(lt), sy=WL-surge(lt);
+  // water body behind (lagoon/canal/sea) down to the mud
+  { const gr=g.createLinearGradient(0,880,0,SEABED+20); gr.addColorStop(0,'#4c97a2'); gr.addColorStop(1,'#1f5d70'); g.fillStyle=gr; g.fillRect(-900,wy,4300,SEABED+40-wy); seaPoly(lt,SEABED+40); g.fill(); }
+  // mud: city island (raised) + lagoon/inlet seabed
+  g.fillStyle=MPAT; g.beginPath(); g.moveTo(-900,CITYMUD+sk); g.lineTo(1030,CITYMUD+sk); g.quadraticCurveTo(1100,CITYMUD+sk,1150,SEABED); g.lineTo(3400,SEABED); g.lineTo(3400,2600); g.lineTo(-900,2600); g.closePath(); g.fill();
+  g.strokeStyle='rgba(40,30,20,.35)'; g.lineWidth=3; for(let y=CITYMUD+90;y<1900;y+=90){ g.beginPath(); for(let x=-900;x<=3400;x+=30) g.lineTo(x,Math.max(y+sk,x>1080?SEABED+y-CITYMUD:0)+Math.sin(x*.012+y)*7); g.stroke(); }
+  g.fillStyle='#4f4030'; g.fillRect(-900,CITYMUD+sk-4,1935,8);
+  // wooden piles (driven in one by one)
+  for(let i=0;i<13;i++){ const x=112+i*30, d=EBK((lt-0.15-i*0.045)/0.4); if(d<=0) continue; const top=1030+sk-(1-d)*260;
+    g.fillStyle=['#a8743f','#9a6633','#b57f47'][i%3]; g.beginPath(); g.moveTo(x-11,top); g.lineTo(x+11,top); g.lineTo(x+11,top+300); g.lineTo(x,top+326); g.lineTo(x-11,top+300); g.closePath(); g.fill();
+    g.strokeStyle='rgba(60,35,15,.55)'; g.lineWidth=2; g.beginPath(); g.moveTo(x-3,top+20); g.lineTo(x-2,top+280); g.moveTo(x+5,top+60); g.lineTo(x+4,top+240); g.stroke();
+    g.fillStyle='#d9b27a'; g.fillRect(x-11,top,22,6); }
+  // compaction arrows (beat 2)
+  if(lt>2.3&&lt<3.95){ const a=CL((lt-2.3)/0.25)*(1-CL((lt-3.7)/0.25)); g.save(); g.globalAlpha=a; [150,290,430].forEach((x,k)=>{ const e=marker(g,[[x,1150+sk],[x+3,1205+sk],[x,1255+sk]],CL((lt-2.35-k*.08)/0.35),7,'#d7262e'); if(lt>2.7) arrowHead(g,e[0],e[1],e[2],14,7,'#d7262e'); }); g.restore(); }
+  // platform + palazzo (pop in)
+  { const b=EBK((lt-0.75)/0.45); if(b>0){ g.save(); g.translate(290,1030+sk); g.scale(1,b); g.drawImage(PLAT,-210-PLAT.ox,-40-PLAT.oy); g.restore(); }
+    const c=EBK((lt-0.95)/0.5); if(c>0){ g.save(); g.translate(290,990+sk); g.rotate((1-c)*-.12); g.scale(.5+.5*c,c); g.drawImage(PAL,-180-PAL.ox,-330-PAL.oy); g.restore(); } }
+  // the square (appears for beat 2)
+  { const q=EBK((lt-1.85)/0.5); if(q>0){ const pv=995+sk; g.fillStyle='#d9ccb0'; g.fillRect(520,pv,510,26*q); g.strokeStyle='rgba(120,100,70,.45)'; g.lineWidth=2; for(let x=520;x<1030;x+=40){ g.beginPath(); g.moveTo(x,pv); g.lineTo(x+10,pv+26*q); g.stroke(); }
+    g.fillStyle=MPAT; g.fillRect(520,pv+26*q,510,40);
+    g.save(); g.translate(690,pv); g.scale(q,q); g.drawImage(CHURCH,-165-CHURCH.ox,-250-CHURCH.oy); g.restore();
+    g.save(); g.translate(910,pv); g.scale(q,q); g.drawImage(CAMP,-55-CAMP.ox,-560-CAMP.oy); g.restore(); } }
+  // gondola in the canal
+  { const gx=470+lt*26, b=CL((lt-1.2)/0.3); if(b>0){ g.save(); g.globalAlpha=b; g.translate(gx,wy-18+Math.sin(lt*3)*3); g.rotate(Math.sin(lt*2.2)*0.02); g.drawImage(GOND,-115-GOND.ox,-23-GOND.oy); g.restore(); } }
+  // water surface + front water sheet (floods the square at high tide)
+  { g.save(); g.globalAlpha=.55; const gr=g.createLinearGradient(0,880,0,1060); gr.addColorStop(0,'#5fb0b8'); gr.addColorStop(1,'#2d7685'); g.fillStyle=gr;
+    g.fillRect(-900,wy,4300,60); seaPoly(lt,SEABED); g.fill(); g.restore();
+    g.strokeStyle='#e3f4ef'; g.lineWidth=5; g.lineCap='round';
+    const wave=(x0,x1,y,ph)=>{ g.beginPath(); for(let x=x0;x<=x1;x+=12) g.lineTo(x,y+Math.sin(x*.045+ph)*4); g.stroke(); };
+    wave(-900,Math.min(XB(lt),3400),wy,lt*3); wave(XB(lt),3400,sy,lt*4);
+    g.strokeStyle='rgba(227,244,239,.6)'; g.lineWidth=4; for(let i=0;i<14;i++){ const x=((i*173+lt*40)%2600)-300, y=(x>XB(lt)?sy:wy)+30+(i%3)*22; if(y>SEABED-20) continue; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+22,y-8,x+44,y); g.stroke(); } }
+  // MOSE: concrete housing on the seabed (strip into depth) + cut-away in the mud + a row of 4 gates
+  { const N=4;
+    g.fillStyle='#a3a7ab'; g.strokeStyle='#fbfaf5'; g.lineWidth=6; g.beginPath(); g.moveTo(HX-40,SEABED); g.lineTo(HX+70,SEABED); g.lineTo(HX+70+GD[0]*N,SEABED+GD[1]*N); g.lineTo(HX-40+GD[0]*N,SEABED+GD[1]*N); g.closePath(); g.fill();
+    g.fillStyle='#7d8286'; g.fillRect(HX-110,SEABED,250,130); g.strokeRect(HX-110,SEABED,250,130);
+    g.fillStyle='#5e6367'; g.fillRect(HX-84,SEABED+20,198,64); g.fillStyle='rgba(255,255,255,.2)'; for(let x=HX-80;x<HX+110;x+=46) g.fillRect(x,SEABED+96,24,14);
+    g.strokeStyle='#2d2d2d'; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.moveTo(HX+20,SEABED+84); g.quadraticCurveTo(HX+60,SEABED+170,HX+400,SEABED+190); g.stroke();
+    for(let k=N-1;k>=0;k--){ const ang=-(Math.PI/2)*0.62*gateA(lt-k*0.07); gateDraw(HX+k*GD[0],SEABED+k*GD[1],ang,1-0.07*k); }
+    const ang=-(Math.PI/2)*0.62*gateA(lt);
+    if(lt>4.2&&lt<5.5){ const R=R0(31); for(let i=0;i<16;i++){ const per=.7+R()*.5, uu=((lt+R()*per)%per)/per, r=R()*GLEN*0.9, k=Math.floor(R()*N), x=HX+k*GD[0]+Math.cos(ang)*r+40+R()*30, y0=SEABED+k*GD[1]+Math.sin(ang)*r, y=y0-uu*(y0-(WL-surge(lt))); if(y<WL-surge(lt)+6) continue; g.strokeStyle='rgba(235,250,248,.85)'; g.lineWidth=2.5; g.beginPath(); g.arc(x,y,3+R()*5,0,7); g.stroke(); } } }
+  // red tide line on the campanile (beat 2)
+  g.restore();
+  // ---- screen-space marker notes ----
+  if(lt>0.7&&lt<1.95){ const a=CL((lt-0.7)/0.25)*(1-CL((lt-1.7)/0.25)); g.globalAlpha=a; const [px,py]=W2S(472,1150);
+    g.save(); g.translate(830,py+60); g.rotate(-0.05); g.font="48px "+MK; g.fillStyle='#fff6e0'; g.fillText("wooden",0,0); g.fillText("posts",8,54); g.restore();
+    const e=marker(g,[[880,py+90],[840,py+30],[px+24,py+10]],CL((lt-0.9)/0.3),6,'#fff6e0'); if(lt>1.2) arrowHead(g,e[0],e[1],e[2],15,6,'#fff6e0'); g.globalAlpha=1; }
+  if(lt>2.45&&lt<3.95){ const a=CL((lt-2.45)/0.25)*(1-CL((lt-3.7)/0.25)); g.globalAlpha=a; const [px,py]=W2S(520,WL-tide(lt));
+    g.save(); g.translate(px-40,py-150); g.rotate(-0.06); g.font="46px "+MK; g.fillStyle='#16324a'; g.fillText("sea rising",0,0); g.restore();
+    const e=marker(g,[[px+20,py+10],[px+26,py-40],[px+22,py-92]],CL((lt-2.6)/0.3),7,'#16324a'); if(lt>2.9) arrowHead(g,e[0],e[1],e[2],15,7,'#16324a');
+    g.save(); g.translate(90,1500); g.rotate(0.03); g.font="46px "+MK; g.fillStyle='#fff6e0'; g.fillText("ground settles",0,0); g.restore(); g.globalAlpha=1; }
+  if(lt>4.55){ const a=CL((lt-4.55)/0.25); g.globalAlpha=a; let [px,py]=W2S(1700,WL-surge(lt)); g.save(); g.translate(Math.min(px-20,790),py+90); g.fillStyle='#fff6e0'; g.rotate(-0.05); g.font="44px "+MK; g.fillText("high tide",0,0); g.restore();
+    { const [gx,gy]=W2S(HX+Math.cos(-Math.PI/2*0.62)*GLEN*0.9,SEABED+Math.sin(-Math.PI/2*0.62)*GLEN*0.9); const f=CL((lt-4.7)/0.3); g.save(); g.translate(gx+40,gy-150); g.rotate(-0.04); g.font="54px "+MK; g.fillStyle='#16324a'; g.fillText("MOSE gates",0,0); g.restore();
+      const e=marker(g,[[gx+110,gy-125],[gx+70,gy-80],[gx+18,gy-24]],f,7,'#16324a'); if(f>.9) arrowHead(g,e[0],e[1],e[2],15,7,'#16324a'); }
+    [px,py]=W2S(1150,WL-tide(lt)); g.save(); g.translate(70,py+90); g.rotate(0.03); g.font="44px "+MK; g.fillStyle='#fff6e0';  g.restore(); g.globalAlpha=1; }
+  // ---- title ----
+  { const j=jit(lt,5,1); g.fillStyle='#16324a'; g.font="400 104px "+DISP; g.fillText("Venice",72+j[0],262+j[1]);
+    const a=EBK((lt-0.15)/0.5); if(a>0){ g.save(); g.translate(400+j[0],344+j[1]); g.rotate(-0.03+(1-a)*.2); g.scale(a,a); tornPath(g,-330,-52,660,100,19,8); g.fillStyle='#e8501f'; g.shadowColor='rgba(30,20,10,.4)'; g.shadowBlur=16; g.shadowOffsetY=9; g.fill(); g.shadowColor='transparent';
+      g.fillStyle='#fff7ea'; g.font="italic 500 74px "+SERIF; g.fillText(lt<3.95?"is slowly sinking":"fights back with gates",-300,22); g.restore(); } }
+  // ---- notes ----
+  const D="400 ",c0='#17222b';
+  tag(lt,0.35,1.85,70,1500,-0.02,[{t:'Built on wooden piles',f:D+"62px "+DISP,s:62,c:c0,hl:0.3},{t:'driven into the mud of the lagoon',f:"italic 500 42px "+SERIF,s:42,c:'#4c4338'}],21,0);
+  tag(lt,2.1,3.85,70,1600,0.015,[{t:'The ground slowly sinks',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'and the sea keeps rising',f:D+"60px "+DISP,s:60,c:c0,hl:0.7},{t:"St Mark's Square floods at high tide",f:"italic 500 40px "+SERIF,s:40,c:'#b3261e'}],12,1);
+  tag(lt,4.25,99,70,1450,-0.015,[{t:'The fix: MOSE',f:D+"64px "+DISP,s:64,c:c0,hl:0.3},{t:'gates rise from the seabed',f:D+"50px "+DISP,s:50,c:c0},{t:'to hold back high tides',f:D+"50px "+DISP,s:50,c:c0},{t:'first raised in 2020',f:"italic 500 42px "+SERIF,s:42,c:'#b3261e'}],17,0);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.3;window.draw=draw;draw(5.9);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
