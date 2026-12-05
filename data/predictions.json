@@ -7403,5 +7403,42 @@
    "visuals": 12,
    "ending": 4
   }
+ },
+ {
+  "name": "styles96",
+  "date": "2026-12-05",
+  "score": 91,
+  "mode": "script",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 16,
+   "hook_end_s": 6.15,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 29.4,
+   "words": 54,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 1.0,
+   "hot_words": 3,
+   "soft_words": 0
+  },
+  "flags": [],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
  }
 ]
