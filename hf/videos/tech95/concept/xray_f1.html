@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray: a Formula 1 car</title>
+<!-- tech95 r1: /x-ray a Formula 1 car at 200 mph. Generic open-wheel race car built from primitives (no team livery, sponsors, logos, no real car).
+  Facts: formula1.com 2026 power-unit explainer (1.6-litre turbocharged V6 + hybrid, battery = Energy Store); formula1.com safety milestones
+  (carbon-fibre survival cell, halo since 2018 protects the head); FIA 2026 technical regs: fuel cell between cockpit and engine;
+  Williams F1: record 378 km/h (234.88 mph), Baku 2016 -> F1 cars exceed 200 mph. Wings make downforce. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Halo guards the head</div>
+    <div class="pill" id="pB">Carbon-fibre survival cell</div>
+    <div class="pill hot" id="pC">Fuel tank</div>
+    <div class="pill hot" id="pD">1.6 L V6 turbo hybrid</div>
+    <div class="pill" id="pE">Hybrid battery</div>
+    <div class="pill red" id="pF">Wings push it down</div>
+    <div class="cap" id="cap">Over <span class="hb">200 mph</span><small>record: 378 km/h · 235 mph</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:90px;right:90px;top:190px;background:rgba(4,10,22,.6);border-radius:28px;padding:22px 20px 26px;text-align:center;color:#fff;font-weight:800;font-size:86px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:38px;font-weight:600;color:#bfe6ff;margin-top:12px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.pill{font-size:40px}</style>`);
+const { renderer, scene, camera, bgU } = setup(30, [.006, .012, .03], [.04, .09, .16]);
+renderer.toneMappingExposure = 1.1;
+const rnd = mulberry32(95), R = (a, b) => a + rnd() * (b - a);
+scene.add(new THREE.HemisphereLight('#9fdcff', '#0a1424', .9));
+const key = new THREE.DirectionalLight('#e8f4ff', 2.2); key.position.set(8, 14, 10); scene.add(key);
+const rim = new THREE.DirectionalLight('#5fc8ff', 1.4); rim.position.set(-10, 6, -12); scene.add(rim);
+// ground grid that scrolls (speed)
+const gU = { uO: { value: 0 } };
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: gU,
+  vertexShader: `varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform float uO; varying vec2 vU; void main(){ float d = length(vU); vec2 q = vU + vec2(uO,0.); vec2 g = abs(fract(q/1.5)-.5); float gl = 1.-smoothstep(0.,.03,min(g.x,g.y));
+    gl_FragColor = vec4(vec3(.02,.05,.09)+gl*vec3(.04,.11,.17), 1.-smoothstep(10.,30.,d)); }` }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+// ---- shell materials
+const solidM = new THREE.MeshPhysicalMaterial({ color: '#d9dee5', roughness: .25, metalness: .5, clearcoat: 1, transparent: true, opacity: 1 });
+const darkM = new THREE.MeshPhysicalMaterial({ color: '#23272e', roughness: .4, metalness: .3, clearcoat: .6, transparent: true, opacity: 1 });
+const ghostM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uA: { value: 0 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.-abs(dot(vN,vV)),2.2); gl_FragColor = vec4(vec3(.35,.75,1.)*(f*1.1+.05),uA*(f+.08)); }` });
+const edgeM = new THREE.LineBasicMaterial({ color: '#8fdcff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const shell = [];
+function part(geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); scene.add(m);
+  const g = new THREE.Mesh(geo, ghostM); g.position.copy(m.position); g.rotation.copy(m.rotation); scene.add(g);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeM); e.position.copy(m.position); e.rotation.copy(m.rotation); scene.add(e); shell.push(m); return m; }
+// main body: side profile (x forward), extruded across width
+const prof = [[2.75,.2],[2.75,.3],[1.6,.5],[.95,.62],[.6,.66],[-.2,.66],[-.5,1.02],[-.95,1.0],[-1.9,.62],[-2.35,.45],[-2.35,.2]];
+const sh = new THREE.Shape(); prof.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); sh.closePath();
+const bodyG = new THREE.ExtrudeGeometry(sh, { depth: .5, bevelEnabled: true, bevelSize: .1, bevelThickness: .12, bevelSegments: 3 }); bodyG.translate(0, 0, -.25); bodyG.computeVertexNormals();
+part(bodyG, solidM, 0, 0, 0);
+// sidepods
+const podG = new RoundedBoxGeometry(1.7, .42, .42, 4, .16);
+part(podG, solidM, -.6, .42, .48); part(podG, solidM, -.6, .42, -.48);
+// floor
+part(new THREE.BoxGeometry(3.6, .05, 1.3), darkM, -.4, .12, 0);
+// front wing + endplates
+part(new THREE.BoxGeometry(.45, .05, 1.95), darkM, 2.9, .14, 0, 0, 0, -.12); part(new THREE.BoxGeometry(.3, .04, 1.9), darkM, 2.75, .24, 0, 0, 0, -.25);
+for (const z of [.98, -.98]) part(new THREE.BoxGeometry(.55, .25, .03), darkM, 2.85, .2, z);
+// rear wing + endplates + beam wing
+part(new THREE.BoxGeometry(.42, .05, 1.05), darkM, -2.55, .98, 0, 0, 0, .2); part(new THREE.BoxGeometry(.25, .04, 1.05), darkM, -2.4, 1.1, 0, 0, 0, .45);
+for (const z of [.54, -.54]) part(new THREE.BoxGeometry(.7, .75, .03), darkM, -2.5, .78, z);
+part(new THREE.BoxGeometry(.25, .04, .9), darkM, -2.45, .5, 0, 0, 0, .2);
+// halo (on top of the cockpit)
+const haloM = new THREE.MeshStandardMaterial({ color: '#7fd4ff', emissive: '#2a9cff', emissiveIntensity: .2, roughness: .3, metalness: .7 });
+const halo = new THREE.Group(); halo.position.set(.15, .86, 0); scene.add(halo);
+{ const arc = new THREE.Mesh(new THREE.TorusGeometry(.38, .035, 10, 40, Math.PI), haloM); arc.rotation.x = -Math.PI / 2; arc.rotation.z = -Math.PI / 2; arc.position.x = -.05; halo.add(arc);
+  const sideL = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .55, 10), haloM); sideL.rotation.z = Math.PI / 2; sideL.position.set(-.33, -.05, .38); sideL.rotation.y = 0; halo.add(sideL);
+  const sideR = sideL.clone(); sideR.position.z = -.38; halo.add(sideR);
+  const pil = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .32, 10), haloM); pil.position.set(.36, -.12, 0); pil.rotation.z = -.5; halo.add(pil); }
+// helmet
+const helmet = new THREE.Mesh(new THREE.SphereGeometry(.17, 24, 16), new THREE.MeshStandardMaterial({ color: '#f2f2f2', roughness: .3, metalness: .2 })); helmet.position.set(-.05, .84, 0); scene.add(helmet);
+// wheels (open)
+const tireM = new THREE.MeshStandardMaterial({ color: '#15181c', roughness: .8 }), rimM = new THREE.MeshStandardMaterial({ color: '#9aa6b2', roughness: .3, metalness: 1 });
+const wheels = [];
+for (const [x, r, w] of [[1.85, .36, .36], [-1.75, .37, .42]]) for (const z of [.86, -.86]) { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 36), tireM); t.rotation.x = Math.PI / 2; g.add(t);
+  const rm = new THREE.Mesh(new THREE.CylinderGeometry(r * .62, r * .62, w + .02, 6), rimM); rm.rotation.x = Math.PI / 2; g.add(rm); g.position.set(x, r, z); scene.add(g); wheels.push(g); }
+// suspension arms
+const susM = new THREE.MeshStandardMaterial({ color: '#2c323a', roughness: .5, metalness: .6 });
+for (const [x, xb] of [[1.85, 1.5], [-1.75, -1.4]]) for (const z of [1, -1]) for (const y of [.3, .45]) { const a = V(xb, y, .2 * z), b = V(x, .36, .7 * z); const L = a.distanceTo(b);
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, L, 6), susM); c.position.copy(a).add(b).multiplyScalar(.5); c.lookAt(b); c.rotateX(Math.PI / 2); scene.add(c); }
+// ---- inner parts (glowing)
+const glow = (c, i = 1) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i, roughness: .35, metalness: .2, transparent: true, opacity: 1 });
+const cellM = new THREE.MeshBasicMaterial({ color: '#5fd0ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const cellG = new RoundedBoxGeometry(2.0, .5, .62, 3, .12);
+const cell = new THREE.Mesh(cellG, cellM); cell.position.set(.75, .42, 0); scene.add(cell);
+const cellE = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.0, .5, .62)), new THREE.LineBasicMaterial({ color: '#9fe6ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); cellE.position.copy(cell.position); scene.add(cellE);
+const fuelM = glow('#ffb547', .2); const fuel = new THREE.Mesh(new RoundedBoxGeometry(.5, .5, .6, 3, .1), fuelM); fuel.position.set(-.45, .5, 0); scene.add(fuel);
+const battM = glow('#3ee07a', .2); const batt = new THREE.Mesh(new RoundedBoxGeometry(.6, .12, .55, 2, .04), battM); batt.position.set(-.45, .19, 0); scene.add(batt);
+for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.02, .13, .56), new THREE.MeshBasicMaterial({ color: '#0d3a20' })); s.position.set(-.69 + i * .12, .19, 0); scene.add(s); }
+// V6: block + two banks of 3 cylinders + turbo
+const engM = glow('#ff6a3d', .2); const eng = new THREE.Group(); eng.position.set(-1.25, .42, 0); scene.add(eng);
+eng.add(new THREE.Mesh(new RoundedBoxGeometry(.85, .28, .42, 3, .06), engM));
+for (let i = 0; i < 3; i++) for (const s of [1, -1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .3, 16), engM); c.position.set(-.27 + i * .27, .2, .13 * s); c.rotation.x = s * .5; eng.add(c); }
+const turbo = new THREE.Mesh(new THREE.TorusGeometry(.1, .05, 10, 24), glow('#ffd25f', .4)); turbo.position.set(-.55, .1, 0); turbo.rotation.y = Math.PI / 2; eng.add(turbo);
+// ---- airflow lines (over wings, bending down) and speed streaks
+const flowM = new THREE.MeshBasicMaterial({ color: '#ff7b7b', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const flows = [];
+for (const [x0, y0, zz] of [[2.9, .3, [-.6, -.2, .2, .6]], [-2.5, 1.18, [-.35, 0, .35]]]) for (const z of zz) {
+  const c = new THREE.CatmullRomCurve3([V(x0 + 2.2, y0 + .25, z), V(x0 + .5, y0 + .12, z), V(x0, y0, z), V(x0 - .7, y0 + .35, z), V(x0 - 2.2, y0 + .75, z)]);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(c, 40, .012, 5), flowM); scene.add(m); flows.push(c); }
+const NB = 60, BP = new Float32Array(NB * 3), BG = new THREE.BufferGeometry(); BG.setAttribute('position', new THREE.BufferAttribute(BP, 3));
+const bits = new THREE.Points(BG, new THREE.PointsMaterial({ color: '#ffd0d0', size: .09, map: softTex(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(bits);
+const arrows = []; for (const [x, y] of [[2.9, .55], [-2.45, 1.45]]) { const a = new THREE.Mesh(new THREE.ConeGeometry(.12, .3, 16), new THREE.MeshBasicMaterial({ color: '#ff5a5a', transparent: true, opacity: 0, depthWrite: false })); a.rotation.z = Math.PI; a.position.set(x, y, 0); scene.add(a); arrows.push(a); }
+const streakM = new THREE.MeshBasicMaterial({ color: '#a8e4ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const streaks = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(R(1.5, 4), .012, .012), streakM); m.userData = { y: R(.05, 2.2), z: R(-3.5, 3.5), o: R(0, 1), v: R(.8, 1.3) }; if (Math.abs(m.userData.z) < 1.2 && m.userData.y < 1.3) m.userData.z += 2.6 * Math.sign(m.userData.z || 1); scene.add(m); streaks.push(m); }
+// x-ray scan ring
+const ringM = new THREE.MeshBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1.2, .03, 8, 64), ringM); ring.scale.set(1, .8, 1); ring.rotation.y = Math.PI / 2; scene.add(ring);
+// camera: 3/4 front, slow orbit to the side
+function setCam(t) { const a = eio(ramp(t, 0, 6.2));
+  const p0 = V(12.35, 5.63, 6.56), l0 = V(.3, .3, 0), p1 = V(11.5, 9.5, 13.5), l1 = V(.2, .3, 0);
+  const p = p0.clone().lerp(p1, a), l = l0.clone().lerp(l1, a); p.y += Math.sin(t * 9) * .006;
+  camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: 0.55, at: [.2, 1.02, 0], col: '#7fd4ff', pos: [560, 480] },
+  { el: E('pB'), t0: 1.5, at: [1.3, .62, .2], col: '#7fd4ff', pos: [600, 1290] },
+  { el: E('pC'), t0: 2.1, at: [-.45, .75, 0], col: '#ffb547', pos: [300, 640] },
+  { el: E('pD'), t0: 2.7, at: [-1.25, .7, 0], col: '#ffb547', pos: [700, 800] },
+  { el: E('pE'), t0: 3.2, at: [-.45, .2, .28], col: '#3ee07a', pos: [330, 1400] },
+  { el: E('pF'), t0: 3.7, at: [2.9, .3, .6], col: '#ff4a4a', pos: [720, 1510] },
+]);
+const SPEED = 1.3;
+function render(t) { t = cl(t * SPEED, 0, DUR); setCam(t);
+  // x-ray
+  const sc = sm(ramp(t, .05, .3)) * (1 - sm(ramp(t, 1.2, 1.5))); const sx = 3.2 - 6.4 * eio(ramp(t, .05, 1.3)); ring.position.set(sx, .5, 0); ringM.opacity = sc;
+  const x = sm(ramp(t, .15, 1.1)); solidM.opacity = 1 - x; darkM.opacity = 1 - .85 * x; ghostM.uniforms.uA.value = .15 + .85 * x; edgeM.opacity = .5 * x;
+  shell.forEach(m => m.visible = m.material.opacity > .01);
+  for (const w of wheels) { w.rotation.z = -t * 40; w.children.forEach(m => { m.material.transparent = true; m.material.opacity = 1 - .5 * x; }); }
+  const ha = sm(ramp(t, .55, .85)); haloM.emissiveIntensity = .2 + 1.6 * ha;
+  const ca = sm(ramp(t, 1.5, 1.8)); cellM.opacity = .12 * ca; cellE.material.opacity = .9 * ca;
+  fuelM.emissiveIntensity = .2 + 1.6 * sm(ramp(t, 2.1, 2.4)); fuel.visible = t > .5;
+  engM.emissiveIntensity = .2 + 1.8 * sm(ramp(t, 2.7, 3.0)) * (.85 + .15 * Math.sin(t * 30)); turbo.rotation.z = t * 20;
+  battM.emissiveIntensity = .2 + 1.8 * sm(ramp(t, 3.2, 3.5));
+  // speed: grid scroll + streaks
+  gU.uO.value = t * 28;
+  const sa = sm(ramp(t, .2, .8)); streakM.opacity = .55 * sa;
+  streaks.forEach(m => { const d = m.userData; const u = ((t * 1.6 * d.v) + d.o) % 1; m.position.set(9 - 18 * u, d.y, d.z); });
+  const fa = sm(ramp(t, 3.7, 4.0)); flowM.opacity = .9 * fa; bits.material.opacity = fa; arrows.forEach((a, i) => { a.material.opacity = fa; a.position.y = (i ? 1.45 : .55) - .08 * Math.sin(t * 8); });
+  for (let i = 0; i < NB; i++) { const c = flows[i % flows.length]; const u = ((t * 1.4 + i / NB * 3) % 1); BP.set(c.getPoint(u).toArray(), i * 3); } BG.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera); lab(t);
+  const c = sm(ramp(t, 4.4, 4.8)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
+await ready(render);
+</script>
+</body>
+</html>

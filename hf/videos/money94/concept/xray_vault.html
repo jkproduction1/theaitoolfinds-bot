@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray vault door</title>
+<!-- money94 r0: /x-ray a bank vault door. Generic round vault door of our own design (no maker, bank or logo).
+  Facts: Wikipedia "Bank vault" (door held by numerous massive steel bolts that extend into the frame; combination locks, often two dials
+  = dual control; time lock = clock that keeps the door shut until a set time has passed); Wikipedia "Time lock" (keeps the vault shut until the
+  preset time even with the right combination; usually 3 movements for redundancy); Wikipedia "Relocker" + Safe and Vault Store "Glass plate
+  relockers" (drilling breaks a glass plate -> hardened relocker pins fire and keep it locked). No thickness/weight numbers shown. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>.pill.sub{font-size:34px;font-weight:600;padding:8px 22px 10px}</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pB">Steel bolts lock into the frame</div>
+    <div class="pill" id="pD">2 combination dials</div>
+    <div class="pill" id="pT">Time lock: 3 clocks</div>
+    <div class="pill sub" id="pT2">stays shut till the set hour, even with the code</div>
+    <div class="pill red" id="pR">Drill it → relocker pins fire</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+const { renderer, scene, camera, bgU } = setup(30, [.012, .02, .035], [.06, .09, .14]);
+// scan sweeps right -> left: solid where x <= SCAN, x-ray where x >= SCAN
+let SCAN = 20;
+const planeS = new THREE.Plane(V(-1, 0, 0), SCAN), planeX = new THREE.Plane(V(1, 0, 0), -SCAN);
+const XV = `#include <clipping_planes_pars_vertex>
+varying vec3 vN; varying vec3 vV; varying vec3 vW;
+void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vW = wp.xyz; vec4 mvPosition = viewMatrix*wp;
+  vN = normalize(normalMatrix*normal); vV = normalize(-mvPosition.xyz); gl_Position = projectionMatrix*mvPosition;
+  #include <clipping_planes_vertex>
+}`;
+const XF = `#include <clipping_planes_pars_fragment>
+uniform vec3 uC; uniform float uB, uG, uA, uScan;
+varying vec3 vN; varying vec3 vV; varying vec3 vW;
+void main(){
+  #include <clipping_planes_fragment>
+  float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))), 2.0);
+  float band = exp(-abs(vW.x-uScan)*0.5)*1.4;
+  gl_FragColor = vec4(uC*((uB+uG*f) + band*(0.3+f))*uA, 1.0); }`;
+const XM = [], EM = [];
+function xrayMat(color, base, gain) {
+  const m = new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(color) }, uB: { value: base }, uG: { value: gain }, uA: { value: 0 }, uScan: { value: SCAN } },
+    vertexShader: XV, fragmentShader: XF, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, clipping: true });
+  m.clippingPlanes = [planeX]; XM.push(m); return m;
+}
+function edgeMat(color, op) { const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  m.clippingPlanes = [planeX]; m.userData.op = op; EM.push(m); return m; }
+function shell(geo, solid, parent, col = '#3aa8ff', xr = [0.03, 0.8], edge = 30, eop = 0.55, pos = [0, 0, 0], rot = [0, 0, 0]) {
+  const g = new THREE.Group(); g.position.set(...pos); g.rotation.set(...rot);
+  const s = solid.clone(); s.clippingPlanes = [planeS]; g.add(new THREE.Mesh(geo, s));
+  g.add(new THREE.Mesh(geo, xrayMat(col, xr[0], xr[1])));
+  if (edge) g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, edge), edgeMat(col === '#3aa8ff' ? '#9fe6ff' : '#ffd08a', eop)));
+  parent.add(g); return g;
+}
+const steel = new THREE.MeshPhysicalMaterial({ color: '#8d939c', roughness: 0.28, metalness: 0.95, clearcoat: 0.6 });
+const steelD = new THREE.MeshPhysicalMaterial({ color: '#5b616b', roughness: 0.35, metalness: 0.9 });
+const brass = new THREE.MeshPhysicalMaterial({ color: '#c79a52', roughness: 0.25, metalness: 0.95, clearcoat: 0.5 });
+const wallM = new THREE.MeshStandardMaterial({ color: '#2a2c31', roughness: 0.9, metalness: 0.1 });
+const rec = new THREE.Group(); scene.add(rec);
+const cyl = (r1, r2, h, n = 72) => { const g = new THREE.CylinderGeometry(r1, r2, h, n); g.rotateX(Math.PI / 2); return g; };
+// wall + frame ring
+const wallGeo = (() => { const s = new THREE.Shape(); s.moveTo(-14, -14); s.lineTo(14, -14); s.lineTo(14, 14); s.lineTo(-14, 14); s.closePath();
+  const h = new THREE.Path(); h.absarc(0, 0, 9.4, 0, Math.PI * 2, true); s.holes.push(h); const g = new THREE.ExtrudeGeometry(s, { depth: 1.2, bevelEnabled: false, curveSegments: 72 }); g.translate(0, 0, -2.4); return g; })();
+shell(wallGeo, wallM, rec, '#3aa8ff', [0.0, 0.04], 0, 0, [0, 0, 0]);
+const ringGeo = (() => { const s = new THREE.Shape(); s.absarc(0, 0, 9.4, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absarc(0, 0, 7.15, 0, Math.PI * 2, true); s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 4.2, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.25, bevelSegments: 2, curveSegments: 96 }); g.translate(0, 0, -2.4); return g; })();
+shell(ringGeo, steelD, rec, '#3aa8ff', [0.03, 0.8], 40, 0.45);
+// door: layered (stepped) slabs
+shell(cyl(7.0, 7.0, 1.4), steel, rec, '#3aa8ff', [0.035, 0.85], 30, 0.5, [0, 0, 1.0]);
+shell(cyl(6.6, 6.6, 1.2), steel, rec, '#3aa8ff', [0.035, 0.85], 30, 0.5, [0, 0, -0.3]);
+shell(cyl(6.2, 6.2, 1.0), steelD, rec, '#3aa8ff', [0.035, 0.85], 30, 0.5, [0, 0, -1.4]);
+// front: ring of decorative bolts heads, spoked handle, two dials
+for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const b = new THREE.Mesh(cyl(0.18, 0.18, 0.2, 12), brass); b.position.set(Math.cos(a) * 6.4, Math.sin(a) * 6.4, 1.78); b.material = brass.clone(); b.material.clippingPlanes = [planeS]; rec.add(b); }
+const handle = new THREE.Group(); handle.position.set(0, -1.6, 2.0); rec.add(handle);
+const hub = new THREE.Mesh(cyl(0.7, 0.7, 0.8, 32), brass.clone()); hub.material.clippingPlanes = [planeS]; handle.add(hub);
+for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 5.2, 12), brass.clone()); s.material.clippingPlanes = [planeS]; s.rotation.z = i * Math.PI / 3; handle.add(s);
+  for (const e of [-1, 1]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), brass.clone()); k.material.clippingPlanes = [planeS]; k.position.set(-Math.sin(i * Math.PI / 3) * 2.6 * e, Math.cos(i * Math.PI / 3) * 2.6 * e, 0); handle.add(k); } }
+const dialTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#1b1d22'; g.beginPath(); g.arc(128, 128, 128, 0, 7); g.fill();
+  g.strokeStyle = '#e8e2d0'; g.fillStyle = '#e8e2d0'; g.textAlign = 'center'; g.font = '700 22px Arial';
+  for (let i = 0; i < 100; i++) { const a = i / 100 * Math.PI * 2 - Math.PI / 2; g.lineWidth = i % 10 ? 2 : 4; g.beginPath(); g.moveTo(128 + Math.cos(a) * 122, 128 + Math.sin(a) * 122); g.lineTo(128 + Math.cos(a) * (i % 10 ? 110 : 100), 128 + Math.sin(a) * (i % 10 ? 110 : 100)); g.stroke();
+    if (i % 10 === 0) g.fillText(String(i), 128 + Math.cos(a) * 82, 136 + Math.sin(a) * 82); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const dials = [];
+for (const dx of [-2.1, 2.1]) { const ring = new THREE.Mesh(cyl(1.15, 1.15, 0.2, 48), brass.clone()); ring.material.clippingPlanes = [planeS]; ring.position.set(dx, 2.6, 1.8); rec.add(ring);
+  const dm = new THREE.MeshStandardMaterial({ map: dialTex, roughness: 0.4, metalness: 0.3 }); dm.clippingPlanes = [planeS];
+  const d = new THREE.Mesh(new THREE.CircleGeometry(0.95, 64), dm); d.position.set(dx, 2.6, 1.92); rec.add(d); dials.push(d);
+  const kn = new THREE.Mesh(cyl(0.38, 0.42, 0.5, 32), steelD.clone()); kn.material.clippingPlanes = [planeS]; kn.position.set(dx, 2.6, 2.15); rec.add(kn); }
+const ghostM = xrayMat('#ffd08a', 0.02, 0.9);
+rec.updateMatrixWorld(true);
+rec.traverse(o => { if (o.isMesh && o.material && o.material.isMeshPhysicalMaterial && o.material === o.material && o.parent !== rec.children[0]) {} });
+[handle, ...rec.children.filter(o => o.isMesh)].forEach(o => { if (o === handle) { const gh = handle.clone(true); gh.traverse(m => { if (m.isMesh) m.material = ghostM; }); handle.add(gh); gh.position.set(0,0,0); gh.rotation.set(0,0,0); handle.userData.gh = gh; } else { const gm = new THREE.Mesh(o.geometry, ghostM); gm.position.copy(o.position); gm.rotation.copy(o.rotation); rec.add(gm); } });
+// ---- inner parts (glow) ----
+const inner = new THREE.Group(); scene.add(inner);
+const glowMat = (c, e) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: 0.4, metalness: 0.2, transparent: true, opacity: 0.88 });
+const boltM = glowMat('#c9d6e3', 0.35);
+const bolts = [];
+for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + Math.PI / 12; const b = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 3.2, 20), boltM);
+  b.rotation.z = a - Math.PI / 2; b.userData.a = a; inner.add(b); bolts.push(b); }
+const bar = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.16, 8, 96), glowMat('#ffd08a', 0.6)); bar.position.z = 0.0; inner.add(bar);
+// combination lock cases behind the dials
+for (const dx of [-2.1, 2.1]) { const lc = new THREE.Mesh(new RoundedBoxGeometry(1.7, 1.7, 1.6, 2, 0.15), glowMat('#7fd4ff', 0.5)); lc.position.set(dx, 2.6, 0.2); inner.add(lc); }
+// time lock: 3 clock movements in one case (back of the door)
+const tCase = new THREE.Mesh(new RoundedBoxGeometry(5.4, 1.9, 1.0, 2, 0.15), glowMat('#3fe0c0', 0.3)); tCase.position.set(0, 4.3, -1.0); inner.add(tCase);
+const hands = [];
+for (let i = 0; i < 3; i++) { const cx = -1.7 + i * 1.7; const face = new THREE.Mesh(new THREE.CircleGeometry(0.66, 40), glowMat('#c8fff2', 0.9)); face.position.set(cx, 4.3, -0.48); face.rotation.y = 0; inner.add(face);
+  const hm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.05), new THREE.MeshBasicMaterial({ color: '#0b2a2a' })); hm.geometry.translate(0, 0.25, 0); hm.position.set(cx, 4.3, -0.44); inner.add(hm); hands.push(hm); }
+// relocker pins (red) near the lock, hidden until fired
+const relM = glowMat('#ff4a4a', 0.9); const relPins = [];
+for (const [x, y, a] of [[-0.9, 1.0, 2.6], [0.9, 1.0, 0.55], [0, 0.6, -1.57]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.6, 16), relM); p.rotation.z = a - Math.PI / 2; p.userData = { x, y, a }; inner.add(p); relPins.push(p); }
+const glass = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: '#bfefff', emissive: '#bfefff', emissiveIntensity: 0.4, transparent: true, opacity: 0.6 })); glass.position.set(0, 1.4, 1.05); inner.add(glass);
+// drill (comes in from the front, aimed at the lock)
+const drill = new THREE.Group(); scene.add(drill);
+const bitM = new THREE.MeshPhysicalMaterial({ color: '#d9dde3', metalness: 1, roughness: 0.18, clearcoat: 0.6 });
+const spin = new THREE.Group(); drill.add(spin);
+const shaft = new THREE.Mesh(cyl(0.15, 0.15, 3.0, 16), bitM); shaft.position.z = 1.9; spin.add(shaft);
+const tip = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.5, 16), bitM); tip.rotation.x = -Math.PI / 2; tip.position.z = 0.17; spin.add(tip);
+{ const pts = []; for (let i = 0; i <= 120; i++) { const u = i / 120, a = u * Math.PI * 14; pts.push(V(Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.4 + u * 2.6)); }
+  spin.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.05, 6), new THREE.MeshPhysicalMaterial({ color: '#9aa2ac', metalness: 1, roughness: 0.3 }))); }
+const chuckM = new THREE.MeshPhysicalMaterial({ color: '#b5bcc6', metalness: 1, roughness: 0.32 });
+const chuck = new THREE.Mesh(cyl(0.32, 0.52, 1.1, 32), chuckM); chuck.position.z = 3.85; spin.add(chuck);
+for (let i = 0; i < 12; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.9), new THREE.MeshPhysicalMaterial({ color: '#6c737d', metalness: 1, roughness: 0.4 })); const a = i / 12 * Math.PI * 2; r.position.set(Math.cos(a) * 0.47, Math.sin(a) * 0.47, 3.9); spin.add(r); }
+const bodyM = new THREE.MeshPhysicalMaterial({ color: '#3a4049', metalness: 0.85, roughness: 0.28, clearcoat: 0.8 });
+const dBody = new THREE.Mesh(cyl(0.8, 0.8, 3.4, 40), bodyM); dBody.position.z = 6.1; drill.add(dBody);
+const band = new THREE.Mesh(cyl(0.84, 0.84, 0.35, 40), new THREE.MeshPhysicalMaterial({ color: '#ff7a1a', metalness: 0.3, roughness: 0.35, clearcoat: 1 })); band.position.z = 4.75; drill.add(band);
+const grip = new THREE.Mesh(new RoundedBoxGeometry(0.9, 2.6, 1.2, 3, 0.3), bodyM); grip.position.set(0, -1.6, 6.8); grip.rotation.x = -0.25; drill.add(grip);
+for (let i = 0; i < 5; i++) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.5, 0.12), new THREE.MeshBasicMaterial({ color: '#0d0f12' })); v.position.set(Math.cos(1.2 + i * 0.18) * 0.8, Math.sin(1.2 + i * 0.18) * 0.8, 7.2); v.rotation.z = 1.2 + i * 0.18; drill.add(v); }
+const spark = new THREE.PointLight('#ffb05a', 0, 14, 1.5); scene.add(spark);
+const sparks = []; const sM = new THREE.MeshBasicMaterial({ color: '#ffd27a', toneMapped: false });
+for (let i = 0; i < 18; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), sM); scene.add(s); sparks.push(s); }
+// scan sheet (vertical)
+const sheetM = new THREE.MeshBasicMaterial({ color: '#59c8ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 8; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 8); return new THREE.CanvasTexture(c); })() });
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 24), sheetM); scene.add(sheet);
+scene.add(new THREE.HemisphereLight('#cfe0ff', '#1b1a18', 0.7));
+const key = new THREE.DirectionalLight('#fff0dc', 2.6); key.position.set(30, 40, 50); scene.add(key);
+const rim = new THREE.DirectionalLight('#8cc8ff', 1.6); rim.position.set(-40, 20, -20); scene.add(rim);
+function setCam(t) {
+  const u = cl(t / DUR), s = 0.25 * u + 0.75 * eio(u);
+  const az = 0.62 - 0.22 * s, el = 0.14 - 0.05 * s, d = 54 - 9 * s;
+  const ty = 0.6;
+  camera.position.set(Math.sin(az) * Math.cos(el) * d, ty + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
+  camera.lookAt(0.2, ty + 0.6, 0); camera.updateMatrixWorld();
+}
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pB'), t0: 1.2, at: () => { const b = bolts[2]; return [b.position.x, b.position.y, 0]; }, col: '#cfe0ff', pos: (x, y) => [540, 300] },
+  { el: E('pD'), t0: 2.2, at: [-2.1, 2.6, 2.0], pos: (x, y) => [320, 400] },
+  { el: E('pT'), t0: 3.0, at: [-1.7, 4.3, -0.5], col: '#3fe0c0', pos: (x, y) => [730, 490] },
+  { el: E('pT2'), t0: 3.25, at: [-1.7, 4.3, -0.5], col: 'rgba(0,0,0,0)', pos: (x, y) => [540, 572] },
+  { el: E('pR'), t0: 4.6, at: [0.9, 1.4, 1.1], col: '#ff4a4a', pos: (x, y) => [540, 1460] },
+]);
+const SPEED = 1.32;
+function render(t) {
+  t = cl(t * SPEED, 0, DUR);
+  setCam(t);
+  const rr = ramp(t, 0.1, 1.9), sp = 0.3 * rr + 0.7 * sm(rr); SCAN = 15 - 30 * sp;
+  planeS.constant = SCAN; planeX.constant = -SCAN;
+  const xa = sm(ramp(t, 0.05, 0.4));
+  XM.forEach(m => { m.uniforms.uA.value = xa; m.uniforms.uScan.value = SCAN; });
+  EM.forEach(m => m.opacity = m.userData.op * xa);
+  const sa = sm(ramp(t, 0.05, 0.3)) * (1 - sm(ramp(t, 1.75, 2.0)));
+  sheet.visible = sa > 0.001; sheetM.opacity = sa; sheet.position.set(SCAN, 0, 0.5); sheet.rotation.set(0, Math.PI / 2, 0);
+  bgU.uGrid.value = 0.5 + 0.6 * sm(ramp(t, 0.3, 2.1));
+  // bolts slide out into the frame (lock)
+  const bo = eout(ramp(t, 1.0, 1.7));
+  bolts.forEach(b => { const r = 5.3 + 2.2 * bo; b.position.set(Math.cos(b.userData.a) * r, Math.sin(b.userData.a) * r, 0); });
+  boltM.emissiveIntensity = 0.35 + 0.9 * sm(ramp(t, 1.5, 1.8)) * (1 - sm(ramp(t, 2.3, 2.8)));
+  handle.rotation.z = -0.9 * eio(ramp(t, 0.9, 1.6));
+  dials.forEach((d, i) => d.rotation.z = Math.sin(t * 2 + i) * 0.6 * (1 - ramp(t, 2.6, 3.0)) + t * 0.4 * (i ? -1 : 1));
+  hands.forEach((h, i) => h.rotation.z = -t * 2.2 - i * 0.7);
+  // drill in, glass breaks, relocker pins fire
+  const din = eout(ramp(t, 3.9, 4.5)); drill.position.set(0.9, 1.4, 1.9 + (1 - din) * 18); drill.visible = t > 3.85;
+  spin.rotation.z = t * 40;
+  const hit = ramp(t, 4.45, 4.55) > 0 && t < 5.4;
+  spark.position.set(0.9, 1.4, 2.4); spark.intensity = hit ? 260 * (0.6 + 0.4 * Math.sin(t * 50)) : 0;
+  sparks.forEach((s, i) => { const ph = ((t * 2.5 + i / 18) % 1); s.visible = hit; const a = i * 2.4; s.position.set(0.9 + Math.cos(a) * ph * 2.2, 1.4 + Math.sin(a) * ph * 1.6 - ph * ph * 1.5, 2.3 + ph * 1.5); });
+  const fire = eout(ramp(t, 4.6, 4.85));
+  glass.visible = t < 4.6;
+  relPins.forEach(p => { const { x, y, a } = p.userData; const r = 0.4 + 1.3 * fire; p.position.set(x + Math.cos(a) * r, y + Math.sin(a) * r, 0.9); p.visible = t > 4.55; });
+  relM.emissiveIntensity = 0.9 + 1.5 * (0.5 + 0.5 * Math.sin(t * 16)) * fire;
+  renderer.render(scene, camera);
+  lab(t);
+}
+await ready(render);
+</script>
+</body>
+</html>

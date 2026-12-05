@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// tech95 r2: /flat-science how a nuclear reactor powers a city. Our own flat vector look (no real plant, no logo).
+// Facts (energy.gov "Nuclear 101: How does a nuclear reactor work?"): reactors use uranium fuel; fission = atoms split and release energy as heat;
+// the heat turns water into steam, which spins a turbine; the turbine turns a generator -> electricity. NRC glossary "cooling tower": moves exhaust
+// heat into the air; USGS: evaporation from cooling towers -> "water vapour, not smoke". No GW / homes numbers. Schematic, not to scale.
+const g=document.getElementById('c').getContext('2d');const PI=Math.PI,LERP=(a,b,t)=>a+(b-a)*t;
+const GY=1260; // ground line
+const bg=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#050a24');gr.addColorStop(.6,'#0e1d4e');gr.addColorStop(1,'#13285e');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  p.filter='blur(90px)';[[200,700,300,'rgba(90,160,255,.18)'],[880,900,280,'rgba(150,90,255,.18)'],[540,1600,420,'rgba(255,190,90,.10)']].forEach(([x,y,r,c])=>{p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,7);p.fill();});p.filter='none';
+  const R=R0(5);for(let i=0;i<200;i++){p.fillStyle='rgba(225,235,255,'+(R()*.6)+')';p.beginPath();p.arc(R()*w,R()*h*.55,R()*2.2,0,7);p.fill();}});
+function label(txt,x,y,tx,ty,col,fs){g.save();fs=fs||40;g.font='800 '+fs+'px '+SANS;const w=g.measureText(txt).width+52,hh=fs*.9+36;x=Math.max(70,Math.min(1010-w,x));
+  if(tx!=null){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.beginPath();const ax=tx>x+w?x+w:(tx<x?x:Math.min(Math.max(tx,x+30),x+w-30));g.moveTo(ax,Math.abs(ty-y)<hh/2?y:(ty<y?y-hh/2:y+hh/2));g.lineTo(tx,ty);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(tx,ty,9,0,7);g.fill();}
+  g.fillStyle='rgba(8,12,44,.93)';g.beginPath();g.roundRect(x,y-hh/2,w,hh,hh/2);g.fill();g.strokeStyle=col;g.lineWidth=3;g.shadowColor=col;g.shadowBlur=14;g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.fillText(txt,x+26,y+fs*.35);g.restore();}
+function pop(t,x,y,fn,out){if(t<=0)return;g.save();const s=EBK(t/.45)*(out==null?1:1-.3*out);g.globalAlpha*=CL(t/.15)*(out==null?1:1-out);if(g.globalAlpha<=0.001){g.restore();return;}g.translate(x,y);g.scale(s,s);g.translate(-x,-y);fn();g.restore();}
+function glowFill(col,b){g.shadowColor=col;g.shadowBlur=b;}
+// ---- pieces
+const RX=250, TX0=600, CTX=890; // reactor x, turbine hall x, cooling tower x
+function reactor(lt,heat){ // containment dome with vessel + fuel rods
+  g.save();g.fillStyle='#2a4a8e';g.strokeStyle='rgba(190,230,255,.85)';g.lineWidth=5;glowFill('#7fd0ff',18);g.beginPath();g.moveTo(RX-170,GY);g.lineTo(RX-170,GY-260);g.arc(RX,GY-260,170,PI,0);g.lineTo(RX+170,GY);g.closePath();g.fill();g.stroke();g.shadowBlur=0;
+  // vessel window
+  g.fillStyle='#0b1536';g.beginPath();g.roundRect(RX-95,GY-330,190,290,40);g.fill();
+  // water in vessel
+  g.fillStyle='rgba(70,160,255,.55)';g.beginPath();g.roundRect(RX-85,GY-300,170,250,32);g.fill();
+  // fuel rods
+  for(let i=0;i<5;i++){const x=RX-60+i*30;const gl=.4+.6*heat;g.fillStyle=`rgba(${120+135*gl|0},255,${90+20*gl|0},1)`;glowFill('#9bff6a',10+30*heat*(.7+.3*Math.sin(lt*9+i)));g.beginPath();g.roundRect(x-9,GY-250,18,170,9);g.fill();}
+  g.shadowBlur=0;
+  // heat shimmer
+  if(heat>0){g.save();g.globalAlpha=heat*.8;g.strokeStyle='#ffb070';g.lineWidth=5;g.lineCap='round';for(let i=0;i<3;i++){const x=RX-40+i*40,o=(lt*60+i*30)%60;g.beginPath();for(let k=0;k<5;k++){const y=GY-270-o-k*14;const xx=x+Math.sin(k*1.6+lt*6)*7;k?g.lineTo(xx,y):g.moveTo(xx,y);}g.stroke();}g.restore();}
+  g.restore();}
+function pipe(pts,f,col,w,flow,lt){ // straight-segment pipe drawn up to f
+  const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d;}
+  g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle='#33507f';g.lineWidth=w+10;g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.stroke();
+  let left=tot*CL(f);g.strokeStyle=col;g.lineWidth=w;glowFill(col,16);g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length&&left>0;i++){const u=Math.min(1,left/L[i-1]);g.lineTo(LERP(pts[i-1][0],pts[i][0],u),LERP(pts[i-1][1],pts[i][1],u));left-=L[i-1];}g.stroke();
+  if(flow&&f>=1){g.setLineDash([10,30]);g.lineDashOffset=-lt*120;g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=w*.4;g.shadowBlur=0;g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.stroke();}
+  g.restore();}
+function turbineHall(lt,spin,gen){const x=TX0,y=GY;
+  g.save();g.fillStyle='#24407e';g.strokeStyle='rgba(190,230,255,.85)';g.lineWidth=5;glowFill('#7fd0ff',14);g.beginPath();g.roundRect(x-150,y-230,300,230,14);g.fill();g.stroke();g.shadowBlur=0;
+  // turbine (left) : spinning fan
+  g.save();g.translate(x-65,y-120);g.fillStyle='#0b1536';g.beginPath();g.arc(0,0,72,0,7);g.fill();g.rotate(spin);for(let i=0;i<6;i++){g.rotate(PI/3);g.fillStyle='#cfe3ff';g.beginPath();g.ellipse(0,-34,13,32,0,0,7);g.fill();}g.fillStyle='#ff8a4a';g.beginPath();g.arc(0,0,12,0,7);g.fill();g.restore();
+  // shaft + generator (right)
+  g.fillStyle='#9bb4d8';g.fillRect(x+5,y-128,40,16);
+  g.fillStyle=gen>0?`rgba(255,${200+40*gen|0},90,1)`:'#3a5590';glowFill('#ffd27a',gen*30);g.beginPath();g.roundRect(x+40,y-175,90,110,16);g.fill();g.shadowBlur=0;
+  g.fillStyle=gen>0?'#2a1a00':'#9bb4d8';g.beginPath();g.moveTo(x+92,y-160);g.lineTo(x+68,y-118);g.lineTo(x+86,y-118);g.lineTo(x+76,y-80);g.lineTo(x+104,y-128);g.lineTo(x+86,y-128);g.closePath();g.fill();
+  g.restore();}
+function steamPuffs(lt,a,x,y){if(a<=0)return;g.save();for(let i=0;i<7;i++){const u=((lt*.9)+i/7)%1;g.globalAlpha=a*(1-u)*.85;g.fillStyle='#f2f7ff';g.beginPath();g.arc(x+Math.sin(i*2.3+lt)*14+u*20,y-u*70,16+u*20,0,7);g.fill();}g.restore();}
+function coolingTower(lt,vap){const x=CTX,y=GY,top=GY-400;
+  g.save();g.fillStyle='#3a5590';g.strokeStyle='rgba(190,230,255,.85)';g.lineWidth=5;glowFill('#7fd0ff',14);g.beginPath();g.moveTo(x-125,y);g.quadraticCurveTo(x-62,y-260,x-80,top);g.lineTo(x+80,top);g.quadraticCurveTo(x+62,y-260,x+125,y);g.closePath();g.fill();g.stroke();g.shadowBlur=0;
+  g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.moveTo(x-40,y);g.quadraticCurveTo(x-30,y-260,x-45,top);g.lineTo(x-10,top);g.quadraticCurveTo(x+5,y-260,x,y);g.fill();
+  if(vap>0){for(let i=0;i<9;i++){const u=((lt*.35)+i/9)%1;g.globalAlpha=vap*(1-u)*.9;g.fillStyle='#eef4ff';g.beginPath();g.arc(x+Math.sin(i*1.7)*30+u*60,top-20-u*300,40+u*55,0,7);g.fill();}}
+  g.restore();}
+function pylon(x,y,s){g.save();g.strokeStyle='#9bb4d8';g.lineWidth=4;g.beginPath();g.moveTo(x-22*s,y);g.lineTo(x,y-120*s);g.lineTo(x+22*s,y);g.moveTo(x-30*s,y-90*s);g.lineTo(x+30*s,y-90*s);g.moveTo(x-12*s,y-50*s);g.lineTo(x+12*s,y-50*s);g.stroke();g.restore();}
+const CITY=(()=>{const R=R0(11),b=[];let x=90;while(x<990){const w=60+R()*70,h=90+R()*240;b.push({x,w,h,win:[]});for(let yy=24;yy<h-20;yy+=34)for(let xx=14;xx<w-20;xx+=26)b[b.length-1].win.push([xx,yy,R()]);x+=w+8;}return b;})();
+const CY=1760;
+function city(lt,lit){g.save();CITY.forEach(b=>{g.fillStyle='#1a2c63';g.fillRect(b.x,CY-b.h,b.w,b.h);b.win.forEach(([xx,yy,r])=>{const on=lit>r*0.9?1:0;g.fillStyle=on?'#ffd27a':'#26397a';if(on)glowFill('#ffb547',12);g.fillRect(b.x+xx,CY-b.h+yy,14,20);g.shadowBlur=0;});});
+  g.fillStyle='#0c1840';g.fillRect(0,CY,1080,200);g.restore();}
+function atom(lt,a){ // fission inset: neutron hits a uranium nucleus, it splits, heat flashes
+  if(a<=0)return;const cx=560,cy=680,r=200;g.save();g.globalAlpha=a;g.fillStyle='rgba(8,12,44,.95)';g.strokeStyle='#ffb070';g.lineWidth=5;glowFill('#ff8a4a',24);g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.stroke();g.shadowBlur=0;
+  g.save();g.beginPath();g.arc(cx,cy,r-6,0,7);g.clip();
+  const u=CL((lt-1.2)/.5),sp=EIO((lt-1.7)/.6);
+  // neutron
+  if(sp<=0){g.fillStyle='#cfe3ff';glowFill('#9be6ff',14);g.beginPath();g.arc(LERP(cx-190,cx-50,u),cy,13,0,7);g.fill();g.shadowBlur=0;}
+  const blob=(x,y,rr,seed)=>{const R=R0(seed);for(let i=0;i<14;i++){const aa=R()*6.28,d=R()*rr*.6;g.fillStyle=i%2?'#7dff6a':'#ff6a3d';g.beginPath();g.arc(x+Math.cos(aa)*d,y+Math.sin(aa)*d,rr*.38,0,7);g.fill();}};
+  if(sp<=0)blob(cx+10,cy,62,3);else{blob(cx+10-80*sp,cy-40*sp,46,4);blob(cx+10+80*sp,cy+40*sp,46,5);
+    g.globalAlpha=a*(1-sp)*.9;g.fillStyle='#fff3c0';glowFill('#ffb547',40);g.beginPath();g.arc(cx+10,cy,30+60*sp,0,7);g.fill();g.shadowBlur=0;g.globalAlpha=a;
+    for(let i=0;i<3;i++){const ang=i*2.1+.4;g.fillStyle='#cfe3ff';g.beginPath();g.arc(cx+10+Math.cos(ang)*160*sp,cy+Math.sin(ang)*160*sp,10,0,7);g.fill();}}
+  g.restore();g.restore();}
+function draw(lt){lt=Math.min(lt*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);
+  // camera: start close on the reactor, pull back to the whole chain
+  const k=EIO(CL((lt-.2)/3.6));const z=LERP(1.5,1.0,k),cx=LERP(RX+90,540,k),cy=LERP(GY-250,1180,k),dx=Math.sin(lt*.6)*4;
+  const TX=(x,y)=>[540+dx+(x-cx)*z,1060+(y-cy)*z];
+  g.save();g.translate(540+dx,1060);g.scale(z,z);g.translate(-cx,-cy);
+  // ground
+  g.fillStyle='#0f2153';g.fillRect(-400,GY,1900,600);g.fillStyle='rgba(140,220,255,.35)';g.fillRect(-400,GY,1900,4);
+  const heat=CL((lt-.9)/.6), steam=CL((lt-2.4)/.5), spinA=CL((lt-2.8)/.4), gen=CL((lt-3.2)/.4), pw=CL((lt-3.5)/.7), lit=CL((lt-3.9)/.7), vap=CL((lt-4.1)/.6);
+  // pipes: hot loop reactor -> turbine (water/steam), power lines -> city
+  pipe([[RX+120,GY-200],[TX0-200,GY-200],[TX0-200,GY-150],[TX0-150,GY-150]],CL((lt-2.2)/.5),'#ffffff',16,true,lt);
+  pipe([[TX0-150,GY-60],[TX0-210,GY-60],[TX0-210,GY-110],[RX+120,GY-110]],CL((lt-2.2)/.5),'#58a8ff',16,true,lt);
+  pipe([[TX0+150,GY-40],[CTX-140,GY-40]],CL((lt-3.6)/.4),'#58a8ff',14,true,lt);
+  reactor(lt,heat);
+  turbineHall(lt,lt*spinA*spinA*7,gen);
+  steamPuffs(lt,steam*(1-spinA*.5),TX0-200,GY-210);
+  coolingTower(lt,vap);
+  // power line down to the city
+  pylon(560,1520,1.1);pylon(780,1610,1.0);
+  g.save();g.strokeStyle=pw>0?'#ffd27a':'#6b7fb0';g.lineWidth=4;if(pw>0)glowFill('#ffb547',14*pw);const wire=[[TX0+85,GY-175],[560,1410],[780,1510],[900,1560]];
+  g.beginPath();g.moveTo(...wire[0]);for(let i=1;i<wire.length;i++)g.quadraticCurveTo((wire[i-1][0]+wire[i][0])/2,(wire[i-1][1]+wire[i][1])/2+30,...wire[i]);g.stroke();g.shadowBlur=0;
+  if(pw>0){for(let i=0;i<4;i++){const u=((lt*.9)+i/4)%1;const seg=Math.min(2,Math.floor(u*3)),f=u*3-seg;const a=wire[seg],b=wire[seg+1];g.fillStyle='#fff3c0';glowFill('#ffd27a',20);g.beginPath();g.arc(LERP(a[0],b[0],f),LERP(a[1],b[1],f)+Math.sin(f*PI)*15,9,0,7);g.fill();}}g.restore();
+  city(lt,lit);
+  g.restore();
+  atom(lt,CL((lt-1.02)/.25)*(1-CL((lt-2.5)/.3)));
+  // labels (screen space)
+  const P=(x,y)=>TX(x,y);
+  let p=P(RX,GY-170);pop(lt-.3,330,560,()=>label('Uranium fuel',150,560,p[0],p[1],'#9bff6a',48),CL((lt-.8)/.2));
+  pop(lt-1.6,560,895,()=>label('Atoms split → heat',300,895,null,null,'#ffb070',48),CL((lt-2.6)/.3));
+  p=P(TX0-200,GY-240);pop(lt-2.6,300,600,()=>label('Water → steam',130,560,p[0],p[1],'#ffffff',44),CL((lt-4.4)/.3));
+  p=P(TX0-65,GY-120);pop(lt-3.0,420,700,()=>label('Steam spins a turbine',140,680,p[0],p[1],'#cfe3ff',44),CL((lt-4.4)/.3));
+  p=P(TX0+85,GY-150);pop(lt-3.4,600,800,()=>label('Generator → electricity',330,800,p[0],p[1],'#ffd27a',44),CL((lt-4.4)/.3));
+  p=P(CTX+20,GY-470);pop(lt-4.4,600,520,()=>label('Water vapour, not smoke',300,480,p[0],p[1],'#eef4ff',44));
+  pop(lt-4.4,540,1880,()=>{});
+  g.drawImage(GRAIN,0,0);
+  g.save();g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font='800 84px '+SANS;g.fillText('How a reactor',540,280);
+  g.fillStyle='#ffd27a';g.shadowColor='#ffb547';g.shadowBlur=26;g.fillText('powers a city',540,376);g.restore();}
+window.DUR=6.3;window.draw=draw;draw(4.5);document.title='ok';
+</script></body></html>

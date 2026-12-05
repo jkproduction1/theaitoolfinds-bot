@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mariana Trench vs a cruising jet</title>
+<!-- earth93 r2: /scale the Mariana Trench versus a cruising jet. Vertical cross-section drawn in code, one true vertical scale (16.5 px per 1,000 ft).
+  Facts: Challenger Deep 10,994 m (+-40 m) = ~36,070 ft (NOAA NCEI, ncei.noaa.gov/node/239); airliner cruise ~35,000 ft (10.7 km), typical;
+  Everest 8,848.86 m = 29,032 ft (Nepal/China 2020). Everest in the Deep: summit 2,145 m (~7,040 ft, ~1.3 mi) under the surface.
+  Trench width is not to scale. Generic airliner, no livery. -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#07101c;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:190px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(6,14,26,.88);border:2.5px solid rgba(80,235,215,.85);border-radius:18px;padding:10px 24px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(60,230,210,.3),0 8px 30px rgba(0,0,0,.45);font-weight:800;font-size:42px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:28px;font-weight:600;color:#cfd6e0;margin-top:2px}
+.pill.hot{border-color:#ffb547;box-shadow:0 0 30px rgba(255,170,60,.4),0 8px 30px rgba(0,0,0,.45)}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.75)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">A <span class="hb">cruising jet</span></div>
+  <div class="cap" id="c2">The trench is as deep<br>as a <span class="hb">jet flies high</span></div>
+  <div class="cap" id="c3">Drop in <span class="hb">Mount Everest</span></div>
+  <div class="pill" id="pJ">~35,000 ft<small>(10.7 km) up</small></div>
+  <div class="pill hot" id="pT">~36,000 ft<small>(10,994 m) down · NOAA</small></div>
+  <div class="pill" id="pE">Everest 29,032 ft<small>(8,849 m)</small></div>
+  <div class="pill hot" id="pU">summit still 1.3 mi<small>(2.1 km) under water</small></div>
+  <div id="note">height and depth to scale · width not</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33,K=16.5,SL=960; // px per 1,000 ft, sea level y
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+const JY=SL-35*K, TB=SL-0+36.07*K, EV=29.032*K, ES=TB-EV; // jet y, trench bottom, everest height, everest summit y
+const r=mulberry32(9);const CL=[];for(let i=0;i<14;i++)CL.push({x:r()*1300-100,y:SL-40-r()*420,w:120+r()*260,h:16+r()*26});
+const SNOW=[];for(let i=0;i<120;i++)SNOW.push({x:r(),y:r(),s:1+r()*2});
+// seafloor profile (y at x): abyssal plain ~ -16,000 ft, trench down to the Deep
+function floorY(x){const plain=SL+16*K;const d=Math.abs(x-560);if(d<110)return TB;if(d<330){const k=(d-110)/220;return TB+(plain-TB)*sm(k);}return plain+Math.sin(x*.02)*8;}
+function jet(x,y,s){g.save();g.translate(x,y);g.scale(s,s);
+  // contrail
+  const cg=g.createLinearGradient(-900,0,-90,0);cg.addColorStop(0,'rgba(255,255,255,0)');cg.addColorStop(1,'rgba(255,255,255,.55)');g.fillStyle=cg;g.fillRect(-900,-4,810,9);
+  g.fillStyle='#e9edf2';g.beginPath();g.moveTo(-110,-8);g.lineTo(90,-10);g.quadraticCurveTo(128,-6,130,2);g.quadraticCurveTo(120,12,90,12);g.lineTo(-100,10);g.closePath();g.fill();
+  g.fillStyle='#c9d1db';g.beginPath();g.moveTo(-100,-8);g.lineTo(-128,-48);g.lineTo(-108,-48);g.lineTo(-70,-8);g.fill(); // tail fin
+  g.fillStyle='#b8c2ce';g.beginPath();g.moveTo(-10,4);g.lineTo(-50,30);g.lineTo(-30,30);g.lineTo(30,4);g.fill(); // wing
+  g.fillStyle='#8f9aa8';g.beginPath();g.roundRect(-14,14,34,11,5);g.fill(); // engine
+  g.fillStyle='#2b3a4c';for(let i=0;i<14;i++)g.fillRect(-70+i*11,-4,5,5);g.fillRect(108,-5,12,6);
+  g.restore();}
+function bracket(x,y1,y2,col,a){if(a<=0)return;g.save();g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.moveTo(x,y1);g.lineTo(x,y2);g.stroke();
+  for(const y of [y1,y2]){g.beginPath();g.moveTo(x-16,y);g.lineTo(x+16,y);g.stroke();}g.restore();}
+function render(t){t=cl(t,0,DUR);
+  // camera: start close on the jet, pull out to the whole column
+  const k=eio(ramp(t,.35,1.5));const z=1.75+(1.0-1.75)*k, cx=(300+t*45)+(540-300-t*45)*k, cy=JY+40+(1000-JY-40)*k;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#07101c';g.fillRect(0,0,W,H);
+  g.save();g.translate(540,1000);g.scale(z,z);g.translate(-cx,-cy);
+  // sky
+  const sk=g.createLinearGradient(0,SL-900,0,SL);sk.addColorStop(0,'#0d2142');sk.addColorStop(.6,'#3d6fa6');sk.addColorStop(1,'#a9cbe6');g.fillStyle=sk;g.fillRect(-400,-600,1900,SL+600);
+  for(const c of CL){g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.ellipse(c.x+t*6,c.y,c.w,c.h,0,0,6.283);g.fill();}
+  // ocean
+  const oc=g.createLinearGradient(0,SL,0,TB);oc.addColorStop(0,'#1f6fa3');oc.addColorStop(.25,'#0e3f6b');oc.addColorStop(1,'#02070f');g.fillStyle=oc;g.fillRect(-400,SL,1900,TB-SL+400);
+  for(const s of SNOW){g.fillStyle='rgba(200,220,240,.18)';g.fillRect(s.x*1080,SL+60+s.y*(TB-SL-60),s.s,s.s);}
+  // sea floor
+  g.fillStyle='#171310';g.beginPath();g.moveTo(-400,SL+16*K);for(let x=-400;x<=1500;x+=10)g.lineTo(x,floorY(x));g.lineTo(1500,2400);g.lineTo(-400,2400);g.fill();
+  g.strokeStyle='rgba(120,160,190,.35)';g.lineWidth=3;g.beginPath();for(let x=-400;x<=1500;x+=10)x===-400?g.moveTo(x,floorY(x)):g.lineTo(x,floorY(x));g.stroke();
+  // sea level line
+  g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=3;g.beginPath();g.moveTo(-400,SL);g.lineTo(1500,SL);g.stroke();
+  g.fillStyle='rgba(255,255,255,.85)';g.font='600 26px "JetBrains Mono",monospace';g.textAlign='left';g.fillText('sea level',180,SL-14);
+  // jet (generic airliner)
+  jet(300+t*45,JY,1.0);
+  // brackets: jet altitude (left) and trench depth (right), same length
+  const ba=sm(ramp(t,1.2,1.6)),bt=eout(ramp(t,1.7,2.5));
+  if(ba>0){bracket(150,SL,SL-(SL-JY)*eout(ramp(t,1.2,1.8)),'#7fe8d8',ba);}
+  if(bt>0){bracket(990,SL,SL+(TB-SL)*bt,'#ffb547',1);}
+  // Everest drops into the trench
+  const ed=ramp(t,3.0,3.75);if(ed>0){const land=eout(ed),bounce=Math.sin(ramp(t,3.75,4.1)*Math.PI)*12;
+    const by=-200+(TB+0-(-200))*land-bounce;const ex=560;
+    g.save();g.globalAlpha=.97;g.fillStyle='#5a5148';g.beginPath();g.moveTo(ex-260,by);g.lineTo(ex-150,by-EV*.55);g.lineTo(ex-70,by-EV*.8);g.lineTo(ex,by-EV);g.lineTo(ex+60,by-EV*.86);g.lineTo(ex+140,by-EV*.62);g.lineTo(ex+260,by);g.closePath();g.fill();
+    g.fillStyle='#3d3631';g.beginPath();g.moveTo(ex,by-EV);g.lineTo(ex+60,by-EV*.86);g.lineTo(ex+140,by-EV*.62);g.lineTo(ex+260,by);g.lineTo(ex+40,by);g.closePath();g.fill();
+    g.fillStyle='#f2f5f8';g.beginPath();g.moveTo(ex,by-EV);g.lineTo(ex+30,by-EV*.93);g.lineTo(ex+10,by-EV*.9);g.lineTo(ex-25,by-EV*.86);g.lineTo(ex-50,by-EV*.88);g.closePath();g.fill();
+    g.restore();
+    // bubbles while sinking
+    if(ed<1){for(let i=0;i<40;i++){const bx=ex-200+((i*73)%400),byy=by-EV*((i*37%100)/100)-30;if(byy>SL){g.fillStyle='rgba(200,230,255,.35)';g.beginPath();g.arc(bx,byy,3+(i%4),0,6.283);g.fill();}}}
+    const ua=sm(ramp(t,3.95,4.3));if(ua>0){bracket(470,SL,ES,'#ffd23f',ua);}}
+  g.restore();
+  // labels (screen space; camera is at rest after 1.5 s)
+  const P=(el,x,y,a,s)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  const jsx=540+(300+t*45-cx)*z, jsy=1000+(JY-cy)*z;
+  P(E('pJ'),Math.min(880,Math.max(200,jsx+40)),jsy+120*z,sm(ramp(t,.3,.6)),.86+.14*popS(ramp(t,.3,.7)));
+  P(E('pT'),540,1200,sm(ramp(t,2.3,2.6))*(1-sm(ramp(t,2.95,3.15))),.86+.14*popS(ramp(t,2.3,2.7)));
+  P(E('pE'),540,1460,sm(ramp(t,3.7,4.0)),.86+.14*popS(ramp(t,3.7,4.1)));
+  P(E('pU'),810,1210,sm(ramp(t,4.1,4.4)),.86+.14*popS(ramp(t,4.1,4.5)));
+  const c1=sm(ramp(t,.05,.35))*(1-sm(ramp(t,1.6,1.85))),c2=sm(ramp(t,1.9,2.2))*(1-sm(ramp(t,2.9,3.1))),c3=sm(ramp(t,3.1,3.35));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c3').style.opacity=c3;
+  E('c2').style.transform=`translateY(${(1-sm(ramp(t,1.9,2.2)))*30}px)`;E('c3').style.transform=`translateY(${(1-c3)*30}px)`;
+}
+window.renderAt=render;window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>

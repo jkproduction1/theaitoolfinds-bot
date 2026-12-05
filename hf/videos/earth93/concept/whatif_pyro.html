@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caught in a pyroclastic flow</title>
+<!-- earth93 r1: /zack-d-films what if you were caught in a volcano's pyroclastic flow. 2D canvas drawn in code, own design (no characters/logos).
+  Facts: USGS Volcano Hazards Program "Pyroclastic flows move fast and destroy everything in their path": speeds typically greater than
+  80 km/h (50 mph); rock and gas generally 200-700 C (390-1,300 F). Tasteful: the hiker silhouette is simply hidden by the cloud. -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#1a1512;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(10,10,10,.88);border:2.5px solid #ffb547;border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(255,170,60,.35),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:50px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:28px;font-weight:600;color:#d6d6d6;margin-top:2px}
+.pill.s{font-size:36px;border-color:rgba(255,255,255,.7)}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(240,236,225,.75)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">You're hiking on<br>a <span class="hb">volcano</span></div>
+  <div class="cap" id="c2">Then a cloud of<br><span class="hb">hot gas and ash</span> rolls down</div>
+  <div class="cap" id="c3">You can't <span class="hb">outrun it</span></div>
+  <div class="pill s" id="pY">you</div>
+  <div class="pill" id="pS">over 50 mph<small>(80 km/h) · USGS</small></div>
+  <div class="pill" id="pT">390–1,300 °F<small>(200–700 °C) · USGS</small></div>
+  <div id="note">what-if · drawn in code</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, ein=x=>x*x, popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const G0=document.getElementById('cv').getContext('2d');let g=G0;const OC=document.createElement('canvas');OC.width=1080;OC.height=1920;const OG=OC.getContext('2d');const E=id=>document.getElementById(id);
+const r=mulberry32(42);
+// slope path: summit -> lower right (world px)
+const SA=[250,560],SB=[1250,1560];
+const sp=s=>[SA[0]+(SB[0]-SA[0])*s,SA[1]+(SB[1]-SA[1])*s];
+const HS=.6; const HK=sp(HS); // hiker
+const PUFF=[];for(let i=0;i<240;i++){const back=Math.pow(r(),1.3)*.75;PUFF.push({back,h:(r()*.9+.1)*(120+back*900),rad:70+r()*110+back*160,ph:r()*6.28,sh:r(),dx:(r()-.5)*120});}
+PUFF.sort((a,b)=>b.back-a.back);
+const FR=[];for(let i=0;i<16;i++)FR.push({x:-40-r()*260,y:-30-r()*300,rad:70+r()*90,ph:r()*6.28});
+const COL=[];for(let i=0;i<140;i++)COL.push({y:r(),x:(r()-.5),rad:60+r()*120,ph:r()*6.28});
+const ROCK=[];for(let i=0;i<90;i++)ROCK.push({s:r()*1.1,o:20+r()*700,w:6+r()*26});
+const TREE=[];for(let i=0;i<26;i++)TREE.push({s:.15+r()*.75,o:30+r()*500,h:30+r()*40});
+function puff(x,y,rad,lit,hot){const gr=g.createRadialGradient(x-rad*.35,y-rad*.4,rad*.1,x,y,rad);
+  gr.addColorStop(0,`rgba(${170+lit*40},${154+lit*36},${136+lit*30},.95)`);gr.addColorStop(.5,`rgba(${128+lit*24},${114+lit*20},${100+lit*16},.8)`);gr.addColorStop(.8,`rgba(${100+lit*16},${88+lit*12},${76+lit*10},.45)`);gr.addColorStop(1,`rgba(${90+lit*16},${78+lit*12},${66+lit*10},0)`);
+  g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,6.283);g.fill();
+  if(hot>0){const hg=g.createRadialGradient(x,y+rad*.5,2,x,y+rad*.5,rad*.8);hg.addColorStop(0,`rgba(255,120,40,${.35*hot})`);hg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=hg;g.beginPath();g.arc(x,y+rad*.5,rad*.8,0,6.283);g.fill();}}
+function render(t){t=cl(t,0,DUR);
+  const front=.02+.68*ein(ramp(t,.4,3.1))+.25*ramp(t,3.1,6.3); // slope parameter of the flow front
+  const z=1.0+.22*eio(ramp(t,0,3.2)), fx=HK[0], fy=HK[1];
+  const shake=ramp(t,1.6,3.0)*(1-ramp(t,3.6,4.5));const sx=shake*Math.sin(t*57)*6,sy=shake*Math.cos(t*49)*5;
+  g.setTransform(1,0,0,1,0,0);
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#2a221d');sky.addColorStop(.4,'#6b5444');sky.addColorStop(.7,'#9a7a5c');sky.addColorStop(1,'#3b2e25');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  g.save();g.translate(sx+540,sy+1100);g.scale(z,z);g.translate(-540-(fx-700)*(z-1)/.22*.35,-1100-(fy-1150)*(z-1)/.22*.3);
+  // distant ridge
+  g.fillStyle='#4d3d32';g.beginPath();g.moveTo(-200,1250);g.lineTo(300,1120);g.lineTo(700,1180);g.lineTo(1300,1080);g.lineTo(1300,2200);g.lineTo(-200,2200);g.fill();
+  // eruption column from the summit
+  for(const c of COL){const yy=SA[1]-60-c.y*900-t*40*c.y;const xx=SA[0]-40+c.x*(160+c.y*500)+Math.sin(c.ph+t)*10;puff(xx,yy,c.rad*(1+c.y*1.4),.2,0);}
+  // volcano body
+  g.fillStyle='#3a2c24';g.beginPath();g.moveTo(-300,1800);g.lineTo(-100,700);g.lineTo(SA[0]-60,SA[1]-10);g.lineTo(SA[0]+30,SA[1]);g.lineTo(SB[0],SB[1]);g.lineTo(SB[0],2400);g.lineTo(-300,2400);g.fill();
+  const vg=g.createLinearGradient(SA[0],SA[1],SA[0]+300,SA[1]+600);vg.addColorStop(0,'rgba(150,110,80,.35)');vg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=vg;g.fill();
+  // slope surface: rocks + trees along the surface
+  for(const k of ROCK){const p=sp(k.s);g.fillStyle='rgba(30,22,18,.8)';g.beginPath();g.ellipse(p[0]-k.o*.5,p[1]+k.o*.5,k.w,k.w*.5,0,0,6.283);g.fill();}
+  for(const tr of TREE){const p=sp(tr.s);const x=p[0]-tr.o*.3,y=p[1]+tr.o*.3;g.fillStyle='#231c15';g.fillRect(x-2,y-tr.h,4,tr.h);g.beginPath();g.moveTo(x,y-tr.h-20);g.lineTo(x+14,y-tr.h*.4);g.lineTo(x-14,y-tr.h*.4);g.fill();}
+  // trail
+  g.strokeStyle='rgba(190,160,120,.55)';g.lineWidth=10;g.setLineDash([26,18]);g.beginPath();g.moveTo(sp(.3)[0],sp(.3)[1]+14);g.lineTo(sp(1)[0],sp(1)[1]+14);g.stroke();g.setLineDash([]);
+  // hiker silhouette (back to the volcano, then turned)
+  {const [x,y]=HK,tu=ramp(t,1.9,2.2);g.save();g.translate(x,y+4);g.fillStyle='#16110e';
+    g.beginPath();g.arc(0,-112,15,0,6.283);g.fill();
+    g.beginPath();g.roundRect(-14,-96,28,52,10);g.fill();
+    g.fillStyle='#b8452c';g.beginPath();g.roundRect(tu>.5?4:-26,-94,20,40,6);g.fill();
+    g.fillStyle='#16110e';g.fillRect(-12,-48,9,48);g.fillRect(3,-48,9,48);
+    g.strokeStyle='#16110e';g.lineWidth=4;g.beginPath();g.moveTo(16,-80);g.lineTo(30,-2);g.stroke();
+    g.restore();}
+  // the flow: puffs trailing behind the front, hugging the slope
+  const TR=g.getTransform();OG.setTransform(1,0,0,1,0,0);OG.clearRect(0,0,W,H);OG.setTransform(TR);g=OG;
+  const hot=sm(ramp(t,1.6,2.6));
+  for(const p of PUFF){const s=front-p.back*.9;if(s<-.05)continue;const q=sp(s);const grow=1+.35*Math.sin(t*1.7+p.ph)*.3+ramp(t,0,6)*.4;
+    const lead=p.back<.05?.55:1;
+    const x=q[0]+p.dx-p.h*.35,y=q[1]-p.h*lead*.8+Math.sin(t*2+p.ph)*8;puff(x,y,p.rad*grow,p.sh,hot*(p.h<200?1:.3));}
+  // front edge billow
+  {const q=sp(front);for(const f of FR){puff(q[0]+f.x,q[1]+f.y+Math.sin(t*3+f.ph)*6,f.rad*(1+.1*Math.sin(t*2+f.ph)),.8,.7);}}
+  g=G0;g.restore();g.save();g.setTransform(1,0,0,1,0,0);g.filter='blur(5px)';g.drawImage(OC,0,0);g.filter='none';g.restore();
+  // engulf haze
+  const eg=sm(ramp(t,3.0,3.8));if(eg>0){g.fillStyle=`rgba(92,78,66,${.55*eg})`;g.fillRect(0,0,W,H);
+    const hg=g.createRadialGradient(540,1300,50,540,1300,900);hg.addColorStop(0,`rgba(255,110,40,${.35*eg})`);hg.addColorStop(1,'rgba(255,110,40,0)');g.fillStyle=hg;g.fillRect(0,0,W,H);}
+  const vg2=g.createRadialGradient(540,1000,300,540,1000,1250);vg2.addColorStop(0,'rgba(0,0,0,0)');vg2.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg2;g.fillRect(0,0,W,H);
+  // labels
+  const P=(el,x,y,a,s)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  const hs=[540+(HK[0]-540)*z-(HK[0]-700)*(z-1)/.22*.35*z, 1100+(HK[1]-1100)*z-(HK[1]-1150)*(z-1)/.22*.3*z];
+  P(E('pY'),hs[0]+sx,hs[1]-200*z+sy,sm(ramp(t,.3,.6))*(1-sm(ramp(t,2.4,2.7))),.86+.14*popS(ramp(t,.3,.7)));
+  P(E('pS'),330,1520,sm(ramp(t,1.7,2.0)),.86+.14*popS(ramp(t,1.7,2.1)));
+  P(E('pT'),540,980,sm(ramp(t,3.1,3.4)),.86+.14*popS(ramp(t,3.1,3.5)));
+  const c1=sm(ramp(t,.05,.35))*(1-sm(ramp(t,1.2,1.45))),c2=sm(ramp(t,1.45,1.7))*(1-sm(ramp(t,3.0,3.25))),c3=sm(ramp(t,3.3,3.6));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c3').style.opacity=c3;E('c2').style.transform=`translateY(${(1-sm(ramp(t,1.45,1.7)))*30}px)`;E('c3').style.transform=`scale(${.9+.1*popS(ramp(t,3.3,3.7))})`;
+}
+window.renderAt=render;window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>

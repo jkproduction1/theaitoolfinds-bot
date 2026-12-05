@@ -1,0 +1,120 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money94 r2: /painted-story how Black Friday got its name (painterly storybook look of tech91 painted_liberty). Own generic street,
+// stores (no real store names), cars, shoppers and a police officer, all drawn in code.
+// Facts (History.com "The Real History of Black Friday"; Britannica "Why Is It Called Black Friday?"): Philadelphia police used "Black Friday"
+// for the day after Thanksgiving in the 1950s / early 1960s: crowds of suburban shoppers and tourists (Army-Navy game on that Saturday)
+// jammed the city, officers worked long shifts with no day off. Later (late 1980s, History.com) retailers re-spun it as the day stores go
+// from "in the red" to "in the black" (profit) - both sources call that story untrue as the origin.
+const g=document.getElementById('c').getContext('2d');const LERP=(a,b,t)=>a+(b-a)*t;
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const WW=2400, SIDE=1180, ROAD0=1290, ROAD1=1640;
+const WORLD=off(WW,1920,(p,w,h)=>{const R=R0(11);
+  const s=p.createLinearGradient(0,0,0,700);s.addColorStop(0,'#3d4a66');s.addColorStop(1,'#a99a8c');p.fillStyle=s;p.fillRect(0,0,w,700);
+  strokes(p,2500,R,0,0,w,700,['#4e5a74','#7a7a84','#b29c88','#c8ae90'],200,24,0.05,0.06,0.14);
+  // building facades
+  let x=-40;const cols=['#8a3e2c','#a35a3a','#6e4a3a','#9a8468','#7c3428','#b08a62'];let i=0;
+  while(x<w){const bw=300+R()*160,top=220+R()*260,c=cols[i%cols.length];p.fillStyle=c;p.fillRect(x,top,bw,SIDE-top);
+    p.save();p.beginPath();p.rect(x,top,bw,SIDE-top);p.clip();strokes(p,700,R,x,top,bw,SIDE-top,[c,'#5a2a1e','#c8865e','#3e2a22'],50,9,0,.12,.22);p.restore();
+    p.fillStyle='#3a2620';p.fillRect(x-6,top-26,bw+12,30);
+    for(let r=0;top+60+r*140<SIDE-330;r++)for(let k=0;k<Math.floor(bw/100);k++){const wx=x+30+k*(bw-40)/Math.floor(bw/100),wy=top+60+r*140;p.fillStyle=R()<.6?'#ffcf7a':'#4a3a40';p.fillRect(wx,wy,52,84);p.strokeStyle='#e8dcc0';p.lineWidth=5;p.strokeRect(wx,wy,52,84);}
+    // shop window + striped awning
+    p.fillStyle='#ffd88a';p.fillRect(x+24,SIDE-250,bw-48,200);const wg=p.createLinearGradient(0,SIDE-250,0,SIDE-50);wg.addColorStop(0,'rgba(255,240,190,.9)');wg.addColorStop(1,'rgba(220,120,50,.6)');p.fillStyle=wg;p.fillRect(x+24,SIDE-250,bw-48,200);
+    for(let k=0;k<6;k++){p.fillStyle=['#c0392b','#2e7d4f','#2c3e70'][i%3];p.globalAlpha=.55;p.fillRect(x+40+k*(bw-80)/6,SIDE-200+((k*37)%60),26,140-((k*37)%60));}p.globalAlpha=1;
+    const aw=['#b8282a','#1f6a44','#24366e'][i%3];for(let k=0;k<Math.ceil(bw/40);k++){p.fillStyle=k%2?'#f2e8d4':aw;p.beginPath();p.moveTo(x+k*40,SIDE-330);p.lineTo(x+k*40+40,SIDE-330);p.lineTo(x+k*40+46,SIDE-262);p.lineTo(x+k*40-6,SIDE-262);p.closePath();p.fill();}
+    // garland + sign
+    p.strokeStyle='#2f5a2c';p.lineWidth=14;p.beginPath();p.moveTo(x+10,SIDE-370);p.quadraticCurveTo(x+bw/2,SIDE-320,x+bw-10,SIDE-370);p.stroke();
+    for(let k=0;k<7;k++){p.fillStyle=['#ff4a3a','#ffd24a','#7fd4ff'][k%3];p.beginPath();p.arc(x+20+k*(bw-40)/6,SIDE-360+Math.sin(k/6*Math.PI)*36,8,0,7);p.fill();}
+    if(i%2===0){p.save();p.globalAlpha=.85;p.fillStyle='#9a1c12';p.font='700 64px '+DISP;p.textAlign='center';p.fillText('SALE',x+bw/2,SIDE-120);p.restore();}
+    x+=bw;i++;}
+  // sidewalk + road
+  p.fillStyle='#8c8478';p.fillRect(0,SIDE,w,ROAD0-SIDE);strokes(p,900,R,0,SIDE,w,ROAD0-SIDE,['#a49a8a','#6c665e'],80,10,0,.12,.2);
+  p.fillStyle='#d6cdb8';p.fillRect(0,ROAD0-12,w,14);
+  const rg=p.createLinearGradient(0,ROAD0,0,h);rg.addColorStop(0,'#3a3a40');rg.addColorStop(1,'#24242a');p.fillStyle=rg;p.fillRect(0,ROAD0,w,h-ROAD0);
+  strokes(p,2200,R,0,ROAD0,w,h-ROAD0,['#4a4a52','#2c2c32','#6a5a4e','#c89a6a'],140,12,0,.08,.16);
+  p.fillStyle='rgba(240,220,160,.7)';for(let k=0;k<w;k+=180)p.fillRect(k,1470,90,10);
+  // lamp posts
+  for(let k=200;k<w;k+=620){p.fillStyle='#22262c';p.fillRect(k,SIDE-520,14,520);p.fillRect(k-30,SIDE-540,74,24);const lg=p.createRadialGradient(k+7,SIDE-520,0,k+7,SIDE-520,120);lg.addColorStop(0,'rgba(255,220,140,.8)');lg.addColorStop(1,'rgba(255,220,140,0)');p.fillStyle=lg;p.fillRect(k-120,SIDE-640,254,240);}
+});
+const BOIL=off(1080,1920,(p)=>{const R=R0(17);strokes(p,420,R,-50,0,1180,1920,['#f0e6d0','#2a2a3a','#8a8070'],120,22,0.1,0.02,0.05);});
+function car(x,y,s,col,dir){g.save();g.translate(x,y);g.scale(s*dir,s);
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,46,170,16,0,0,7);g.fill();
+  g.fillStyle=col;g.beginPath();g.moveTo(-170,30);g.bezierCurveTo(-176,-10,-150,-30,-110,-34);g.lineTo(-70,-36);g.bezierCurveTo(-50,-90,40,-96,70,-40);g.lineTo(140,-30);g.bezierCurveTo(176,-24,180,10,174,30);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(-150,-14);g.lineTo(150,-16);g.lineTo(150,-8);g.lineTo(-150,-6);g.closePath();g.fill();
+  g.fillStyle='#9fb8c8';g.beginPath();g.moveTo(-52,-38);g.bezierCurveTo(-36,-80,10,-82,10,-40);g.closePath();g.fill();g.beginPath();g.moveTo(20,-40);g.bezierCurveTo(22,-80,52,-70,60,-40);g.closePath();g.fill();
+  g.fillStyle='#d8d8d0';g.fillRect(-178,22,40,10);g.fillRect(140,22,40,10);
+  g.fillStyle='#fff3b0';g.beginPath();g.arc(166,-6,9,0,7);g.fill();g.fillStyle='#ff3a2a';g.shadowColor='#ff3a2a';g.shadowBlur=24;g.beginPath();g.arc(-168,-4,8,0,7);g.fill();g.shadowBlur=0;
+  for(const wx of [-100,100]){g.fillStyle='#16161a';g.beginPath();g.arc(wx,32,30,0,7);g.fill();g.fillStyle='#e8e4da';g.beginPath();g.arc(wx,32,13,0,7);g.fill();}
+  g.restore();}
+function person(x,y,s,col,ph,hat,bag){g.save();g.translate(x,y+Math.abs(Math.sin(ph))*-4);g.scale(s,s);
+  g.strokeStyle='#2a2420';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-6,-60);g.lineTo(-10+Math.sin(ph)*10,0);g.moveTo(6,-60);g.lineTo(10-Math.sin(ph)*10,0);g.stroke();
+  g.fillStyle=col;g.beginPath();g.moveTo(-22,-150);g.lineTo(22,-150);g.lineTo(28,-56);g.lineTo(-28,-56);g.closePath();g.fill();
+  g.fillStyle='#e0b08a';g.beginPath();g.arc(0,-170,17,0,7);g.fill();
+  if(hat){g.fillStyle='#2a2a30';g.fillRect(-22,-184,44,6);g.fillRect(-13,-200,26,18);}else{g.fillStyle='#5a3a24';g.beginPath();g.arc(0,-176,17,Math.PI,0);g.fill();}
+  if(bag){g.fillStyle=bag;g.fillRect(24,-96,30,38);g.strokeStyle='#3a2a20';g.lineWidth=3;g.beginPath();g.arc(39,-96,9,Math.PI,0);g.stroke();}
+  g.restore();}
+const CROWD=[];{const R=R0(5);for(let i=0;i<70;i++)CROWD.push({x:R()*WW,y:SIDE+20+R()*90,s:.85+R()*.3,c:['#3a2e40','#6a2a22','#2c3a4e','#7a6a50','#4a4030','#8a3a3a'][i%6],h:R()<.45,b:R()<.6?['#c0392b','#f2e8d4','#2e7d4f'][i%3]:null,v:(R()-.5)*30,p:R()*6});}
+const CARS=[];{const R=R0(9);const cc=['#b8302a','#2e5a8a','#e0c27a','#3e7a5a','#d8d0c0','#7a2a4a','#4a6a8a'];for(let i=0;i<9;i++)CARS.push({x:120+i*270+R()*30,y:1440,c:cc[i%cc.length],d:1});for(let i=0;i<8;i++)CARS.push({x:40+i*290+R()*30,y:1590,c:cc[(i+3)%cc.length],d:-1});}
+// police officer (own drawing), feet at (0,0), ~840 px tall
+function officer(x,y,s,lt){g.save();g.translate(x,y);g.scale(s,s);const wave=Math.sin(lt*5)*0.06;
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0,170,26,0,0,7);g.fill();
+  g.fillStyle='#14182a';g.fillRect(-80,-300,62,300);g.fillRect(18,-300,62,300);g.fillStyle='#0a0a10';g.fillRect(-92,-24,82,26);g.fillRect(14,-24,82,26);
+  const cg=g.createLinearGradient(-150,0,150,0);cg.addColorStop(0,'#141a34');cg.addColorStop(.5,'#2a3466');cg.addColorStop(1,'#151b36');g.fillStyle=cg;
+  g.beginPath();g.moveTo(-120,-640);g.quadraticCurveTo(0,-680,120,-640);g.lineTo(150,-260);g.lineTo(-150,-260);g.closePath();g.fill();
+  g.fillStyle='#0e0e14';g.fillRect(-140,-420,280,30);g.fillStyle='#d8b04a';g.fillRect(-20,-420,40,30);
+  g.fillStyle='#d8b04a';for(const by of [-600,-540,-480,-350,-300])for(const bx of [-38,38]){g.beginPath();g.arc(bx,by,9,0,7);g.fill();}
+  g.fillStyle='#e8c25a';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?11:26;g.lineTo(-76+Math.cos(a)*r,-560+Math.sin(a)*r);}g.closePath();g.fill();
+  // left arm down
+  g.fillStyle='#1c2448';g.beginPath();g.moveTo(-118,-630);g.lineTo(-170,-380);g.lineTo(-130,-370);g.lineTo(-96,-600);g.closePath();g.fill();g.fillStyle='#f2efe6';g.beginPath();g.ellipse(-152,-360,28,34,0,0,7);g.fill();
+  // right arm raised: stop
+  g.save();g.translate(112,-610);g.rotate(0.38+wave);g.fillStyle='#232c58';g.fillRect(-26,-210,56,220);g.fillStyle='#f2efe6';g.beginPath();g.roundRect(-34,-300,70,96,22);g.fill();for(let k=0;k<4;k++){g.beginPath();g.roundRect(-30+k*17,-340,15,56,8);g.fill();}g.restore();
+  // head
+  g.fillStyle='#c9906a';g.fillRect(-26,-700,52,50);g.fillStyle='#e0a882';g.beginPath();g.ellipse(0,-760,64,78,0,0,7);g.fill();
+  g.fillStyle='#2a1a14';g.beginPath();g.arc(-22,-770,7,0,7);g.arc(22,-770,7,0,7);g.fill();g.strokeStyle='#6a3a2a';g.lineWidth=5;g.beginPath();g.moveTo(-34,-790);g.lineTo(-10,-786);g.moveTo(34,-790);g.lineTo(10,-786);g.stroke();
+  // whistle
+  g.fillStyle='#d8dce2';g.beginPath();g.roundRect(-4,-726,46,20,8);g.fill();g.beginPath();g.arc(42,-716,14,0,7);g.fill();g.strokeStyle='#d8b04a';g.lineWidth=3;g.beginPath();g.moveTo(10,-708);g.quadraticCurveTo(-40,-660,-38,-600);g.stroke();
+  // cap
+  g.fillStyle='#141a34';g.beginPath();g.moveTo(-80,-812);g.quadraticCurveTo(-90,-880,0,-890);g.quadraticCurveTo(90,-880,80,-812);g.closePath();g.fill();g.fillStyle='#0a0a12';g.beginPath();g.ellipse(0,-808,82,14,0,0,7);g.fill();
+  g.fillStyle='#08080c';g.beginPath();g.moveTo(-70,-806);g.quadraticCurveTo(0,-770,70,-806);g.closePath();g.fill();g.fillStyle='#e8c25a';g.beginPath();g.arc(0,-848,16,0,7);g.fill();
+  // whistle blast lines
+  const bl=0.5+0.5*Math.sin(lt*14);g.strokeStyle='rgba(255,250,230,'+(0.5+0.5*bl)+')';g.lineWidth=6;g.lineCap='round';for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(70,-716+k*22);g.lineTo(110+bl*20,-716+k*40);g.stroke();}
+  g.restore();}
+function cap(t,t0,t1,lt,i,y,fs,col){if(lt<t0||lt>t1+0.5)return;const e=E3((lt-t0)/0.5),o=E3((lt-t1)/0.45);g.save();g.textAlign='left';g.font='italic 500 '+fs+'px '+SERIF;const w=g.measureText(t).width+64,hh=fs*1.5;
+  g.globalAlpha=CL(e)*(1-CL(o));g.translate(72+(1-e)*50-o*20,y);g.rotate(-0.012+(1-e)*0.02);tornPath(g,0,0,w,hh,80+i,6);g.fillStyle='#f3e6c8';g.shadowColor='rgba(0,5,15,.6)';g.shadowBlur=14;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
+  g.strokeStyle='rgba(150,100,50,.35)';g.lineWidth=3;g.stroke();g.fillStyle=col||'#2c1c0e';g.fillText(t,32,hh*0.7);g.restore();}
+function ledger(lt){const u=E3((lt-4.15)/0.55);if(u<=0)return;g.save();g.translate(540,1120+(1-u)*900);g.rotate(-0.04+(1-u)*0.1);
+  tornPath(g,-380,-300,760,600,33,8);g.fillStyle='#f4ecd6';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30;g.shadowOffsetY=16;g.fill();g.shadowColor='transparent';
+  g.strokeStyle='rgba(80,120,160,.35)';g.lineWidth=2;for(let y=-200;y<280;y+=60){g.beginPath();g.moveTo(-350,y);g.lineTo(350,y);g.stroke();}g.strokeStyle='rgba(190,60,50,.5)';g.beginPath();g.moveTo(-250,-290);g.lineTo(-250,290);g.stroke();
+  g.fillStyle='#2c1c0e';g.font='400 54px '+DISP;g.textAlign='center';g.fillText('Store ledger',0,-222);
+  g.textAlign='left';g.font='italic 500 64px '+SERIF;const a=CL((lt-4.6)/0.3);g.globalAlpha=a;g.fillStyle='#b8231a';g.fillText('in the red',-210,-60);
+  const st=EIO((lt-5.0)/0.35);if(st>0){g.strokeStyle='#2c1c0e';g.lineWidth=7;g.beginPath();g.moveTo(-220,-80);g.lineTo(-220+290*st,-80);g.stroke();}
+  const b=E3((lt-5.2)/0.4);g.globalAlpha=CL(b);g.fillStyle='#111';g.font='italic 500 84px '+SERIF;g.save();g.translate(-210,120);g.scale(0.8+0.2*b,0.8+0.2*b);g.fillText('into the black',0,0);g.restore();
+  g.fillStyle='#2c1c0e';g.font='italic 500 40px '+SERIF;g.fillText('= profit',-205,200);
+  g.restore();}
+function draw(lt0){const lt=Math.min(lt0*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  const m=EIO((lt-2.0)/0.8);const cx=LERP(LERP(820,980,EIO(lt/2.0)),1420,m),cy=LERP(1060,1180,m),z=LERP(1.05,1.42,m)+0.02*Math.sin(lt*.6);
+  g.save();g.translate(540,960);g.scale(z,z);g.translate(-cx,-cy);
+  g.drawImage(WORLD,0,0);
+  for(const P of CROWD)person(P.x+P.v*lt,P.y,P.s,P.c,lt*5+P.p,P.h,P.b);
+  for(const C of CARS)car(C.x+C.d*Math.max(0,Math.sin(lt*1.3+C.x))*8,C.y,1,C.c,C.d);
+  // car-exhaust haze + frosty breath
+  g.fillStyle='rgba(230,225,215,.10)';for(let k=0;k<8;k++){g.beginPath();g.ellipse(200+k*300+Math.sin(lt+k)*20,1500,200,40,0,0,7);g.fill();}
+  officer(LERP(cx+200,1500,m),1900,1,lt);
+  g.restore();
+  const bk=Math.floor(lt*8+0.001),BRr=R0(1000+bk*7);BRr();g.save();g.translate(540+(BRr()-.5)*50,960+(BRr()-.5)*50);g.scale(bk%2?-1:1,(bk>>1)%2?-1:1);g.rotate((BRr()-.5)*0.04);g.drawImage(BOIL,-540,-960);g.restore();
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.drawImage(GRAIN,-540,-960);g.restore();
+  const vg=g.createRadialGradient(540,900,420,540,900,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,6,20,.5)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);
+  const dk=E3((lt-4.1)/0.5);if(dk>0){g.fillStyle='rgba(12,8,6,'+(0.55*dk)+')';g.fillRect(0,0,1080,1920);}
+  ledger(lt);
+  cap('Philadelphia, 1950s–60s',0.05,1.95,lt,0,200,62,'#8a1c10');
+  cap('the day after Thanksgiving',0.3,1.05,lt,1,315,46,'#2c1c0e');
+  cap('shoppers + Army–Navy game crowds',1.2,1.95,lt,2,315,46,'#2c1c0e');
+  cap('Jammed streets, long police shifts',2.15,3.95,lt,3,200,52,'#8a1c10');
+  cap('Cops called it “Black Friday”',2.45,3.95,lt,4,315,54,'#2c1c0e');
+  cap('Later, stores re-spun it',4.15,9,lt,5,200,62,'#8a1c10');
+}
+window.DUR=6.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

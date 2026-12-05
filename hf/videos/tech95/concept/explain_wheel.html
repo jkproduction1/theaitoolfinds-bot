@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How the Falkirk Wheel lifts boats</title>
+<!-- tech95 r0: /explain-3d how the Falkirk Wheel lifts boats. Our own simplified studio model (two opposing arms, two water-filled gondolas,
+  level-keeping gears, lower basin, upper aqueduct). Facts (ICE, ice.org.uk): only fully rotating boat lift in the world, opened 2002, links the
+  Forth & Clyde and Union canals, lifts boats 24 m (79 ft), two gondolas. Balance: Archimedes - a floating boat pushes out its own weight of water,
+  so both gondolas always weigh the same. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Boat floats in</div>
+    <div class="pill hot" id="pB">Half a turn</div>
+    <div class="pill" id="pC">Gears keep it level</div>
+    <div class="pill hot" id="pD">Both sides weigh the same<small>a floating boat pushes out its own weight in water</small></div>
+    <div class="cap" id="cap"><span class="hb">24 m</span> up<small>79 ft · the world's only rotating boat lift</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;color:#fff;font-weight:900;font-size:130px;line-height:1.05;letter-spacing:-2px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:40px;font-weight:700;color:#e8eef7;margin:18px auto 0;letter-spacing:0;background:rgba(10,12,16,.82);width:fit-content;padding:8px 26px 12px;border-radius:16px}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:16px}
+.pill{font-size:44px;text-align:center}
+.pill small{display:block;font-size:28px;font-weight:600;color:#ffe2b0;margin-top:4px;letter-spacing:0}</style>`);
+const { renderer, scene, camera, bgU } = setup(34, [.03, .045, .07], [.20, .26, .33]);
+renderer.toneMappingExposure = 1.05;
+scene.add(new THREE.HemisphereLight('#dfe9ff', '#2a2620', 1.0));
+const key = new THREE.DirectionalLight('#fff2de', 2.4); key.position.set(20, 30, 25); scene.add(key);
+const rim = new THREE.DirectionalLight('#9cc0ff', 1.4); rim.position.set(-25, 10, -20); scene.add(rim);
+const R = 6, GL = 7, GW = 1.9, GD = 1.2;            // arm radius, gondola length (along z), width, depth
+const steel = new THREE.MeshPhysicalMaterial({ color: '#cfd6de', metalness: .85, roughness: .28, clearcoat: .6 });
+const dark = new THREE.MeshStandardMaterial({ color: '#3a4350', metalness: .7, roughness: .4 });
+const waterM = new THREE.MeshPhysicalMaterial({ color: '#2f8fd8', emissive: '#0d3d66', emissiveIntensity: .35, roughness: .08, metalness: 0, transparent: true, opacity: .95, clearcoat: 1 });
+const conc = new THREE.MeshStandardMaterial({ color: '#8c8f93', roughness: .85 });
+// --- arms: curved double-ended blade, one each side of the gondolas
+function armShape() { const s = new THREE.Shape(); const w = .5;
+  s.moveTo(-w, -R + 1.3); s.quadraticCurveTo(-1.9, 0, -w, R - 1.3); s.lineTo(w, R - 1.3); s.quadraticCurveTo(1.9, 0, w, -R + 1.3); s.closePath(); return s; }
+function ringShape(y) { const s = new THREE.Shape(); s.absarc(0, y, 1.75, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absarc(0, y, 1.38, 0, Math.PI * 2, true); s.holes.push(h); return s; }
+const armG = new THREE.ExtrudeGeometry(armShape(), { depth: .45, bevelEnabled: true, bevelSize: .12, bevelThickness: .12, bevelSegments: 3, curveSegments: 24 });
+const wheel = new THREE.Group(); scene.add(wheel);
+const ringG = new THREE.ExtrudeGeometry([ringShape(R), ringShape(-R)], { depth: .45, bevelEnabled: true, bevelSize: .12, bevelThickness: .12, bevelSegments: 3, curveSegments: 40 });
+for (const z of [GL / 2 + .55, -GL / 2 - 1.0]) { const a = new THREE.Mesh(armG, steel); a.position.z = z; wheel.add(a); const rg = new THREE.Mesh(ringG, steel); rg.position.z = z; wheel.add(rg);
+  const hole = new THREE.Mesh(new THREE.TorusGeometry(1.4, .1, 12, 48), dark); hole.position.set(0, R, z + .23); wheel.add(hole);
+  const hole2 = hole.clone(); hole2.position.y = -R; wheel.add(hole2); }
+const axle = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, GL + 4.5, 40), steel); axle.rotation.x = Math.PI / 2; axle.position.z = -.25; scene.add(axle);
+const hubGear = new THREE.Group(); scene.add(hubGear);
+// support pillar behind
+const pil = new THREE.Mesh(new RoundedBoxGeometry(2.4, 9, 2, 3, .3), conc); pil.position.set(0, -4.8, -GL / 2 - 2.6); scene.add(pil);
+// --- gear ring at each gondola end (turns against the arm so the gondola stays level)
+function gear(r, n) { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TorusGeometry(r, .13, 10, 48), dark));
+  const tg = new THREE.BoxGeometry(.22, .26, .22); for (let i = 0; i < n; i++) { const t = new THREE.Mesh(tg, dark); const a = i / n * Math.PI * 2; t.position.set(Math.cos(a) * (r + .18), Math.sin(a) * (r + .18), 0); t.rotation.z = a; g.add(t); } return g; }
+const gearM = new THREE.MeshStandardMaterial({ color: '#ffb547', emissive: '#a45a00', emissiveIntensity: .0, metalness: .6, roughness: .35 });
+// --- gondolas
+function gondola() { const g = new THREE.Group(); const t = .14; const g0 = new THREE.Group(); g0.position.y = GD / 2; g.add(g0);
+  const add = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), steel); m.position.set(x, y, z); g0.add(m); };
+  add(GW, t, GL, 0, -GD, 0); add(t, GD, GL, -GW / 2, -GD / 2, 0); add(t, GD, GL, GW / 2, -GD / 2, 0);
+  const water = new THREE.Mesh(new THREE.BoxGeometry(GW - .16, GD * .78, GL - .02), waterM); water.position.y = -GD + GD * .39 + .07; g0.add(water);
+  // gates at the ends (thin)
+  for (const z of [GL / 2, -GL / 2]) { const gt = new THREE.Mesh(new THREE.BoxGeometry(GW, GD, .1), new THREE.MeshPhysicalMaterial({ color: '#cfd6de', metalness: .8, roughness: .3, transparent: true, opacity: .25 })); gt.position.set(0, -GD / 2, z); g0.add(gt); }
+  const gs = []; for (const z of [GL / 2 + .32, -GL / 2 - .32]) { const ge = gear(1.15, 26); ge.children.forEach(c => c.material = gearM); ge.position.set(0, 0, z); g.add(ge); gs.push(ge); }
+  g.userData.gears = gs; scene.add(g); return g; }
+const gA = gondola(), gB = gondola();   // A starts at the bottom (gets the boat), B at the top
+// --- lower basin and upper aqueduct
+const basin = new THREE.Mesh(new THREE.BoxGeometry(6, .5, 16), waterM); basin.position.set(0, -R + .16, GL / 2 + 8.2); scene.add(basin);
+for (const x of [-3.3, 3.3]) { const w = new THREE.Mesh(new THREE.BoxGeometry(.6, 1.2, 16), conc); w.position.set(x, -R + GD / 2 - .9, GL / 2 + 8.2); scene.add(w); }
+const aq = new THREE.Group(); scene.add(aq);
+{ const L = 18, z0 = -GL / 2 - 1.3 - L / 2, R = 6 + GD / 2; const add = (w, h, d, x, y, m) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, z0); aq.add(k); };
+  add(GW + .6, .3, L, 0, R - GD - .1, conc); add(.3, GD + .2, L, -GW / 2 - .15, R - GD / 2, conc); add(.3, GD + .2, L, GW / 2 + .15, R - GD / 2, conc);
+  const wt = new THREE.Mesh(new THREE.BoxGeometry(GW, GD * .78, L), waterM); wt.position.set(0, R - GD + GD * .39 + .07, z0); aq.add(wt);
+  for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 12, 20), conc); c.position.set(0, R - GD - 6.2, z0 + L / 2 - 2.5 - i * 4.5); aq.add(c); } }
+// --- boat
+const boat = new THREE.Group(); scene.add(boat);
+{ const s = new THREE.Shape(); s.moveTo(-.62, 0); s.lineTo(-.7, .55); s.lineTo(.7, .55); s.lineTo(.62, 0); s.closePath();
+  const hullG = new THREE.ExtrudeGeometry(s, { depth: 3.6, bevelEnabled: true, bevelSize: .08, bevelThickness: .25, bevelSegments: 3 }); hullG.translate(0, 0, -1.8);
+  boat.add(new THREE.Mesh(hullG, new THREE.MeshPhysicalMaterial({ color: '#e63946', roughness: .35, clearcoat: 1 })));
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.48, .12, 3.7), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .4 })); stripe.position.y = .52; boat.add(stripe);
+  const cab = new THREE.Mesh(new RoundedBoxGeometry(1.1, .6, 2.2, 3, .12), new THREE.MeshPhysicalMaterial({ color: '#f4f1ea', roughness: .3, clearcoat: 1 })); cab.position.set(0, .9, -.2); boat.add(cab);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(1.14, .2, 1.9), new THREE.MeshStandardMaterial({ color: '#1a2633', roughness: .1, metalness: .6 })); win.position.set(0, .98, -.2); boat.add(win); }
+// wake ripples
+const ripM = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
+const rips = []; for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(.9, 1.0, 40), ripM.clone()); r.rotation.x = -Math.PI / 2; scene.add(r); rips.push(r); }
+// soft floor glow
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ map: softTex(), color: '#4a6a90', transparent: true, opacity: .45, depthWrite: false })); glow.position.z = -14; scene.add(glow);
+
+// curved rotation arrow (front of the wheel)
+const arrowM = new THREE.MeshBasicMaterial({ color: '#ffb547', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+const arrow = new THREE.Group(); arrow.position.z = GL / 2 + 1.5; scene.add(arrow);
+{ const RA = R + 2.1, a0 = -1.1, a1 = 1.0; const pts = []; for (let i = 0; i <= 40; i++) { const a = a0 + (a1 - a0) * i / 40; pts.push(V(Math.cos(a) * RA, Math.sin(a) * RA, 0)); }
+  arrow.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .22, 10), arrowM));
+  const head = new THREE.Mesh(new THREE.ConeGeometry(.6, 1.3, 20), arrowM); head.position.set(Math.cos(a1) * RA, Math.sin(a1) * RA, 0); head.rotation.z = a1; arrow.add(head); }
+const T_IN = [0.1, 1.35], T_TURN = [1.5, 4.6], T_OUT = [4.7, 6.2];
+const theta = t => Math.PI * eio(ramp(t, T_TURN[0], T_TURN[1]));
+const posA = th => V(R * Math.sin(th), -R * Math.cos(th), 0), posB = th => V(-R * Math.sin(th), R * Math.cos(th), 0);
+function boatPos(t) { const th = theta(t), a = posA(th);
+  if (t < T_TURN[0]) { const z = 8 - 8 * eout(ramp(t, T_IN[0], T_IN[1])); return V(0, -R + .08 + .02 * Math.sin(t * 3), z); }
+  const z = -11 * eio(ramp(t, T_OUT[0], T_OUT[1])); return V(a.x, a.y + .08, z); }
+function setCam(t) { const u = eio(ramp(t, 1.2, 2.3)), d = sm(ramp(t, 2.3, 6.2));
+  const p0 = V(8, -1.0, 23), l0 = V(0, -R + 2.4, 0), p1 = V(14, 10, 51).lerp(V(15, 12.5, 48), d), l1 = V(-1.3, -.3, -2).lerp(V(-1.5, .6, -3), d);
+  const p = p0.clone().lerp(p1, u), l = l0.clone().lerp(l1, u); p.y += Math.sin(t * .9) * .08;
+  camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: 0.35, t1: 1.25, at: t => boatPos(t).add(V(0, 1.2, 0)).toArray(), col: '#7fd4ff', pos: (x, y) => [cl(x - 80, 280, 800), cl(y - 260, 300, 1500)] },
+  { el: E('pB'), t0: 1.9, t1: 2.75, at: [R + 2.1, 0, GL / 2 + 1.5], col: '#ffb547', pos: [540, 1340] },
+  { el: E('pC'), t0: 3.15, t1: 3.95, at: t => posB(theta(t)).add(V(0, 1.15, GL / 2 + .4)).toArray(), col: '#7fd4ff', pos: [540, 1340] },
+  { el: E('pD'), t0: 4.35, t1: 5.1, at: t => posA(theta(t)).add(V(0, 0, GL / 2)).toArray(), col: '#ffb547', pos: [540, 1340] },
+]);
+const SPEED = 1.3;
+function render(t) { t = cl(t * SPEED, 0, DUR); setCam(t);
+  const th = theta(t); wheel.rotation.z = th; hubGear.rotation.z = th;
+  gA.position.copy(posA(th)); gB.position.copy(posB(th));
+  for (const g of [gA, gB]) g.userData.gears.forEach(ge => ge.rotation.z = th * 3);
+  gearM.emissiveIntensity = .9 * sm(ramp(t, 2.2, 2.6)) * (1 - sm(ramp(t, 4.2, 4.6)));
+  const b = boatPos(t); boat.position.copy(b);
+  rips.forEach((r, i) => { const u = ((t * .9) + i / 4) % 1; const on = t < T_TURN[0] - .1 ? 1 : (t > T_OUT[0] + .1 && t < 6.2 ? 1 : 0); r.position.set(b.x, b.y + .2, b.z + 2.2); r.scale.setScalar(.6 + u * 1.8); r.material.opacity = .35 * (1 - u) * on; });
+  renderer.render(scene, camera); lab(t);
+  const c = sm(ramp(t, 5.5, 5.85)); E('cap').style.opacity = c; E('cap').style.transform = `scale(${.85 + .15 * popS(ramp(t, 5.5, 5.9))})`;
+  const ar = sm(ramp(t, 1.5, 1.9)) * (1 - sm(ramp(t, 4.5, 4.9))); arrowM.opacity = ar; arrow.rotation.z = .25 * eio(ramp(t, T_TURN[0], T_TURN[1])); }
+await ready(render);
+</script>
+</body>
+</html>

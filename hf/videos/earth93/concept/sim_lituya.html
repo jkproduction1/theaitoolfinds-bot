@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lituya Bay 1958 mega-tsunami</title>
+<!-- earth93 r0: /simulate the 1958 Lituya Bay mega-tsunami. 2D canvas drawn in code; own simplified cross-section + own T-shaped inset (no copied map).
+  Facts: USGS (lituya-bay-1958 image page; PP 354-C Miller 1960) + NASA Earth Observatory "Lituya Bay's Apocalyptic Wave":
+  July 9, 1958, M7.8 quake on the Fairweather Fault; rockslide from the cliff at the head of the bay (Gilbert Inlet); water ran up the ridge
+  opposite the slide to 1,720 ft (524 m), the highest wave run-up ever recorded, stripping the forest; waves then raced down the bay.
+  Vertical scale true (1 m = 1.4 px); horizontal compressed. -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#11151b;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(10,10,10,.88);border:2.5px solid #ffb547;border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(255,170,60,.35),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:46px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:28px;font-weight:600;color:#d6d6d6;margin-top:2px}
+.pill.s{font-size:32px;border-color:rgba(255,255,255,.6);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(240,236,225,.75)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">Lituya Bay, <span class="hb">Alaska</span><br>July 9, 1958</div>
+  <div class="cap" id="c2">The water surges<br><span class="hb">up the mountain</span></div>
+  <div class="pill s" id="pQ">M7.8 quake · rockslide</div>
+  <div class="pill" id="pH">1,720 ft (524 m)<small>highest wave run-up ever recorded</small></div>
+  <div class="pill s" id="pF">forest stripped</div>
+  <div class="pill s" id="pD">wave races down the bay</div>
+  <div id="note">simulation · drawn in code · height to scale</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), ein=x=>x*x*x, popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+const Y0=1450, PXM=1.4, YT=Y0-524*PXM; // sea level, px per metre, run-up line
+const RIDGE=[[600,1450],[700,1230],[790,1010],[880,820],[960,700],[1030,655],[1120,640]];
+function rx(y){for(let i=0;i<RIDGE.length-1;i++){const a=RIDGE[i],b=RIDGE[i+1];if(y<=a[1]&&y>=b[1]){const k=(a[1]-y)/(a[1]-b[1]);return a[0]+(b[0]-a[0])*k;}}return 1120;}
+const CLIFF=[[-40,470],[120,500],[205,600],[250,900],[285,1200],[300,1450]];
+function cx(y){for(let i=0;i<CLIFF.length-1;i++){const a=CLIFF[i],b=CLIFF[i+1];if(y>=a[1]&&y<=b[1]){const k=(y-a[1])/(b[1]-a[1]);return a[0]+(b[0]-a[0])*k;}}return 300;}
+const r0=mulberry32(7);
+const TREES=[];for(let y=1440;y>650;y-=13){const x0=rx(y);for(let j=0;j<2;j++){const x=x0+6+r0()*(1100-x0)*(j?1:.25);if(x>1090)continue;const yy=y+(x-x0)*((y>700)?-.05:0);TREES.push({x,y:Math.min(yy,y),h:22+r0()*20,k:r0()});}}
+const TREESL=[];for(let x=-30;x<130;x+=16)TREESL.push({x,y:470+(x+40)*.19,h:20+r0()*16});
+const SPR=[];for(let i=0;i<220;i++)SPR.push({a:r0(),b:r0(),c:r0(),d:r0()});
+const MTN=[];{let x=-20;while(x<1120){MTN.push([x,330+r0()*170]);x+=40+r0()*70;}}
+function sky(){const gr=g.createLinearGradient(0,0,0,Y0);gr.addColorStop(0,'#2b3442');gr.addColorStop(.45,'#56606c');gr.addColorStop(1,'#8b8f8e');g.fillStyle=gr;g.fillRect(0,0,W,Y0);
+  // far snowy range
+  g.fillStyle='#6d7682';g.beginPath();g.moveTo(-20,900);for(const p of MTN)g.lineTo(p[0],p[1]+180);g.lineTo(1120,900);g.fill();
+  g.fillStyle='rgba(235,240,245,.55)';for(let i=0;i<MTN.length;i++){const p=MTN[i];g.beginPath();g.moveTo(p[0]-30,p[1]+230);g.lineTo(p[0],p[1]+180);g.lineTo(p[0]+30,p[1]+230);g.fill();}
+  const hz=g.createLinearGradient(0,700,0,Y0);hz.addColorStop(0,'rgba(150,158,160,0)');hz.addColorStop(1,'rgba(150,158,160,.55)');g.fillStyle=hz;g.fillRect(0,700,W,Y0-700);}
+function tree(x,y,h,col,lean){g.save();g.translate(x,y);g.rotate(lean);g.fillStyle='#3a2a1c';g.fillRect(-2,-h*.25,4,h*.25);g.fillStyle=col;g.beginPath();g.moveTo(0,-h);g.lineTo(h*.32,-h*.18);g.lineTo(-h*.32,-h*.18);g.fill();g.restore();}
+function render(t){t=cl(t,0,DUR);
+  const shake=Math.sin(Math.PI*ramp(t,.1,1.3))*(1-ramp(t,.1,1.3)*.5);const sx=shake*(Math.sin(t*61)*9+Math.sin(t*37)*5),sy=shake*Math.cos(t*53)*6;
+  const z=1.0+.05*eio(ramp(t,0,DUR));
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#11151b';g.fillRect(0,0,W,H);
+  g.save();g.translate(540+sx,1100+sy);g.scale(z,z);g.translate(-540,-1100);
+  sky();
+  // run-up phases
+  const slide=ein(ramp(t,.45,1.15));            // rock mass falls
+  const wave=ramp(t,1.1,1.6);                   // bulge crosses the inlet
+  const up=eout(ramp(t,1.5,2.6));               // sheet climbs the ridge
+  const back=sm(ramp(t,2.9,4.6));               // water drains back
+  const hTip=Y0-(Y0-YT)*up;                    // y of sheet tip
+  const maxReach=Math.min(Y0,hTip);
+  // ridge (right)
+  g.fillStyle='#2c3528';g.beginPath();g.moveTo(RIDGE[0][0],1700);for(const p of RIDGE)g.lineTo(p[0],p[1]);g.lineTo(1120,1700);g.fill();
+  // stripped soil band where water has been
+  if(up>0){g.save();g.beginPath();g.moveTo(RIDGE[0][0],1700);for(const p of RIDGE)g.lineTo(p[0],p[1]);g.lineTo(1120,1700);g.clip();
+    g.fillStyle='#7a6248';g.beginPath();g.moveTo(rx(maxReach)+0,maxReach);g.lineTo(1120,maxReach);g.lineTo(1120,Y0+60);g.lineTo(560,Y0+60);g.fill();
+    g.fillStyle='rgba(60,45,30,.25)';for(let i=0;i<60;i++){const yy=Y0-(Y0-maxReach)*(i/60);g.fillRect(rx(yy)+5,yy,600,2);}g.restore();}
+  // trees on ridge: those below the reached height fall and vanish
+  for(const tr of TREES){const hit=tr.y>=maxReach-4&&up>0;const k=hit?ramp(t,1.5+(Y0-tr.y)/(Y0-YT)*1.1,1.5+(Y0-tr.y)/(Y0-YT)*1.1+.35):0;
+    if(k>=1)continue;tree(tr.x,tr.y,tr.h*(1-k*.3),tr.k<.5?'#1f3a22':'#28482a',k*1.4);}
+  // cliff (left) with slide scar
+  g.fillStyle='#3d3f3f';g.beginPath();g.moveTo(-40,1700);for(const p of CLIFF)g.lineTo(p[0],p[1]);g.lineTo(300,1700);g.fill();
+  const cg=g.createLinearGradient(0,500,300,500);cg.addColorStop(0,'rgba(0,0,0,.25)');cg.addColorStop(1,'rgba(255,255,255,.06)');g.fillStyle=cg;g.fill();
+  for(const tr of TREESL)tree(tr.x,tr.y,tr.h,'#1f3a22',0);
+  if(slide>0){g.fillStyle='#8c8174';g.beginPath();g.moveTo(cx(600)-2,600);g.lineTo(cx(1000)-2,1000);g.lineTo(cx(1000)-40,1000);g.lineTo(cx(600)-30,640);g.fill();}
+  // rock mass
+  if(slide<1||t<1.4){const dy=slide*640,dx=slide*90;const a=1-ramp(t,1.15,1.4);g.globalAlpha=a;g.fillStyle='#5a4c3e';g.strokeStyle='#b9a68e';g.lineWidth=4;g.beginPath();
+    g.moveTo(cx(600)+dx,600+dy);g.lineTo(cx(1000)+dx+10,1000+dy*.9);g.lineTo(cx(1000)+dx+150,960+dy*.9);g.lineTo(cx(640)+dx+120,620+dy);g.closePath();g.fill();g.stroke();
+    g.fillStyle='rgba(190,180,165,.5)';for(let i=0;i<30;i++){const s=SPR[i];g.beginPath();g.arc(cx(600+s.a*400)+dx+20+s.b*40,600+s.a*400+dy,4+s.c*8,0,6.283);g.fill();}g.globalAlpha=1;
+    // dust trail
+    const dg=g.createRadialGradient(cx(800)+dx*.6+30,800+dy*.5,10,cx(800)+dx*.6+30,800+dy*.5,220);dg.addColorStop(0,`rgba(180,170,155,${.45*slide})`);dg.addColorStop(1,'rgba(180,170,155,0)');g.fillStyle=dg;g.fillRect(0,500,600,900);}
+  // water body
+  const wx=300+wave*(600-300);const A=wave>0&&wave<1?150*Math.sin(Math.PI*Math.min(1,wave*1.4)):0;
+  const lev=Y0-(up>0?40*(1-back):0)+(back>0?Math.sin(t*4)*8*(1-back):0);
+  g.fillStyle='#24506a';g.beginPath();g.moveTo(cx(1440),lev);
+  for(let x=cx(1440);x<=1120;x+=6){let y=lev-A*Math.exp(-Math.pow((x-wx)/90,2))+Math.sin(x*.03+t*5)*4;if(x>rx(Math.max(lev,0))-0&&x>600){y=Math.max(y,RIDGE[0][1]-(x-600)*2.2);}g.lineTo(x,y);}
+  g.lineTo(1120,1750);g.lineTo(cx(1440),1750);g.fill();
+  const wg=g.createLinearGradient(0,Y0-120,0,1700);wg.addColorStop(0,'rgba(140,200,220,.35)');wg.addColorStop(1,'rgba(0,20,40,.6)');g.fillStyle=wg;g.fill();
+  // seabed
+  g.fillStyle='#1e1b18';g.beginPath();g.moveTo(290,1760);g.lineTo(300,1650);g.bezierCurveTo(450,1700,650,1690,800,1610);g.lineTo(1120,1570);g.lineTo(1120,1760);g.fill();
+  // run-up sheet along the ridge
+  if(up>0){const top=Math.min(Y0,Y0-(Y0-YT)*up*(1-back*.98));const bot=Y0;g.fillStyle='rgba(225,240,245,.9)';g.beginPath();
+    for(let y=bot;y>=top;y-=8){g.lineTo(rx(y)-10,y);}for(let y=top;y<=bot;y+=8){const th=(y-top)/(bot-top+1);g.lineTo(rx(y)+20+40*th*(1-back),y-6);}g.fill();
+    // spray at the tip
+    for(const s of SPR){const life=ramp(t,1.5+s.a*1.2,1.5+s.a*1.2+.7);if(life<=0||life>=1)continue;const ty=Y0-(Y0-YT)*eout(ramp(1.5+s.a*1.2,1.5,2.6));const px=rx(ty)+(s.b-.3)*60+life*60*s.c,py=ty-life*90*s.d+life*life*80;
+      g.fillStyle=`rgba(235,245,250,${.7*(1-life)})`;g.beginPath();g.arc(px,py,3+s.c*7,0,6.283);g.fill();}}
+  // splash at impact
+  const sp=ramp(t,1.1,2.0);if(sp>0&&sp<1){for(const s of SPR){const ang=-Math.PI/2+(s.a-.4)*1.6,v=300+s.b*500;const px=330+Math.cos(ang)*v*sp*.9,py=Y0+Math.sin(ang)*v*sp+600*sp*sp;
+      g.fillStyle=`rgba(230,240,245,${.8*(1-sp)})`;g.beginPath();g.arc(px,py,4+s.c*10,0,6.283);g.fill();}}
+  // run-up marker line
+  const ma=sm(ramp(t,2.4,2.8));
+  if(ma>0){g.save();g.globalAlpha=ma;g.strokeStyle='#ffd23f';g.lineWidth=4;g.setLineDash([16,12]);g.beginPath();g.moveTo(140,YT);g.lineTo(rx(YT)+30,YT);g.stroke();
+    g.setLineDash([]);g.lineWidth=5;g.beginPath();g.moveTo(rx(YT)-60,Y0);g.lineTo(rx(YT)-60,YT);g.stroke();
+    for(const yy of [Y0,YT]){g.beginPath();g.moveTo(rx(YT)-80,yy);g.lineTo(rx(YT)-40,yy);g.stroke();}
+    g.fillStyle='#ffd23f';g.beginPath();g.arc(rx(YT),YT,10,0,6.283);g.fill();g.restore();}
+  g.restore();
+  // inset: own simplified T-shaped bay
+  const ia=sm(ramp(t,.15,.55))*(1-sm(ramp(t,1.5,1.8)))+sm(ramp(t,3.5,3.9));
+  if(ia>0){const ox=t<2?654:96,oy=t<2?400:900,w=330,h=420;g.save();g.globalAlpha=ia;g.fillStyle='rgba(12,16,22,.88)';g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;
+    g.beginPath();g.roundRect(ox,oy,w,h,22);g.fill();g.stroke();
+    g.fillStyle='#3d5a3a';g.beginPath();g.roundRect(ox+12,oy+12,w-24,h-70,14);g.fill();
+    g.fillStyle='#2b6e93';g.fillRect(ox+12,oy+h-96,w-24,38); // gulf
+    g.beginPath();g.moveTo(ox+40,oy+70);g.lineTo(ox+w-40,oy+70);g.lineTo(ox+w-40,oy+120);g.lineTo(ox+w/2+26,oy+120);g.lineTo(ox+w/2+30,oy+h-90);g.lineTo(ox+w/2-30,oy+h-90);g.lineTo(ox+w/2-26,oy+120);g.lineTo(ox+40,oy+120);g.closePath();g.fill();
+    g.fillStyle='#fff';g.font='600 22px Inter,sans-serif';g.textAlign='center';g.fillText('Gilbert Inlet',ox+86,oy+52);g.fillText('Gulf of Alaska',ox+w/2,oy+h-20);
+    g.fillStyle='#ff4b1f';g.beginPath();g.arc(ox+52,oy+95,11,0,6.283);g.fill();
+    const wd=ramp(t,3.7,5.2);if(wd>0){const yy=oy+125+(h-225)*eio(wd);g.fillStyle='rgba(240,250,255,.95)';g.fillRect(ox+w/2-30,yy-6,60,12);
+      g.fillStyle='rgba(240,250,255,.35)';g.fillRect(ox+w/2-26,oy+120,52,yy-oy-120);}
+    g.restore();}
+  // labels
+  const P=(el,x,y,a,s)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  P(E('pQ'),560,1000,sm(ramp(t,.55,.85))*(1-sm(ramp(t,1.5,1.75))),.86+.14*popS(ramp(t,.55,.95)));
+  P(E('pH'),470,YT-80,sm(ramp(t,2.6,2.95)),.86+.14*popS(ramp(t,2.6,3.05)));
+  P(E('pF'),860,1300,sm(ramp(t,3.0,3.3)),.86+.14*popS(ramp(t,3.0,3.4)));
+  P(E('pD'),620+0,930,sm(ramp(t,3.9,4.2))*0,1);
+  E('pD').style.left='261px';E('pD').style.top='1365px';E('pD').style.opacity=sm(ramp(t,3.9,4.2));E('pD').style.transform='translate(-50%,-50%)';
+  const c1=sm(ramp(t,.05,.35))*(1-sm(ramp(t,1.45,1.7))),c2=sm(ramp(t,1.75,2.05));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c2').style.transform=`translateY(${(1-c2)*30}px)`;
+}
+window.renderAt=render;window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>
