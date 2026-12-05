@@ -1,0 +1,120 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// styles96 r0: /flat-science how a vaccine trains your immune system (look of styles92 flat_clot: flat, deep blue/purple, glowing edges, big cells).
+// Facts (CDC "Understanding How Vaccines Work"; WHO "How do vaccines work?"): a vaccine contains a weakened/inactive germ or a harmless
+// piece of it (antigen) that can't cause the disease; immune cells (B cells) recognise it and make antibodies that lock onto it;
+// memory cells stay, so if the real germ shows up later the body recognises it and fights it fast. No numbers used.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+function blobPath(g,cx,cy,r,seed,amp,n,t){ const R=R0(seed); const ph=[],fq=[]; for(let i=0;i<4;i++){ ph.push(R()*6.28); fq.push(2+Math.floor(R()*4)); }
+  g.beginPath(); for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2; let rr=r; for(let k=0;k<4;k++) rr+=r*amp*Math.sin(a*fq[k]+ph[k]+t*(0.6+k*0.3))/(k+1);
+    const x=cx+Math.cos(a)*rr, y=cy+Math.sin(a)*rr; i?g.lineTo(x,y):g.moveTo(x,y); } g.closePath(); }
+const g=document.getElementById('c').getContext('2d');
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#070520'); gr.addColorStop(.3,'#140a44'); gr.addColorStop(.7,'#1c0f55'); gr.addColorStop(1,'#0d0832'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(100px)'; [[180,760,300,'rgba(80,140,255,.30)'],[920,1100,330,'rgba(170,90,255,.30)'],[700,640,240,'rgba(60,220,255,.18)'],[300,1450,320,'rgba(255,80,170,.20)'],[900,1600,260,'rgba(90,120,255,.22)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  const Q=R0(404); p.filter='blur(8px)'; for(let i=0;i<22;i++){ const x=Q()*1200-60, y=1380+Q()*540, r=60+Q()*90; p.fillStyle=['rgba(120,110,230,.25)','rgba(90,160,240,.22)','rgba(190,110,230,.2)'][i%3]; p.beginPath(); p.ellipse(x,y,r,r*.8,Q()*3,0,7); p.fill(); } p.filter='none'; });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+const RR=R0(31);
+const DOTS=[]; for(let i=0;i<60;i++) DOTS.push([RR()*1080,480+RR()*900,2+RR()*6,RR()*.35+.1,RR()<.5?'#8fd8ff':'#c9a8ff',RR()*6,20+RR()*40]);
+const FAR=[]; for(let i=0;i<10;i++) FAR.push([RR()*1300,560+RR()*800,22+RR()*16,30+RR()*40,RR()*6]);
+// ---------- drawing pieces
+const SPK='#ff8fb0', SPKD='#7a1d4a';
+function spike(len,w,col,out){ // stalk from 0 to -len with a knob
+  g.lineCap='round'; g.strokeStyle=out; g.lineWidth=w+8; g.beginPath(); g.moveTo(0,0); g.lineTo(0,-len); g.stroke();
+  g.strokeStyle=col; g.lineWidth=w; g.beginPath(); g.moveTo(0,0); g.lineTo(0,-len); g.stroke();
+  g.fillStyle=out; g.beginPath(); g.arc(0,-len,w*1.45+4,0,7); g.fill(); g.fillStyle=col; g.beginPath(); g.arc(0,-len,w*1.45,0,7); g.fill();
+  g.fillStyle='rgba(255,255,255,.5)'; g.beginPath(); g.arc(-w*.45,-len-w*.5,w*.45,0,7); g.fill(); }
+function piece(x,y,s,rot,a,glow){ // harmless piece = a loose spike protein (antigen), no virus body
+  if(a<=0) return; g.save(); g.translate(x,y); g.rotate(rot); g.scale(s,s); g.globalAlpha=a; g.shadowColor='rgba(255,140,190,.9)'; g.shadowBlur=24+glow*30;
+  g.translate(0,34); [[-.42,62],[0,78],[.42,62]].forEach(([an,L])=>{ g.save(); g.rotate(an); spike(L,13,SPK,SPKD); g.restore(); });
+  g.shadowBlur=0; g.fillStyle=SPKD; g.beginPath(); g.ellipse(0,6,34,14,0,0,7); g.fill(); g.fillStyle='#d8608c'; g.beginPath(); g.ellipse(0,3,28,9,0,0,7); g.fill(); g.restore(); }
+function germ(x,y,r,rot,a,t,dim){ // the real germ: virus body with spikes
+  if(a<=0) return; g.save(); g.translate(x,y); g.rotate(rot); g.globalAlpha=a; const n=12;
+  g.shadowColor='rgba(255,70,90,'+(.9-dim*.5)+')'; g.shadowBlur=40;
+  for(let k=0;k<n;k++){ g.save(); g.rotate(k/n*6.283+Math.sin(t*2+k)*.05); g.translate(0,-r*.9); spike(r*.38,r*.09,'#ff6b6b','#5a0d24'); g.restore(); }
+  g.fillStyle='#5a0d24'; g.beginPath(); g.arc(0,0,r+7,0,7); g.fill(); g.shadowBlur=0;
+  const gr=g.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r); gr.addColorStop(0,'#ff8a7a'); gr.addColorStop(1,'#e2364f'); g.fillStyle=gr; g.beginPath(); g.arc(0,0,r,0,7); g.fill();
+  g.fillStyle='rgba(120,10,40,.45)'; [[.3,.2,.22],[-.35,.35,.16],[-.1,-.4,.14],[.42,-.3,.11]].forEach(([u,v,s])=>{ g.beginPath(); g.arc(u*r,v*r,s*r,0,7); g.fill(); });
+  g.fillStyle='rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(-r*.4,-r*.48,r*.26,r*.1,-.6,0,7); g.fill();
+  if(dim>0){ g.fillStyle='rgba(40,20,80,'+(dim*.45)+')'; g.beginPath(); g.arc(0,0,r+8,0,7); g.fill(); } g.restore(); }
+function antibody(x,y,s,rot,a,col){ if(a<=0) return; col=col||'#ffd36a'; g.save(); g.translate(x,y); g.rotate(rot); g.scale(s,s); g.globalAlpha=a;
+  g.lineCap='round'; g.lineJoin='round'; g.shadowColor=col; g.shadowBlur=22;
+  const P=()=>{ g.beginPath(); g.moveTo(0,30); g.lineTo(0,0); g.lineTo(-20,-26); g.moveTo(0,0); g.lineTo(20,-26); };
+  g.strokeStyle='#4a2a00'; g.lineWidth=17; P(); g.stroke(); g.shadowBlur=0; g.strokeStyle=col; g.lineWidth=10; P(); g.stroke();
+  g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=3; g.beginPath(); g.moveTo(-2,24); g.lineTo(-2,2); g.stroke(); g.restore(); }
+function cell(x,y,r,seed,t,glow,pal,rec){ // immune cell: soft blob, nucleus, Y receptors on the edge
+  g.save(); g.translate(x,y);
+  if(rec){ const n=rec; for(let k=0;k<n;k++){ const an=k/n*6.283+seed; g.save(); g.rotate(an+Math.PI/2); g.translate(0,-r*1.0); antibody(0,-6,r/150,0,1,pal[3]); g.restore(); } }
+  g.shadowColor=pal[3]; g.shadowBlur=30+glow*60; g.fillStyle=pal[0]; blobPath(g,0,0,r+9,seed,.035,90,t); g.fill(); g.shadowBlur=0;
+  g.fillStyle=pal[1]; blobPath(g,0,0,r,seed,.035,90,t); g.fill();
+  g.fillStyle=pal[2]; blobPath(g,-r*.06,-r*.08,r*.84,seed+3,.03,80,t); g.fill();
+  g.fillStyle=pal[0]; blobPath(g,r*.12,r*.08,r*.42,seed+7,.06,60,t*1.3); g.fill(); g.fillStyle=pal[1]; blobPath(g,r*.1,r*.05,r*.33,seed+7,.06,60,t*1.3); g.fill();
+  g.fillStyle='rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-r*.45,-r*.45,r*.24,r*.09,-.7,0,7); g.fill();
+  if(glow>0){ g.globalAlpha=CL(glow); g.strokeStyle=pal[3]; g.lineWidth=6; g.shadowColor=pal[3]; g.shadowBlur=40; g.beginPath(); g.arc(0,0,r*(1.12+.25*(1-glow)),0,7); g.stroke(); } g.restore(); }
+const BPAL=['#0b2a63','#39b4e6','#7fe0ff','#7fe8ff'];     // B cell (cyan)
+const MPAL=['#3a1a00','#f2b13a','#ffdc7d','#ffd36a'];     // memory cells (gold)
+function label(txt,x,y,tx,ty,col,a){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); g.font='800 40px '+SANS; const w=g.measureText(txt).width+52;
+  g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=4; g.beginPath(); g.moveTo(x+w/2,y); g.lineTo(tx,ty); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(tx,ty,9,0,7); g.fill();
+  g.translate(x+w/2,y); g.scale(s,s); g.translate(-w/2,0);
+  g.fillStyle='rgba(12,8,44,.92)'; g.beginPath(); g.roundRect(0,-36,w,72,36); g.fill(); g.strokeStyle=col||'rgba(255,255,255,.25)'; g.lineWidth=2.5; g.stroke(); g.fillStyle='#fff'; g.fillText(txt,26,14); g.restore(); }
+// ---------- scene layout
+const BX=560, BY=1000, BR=165;
+// vaccine pieces: start = burst point, rest = drift spot; piece 0 docks on the B cell
+const PCS=[]; { const Q=R0(12); const rest=[[330,780],[160,1050],[380,690],[930,1060],[160,770],[560,1310]]; rest.forEach(([x,y],i)=>{ PCS.push({x,y,rot:(Q()-.5)*1.6,ph:Q()*6,s:.95+Q()*.25}); }); }
+const POP=[300,640], POPT=0.62;
+// antibodies from the B cell: target piece index (1..5) or free
+const ABS=[]; { const Q=R0(5); for(let i=0;i<16;i++){ const tgt=i<10?1+(i%5):-1; const an=(i/16)*6.283+Q()*.3; ABS.push({tgt,an,t0:2.15+i*0.07,spd:.55+Q()*.2,off:(Q()-.5)*1.2,fx:BX+Math.cos(an)*520,fy:BY+Math.sin(an)*420,rot:Q()*6}); } }
+// memory cells bud off the B cell
+const MEM=[[250,1300,.0],[930,790,.12],[870,1300,.22]];
+const GX0=1240, GY0=430, GX1=790, GY1=600; // real germ path
+const GAB=[]; { const Q=R0(88); for(let i=0;i<18;i++){ const m=i%3; GAB.push({m,an:i/18*6.283+Q()*.2,t0:4.75+i*0.035,rot:Q()*6}); } }
+function germPos(lt){ const u=E3((lt-4.25)/0.9); const sl=1-0.85*E3((lt-5.2)/0.5); const x=GX0+(GX1-GX0)*u, y=GY0+(GY1-GY0)*u; return [x+Math.sin(lt*3)*6*sl, y+Math.cos(lt*2.6)*6*sl]; }
+function draw(lt){
+  const z=1+0.06*EIO(lt/6.3), CX=540, FY=1000;
+  g.fillStyle='#0d0832'; g.fillRect(0,0,1080,1920); g.save(); g.translate(CX,FY); g.scale(z,z); g.translate(-CX,-FY); g.drawImage(bg,0,0);
+  DOTS.forEach(([x,y,r,a,c,ph,sp])=>{ g.globalAlpha=a*(.6+.4*Math.sin(lt*2+ph)); g.fillStyle=c; g.beginPath(); g.arc(((x+lt*sp)%1120)-20,y+Math.sin(lt+ph)*8,r,0,7); g.fill(); }); g.globalAlpha=1;
+  FAR.forEach(([x0,y,r,sp,ph])=>{ const x=((x0+lt*sp)%1300)-110; g.save(); g.globalAlpha=.35; g.filter='blur(3px)'; cell(x,y+Math.sin(lt+ph)*8,r,7+ph*10|0,lt,0,['#1a2a70','#3d5fc0','#5a7ee0','#5a7ee0'],0); g.restore(); });
+  // ---- B cell (behind pieces)
+  const learn=CL((lt-1.95)/0.25), flash=CL(1-(lt-2.0)/0.6)*(lt>=2.0?1:0), burst=EBK((lt-2.0)/0.4);
+  const bs=1+0.06*Math.sin(Math.PI*CL((lt-2.0)/0.5));
+  // memory cells budding
+  MEM.forEach(([mx,my,d],i)=>{ const u=EBK((lt-3.4-d)/0.6); if(u<=0) return; const e=E3((lt-3.4-d)/0.6); const x=BX+(mx-BX)*e, y=BY+(my-BY)*e;
+    const gl=lt>4.65+i*.05?CL(1-(lt-4.65-i*.05)/0.5)+.25*Math.sin(lt*5+i)*CL((lt-4.65)/.3):0; cell(x,y+Math.sin(lt*1.7+i)*5,82*Math.min(1,u),40+i*9,lt,Math.max(0,gl),MPAL,8); });
+  cell(BX,BY+Math.sin(lt*1.3)*6,BR*bs,21,lt,flash+learn*.25,BPAL,lt>2.0?14:10);
+  // ---- vaccine droplet then burst into pieces
+  if(lt<POPT+0.1){ const u=E3(lt/POPT); const x=120+(POP[0]-120)*u, y=470+(POP[1]-470)*u; const pop=CL((lt-POPT)/0.1); g.save(); g.globalAlpha=1-pop; g.translate(x,y); g.scale(1+pop*.6,1+pop*.6);
+    g.shadowColor='rgba(140,220,255,.95)'; g.shadowBlur=50; g.fillStyle='rgba(120,200,255,.35)'; g.beginPath(); g.arc(0,0,95,0,7); g.fill(); g.shadowBlur=0; g.strokeStyle='#bff0ff'; g.lineWidth=6; g.stroke();
+    g.fillStyle='rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-36,-44,30,11,-.6,0,7); g.fill(); for(let k=0;k<3;k++){ piece(Math.cos(k*2.1+lt)*36,Math.sin(k*2.1+lt)*30+8,.42,k+lt,1,0); } g.restore(); }
+  if(lt>=POPT-0.02){ const rg=E3((lt-POPT)/0.5); g.save(); g.globalAlpha=1-rg; g.strokeStyle='#bff0ff'; g.lineWidth=8*(1-rg)+1; g.beginPath(); g.arc(POP[0],POP[1],95+rg*220,0,7); g.stroke(); g.restore(); }
+  PCS.forEach((p,i)=>{ if(lt<POPT) return; const u=E3((lt-POPT)/0.7); let x=POP[0]+(p.x-POP[0])*u+Math.sin(lt*1.4+p.ph)*10, y=POP[1]+(p.y-POP[1])*u+Math.cos(lt*1.2+p.ph)*10, rot=p.rot+Math.sin(lt+p.ph)*.15, s=p.s*(.5+.5*EBK((lt-POPT)/0.5));
+    if(i===0){ const d=EIO((lt-1.3)/0.7); const ang=-2.4, dx=BX+Math.cos(ang)*(BR+70), dy=BY+Math.sin(ang)*(BR+70); x+=(dx-x)*d; y+=(dy-y)*d; rot+=(ang+Math.PI/2-rot)*d; }
+    piece(x,y,s,rot,1,i===0?flash:0); p.cx=x; p.cy=y; p.cr=rot; });
+  // ---- antibodies fly out and lock onto pieces
+  ABS.forEach((A)=>{ const u=CL((lt-A.t0)/A.spd); if(u<=0) return; const sx=BX+Math.cos(A.an)*BR, sy=BY+Math.sin(A.an)*BR; let tx,ty,trot;
+    if(A.tgt>0){ const p=PCS[A.tgt]; const k=ABS.filter(b=>b.tgt===A.tgt).indexOf(A); const ps=p.s||1, lx=(k?36:-36)*ps, ly=-84*ps, c=Math.cos(p.cr), sn=Math.sin(p.cr); tx=p.cx+c*lx-sn*ly; ty=p.cy+sn*lx+c*ly; trot=p.cr+Math.PI+(k?-0.45:0.45); } else { tx=A.fx; ty=A.fy; trot=A.rot+lt; }
+    const e=E3(u); const x=sx+(tx-sx)*e+Math.sin(u*Math.PI)*A.off*80, y=sy+(ty-sy)*e; const rot=(A.an+Math.PI/2)*(1-e)+trot*e;
+    antibody(x,y,.9+.25*Math.sin(Math.PI*CL((lt-A.t0-A.spd)/.25)),rot,A.tgt>0?1:CL(1-(u-.7)/.3)); });
+  // ---- the real germ arrives later, memory cells fire, antibodies cover it
+  if(lt>4.2){ const [gx,gy]=germPos(lt); const cov=CL((lt-5.1)/0.6); germ(gx,gy,92*(1-.1*cov),lt*.4,CL((lt-4.2)/.2),lt,cov);
+    GAB.forEach((A,i)=>{ const u=CL((lt-A.t0)/0.45); if(u<=0) return; const [mx,my]=MEM[A.m]; const mpx=mx, mpy=my; const an=A.an+lt*.4*(1-u); const tx=gx+Math.cos(an)*(92+40), ty=gy+Math.sin(an)*(92+40);
+      const e=E3(u); antibody(mpx+(tx-mpx)*e,mpy+(ty-mpy)*e,.85,(an+Math.PI/2)*e+A.rot*(1-e)+Math.PI,1); });
+    if(lt>5.25){ const rg=E3((lt-5.25)/0.55); g.save(); g.globalAlpha=(1-rg)*.9; g.strokeStyle='#ffd36a'; g.shadowColor='#ffd36a'; g.shadowBlur=30; g.lineWidth=10*(1-rg)+2; g.beginPath(); g.arc(gx,gy,150+rg*160,0,7); g.stroke(); g.restore(); } }
+  g.restore();
+  { const hg=g.createLinearGradient(0,0,0,440); hg.addColorStop(0,'#070520'); hg.addColorStop(.85,'rgba(7,5,32,.85)'); hg.addColorStop(1,'rgba(7,5,32,0)'); g.fillStyle=hg; g.fillRect(0,0,1080,440); }
+  g.drawImage(GRAIN,0,0);
+  // ---- labels
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.1),t1?CL((t1-lt)/0.1):1); const T=(x)=>CX+(x-CX)*z, TY=(y)=>FY+(y-FY)*z;
+  const p3=PCS[3];
+  if(lt<2.0) label('A harmless piece of the germ',150,520,T(PCS[0].cx||POP[0]),TY((PCS[0].cy||POP[1])-50),'#ff9ac0',fo(0.75,1.95));
+  if(lt>=1.95&&lt<3.45) label('Your cells learn it and make antibodies',70,520,T(BX),TY(BY-BR*.55),'#7fe0ff',fo(2.05,3.4));
+  if(lt>=3.4&&lt<4.95) label('Memory cells remember it',90,1500,T(BX+(MEM[0][0]-BX)*E3((lt-3.4)/0.6)+20),TY(BY+(MEM[0][1]-BY)*E3((lt-3.4)/0.6)+40),'#ffd36a',fo(3.5,4.9));
+  if(lt>=4.9){ const [gx,gy]=germPos(lt); label('The real germ gets caught fast',90,1500,T(gx-60),TY(gy+120),'#ffd36a',fo(5.0)); }
+  // headline
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 76px '+SANS;
+  const a='A vaccine is a ', b='practice run'; const wa=g.measureText(a).width, wb=g.measureText(b).width, x0=540-(wa+wb)/2; g.textAlign='left'; g.fillText(a,x0,260);
+  g.save(); g.fillStyle='#7fe0ff'; g.shadowColor='rgba(110,220,255,.9)'; g.shadowBlur=30; g.fillText(b,x0+wa,260); g.restore();
+  g.textAlign='center'; g.fillText('for your immune system',540,358); g.restore(); }
+window.DUR=6.3; window.draw=draw; document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

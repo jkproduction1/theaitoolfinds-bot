@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles96 r2: /paper-collage how the Brooklyn Bridge was built (look of styles92 paper_colosseum, full bleed, own drawing, no photo/logo).
+// Claims on screen (sources: Britannica "Brooklyn Bridge"; History.com "Brooklyn Bridge"; ASCE landmark page; PBS Building Big):
+//  huge timber caissons sunk to the East River bed, men dug inside under compressed air · many got caisson disease ("the bends"),
+//  chief engineer Washington Roebling among them · his wife Emily carried his instructions to the site ·
+//  opened 1883 after 14 years · longest suspension bridge in the world at the time, main span 1,595.5 ft (486 m).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const STEP=(t)=>Math.floor(t*12)/12;
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+// ---------- world constants ----------
+const WY=1000, BED=1300, TL=300, TR=780, TW=124, TTOP=560, DECK=826, CW=250, CH=134;
+// ---------- sky (screen) ----------
+const SKY=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,1100);sk.addColorStop(0,'#3f7aa6');sk.addColorStop(.55,'#8fbcd0');sk.addColorStop(1,'#efd9a8');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<1100;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(20,55,90,.14)';p.beginPath();p.arc(x,y,0.4+3*(1-y/1100),0,7);p.fill();}
+  const R=R0(9);for(let i=0;i<5000;i++){p.strokeStyle='rgba(255,250,235,'+(R()*.07)+')';p.lineWidth=1;const x=R()*w,y=R()*1100,a=R()*6.28,l=4+R()*16;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}});
+function cloud(seed,w){return sticker(off(w,w*0.42,(p)=>{const R=R0(seed);p.fillStyle='#fbf8f0';for(let i=0;i<6;i++){const x=w*(0.18+0.64*i/5),r=w*(0.12+R()*0.08);p.beginPath();p.arc(x,w*0.42-r*0.9-R()*w*0.05,r,0,7);p.fill();}
+  p.fillRect(w*0.1,w*0.3,w*0.8,w*0.12);}),5);}
+const C1=cloud(11,330),C2=cloud(23,240);
+// ---------- skylines (world, sit on the shore) ----------
+function skyline(seed,w,tall){return sticker(off(w,330,(p,W,H)=>{const R=R0(seed);let x=0;while(x<W){const bw=40+R()*60,bh=(tall?120:60)+R()*(tall?190:90),y=H-bh;
+    p.fillStyle=['#c9b391','#b9a07c','#d8c6a3','#a88f6c'][Math.floor(R()*4)];p.fillRect(x,y,bw,bh);
+    if(R()<.4){p.fillStyle='#8e5b3e';p.beginPath();p.moveTo(x-3,y);p.lineTo(x+bw/2,y-20-R()*16);p.lineTo(x+bw+3,y);p.closePath();p.fill();}
+    if(tall&&R()<.18){p.fillStyle='#b9a07c';p.fillRect(x+bw/2-6,y-80,12,80);p.beginPath();p.moveTo(x+bw/2-10,y-80);p.lineTo(x+bw/2,y-130);p.lineTo(x+bw/2+10,y-80);p.fill();}
+    p.fillStyle='rgba(60,40,25,.5)';for(let yy=y+14;yy<H-14;yy+=26)for(let xx=x+8;xx<x+bw-10;xx+=18)p.fillRect(xx,yy,7,12);x+=bw+3;}
+  dotsOn(p,W,H,'rgba(80,55,30,.22)',9,1.5);}),4);}
+const SKM=skyline(5,300,true), SKB=skyline(17,280,false);
+// ---------- water + riverbed cross-section (world) ----------
+const WATER=off(1400,BED-WY+10,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(58,128,140,.80)');gr.addColorStop(1,'rgba(24,72,88,.90)');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  p.strokeStyle='rgba(220,245,240,.45)';p.lineWidth=4;p.lineCap='round';for(let y=40;y<h;y+=58){for(let x=(y%3)*40;x<w;x+=170){p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+30,y-10,x+60,y);p.stroke();}}
+  for(let y=0;y<h;y+=11)for(let x=(y/11%2)*5.5;x<w;x+=11){p.fillStyle='rgba(10,40,55,.18)';p.beginPath();p.arc(x,y,1.8,0,7);p.fill();}});
+const SURF=off(1400,40,(p,w,h)=>{p.fillStyle='#d9efe9';p.beginPath();p.moveTo(0,h);for(let x=0;x<=w;x+=10)p.lineTo(x,14+Math.sin(x*.05)*6);p.lineTo(w,h);p.fill();p.fillStyle='rgba(58,128,140,.9)';p.fillRect(0,26,w,14);});
+const MUD=off(1400,700,(p,w,h)=>{p.fillStyle='#7d6a52';p.fillRect(0,0,w,h);const R=R0(3);
+  for(let i=0;i<2400;i++){const x=R()*w,y=R()*h,r=2+R()*6;p.fillStyle=['#958064','#6b5a44','#a89273','#5f4f3c'][Math.floor(R()*4)];p.beginPath();p.ellipse(x,y,r*1.4,r,R()*3,0,7);p.fill();}
+  p.strokeStyle='rgba(40,30,20,.35)';p.lineWidth=3;for(let y=70;y<h;y+=80){p.beginPath();for(let x=0;x<=w;x+=24)p.lineTo(x,y+Math.sin(x*.012+y)*8);p.stroke();}
+  for(let y=0;y<h;y+=11)for(let x=(y/11%2)*5.5;x<w;x+=11){p.fillStyle='rgba(30,22,15,.2)';p.beginPath();p.arc(x,y,1.9,0,7);p.fill();}
+  p.fillStyle='#4f4030';p.fillRect(0,0,w,8);});
+// ---------- caisson (timber box, open bottom) ----------
+const CAIS=sticker(off(CW,CH,(p,w,h)=>{const roof=68;
+  p.fillStyle='#8a5a30';p.beginPath();p.moveTo(0,0);p.lineTo(w,0);p.lineTo(w-6,h);p.lineTo(w-22,h);p.lineTo(w-28,roof);p.lineTo(28,roof);p.lineTo(22,h);p.lineTo(6,h);p.closePath();p.fill();
+  p.strokeStyle='rgba(50,28,10,.6)';p.lineWidth=2.5;for(let y=11;y<roof;y+=12){p.beginPath();p.moveTo(2,y);p.lineTo(w-2,y);p.stroke();}
+  for(let i=0;i<9;i++){const x=12+i*28+(i%2)*8;p.beginPath();p.moveTo(x,(i%3)*12);p.lineTo(x,(i%3)*12+12);p.stroke();}
+  p.fillStyle='rgba(255,220,160,.25)';p.fillRect(0,0,w,5);dotsOn(p,w,h,'rgba(50,25,8,.25)',8,1.4);}),4);
+// ---------- tower (granite, two pointed arches) full height 620 world (from caisson top) ----------
+const TH=WY+180-TTOP; // 620
+const TOWER=sticker(off(TW+24,TH,(p,w,h)=>{const x0=12;p.fillStyle='#ddd2b8';p.fillRect(x0,26,TW,h-26);p.fillStyle='#cbbd9c';p.fillRect(x0-12,0,TW+24,30);p.fillRect(x0-6,30,TW+12,8);
+  p.strokeStyle='rgba(120,100,70,.45)';p.lineWidth=2;for(let y=50;y<h;y+=22){p.beginPath();p.moveTo(x0,y);p.lineTo(x0+TW,y);p.stroke();for(let x=x0+((y/22)%2)*20;x<x0+TW;x+=40){p.beginPath();p.moveTo(x,y-22);p.lineTo(x,y);p.stroke();}}
+  const aw=34,ab=330,at=110;[x0+20,x0+TW-20-aw].forEach(ax=>{p.fillStyle='#4a6d84';p.beginPath();p.moveTo(ax,ab);p.lineTo(ax,at+40);p.quadraticCurveTo(ax,at,ax+aw/2,at-14);p.quadraticCurveTo(ax+aw,at,ax+aw,at+40);p.lineTo(ax+aw,ab);p.closePath();p.fill();
+    p.strokeStyle='#f3ead3';p.lineWidth=4;p.stroke();});
+  const sh=p.createLinearGradient(x0,0,x0+TW,0);sh.addColorStop(0,'rgba(70,50,25,.0)');sh.addColorStop(.7,'rgba(70,50,25,.05)');sh.addColorStop(1,'rgba(70,50,25,.32)');p.fillStyle=sh;p.fillRect(x0,26,TW,h);
+  dotsOn(p,w,h,'rgba(100,80,50,.22)',8,1.4);}),4);
+// ---------- deck ----------
+const DECKC=sticker(off(1200,30,(p,w,h)=>{p.fillStyle='#5d4c3c';p.fillRect(0,0,w,h);p.fillStyle='#7d6a55';p.fillRect(0,0,w,9);p.strokeStyle='rgba(240,225,190,.55)';p.lineWidth=2;for(let x=0;x<w;x+=18){p.beginPath();p.moveTo(x,10);p.lineTo(x+9,h);p.lineTo(x+18,10);p.stroke();}}),3);
+// ---------- Roebling window + Emily ----------
+const WIN=sticker(off(250,230,(p,w,h)=>{p.fillStyle='#b9764a';p.fillRect(0,0,w,h);p.fillStyle='#2e3b4a';p.beginPath();p.moveTo(30,h-24);p.lineTo(30,80);p.quadraticCurveTo(30,22,125,18);p.quadraticCurveTo(220,22,220,80);p.lineTo(220,h-24);p.closePath();p.fill();
+  p.fillStyle='#e8d7b0';p.fillRect(46,150,150,34);p.fillStyle='#f6efe0';p.beginPath();p.ellipse(68,142,22,12,0,0,7);p.fill();p.fillStyle='#e8c6a0';p.beginPath();p.arc(70,128,14,0,7);p.fill();
+  p.fillStyle='#8aa6b8';p.fillRect(92,132,110,22);p.strokeStyle='#d6a848';p.lineWidth=6;p.lineCap='round';p.beginPath();p.moveTo(150,110);p.lineTo(206,86);p.stroke();
+  p.strokeStyle='#f1e6cc';p.lineWidth=6;p.strokeRect(30,80,190,h-104);p.beginPath();p.moveTo(125,20);p.lineTo(125,h-24);p.stroke();p.fillStyle='#8a5a36';p.fillRect(14,h-30,w-28,14);dotsOn(p,w,h,'rgba(50,25,10,.2)',8,1.4);}),5);
+const EMILY=sticker(off(110,230,(p,w,h)=>{p.fillStyle='#e8c6a0';p.beginPath();p.arc(55,30,20,0,7);p.fill();p.fillStyle='#3b2a24';p.beginPath();p.arc(55,24,21,Math.PI*1.05,Math.PI*1.95);p.fill();p.beginPath();p.arc(70,18,10,0,7);p.fill();
+  p.fillStyle='#3f4f7a';p.beginPath();p.moveTo(42,52);p.lineTo(68,52);p.lineTo(74,110);p.lineTo(104,h);p.lineTo(6,h);p.lineTo(36,110);p.closePath();p.fill();
+  p.fillStyle='#f4f0e6';p.save();p.translate(86,96);p.rotate(-.3);p.fillRect(-14,-18,30,38);p.strokeStyle='#8a8a8a';p.lineWidth=1.5;for(let y=-10;y<16;y+=7){p.beginPath();p.moveTo(-9,y);p.lineTo(11,y);p.stroke();}p.restore();
+  p.strokeStyle='#3f4f7a';p.lineWidth=11;p.lineCap='round';p.beginPath();p.moveTo(64,62);p.lineTo(84,92);p.stroke();dotsOn(p,w,h,'rgba(20,20,40,.22)',8,1.3);}),4);
+const LETTER=sticker(off(64,46,(p,w,h)=>{p.fillStyle='#f6f1e4';p.fillRect(0,0,w,h);p.strokeStyle='#9a8f7a';p.lineWidth=2;p.beginPath();p.moveTo(0,0);p.lineTo(w/2,h*.55);p.lineTo(w,0);p.stroke();p.fillStyle='#c0392b';p.beginPath();p.arc(w/2,h*.55,6,0,7);p.fill();}),3);
+// ---------- worker ----------
+function worker(x,y,s,lt,ph,red){g.save();g.translate(x,y);g.scale(s,s);const sw=Math.sin(STEP(lt)*9+ph);g.fillStyle=red?'#d7262e':'#1f1a17';g.strokeStyle=g.fillStyle;g.lineCap='round';
+  g.beginPath();g.arc(0,-34,6,0,7);g.fill();g.fillRect(-6,-28,12,18);g.lineWidth=4;g.beginPath();g.moveTo(-3,-10);g.lineTo(-6,0);g.moveTo(3,-10);g.lineTo(7,0);g.stroke();
+  g.save();g.translate(3,-24);g.rotate(0.6+sw*0.5);g.lineWidth=3.5;g.beginPath();g.moveTo(0,0);g.lineTo(22,6);g.stroke();g.lineWidth=2.5;g.strokeStyle='#6b4a2a';g.beginPath();g.moveTo(14,-4);g.lineTo(26,20);g.stroke();g.fillStyle='#8c8c8c';g.beginPath();g.ellipse(27,23,5,3,0.9,0,7);g.fill();g.restore();
+  g.fillStyle='#c9a05a';g.fillRect(-7,-42,14,4);g.restore();}
+// ---------- tag (auto width) ----------
+function tag(lt,t0,t1,x,y,rot,lines,seed,side,anchorRight){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30,W=0; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width);}); HH+=18; W+=72; if(anchorRight) x=x-W; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle='rgba(240,232,200,.85)'; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+// ---------- camera ----------
+let S=2.3,P=[TL,1170],C=[540,980];
+const W2S=(x,y)=>[C[0]+(x-P[0])*S,C[1]+(y-P[1])*S];
+function cais(lt){return WY-60+(BED-CH-(WY-60))*EIO((lt-0.15)/1.5);} // caisson top y
+function towerH(lt){return 40+250*E3((lt-0.3)/1.6)+(TH-290)*EIO((lt-3.7)/0.9);}
+function cablePts(){const L=[TL,TTOP+22],R=[TR,TTOP+22],pts=[];pts.push([30,DECK-6]);for(let i=0;i<=16;i++){const u=i/16,x=TL+(TR-TL)*u,y=TTOP+22+(DECK-26-(TTOP+22))*(1-Math.pow(2*u-1,2));pts.push([x,y]);}pts.push([1050,DECK-6]);
+  return pts;}
+function draw(lt){
+  const z=EIO((lt-3.75)/1.05); S=2.3-1.3*z; P=[TL+(540-TL)*z,1170-(1170-990)*z]; C=[540,980+(1010-980)*z];
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(SKY,0,0);
+  {let j=jit(lt,1,1.5);g.drawImage(C1,-60+lt*12+j[0],420+j[1]);j=jit(lt,2,1.5);g.drawImage(C2,820-lt*9+j[0],560+j[1]);}
+  // ---- world ----
+  const q=0; g.save(); g.translate(C[0],C[1]); g.scale(S,S); g.translate(-P[0],-P[1]);
+  g.globalAlpha=CL(z*1.6); g.drawImage(SKM,1080-280-SKM.ox,WY-330+8-SKM.oy); g.drawImage(SKB,-40-SKB.ox,WY-330+8-SKB.oy); g.globalAlpha=1;
+  g.drawImage(WATER,-160,WY+4); g.drawImage(SURF,-160,WY-22);
+  const ct=cais(lt), th=towerH(lt);
+  // right tower + caisson appear at zoom-out
+  const rt=CL((lt-3.9)/0.6);
+  // mud + caissons + workers (below water)
+  g.drawImage(MUD,-160,BED);
+  // dug pit under the left caisson
+  { const dig=CL((lt-0.9)/1.2); if(dig>0){ g.fillStyle='#3a2c1f'; g.beginPath(); g.ellipse(TL,BED+4,CW*0.38,22*dig,0,0,Math.PI); g.fill(); } }
+  // chamber glow
+  { const cy=ct+68; const gl=g.createRadialGradient(TL,cy+40,4,TL,cy+40,140); gl.addColorStop(0,'rgba(255,190,90,.85)'); gl.addColorStop(1,'rgba(255,150,60,0)'); g.fillStyle='#2b1d12'; g.fillRect(TL-CW/2+24,cy,CW-48,CH-68); g.fillStyle=gl; g.fillRect(TL-CW/2+24,cy,CW-48,CH-68);
+    const R=R0(5); [[-70,0],[-20,2.1],[30,4.2],[72,1.3]].forEach(([dx,ph],i)=>worker(TL+dx,ct+CH-2,1.05,lt,ph,lt>2.05&&i==1)); }
+  g.drawImage(CAIS,TL-CW/2-CAIS.ox,ct-CAIS.oy);
+  // tower on the caisson
+  { const hh=th; g.save(); g.beginPath(); g.rect(TL-TW,ct-hh,TW*2,hh+2); g.clip(); g.drawImage(TOWER,TL-(TW+24)/2-TOWER.ox,ct-TH-TOWER.oy+ (TH-hh)*0 ); g.restore(); }
+  // air hose
+  { g.save(); g.globalAlpha=1-CL(z*2); g.strokeStyle='#2d2d2d'; g.lineWidth=6; g.lineCap='round'; g.beginPath(); g.moveTo(TL-CW/2+30,ct+6); g.quadraticCurveTo(TL-CW/2-40,ct-60,TL-CW/2-70,WY-12); g.stroke();
+    g.fillStyle='#7a3b2a'; g.fillRect(TL-CW/2-130,WY-44,90,34); g.fillStyle='#c9b99a'; g.fillRect(TL-CW/2-110,WY-74,30,32); g.fillStyle='#555'; g.beginPath(); g.arc(TL-CW/2-95,WY-80,10+3*Math.sin(STEP(lt)*12),0,7); g.fill(); g.restore(); }
+  // right tower + its caisson (fade/drop in during zoom-out)
+  if(rt>0){ g.save(); g.globalAlpha=rt; const yb=(1-EBK(rt))*120; g.drawImage(CAIS,TR-CW/2-CAIS.ox,BED-CH-CAIS.oy+yb); g.drawImage(TOWER,TR-(TW+24)/2-TOWER.ox,BED-CH-TH-TOWER.oy+yb); g.restore(); }
+  // bubbles
+  if(lt<3.9){const R=R0(12);for(let i=0;i<16;i++){const per=1.1+R()*.8,u=((lt+R()*per)%per)/per,x=TL+(R()-.5)*CW*1.1+Math.sin(u*9+i)*6,y=ct+CH-u*(ct+CH-WY);if(y>BED||y<WY+6)continue;g.strokeStyle='rgba(235,250,248,.8)';g.lineWidth=2.5;g.beginPath();g.arc(x,y,3+R()*5,0,7);g.stroke();}}
+  // cables, deck, suspenders (beat 3)
+  if(lt>4.35){ const pts=cablePts(); const f=CL((lt-4.35)/0.75);
+    const dk=EBK((lt-4.75)/0.5); if(dk>0){ g.save(); g.translate(540,DECK); g.scale(dk,1); g.drawImage(DECKC,-600-DECKC.ox,-15-DECKC.oy); g.restore(); }
+    if(lt>5.05){ const sf=CL((lt-5.05)/0.5); g.strokeStyle='rgba(30,30,35,.75)'; g.lineWidth=1.8; for(let i=1;i<pts.length-1;i++){ if(i/pts.length>sf) break; const [x,y]=pts[i]; if(Math.abs(x-TL)<14||Math.abs(x-TR)<14) continue; g.beginPath(); g.moveTo(x,y); g.lineTo(x,DECK-12); g.stroke(); }
+      g.strokeStyle='rgba(30,30,35,.5)'; for(let k=1;k<=5;k++){ const a=CL(sf*1.4-k*.1); if(a<=0) continue; [[TL,1],[TL,-1],[TR,1],[TR,-1]].forEach(([tx,d])=>{ g.beginPath(); g.moveTo(tx,TTOP+30); g.lineTo(tx+d*k*42*a,DECK-12); g.stroke(); }); } }
+    marker(g,pts,f,6,'#1d2230'); }
+  // span dimension (beat 3)
+  if(lt>5.25){ const f=EIO((lt-5.25)/0.4), y=DECK+56; g.strokeStyle='#d7262e'; g.lineWidth=4; g.lineCap='round'; const xa=540-(TR-TL)/2*f, xb=540+(TR-TL)/2*f; g.beginPath(); g.moveTo(xa,y); g.lineTo(xb,y); g.stroke();
+    if(f>.98){ arrowHead(g,TR,y,0,14,4,'#d7262e'); arrowHead(g,TL,y,Math.PI,14,4,'#d7262e'); } }
+  g.restore();
+  // ---- screen-space marker notes ----
+  if(lt>0.55&&lt<3.75){ const a=CL((lt-0.55)/0.3), out=CL((lt-3.45)/0.3); g.globalAlpha=a*(1-out); const [hx,hy]=W2S(TL-CW/2-70,WY+40);
+    g.save(); g.translate(hx-10,hy+70); g.rotate(-0.04); g.font="44px "+MK; g.fillStyle='#fff6e0'; g.fillText("air pumped in",0,0); g.restore();
+    const e=marker(g,[[hx+40,hy+30],[hx+60,hy-10],[hx+50,hy-50]],CL((lt-0.8)/0.3),6,'#fff6e0'); if(lt>1.1) arrowHead(g,e[0],e[1],e[2],15,6,'#fff6e0'); g.globalAlpha=1; }
+  if(lt>2.15&&lt<3.75){ const f=CL((lt-2.15)/0.4), out=CL((lt-3.45)/0.3); const [wx,wy]=W2S(TL-20,cais(lt)+CH-22); g.save(); g.globalAlpha=1-out; g.strokeStyle='#d7262e'; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.ellipse(wx,wy,46,62,0.1,-1.4,-1.4+6.6*f); g.stroke(); g.restore(); }
+  // Emily beat: window + figure + letter
+  if(lt>2.75&&lt<4.1){ const a=EBK((lt-2.75)/0.45), out=CL((lt-3.8)/0.3); g.save(); g.globalAlpha=CL((lt-2.75)/.12)*(1-out);
+    { const j=jit(lt,40,1.2); g.save(); g.translate(860+j[0],470+j[1]); g.rotate(0.05+(1-a)*.3); g.scale(.4+.6*a,.4+.6*a); g.drawImage(WIN,-125-WIN.ox,-115-WIN.oy); g.restore(); }
+    const b=EBK((lt-2.95)/0.45); if(b>0){ const j=jit(lt,41,1.2); g.save(); g.translate(700+j[0],560+j[1]); g.rotate(-0.04+(1-b)*-.3); g.scale(.4+.6*b,.4+.6*b); g.drawImage(EMILY,-55-EMILY.ox,-115-EMILY.oy); g.restore(); }
+    const lf=EIO((lt-3.25)/0.5); if(lf>0){ const x=740+(600-740)*lf, y=520+(500-520)*lf-Math.sin(lf*3.14)*90; g.save(); g.translate(x,y); g.rotate(-0.3+lf*0.9); g.drawImage(LETTER,-32-LETTER.ox,-23-LETTER.oy); g.restore(); }
+    g.restore(); }
+  // ---- title ----
+  { const j=jit(lt,5,1); g.fillStyle='#16324a'; g.font="400 92px "+DISP; g.fillText("The Brooklyn Bridge",72+j[0],262+j[1]);
+    const a=EBK((lt-0.15)/0.5); if(a>0){ g.save(); g.translate(400+j[0],344+j[1]); g.rotate(-0.03+(1-a)*.2); g.scale(a,a); tornPath(g,-330,-52,660,100,19,8); g.fillStyle='#e8501f'; g.shadowColor='rgba(30,20,10,.4)'; g.shadowBlur=16; g.shadowOffsetY=9; g.fill(); g.shadowColor='transparent';
+      g.fillStyle='#fff7ea'; g.font="italic 500 74px "+SERIF; g.fillText(lt<4.0?"began under the river":"took 14 years to build",-300,22); g.restore(); } }
+  // ---- notes ----
+  const D="400 ",c0='#17222b';
+  tag(lt,0.35,2.0,70,1380,-0.02,[{t:'Giant wooden boxes',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'sunk to the riverbed',f:D+"60px "+DISP,s:60,c:c0},{t:'men dug inside, under compressed air',f:"italic 500 40px "+SERIF,s:40,c:'#4c4338'}],21,0);
+  tag(lt,2.05,3.75,70,1380,0.015,[{t:'Many got “the bends”',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'even chief engineer Washington Roebling',f:"italic 500 40px "+SERIF,s:40,c:'#b3261e'}],12,1);
+  tag(lt,2.95,3.75,1010,1600,-0.02,[{t:'His wife Emily',f:D+"54px "+DISP,s:54,c:c0,hl:0.25},{t:'carried his orders to the site',f:"italic 500 40px "+SERIF,s:40,c:'#4c4338'}],29,1,true);
+  tag(lt,4.0,99,70,1262,-0.015,[{t:'Opened in 1883',f:D+"62px "+DISP,s:62,c:c0,hl:0.3},{t:'the longest suspension bridge',f:D+"48px "+DISP,s:48,c:c0},{t:'in the world at the time',f:D+"48px "+DISP,s:48,c:c0,hl:0.55}],17,0);
+  tag(lt,5.3,99,1010,1530,0.02,[{t:'1,595 ft (486 m)',f:D+"56px "+DISP,s:56,c:'#b3261e',hl:0.25},{t:'between the towers',f:"italic 500 38px "+SERIF,s:38,c:'#4c4338'}],33,1,true);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.3;window.draw=draw;draw(5.9);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
