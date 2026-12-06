@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The hidden ocean under Europa's ice</title>
+<!-- earth101 r1: /deep-dive the hidden ocean under Europa's ice. Drawn in code (no NASA imagery copied).
+  Facts (NASA Science "Europa Facts", europa.nasa.gov "In Depth", NASA "Europa: Water World" infographic, Europa Clipper "Why Europa"):
+  Europa = moon of Jupiter; scientists are confident a salty liquid-water ocean lies beneath its icy shell; the ice shell is estimated
+  ~15–25 km (10–15 mi) thick; the ocean ~60–150 km (40–100 mi) deep; it may hold about twice as much water as all of Earth's oceans.
+  Water spheres: 2x volume -> radius x 1.26 (cube root of 2). Not to scale where stated. -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#02040a;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:210px;text-align:center;color:#fff;font-weight:800;font-size:62px;line-height:1.16;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.hb.c{background:#7fdcff}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(4,10,20,.88);border:2.5px solid #7fdcff;border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(90,200,255,.35),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:42px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:27px;font-weight:600;color:#cfe3f2;margin-top:2px}
+.pill.w{border-color:#e8eef5;box-shadow:0 0 22px rgba(255,255,255,.25),0 8px 30px rgba(0,0,0,.5)}
+.lbl{position:absolute;opacity:0;transform:translate(-50%,0);color:#fff;font-weight:800;font-size:38px;text-align:center;white-space:nowrap;text-shadow:0 3px 16px rgba(0,0,0,.8)}
+.lbl small{display:block;font-size:27px;font-weight:600;color:#cfe3f2}
+#note{position:absolute;left:0;right:0;top:1780px;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:26px;color:rgba(220,230,245,.75)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">Jupiter's moon<br><span class="hb c">Europa</span></div>
+  <div class="cap" id="c2">Under the ice:<br><span class="hb c">a hidden ocean</span></div>
+  <div class="cap" id="c3">About <span class="hb">twice the water</span><br>of all Earth's oceans</div>
+  <div class="pill w" id="pI">Ice shell<small>~10–15 mi (15–25 km) thick</small></div>
+  <div class="pill" id="pO">Salty ocean<small>~40–100 mi (60–150 km) deep</small></div>
+  <div class="lbl" id="lE">All Earth's oceans<small>as one ball of water</small></div>
+  <div class="lbl" id="lU">Europa's ocean<small>NASA estimate</small></div>
+  <div id="note">NASA estimates · layers not to scale</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+const r=mulberry32(21);
+const STARS=[];for(let i=0;i<300;i++)STARS.push({x:r()*W,y:r()*H,s:r()*1.7+.3,a:.25+r()*.7});
+// Europa surface texture (pre-rendered, unit disk 1000 px)
+const TEX=document.createElement('canvas');TEX.width=TEX.height=1000;{const c=TEX.getContext('2d');
+  const bg=c.createRadialGradient(500,500,0,500,500,500);bg.addColorStop(0,'#e7dcc6');bg.addColorStop(1,'#c9b896');c.fillStyle=bg;c.fillRect(0,0,1000,1000);
+  // mottled terrain
+  for(let i=0;i<900;i++){const x=r()*1000,y=r()*1000,rr=6+r()*60;c.fillStyle=`rgba(${150+r()*40|0},${110+r()*30|0},${80+r()*20|0},${.05+r()*.08})`;c.beginPath();c.arc(x,y,rr,0,6.283);c.fill();}
+  // lineae: long reddish double bands
+  for(let i=0;i<60;i++){let x=r()*1000,y=r()*1000,a=r()*6.283;const len=300+r()*700,w=2+r()*4;const pts=[];for(let k=0;k<40;k++){pts.push([x,y]);a+=(r()-.5)*.22+.01;x+=Math.cos(a)*len/40;y+=Math.sin(a)*len/40;}
+    for(const [ww,al] of [[w*3.2,.16],[w,.55]]){c.strokeStyle=`rgba(${128+r()*30|0},${62+r()*20|0},${38},${al})`;c.lineWidth=ww;c.lineCap='round';c.beginPath();pts.forEach((q,j)=>j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();}}
+  c.filter='blur(1.2px)';c.drawImage(TEX,0,0);c.filter='none';
+  // chaos terrain patches
+  for(let i=0;i<14;i++){const x=r()*1000,y=r()*1000;c.fillStyle='rgba(140,80,55,.18)';c.beginPath();c.ellipse(x,y,30+r()*70,20+r()*50,r()*3,0,6.283);c.fill();}
+}
+const BANDS=['#d9c8a8','#b48a62','#e9ddc6','#a5704c','#dcc9a5','#bf966b','#efe4d0','#ab7752','#d8c4a2','#c9a57c'];
+const JUP=document.createElement('canvas');JUP.width=JUP.height=1200;{const c=JUP.getContext('2d');c.fillStyle='#d9c8a8';c.fillRect(0,0,1200,1200);
+  for(let i=0;i<40;i++){const y0=i*30;c.fillStyle=BANDS[i%BANDS.length];c.beginPath();c.moveTo(0,y0);for(let x=0;x<=1200;x+=20)c.lineTo(x,y0+Math.sin(x*.013+i*1.9)*7+Math.sin(x*.041+i)*3);c.lineTo(1200,y0+40);c.lineTo(0,y0+40);c.fill();}
+  c.filter='blur(5px)';c.drawImage(JUP,0,0);c.filter='none';
+  for(let i=0;i<260;i++){const x=r()*1200,y=r()*1200;c.fillStyle=`rgba(255,250,240,${r()*.12})`;c.beginPath();c.ellipse(x,y,10+r()*40,2+r()*5,0,0,6.283);c.fill();}
+  c.fillStyle='rgba(185,95,62,.85)';c.filter='blur(3px)';c.beginPath();c.ellipse(820,760,90,48,-.05,0,6.283);c.fill();c.filter='none';}
+function jupiter(t,a){if(a<=0)return;const cx=900,cy=330,R=700;g.save();g.globalAlpha=a;g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();
+  g.translate(cx,cy);g.rotate(-.18);g.drawImage(JUP,-R-t*4,-R,2*R,2*R);g.rotate(.18);g.translate(-cx,-cy);
+  const ld=g.createRadialGradient(cx,cy,R*.2,cx,cy,R);ld.addColorStop(0,'rgba(0,0,0,0)');ld.addColorStop(.75,'rgba(10,6,4,.25)');ld.addColorStop(1,'rgba(10,6,4,.75)');g.fillStyle=ld;g.fillRect(cx-R,cy-R,2*R,2*R);
+  const sh=g.createLinearGradient(cx-R*.9,cy+R*.6,cx+R*.4,cy-R*.4);sh.addColorStop(0,'rgba(2,4,10,0)');sh.addColorStop(.45,'rgba(2,4,10,.15)');sh.addColorStop(.75,'rgba(2,4,10,.85)');sh.addColorStop(1,'rgba(2,4,10,.98)');g.fillStyle=sh;g.fillRect(cx-R,cy-R,2*R,2*R);g.restore();
+  const hg=g.createRadialGradient(cx,cy,R*.99,cx,cy,R*1.04);hg.addColorStop(0,`rgba(230,200,160,${.25*a})`);hg.addColorStop(1,'rgba(230,200,160,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,R*1.04,0,6.283);g.fill();}
+function europa(cx,cy,R,rot){g.save();g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();g.translate(cx,cy);g.rotate(rot);g.drawImage(TEX,-R,-R,2*R,2*R);g.rotate(-rot);
+  const sh=g.createRadialGradient(-R*.35,-R*.3,R*.1,0,0,R);sh.addColorStop(0,'rgba(255,255,255,.10)');sh.addColorStop(.7,'rgba(0,0,0,.08)');sh.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=sh;g.fillRect(-R,-R,2*R,2*R);
+  const tm=g.createLinearGradient(-R,-R,R,R);tm.addColorStop(0,'rgba(0,0,0,0)');tm.addColorStop(.62,'rgba(0,0,0,0)');tm.addColorStop(1,'rgba(0,0,8,.8)');g.fillStyle=tm;g.fillRect(-R,-R,2*R,2*R);g.restore();
+  const hg=g.createRadialGradient(cx,cy,R*.98,cx,cy,R*1.06);hg.addColorStop(0,'rgba(200,210,230,.25)');hg.addColorStop(1,'rgba(200,210,230,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,R*1.06,0,6.283);g.fill();}
+// cross-section slab
+const PART=[];for(let i=0;i<180;i++)PART.push({x:r(),y:r(),s:1+r()*2.5,v:.3+r()});
+const CRK=[];for(let i=0;i<22;i++){const x=r()*1080;const pts=[[x,0]];let xx=x;for(let k=1;k<=6;k++){xx+=(r()-.5)*30;pts.push([xx,k/6]);}CRK.push(pts);}
+function slab(t,a,zoom){if(a<=0)return;g.save();g.globalAlpha=a;
+  const S=1+0.12*(1-zoom);g.translate(540,1000);g.scale(S,S);g.translate(-540,-1000);
+  const top=560,ice=860,sea=1520;const curve=x=>-Math.pow((x-540)/540,2)*40;
+  // space above + surface
+  g.fillStyle='#02040a';g.fillRect(-100,0,1280,top+60);
+  // ice shell
+  g.beginPath();g.moveTo(-100,top+curve(-100));for(let x=-100;x<=1180;x+=20)g.lineTo(x,top+curve(x));g.lineTo(1180,ice+curve(1180));for(let x=1180;x>=-100;x-=20)g.lineTo(x,ice+curve(x));g.closePath();
+  const ig=g.createLinearGradient(0,top,0,ice);ig.addColorStop(0,'#f4efe4');ig.addColorStop(.12,'#dfe9f2');ig.addColorStop(1,'#9cc6e2');g.fillStyle=ig;g.fill();
+  // surface reddish streaks
+  g.strokeStyle='rgba(150,80,50,.55)';g.lineWidth=5;for(let i=0;i<9;i++){const x=60+i*120;g.beginPath();g.moveTo(x,top+curve(x)+2);g.lineTo(x+70,top+curve(x+70)+2);g.stroke();}
+  // ice cracks
+  g.strokeStyle='rgba(110,150,185,.55)';g.lineWidth=2;for(const c of CRK){g.beginPath();c.forEach((q,j)=>{const y=top+curve(q[0])+q[1]*(ice-top)*.85;j?g.lineTo(q[0],y):g.moveTo(q[0],y)});g.stroke();}
+  // ocean
+  g.beginPath();g.moveTo(-100,ice+curve(-100));for(let x=-100;x<=1180;x+=20)g.lineTo(x,ice+curve(x));g.lineTo(1180,sea+curve(1180));for(let x=1180;x>=-100;x-=20)g.lineTo(x,sea+curve(x));g.closePath();
+  const og=g.createLinearGradient(0,ice,0,sea);og.addColorStop(0,'#0d4d7a');og.addColorStop(.5,'#06233f');og.addColorStop(1,'#020b18');g.fillStyle=og;g.fill();
+  g.save();g.clip();
+  // caustic glow under the ice
+  const cg=g.createLinearGradient(0,ice,0,ice+220);cg.addColorStop(0,'rgba(120,220,255,.35)');cg.addColorStop(1,'rgba(120,220,255,0)');g.fillStyle=cg;g.fillRect(-100,ice-40,1280,300);
+  for(const p of PART){const y=ice+((p.y-t*.04*p.v)%1+1)%1*(sea-ice);g.fillStyle='rgba(170,230,255,.45)';g.beginPath();g.arc(p.x*1080,y,p.s,0,6.283);g.fill();}
+  g.restore();
+  // rocky interior
+  g.beginPath();g.moveTo(-100,sea+curve(-100));for(let x=-100;x<=1180;x+=20)g.lineTo(x,sea+curve(x)+Math.sin(x*.05)*6);g.lineTo(1180,2100);g.lineTo(-100,2100);g.closePath();
+  const rg=g.createLinearGradient(0,sea,0,1920);rg.addColorStop(0,'#5a4636');rg.addColorStop(1,'#221812');g.fillStyle=rg;g.fill();
+  for(let i=0;i<60;i++){const x=(i*97)%1080,y=sea+40+((i*53)%300);g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x,y,20+(i%5)*8,8+(i%3)*4,0,0,6.283);g.fill();}
+  // depth brackets on the right
+  const br=(x,y1,y2,col,k)=>{if(k<=0)return;g.strokeStyle=col;g.lineWidth=5;g.globalAlpha=a*k;g.beginPath();g.moveTo(x,y1);g.lineTo(x,y1+(y2-y1)*k);g.stroke();for(const y of [y1,y1+(y2-y1)*k]){g.beginPath();g.moveTo(x-14,y);g.lineTo(x+14,y);g.stroke();}g.globalAlpha=a;};
+  br(1010,top+curve(1010),ice+curve(1010),'#ffffff',eout(ramp(t,2.55,2.95)));
+  br(1010,ice+curve(1010)+12,sea+curve(1010),'#7fdcff',eout(ramp(t,3.0,3.5)));
+  g.restore();}
+function waterBall(cx,cy,R,a,hue){if(a<=0)return;g.save();g.globalAlpha=a;const gr=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.05,cx,cy,R);gr.addColorStop(0,hue[0]);gr.addColorStop(.6,hue[1]);gr.addColorStop(1,hue[2]);g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,6.283);g.fill();
+  g.strokeStyle='rgba(200,240,255,.6)';g.lineWidth=3;g.stroke();const sp=g.createRadialGradient(cx-R*.4,cy-R*.45,0,cx-R*.4,cy-R*.45,R*.4);sp.addColorStop(0,'rgba(255,255,255,.55)');sp.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sp;g.beginPath();g.arc(cx,cy,R,0,6.283);g.fill();g.restore();}
+function render(t){t=cl(t,0,DUR);
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#02040a';g.fillRect(0,0,W,H);
+  for(const s of STARS){g.fillStyle=`rgba(255,255,255,${s.a})`;g.fillRect(s.x,s.y,s.s,s.s);}
+  // beat 1: Europa with Jupiter behind, camera pushes in
+  const b1=1-sm(ramp(t,1.75,2.15));
+  if(b1>0){g.save();g.globalAlpha=b1;jupiter(t,.95);const k=eio(ramp(t,0,2.1));const R=430+k*900,cx=560,cy=1080+k*520;europa(cx,cy,R,t*.04);g.restore();}
+  // beat 2: cross-section
+  const b2=sm(ramp(t,1.8,2.2))*(1-sm(ramp(t,4.0,4.35)));slab(t,b2,sm(ramp(t,1.8,3.0)));
+  // beat 3: water balls
+  const b3=sm(ramp(t,4.05,4.45));if(b3>0){const ge=popS(ramp(t,4.1,4.6)),gu=popS(ramp(t,4.35,4.95));
+    g.save();g.globalAlpha=b3;{const ex=300,ey=820,er=54;const eg=g.createRadialGradient(ex-20,ey-20,5,ex,ey,er);eg.addColorStop(0,'#3d8fd6');eg.addColorStop(1,'#0b2a55');g.fillStyle=eg;g.beginPath();g.arc(ex,ey,er,0,6.283);g.fill();g.save();g.clip();g.fillStyle='#5f8a4f';for(const [dx,dy,w,h] of [[-20,-14,26,18],[16,8,20,26],[-6,24,14,10]]){g.beginPath();g.ellipse(ex+dx,ey+dy,w,h,.4,0,6.283);g.fill();}g.restore();
+      g.fillStyle='#fff';g.font='800 34px Inter';g.textAlign='center';g.fillText('Earth',ex,ey-er-18);}
+    europa(735,820,54,0);g.fillStyle='#fff';g.font='800 34px Inter';g.textAlign='center';g.fillText("Europa",735,820-54-18);g.restore();
+    waterBall(300,1120,150*cl(ge,0,1.2),b3,['#9fe3ff','#2b8fd0','#0d3f75']);waterBall(735,1120,189*cl(gu,0,1.2),b3,['#c9f1ff','#3aa9e8','#0a4f8f']);}
+  // labels
+  const P=(el,x,y,a,s)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  P(E('pI'),430,700,sm(ramp(t,2.6,2.9))*(1-sm(ramp(t,3.95,4.15))),.86+.14*popS(ramp(t,2.6,3.0)));
+  P(E('pO'),430,1180,sm(ramp(t,3.05,3.35))*(1-sm(ramp(t,3.95,4.15))),.86+.14*popS(ramp(t,3.05,3.45)));
+  const la=sm(ramp(t,4.4,4.7));E('lE').style.left='300px';E('lE').style.top='1330px';E('lE').style.opacity=la;E('lU').style.left='735px';E('lU').style.top='1330px';E('lU').style.opacity=sm(ramp(t,4.6,4.9));
+  const c1=sm(ramp(t,.05,.3))*(1-sm(ramp(t,1.65,1.85))),c2=sm(ramp(t,2.0,2.25))*(1-sm(ramp(t,3.9,4.1))),c3=sm(ramp(t,4.1,4.35));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c3').style.opacity=c3;E('c3').style.transform=`translateY(${(1-c3)*30}px)`;E('c2').style.transform=`translateY(${(1-sm(ramp(t,2.0,2.25)))*30}px)`;
+  E('note').style.opacity=sm(ramp(t,2.2,2.6));E('note').textContent=t<4.05?'NASA estimates · layers not to scale':'NASA estimate · globes not to scale';
+}
+window.renderAt=t=>render(Math.min(DUR,t*1.22));window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>

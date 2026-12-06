@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The dinosaur asteroid vs Mount Everest</title>
+<!-- earth101 r2: /scale the asteroid that killed the dinosaurs versus Mount Everest. One true vertical scale (90 px per km).
+  Facts: Chicxulub impactor ~10 km (~6 mi) wide, struck ~66 million years ago (NSF "A moment that changed Earth"; Britannica "Chicxulub crater";
+  NASA APOD). Mount Everest 8,848.86 m = 29,032 ft (Nepal/China 2020 survey). Airliner cruise ~35,000 ft (10.7 km), typical.
+  Asteroid shown beside the mountain for size only (not an impact scene). Widths of mountain not to scale. -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0b1222;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;color:#fff;font-weight:800;font-size:62px;line-height:1.16;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(8,12,22,.88);border:2.5px solid #e8eef5;border-radius:18px;padding:10px 24px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 22px rgba(255,255,255,.2),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:42px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:27px;font-weight:600;color:#d6dbe3;margin-top:2px}
+.pill.hot{border-color:#ffb547;box-shadow:0 0 30px rgba(255,170,60,.4),0 8px 30px rgba(0,0,0,.5)}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:25px;color:rgba(225,230,240,.75)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">Mount <span class="hb">Everest</span></div>
+  <div class="cap" id="c2">Now the rock that<br><span class="hb">killed the dinosaurs</span></div>
+  <div class="cap" id="c3">It's <span class="hb">taller than Everest</span></div>
+  <div class="pill" id="pE">29,032 ft<small>(8,849 m)</small></div>
+  <div class="pill hot" id="pA">~6 mi wide<small>(about 10 km)</small></div>
+  <div class="pill hot" id="pY">66 million years ago<small>it hit Mexico's Yucatán</small></div>
+  <div id="note">heights to scale · shown side by side for size</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33,K=70,GY=1520; // px per km, ground y
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+const r=mulberry32(66);
+const EVX=260,EVH=8.849*K,AR=5*K,AX=640,JETY=GY-10.7*K;
+// mountain ridge profile (x -> height px), Everest peak at EVX
+const RIDGE=[];for(let x=-200;x<=1300;x+=8){const d=(x-EVX)/210;let h=EVH*Math.exp(-d*d*1.6)*(1-.04*Math.abs(Math.sin(x*.05)));h=Math.max(h,240+120*Math.sin(x*.011)+60*Math.sin(x*.037)+30*Math.sin(x*.09));RIDGE.push([x,h]);}
+const STARS=[];for(let i=0;i<180;i++)STARS.push({x:r()*W,y:r()*900,s:r()*1.6+.3,a:.2+r()*.6});
+// asteroid shape
+const AN=90,AP=[];for(let i=0;i<AN;i++){const a=i/AN*6.283;AP.push(1+.07*Math.sin(3*a+.4)+.05*Math.sin(5*a+1.2)+.03*Math.sin(11*a)+(r()-.5)*.03);}
+const CR=[];for(let i=0;i<40;i++){const a=r()*6.283,d=Math.sqrt(r())*.85;CR.push({x:Math.cos(a)*d,y:Math.sin(a)*d,s:.015+r()*r()*.08});}
+function mountain(cam){
+  // far range (haze)
+  g.fillStyle='#3a4a66';g.beginPath();g.moveTo(-200,GY);for(const [x,h] of RIDGE)g.lineTo(x+180,GY-h*.55-40);g.lineTo(1400,GY);g.fill();
+  // main massif
+  const mg=g.createLinearGradient(0,GY-EVH,0,GY);mg.addColorStop(0,'#6b6f7a');mg.addColorStop(.5,'#4a4c55');mg.addColorStop(1,'#2a2c33');
+  g.fillStyle=mg;g.beginPath();g.moveTo(-200,GY);for(const [x,h] of RIDGE)g.lineTo(x,GY-h);g.lineTo(1300,GY);g.closePath();g.fill();
+  // shadow side
+  g.fillStyle='rgba(10,14,26,.35)';g.beginPath();g.moveTo(EVX,GY-EVH);for(const [x,h] of RIDGE){if(x>=EVX)g.lineTo(x,GY-h);}g.lineTo(1300,GY);g.lineTo(EVX+120,GY);g.closePath();g.fill();
+  // snow caps above ~5.5 km
+  g.save();g.beginPath();g.moveTo(-200,GY);for(const [x,h] of RIDGE)g.lineTo(x,GY-h);g.lineTo(1300,GY);g.closePath();g.clip();
+  const sl=GY-5.6*K;g.fillStyle='#eef2f7';g.beginPath();g.moveTo(-200,sl);for(let x=-200;x<=1300;x+=12)g.lineTo(x,sl+Math.sin(x*.07)*26+Math.sin(x*.19)*12);g.lineTo(1300,-500);g.lineTo(-200,-500);g.fill();
+  g.fillStyle='rgba(120,140,170,.35)';g.beginPath();g.moveTo(EVX,GY-EVH);for(const [x,h] of RIDGE){if(x>=EVX)g.lineTo(x,GY-h);}g.lineTo(1300,sl);g.lineTo(EVX+40,sl+40);g.closePath();g.fill();
+  // rock streaks
+  g.strokeStyle='rgba(60,66,80,.28)';g.lineWidth=2;for(let i=0;i<60;i++){const x=EVX-200+i*7,h=RIDGE[Math.round((x+200)/8)]?.[1]||0;g.beginPath();g.moveTo(x,GY-h+10);g.lineTo(x+(i%2?10:-8),GY-h+40+(i%5)*12);g.stroke();}
+  g.restore();
+  // ground
+  const gg=g.createLinearGradient(0,GY,0,H);gg.addColorStop(0,'#24262c');gg.addColorStop(1,'#111216');g.fillStyle=gg;g.fillRect(-200,GY,1500,H-GY+400);}
+function asteroid(cx,cy,R,glow){g.save();
+  if(glow>0){const hg=g.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.5);hg.addColorStop(0,`rgba(255,140,60,${.5*glow})`);hg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,R*1.5,0,6.283);g.fill();}
+  g.beginPath();AP.forEach((k,i)=>{const a=i/AN*6.283;const x=cx+Math.cos(a)*R*k,y=cy+Math.sin(a)*R*k;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();
+  const ag=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R*1.05);ag.addColorStop(0,'#8d8378');ag.addColorStop(.55,'#5b534b');ag.addColorStop(1,'#26221f');g.fillStyle=ag;g.fill();g.save();g.clip();
+  for(const c of CR){const x=cx+c.x*R,y=cy+c.y*R,s=c.s*R;g.fillStyle='rgba(20,16,14,.28)';g.beginPath();g.arc(x,y,s,0,6.283);g.fill();g.strokeStyle='rgba(190,175,160,.22)';g.lineWidth=Math.max(2,s*.12);g.beginPath();g.arc(x-s*.08,y-s*.08,s,3.6,5.6);g.stroke();}
+  g.filter='blur(1px)';for(let i=0;i<1400;i++){const a=(i*2.399)%6.283,d=Math.sqrt((i*.618)%1);g.fillStyle=`rgba(${i%2?200:20},${i%2?190:18},${i%2?175:16},.08)`;g.fillRect(cx+Math.cos(a)*d*R,cy+Math.sin(a)*d*R,4+(i%3)*2,3+(i%2)*2);}g.filter='none';
+  const sh=g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.6,'rgba(0,0,0,.15)');sh.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=sh;g.fillRect(cx-R*1.2,cy-R*1.2,R*2.4,R*2.4);
+  if(glow>0){const rim=g.createLinearGradient(cx+R,cy+R,cx,cy);rim.addColorStop(0,`rgba(255,150,60,${.55*glow})`);rim.addColorStop(.35,'rgba(255,150,60,0)');g.fillStyle=rim;g.fillRect(cx-R*1.2,cy-R*1.2,R*2.4,R*2.4);}
+  g.restore();g.restore();}
+function bracket(x,y1,y2,col,a){if(a<=0)return;g.save();g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.moveTo(x,y1);g.lineTo(x,y2);g.stroke();for(const y of [y1,y2]){g.beginPath();g.moveTo(x-16,y);g.lineTo(x+16,y);g.stroke();}g.restore();}
+function render(t){t=cl(t,0,DUR);
+  g.setTransform(1,0,0,1,0,0);
+  const sk=g.createLinearGradient(0,0,0,GY);sk.addColorStop(0,'#060a18');sk.addColorStop(.55,'#1b2a4a');sk.addColorStop(1,'#d58a5a');g.fillStyle=sk;g.fillRect(0,0,W,H);
+  for(const s of STARS){g.fillStyle=`rgba(255,255,255,${s.a*(1-s.y/900)})`;g.fillRect(s.x,s.y,s.s,s.s);}
+  // camera: start close on the summit, pull out to the full scene
+  const k=eio(ramp(t,.3,1.7));const z=2.3+(1-2.3)*k,cx=EVX+(540-EVX)*k,cy=(GY-EVH+120)+(1000-(GY-EVH+120))*k;
+  g.save();g.translate(540,1000);g.scale(z,z);g.translate(-cx,-cy);
+  // jet altitude line (appears late)
+  const ja=sm(ramp(t,4.3,4.6));if(ja>0){g.save();g.globalAlpha=ja*.8;g.setLineDash([16,12]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=3;g.beginPath();g.moveTo(60,JETY);g.lineTo(1020,JETY);g.stroke();g.setLineDash([]);
+    g.fillStyle='#fff';g.font='600 28px "JetBrains Mono",monospace';g.textAlign='left';g.fillText('airliners cruise ~35,000 ft',70,JETY-14);g.restore();}
+  mountain();
+  // asteroid descends beside the mountain
+  const d=eout(ramp(t,2.0,3.3));if(d>0){const ay=-AR*1.6+(GY-AR*1.02-(-AR*1.6))*d;const glow=1-sm(ramp(t,3.0,3.8));
+    if(d<1){g.save();const tg=g.createLinearGradient(AX+AR*.5,ay-AR*2.4,AX,ay);tg.addColorStop(0,'rgba(255,170,80,0)');tg.addColorStop(1,`rgba(255,170,80,${.35*glow})`);g.fillStyle=tg;g.beginPath();g.moveTo(AX-AR*.8,ay);g.lineTo(AX+AR*.2,ay-AR*2.6);g.lineTo(AX+AR*1.0,ay-AR*2.2);g.lineTo(AX+AR*.8,ay);g.fill();g.restore();}
+    asteroid(AX,ay,AR,glow);
+    if(d>=1){// dust at the base
+      g.fillStyle='rgba(120,110,100,.35)';g.beginPath();g.ellipse(AX,GY-6,AR*1.25,26,0,0,6.283);g.fill();}}
+  // brackets
+  bracket(100,GY,GY-EVH*eout(ramp(t,1.0,1.6)),'#e8eef5',sm(ramp(t,1.0,1.3)));
+  bracket(1003,GY,GY-2*AR*eout(ramp(t,3.4,3.9)),'#ffb547',sm(ramp(t,3.4,3.6)));
+  // summit line
+  const sa=sm(ramp(t,3.9,4.2));if(sa>0){g.save();g.globalAlpha=sa;g.strokeStyle='rgba(255,210,63,.9)';g.lineWidth=4;g.setLineDash([14,10]);g.beginPath();g.moveTo(EVX,GY-EVH);g.lineTo(1003,GY-EVH);g.stroke();g.restore();}
+  g.restore();
+  // labels
+  const P=(el,x,y,a,s)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  P(E('pE'),EVX-20,GY-EVH-90+(1-k)*0,sm(ramp(t,1.35,1.6))*(1-sm(ramp(t,4.25,4.45))),.86+.14*popS(ramp(t,1.35,1.75)));
+  P(E('pA'),AX,GY-AR,sm(ramp(t,3.5,3.75)),.86+.14*popS(ramp(t,3.5,3.9)));
+  P(E('pY'),540,1690,sm(ramp(t,4.6,4.9)),.86+.14*popS(ramp(t,4.6,5.0)));
+  const c1=sm(ramp(t,.05,.3))*(1-sm(ramp(t,1.85,2.05))),c2=sm(ramp(t,2.05,2.3))*(1-sm(ramp(t,3.75,3.95))),c3=sm(ramp(t,3.95,4.2));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c3').style.opacity=c3;E('c2').style.transform=`translateY(${(1-sm(ramp(t,2.05,2.3)))*30}px)`;E('c3').style.transform=`translateY(${(1-c3)*30}px)`;
+  E('note').style.opacity=sm(ramp(t,1.6,2.0));
+}
+window.renderAt=t=>render(Math.min(DUR,t*1.22));window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>

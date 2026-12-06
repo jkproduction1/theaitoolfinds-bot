@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if Earth froze in a single day</title>
+<!-- earth101 r0: /what-if Earth froze in a single day. Pure hypothetical (labelled "what-if"). 2D canvas globe, own palette;
+  coastlines Natural Earth 50m (public domain) via d3-geo. Only real-world claim: "Snowball Earth" — Earth was largely covered in ice
+  roughly 700 million years ago (Sturtian glaciation ~717 Mya; Harvard SEAS 2017 "Perfect storm of fire and ice may have led to snowball Earth";
+  EarthDate "Snowball Earth"; Astronomy.com "Snowball Earth: the times our planet was covered in ice"). It took millions of years, not a day. -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#03060c;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:210px;text-align:center;color:#fff;font-weight:800;font-size:62px;line-height:1.16;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#bfe6ff;color:#0d1b2a;padding:0 .2em;border-radius:12px;text-shadow:none}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(6,12,22,.88);border:2.5px solid #9fdcff;border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(120,200,255,.35),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:42px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:27px;font-weight:600;color:#cfe3f2;margin-top:2px}
+#clock{position:absolute;left:50%;top:420px;transform:translateX(-50%);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:54px;color:#fff;background:rgba(6,12,22,.8);border:2px solid rgba(190,230,255,.6);border-radius:16px;padding:6px 26px 10px;opacity:0;white-space:nowrap}
+#clock b{color:#9fdcff}
+#tag{position:absolute;left:50%;top:1776px;transform:translateX(-50%);background:rgba(6,12,22,.85);border:2px solid rgba(255,255,255,.45);border-radius:14px;padding:6px 20px 8px;color:#fff;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:28px;white-space:nowrap}
+</style>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">Earth freezes<br><span class="hb">in a single day</span></div>
+  <div class="cap" id="c2">Ice races from<br>both poles</div>
+  <div class="cap" id="c3">By midnight:<br><span class="hb">a white planet</span></div>
+  <div id="clock">HOUR <b id="hh">00</b> / 24</div>
+  <div class="pill" id="pS">It happened before<small>Snowball Earth · ~700 million years ago<br>(over millions of years, not a day)</small></div>
+  <div id="tag">what-if · not a prediction</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+const LAND=topojson.feature(LAND_50M,LAND_50M.objects.land);
+const r=mulberry32(11);
+const STARS=[];for(let i=0;i<260;i++)STARS.push({x:r()*W,y:r()*H,s:r()*1.8+.3,a:.3+r()*.7});
+const CLOUD=[];for(let i=0;i<55;i++)CLOUD.push({lon:r()*360-180,lat:r()*120-60,w:8+r()*20,h:2+r()*3,a:(r()-.5)*.6});
+const CRACK=[];for(let i=0;i<70;i++){let lon=r()*360-180,lat=(r()*80+5)*(r()<.5?-1:1);const c=[[lon,lat]];for(let k=0;k<8;k++){lon+=(r()-.5)*9;lat+=(r()-.5)*5;c.push([lon,lat]);}CRACK.push(c);}
+// ice front noise per longitude
+const NZ=[];for(let i=0;i<=72;i++)NZ.push((r()-.5));
+function front(lon){const a=lon*Math.PI/180;return .5*Math.sin(3*a+1.3)+.3*Math.sin(7*a+.4)+.2*Math.sin(13*a+2.1);}
+// ice: cells on a lat/lon grid
+const CELLS=[];for(let lat=-90;lat<90;lat+=2)for(let lon=-180;lon<180;lon+=2)CELLS.push([lon,lat]);
+const OFF=document.createElement('canvas');OFF.width=W;OFF.height=H;const og2=OFF.getContext('2d');
+function proj(t){const k=eio(ramp(t,3.6,6.2));
+  const lon=10-t*9, lat=22-4*k;const sc=600+(820-600)*k;
+  return d3.geoOrthographic().rotate([-lon,-lat]).scale(sc).translate([540,1090+(40*k)]).clipAngle(90).precision(.6);}
+function iceLat(t){// latitude reached by the ice front (from 90 down to 0)
+  return 90-104*sm(ramp(t,.6,4.8));}
+function render(t){t=cl(t,0,DUR);
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#03060c';g.fillRect(0,0,W,H);
+  for(const s of STARS){g.fillStyle=`rgba(255,255,255,${s.a})`;g.fillRect(s.x,s.y,s.s,s.s);}
+  const p=proj(t),path=d3.geoPath(p,g);const [cx,cy]=p.translate(),R=p.scale();
+  const il=iceLat(t);
+  // atmosphere halo (cools to icy blue)
+  const ck=sm(ramp(t,1.5,4.8));
+  const hg=g.createRadialGradient(cx,cy,R*.96,cx,cy,R*1.14);hg.addColorStop(0,`rgba(${90+120*ck},${160+70*ck},255,.42)`);hg.addColorStop(1,'rgba(120,190,255,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,R*1.14,0,6.283);g.fill();
+  // ocean
+  const og=g.createRadialGradient(cx-R*.35,cy-R*.35,R*.1,cx,cy,R);og.addColorStop(0,'#2a66a8');og.addColorStop(1,'#0a2446');g.fillStyle=og;g.beginPath();path({type:'Sphere'});g.fill();
+  // land
+  g.beginPath();path(LAND);const lg=g.createLinearGradient(0,cy-R,0,cy+R);lg.addColorStop(0,'#6f8a5a');lg.addColorStop(.5,'#8a8457');lg.addColorStop(1,'#5f7a50');g.fillStyle=lg;g.fill();
+  // ice: projected 3x3 deg cells (no gaps), ragged front, land under ice stays faintly visible
+  g.save();g.beginPath();path({type:'Sphere'});g.clip();
+  og2.setTransform(1,0,0,1,0,0);og2.clearRect(0,0,W,H);const path2=d3.geoPath(p,og2);
+  og2.fillStyle='#eaf4fd';
+  for(const [lon,lat] of CELLS){const lim=il+front(lon+1)*8;const mid=lat+1;if(Math.abs(mid)<lim)continue;
+    const a=p([lon,lat]),b=p([lon,lat+2.1]),c=p([lon+2.1,lat+2.1]),d=p([lon+2.1,lat]);if(!a||!b||!c||!d)continue;
+    og2.beginPath();og2.moveTo(a[0],a[1]);og2.lineTo(b[0],b[1]);og2.lineTo(c[0],c[1]);og2.lineTo(d[0],d[1]);og2.closePath();og2.fill();og2.lineWidth=1.2;og2.strokeStyle='#eaf4fd';og2.stroke();}
+  g.filter='blur(2.5px)';g.drawImage(OFF,0,0);g.filter='none';
+  // subtle ice shading
+  g.save();g.globalCompositeOperation='multiply';const ish=g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);ish.addColorStop(0,'#ffffff');ish.addColorStop(1,'#c9dcee');g.fillStyle=ish;g.globalAlpha=.0;g.restore();
+  // coastlines show through the ice
+  g.beginPath();path(LAND);g.strokeStyle=`rgba(120,150,175,${.55*sm(ramp(t,1,3))})`;g.lineWidth=2.2;g.stroke();
+  // pressure cracks on the frozen ocean
+  g.strokeStyle=`rgba(150,190,220,${.45*sm(ramp(t,2.5,4.5))})`;g.lineWidth=1.6;
+  for(const c of CRACK){if(Math.abs(c[0][1])<il+4)continue;g.beginPath();let st=false;for(const pt of c){const q=p(pt);if(!q){st=false;continue;}st?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);st=true;}g.stroke();}
+  // glowing ice front
+  for(const s2 of [1,-1]){if(il>86||il<-2)break;g.beginPath();let st=false;for(let lon=-180;lon<=180;lon+=2){const q=p([lon,s2*(il+front(lon)*8)]);if(!q){st=false;continue;}st?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);st=true;}
+    g.strokeStyle='rgba(210,245,255,.9)';g.lineWidth=4;g.shadowColor='rgba(160,230,255,.9)';g.shadowBlur=18;g.stroke();g.shadowBlur=0;}
+  g.restore();
+  // soft clouds (thin out as the air freezes)
+  g.save();g.beginPath();path({type:'Sphere'});g.clip();g.filter='blur(7px)';
+  for(const c of CLOUD){const q=p([c.lon+t*4,c.lat]);if(!q)continue;g.fillStyle=`rgba(255,255,255,${.30*(1-.7*ck)})`;g.beginPath();g.ellipse(q[0],q[1],c.w*R/200,c.h*R/260,c.a,0,6.283);g.fill();}
+  g.filter='none';
+  // night side / shading
+  const sh=g.createLinearGradient(cx-R,cy-R*.6,cx+R,cy+R*.6);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(.55,'rgba(0,0,10,0)');sh.addColorStop(1,'rgba(0,0,12,.62)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+  // specular
+  const sp=g.createRadialGradient(cx-R*.42,cy-R*.4,0,cx-R*.42,cy-R*.4,R*.5);sp.addColorStop(0,'rgba(255,255,255,.16)');sp.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  g.restore();
+  // frost vignette on the screen edges at the end
+  const fv=sm(ramp(t,4.2,6));if(fv>0){const vg=g.createRadialGradient(540,1000,500,540,1000,1250);vg.addColorStop(0,'rgba(220,240,255,0)');vg.addColorStop(1,`rgba(220,240,255,${.28*fv})`);g.fillStyle=vg;g.fillRect(0,0,W,H);}
+  // HUD
+  const hr=Math.min(24,Math.floor(24*sm(ramp(t,.5,4.9))));E('hh').textContent=String(hr).padStart(2,'0');
+  const ca=sm(ramp(t,.45,.7));E('clock').style.opacity=ca;E('clock').style.top=(420)+'px';
+  const c1=sm(ramp(t,.05,.3))*(1-sm(ramp(t,1.75,1.95))),c2=sm(ramp(t,1.95,2.2))*(1-sm(ramp(t,3.55,3.75))),c3=sm(ramp(t,3.75,4.0));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c3').style.opacity=c3;E('c3').style.transform=`translateY(${(1-c3)*30}px)`;
+  const ps=sm(ramp(t,4.65,4.95));E('pS').style.left='540px';E('pS').style.top='1560px';E('pS').style.opacity=ps;E('pS').style.transform=`translate(-50%,-50%) scale(${.86+.14*popS(ramp(t,4.65,5.05))})`;
+}
+window.renderAt=t=>render(Math.min(DUR,t*1.22));window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>
