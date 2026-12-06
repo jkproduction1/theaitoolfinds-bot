@@ -7037,47 +7037,6 @@
   }
  },
  {
-  "name": "money94",
-  "date": "2026-12-05",
-  "score": 57,
-  "mode": "script",
-  "features": {
-   "hook": 0.4,
-   "hook_words": 11,
-   "hook_end_s": 4.23,
-   "tool_named_s": null,
-   "payoff": 1.0,
-   "wps": 2.6,
-   "dur_s": 27.8,
-   "words": 50,
-   "pace": 0.75,
-   "length": 1.0,
-   "filler_hits": 0,
-   "filler": 1.0,
-   "visuals": 0.5,
-   "ending": 0.07,
-   "angle": "app-demo",
-   "topic": 0.35,
-   "hot_words": 0,
-   "soft_words": 0
-  },
-  "flags": [
-   "po CTA ještě 5.8 s",
-   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
-   "první prompt není virální téma (ten je hook)"
-  ],
-  "weights": {
-   "topic": 45,
-   "hook": 5,
-   "payoff": 4,
-   "pace": 6,
-   "length": 20,
-   "filler": 4,
-   "visuals": 12,
-   "ending": 4
-  }
- },
- {
   "name": "tech95",
   "date": "2026-12-05",
   "score": 57,
@@ -7228,43 +7187,6 @@
   "flags": [
    "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
   ],
-  "weights": {
-   "topic": 45,
-   "hook": 5,
-   "payoff": 4,
-   "pace": 6,
-   "length": 20,
-   "filler": 4,
-   "visuals": 12,
-   "ending": 4
-  }
- },
- {
-  "name": "earth93",
-  "date": "2026-12-05",
-  "score": 91,
-  "mode": "script",
-  "features": {
-   "hook": 1.0,
-   "hook_words": 13,
-   "hook_end_s": 5.0,
-   "tool_named_s": null,
-   "payoff": 1.0,
-   "wps": 2.6,
-   "dur_s": 29.4,
-   "words": 54,
-   "pace": 0.75,
-   "length": 1.0,
-   "filler_hits": 0,
-   "filler": 1.0,
-   "visuals": 0.5,
-   "ending": 0.53,
-   "angle": "app-demo",
-   "topic": 1.0,
-   "hot_words": 3,
-   "soft_words": 0
-  },
-  "flags": [],
   "weights": {
    "topic": 45,
    "hook": 5,
@@ -7469,6 +7391,205 @@
    "soft_words": 0
   },
   "flags": [],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "earth93",
+  "date": "2026-12-06",
+  "score": 91,
+  "mode": "script",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 13,
+   "hook_end_s": 5.0,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 29.4,
+   "words": 54,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 1.0,
+   "hot_words": 3,
+   "soft_words": 0
+  },
+  "flags": [],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "money94",
+  "date": "2026-12-06",
+  "score": 57,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 11,
+   "hook_end_s": 4.23,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 27.8,
+   "words": 50,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "po CTA ještě 5.8 s",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "money98",
+  "date": "2026-12-06",
+  "score": 68,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 5.77,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 29.0,
+   "words": 53,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "po CTA ještě 5.8 s",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "tech99",
+  "date": "2026-12-06",
+  "score": 71,
+  "mode": "script",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 15,
+   "hook_end_s": 5.77,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 28.6,
+   "words": 52,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "po CTA ještě 5.8 s",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "earth97",
+  "date": "2026-12-06",
+  "score": 58,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 11,
+   "hook_end_s": 4.23,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 25.5,
+   "words": 44,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
   "weights": {
    "topic": 45,
    "hook": 5,
