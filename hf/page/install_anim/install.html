@@ -81,7 +81,7 @@ html,body{width:1080px;height:1920px;background:#0b0b0c;overflow:hidden}
 #sheet{position:absolute;left:0;right:0;bottom:0;height:640px;border-radius:50px 50px 0 0;background:#232327;z-index:25;box-shadow:0 -30px 80px rgba(0,0,0,.6)}
 #sheet .grab{position:absolute;left:50%;top:18px;width:90px;height:8px;margin-left:-45px;border-radius:4px;background:rgba(255,255,255,.25)}
 .si{position:absolute;left:40px;right:40px;height:110px;border-radius:28px;background:rgba(255,255,255,.05);display:flex;align-items:center;gap:24px;padding-left:30px;font-size:38px;font-weight:700}
-.si .ic{font-size:38px;width:50px;text-align:center}
+.si .ic{font-size:36px;width:50px;text-align:center;color:#b8b2ab;font-weight:400}
 #siFiles{background:rgba(255,75,31,.14);border:1.5px solid rgba(255,75,31,.5)}
 #picker{position:absolute;left:0;right:0;bottom:0;height:760px;border-radius:50px 50px 0 0;background:#202024;z-index:26;box-shadow:0 -30px 80px rgba(0,0,0,.6)}
 #picker .pt{position:absolute;left:44px;top:46px;font-size:36px;font-weight:700}
@@ -170,9 +170,10 @@ html,body{width:1080px;height:1920px;background:#0b0b0c;overflow:hidden}
    <div class="inbar" id="cin"><div class="plus" id="plusbtn">+</div><div class="intext" id="ctext"></div><div class="send" id="csend"></div>
      <div id="inchip" class="chip" style="background:#2e2e33"><div class="dz"></div>viral-styles.zip</div></div>
    <div id="sheet"><div class="grab"></div>
-     <div class="si" style="top:70px"><span class="ic">▣</span>Photos</div>
-     <div class="si" style="top:196px"><span class="ic">◉</span>Camera</div>
-     <div class="si" id="siFiles" style="top:322px"><span class="ic">▥</span>Add files</div></div>
+     <div class="si" style="top:70px"><span class="ic">◎</span>Camera</div>
+     <div class="si" id="siFiles" style="top:196px"><span class="ic">▥</span>Add files</div>
+     <div class="si" style="top:322px"><span class="ic">⚿</span>Permissions</div>
+     <div class="si" style="top:448px"><span class="ic">⧉</span>Connectors</div></div>
    <div id="picker"><div class="pt">Files · Downloads</div>
      <div class="fr" id="frVS" style="top:130px"><div class="zip"></div><div><div class="n">viral-styles.zip</div><div class="s">76 KB · just now</div></div></div>
      <div class="fr" style="top:300px"><div class="zip gray"></div><div><div class="n">bonus.zip</div><div class="s">7 MB</div></div></div>
@@ -201,7 +202,7 @@ function io(el,t,a,b,dy=40,dur=.45,outDur=.3){
 }
 // taps: [time, x, y] in screen coords, target element id
 const TAPS=[[0.75,344,660,'dlbtn'],[3.05,78,150,'ham'],[3.95,250,430,'miCode'],[4.75,344,625,'newsess'],
- [5.55,76,1219,'plusbtn'],[6.15,344,1075,'siFiles'],[6.75,344,783,'frVS'],[8.35,602,1219,'csend'],[10.85,602,1219,'csend']];
+ [5.55,76,1219,'plusbtn'],[6.15,344,949,'siFiles'],[6.75,344,783,'frVS'],[8.35,602,1219,'csend'],[10.85,602,1219,'csend']];
 function taps(t){
   const TP=TAPS.map(x=>[REAL(x[0]),x[1],x[2],x[3]]);
   let best=null;for(const tp of TP){if(t>tp[0]-.45&&t<tp[0]+.35)best=tp}
@@ -215,7 +216,7 @@ function taps(t){
 }
 function typed(t,a,b,txt){const n=Math.round(seg(t,a,b)*txt.length);return txt.slice(0,n)}
 const T1='Set this up', T2='/scale Angel Falls vs Niagara';
-const HOLDS=[[2.5,0.45],[3.0,0.9],[4.3,0.45]];
+const HOLDS=[[2.5,0.45],[3.0,0.7],[4.3,0.45],[6.0,0.7]];
 function U(t){let u=t;for(const [a,d] of HOLDS){if(u>=a){u=Math.max(a,u-d)}}return u}
 function REAL(u){let r=u;for(const [a,d] of HOLDS){if(u>a)r+=d}return r}
 function draw(rt){const t=U(rt);
@@ -275,6 +276,6 @@ function draw(rt){const t=U(rt);
   S('foot',{opacity:.9*seg(t,.4,1)});
   taps(rt);
 }
-window.DUR=15.0; window.draw=draw;
+window.DUR=15.5; window.draw=draw;
 document.fonts.ready.then(()=>Promise.all([document.fonts.load('700 40px Inter'),document.fonts.load('400 30px Mono'),document.fonts.load('italic 500 60px Garamond')])).then(()=>{draw(0);document.title='ok'});
 </script></body></html>
