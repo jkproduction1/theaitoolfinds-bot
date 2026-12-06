@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if Earth froze in a single day (3D)</title>
+<!-- earth101 r0 v2 (3D): /what-if Earth froze in a single day. Pure hypothetical, labelled "what-if · not a prediction".
+  Coastlines Natural Earth 50m (public domain). Only real-world claim: Snowball Earth ~700 million years ago, over millions of years
+  (Sturtian glaciation ~717 Mya; Harvard SEAS 2017; EarthDate "Snowball Earth"; Astronomy.com). -->
+<script src="three.min.js"></script><script src="three-extras.js"></script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+<script src="lib3d.js"></script>
+<style>#clock{position:absolute;left:50%;top:420px;transform:translateX(-50%);font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:54px;color:#fff;background:rgba(6,12,22,.8);border:2px solid rgba(190,230,255,.6);border-radius:16px;padding:6px 26px 10px;opacity:0;white-space:nowrap}#clock b{color:#9fdcff}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(235,248,255,.95),rgba(200,230,255,.6) 60%,rgba(160,210,255,.2));opacity:0}</style>
+</head>
+<body>
+<div id="stage">
+  <div id="flash"></div>
+  <div class="cap" id="c1">Earth freezes<br><span class="hb c">in a single day</span></div>
+  <div class="cap" id="c2">Ice races from<br>both poles</div>
+  <div class="cap" id="c3">By midnight:<br><span class="hb c">a white planet</span></div>
+  <div id="clock">HOUR <b id="hh">00</b> / 24</div>
+  <div class="pill" id="pS">It happened before<small>Snowball Earth · ~700 million years ago<br>(over millions of years, not a day)</small></div>
+  <div class="tag" id="tag" style="top:1776px">what-if · not a prediction</div>
+</div>
+<script>
+const DUR=6.33,SWITCH=2.35;
+const {ren,sc,cam,comp,bloom}=setup3d({fov:38,bloom:.5,bloomT:.82,exposure:1.0,far:4000});
+// ================= shot A: freezing sea =================
+const A=new THREE.Group();sc.add(A);
+const skyA=gradientSky(A,0x14243e,0x8ea4b8,0x55697a,1500);
+const fogA=new THREE.Fog(0x7f95a8,30,120);
+const sunA=new THREE.DirectionalLight(0xffe2bd,3.2);sunA.position.set(-8,7,-60);A.add(sunA);
+A.add(new THREE.HemisphereLight(0x9fb8d6,0x0d151c,.45));
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(5,24,12),new THREE.MeshBasicMaterial({color:0xfff0d0,fog:false}));sunDisc.position.set(-60,40,-600);A.add(sunDisc);
+const SEG=240,SZ=80;const seaG=new THREE.PlaneGeometry(SZ,SZ,SEG,SEG);seaG.rotateX(-Math.PI/2);
+const sp=seaG.attributes.position,NV=sp.count,BX=new Float32Array(NV),BZ=new Float32Array(NV);for(let i=0;i<NV;i++){BX[i]=sp.getX(i);BZ[i]=sp.getZ(i);}
+seaG.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(NV*3),3));
+const seaM=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.55});
+const sea=new THREE.Mesh(seaG,seaM);sea.position.z=-24;A.add(sea);
+const WAV=[[.55,.9,.0,1.3],[.28,1.7,.7,1.9],[.18,2.6,-.5,2.6],[.08,4.8,.3,3.4],[.05,7.1,-.9,4.1]];// amp, k, dir, speed
+function waveH(x,z,tau){let h=0;for(const [a,k,d,s] of WAV){const dx=Math.cos(d),dz=Math.sin(d)+1;h+=a*Math.sin((x*dx+z*dz)*k*.35+tau*s);}return h+fbm(x*.25,z*.25,tau*.1,3)*.25;}
+// freeze front sweeps from the horizon toward the camera
+const frontZ=t=>lerp(-70,40,sm(ramp(t,.35,2.2)));
+// rocks on the shore
+const rocks=[];const rr=mulberry32(7);
+for(const [x,y,z,s] of [[-2.6,.15,2.2,1.5],[-4.8,.4,-1.5,2.6],[-2.2,0,-5,1.2],[3.4,0,.5,1.1],[-11,1,-12,6]]){const g=new THREE.SphereGeometry(1,120,80);const p=g.attributes.position;const col=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i);const n=1+.35*fbm(v.x*1.4+x,v.y*1.4,v.z*1.4,5)+.12*ridged(v.x*3,v.y*3,v.z*3,3);v.multiplyScalar(n);v.y*=.65;p.setXYZ(i,v.x,v.y,v.z);}
+  g.computeVertexNormals();g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0}));m.position.set(x,y-.4,z);m.scale.setScalar(s);m.rotation.y=rr()*6;A.add(m);rocks.push(m);}
+function paintRocks(t){for(const m of rocks){const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color;const wz=m.position.z;const fr=sm(ramp(frontZ(t)-wz,-4,6));
+  for(let i=0;i<p.count;i++){const ny=n.getY(i),y=p.getY(i);const base=.16+.08*fbm(p.getX(i)*3,y*3,p.getZ(i)*3,3);const wet=y<-.1?.6:1;
+    const frost=cl(fr*(.4+ny*.9)+.25*fr*fbm(p.getX(i)*6,y*6,p.getZ(i)*6,2));c.setXYZ(i,lerp(base*wet*.9,.86,frost),lerp(base*wet*.92,.92,frost),lerp(base*wet,.97,frost));}c.needsUpdate=true;}}
+// frost crystals / frozen spray sparkle
+const crG=new THREE.BufferGeometry(),crP=[],crr=mulberry32(9),CRO=[];for(let i=0;i<3000;i++){crP.push(0,0,0);CRO.push([(crr()-.5)*50,crr()*.5,crr()*crr()*6]);}crG.setAttribute('position',new THREE.Float32BufferAttribute(crP,3));
+const crM=new THREE.PointsMaterial({color:0xe8f7ff,size:.05,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});const crys=new THREE.Points(crG,crM);A.add(crys);
+function updateSea(t){const fz=frontZ(t),pos=seaG.attributes.position,col=seaG.attributes.color;const tf=t;
+  for(let i=0;i<NV;i++){const x=BX[i],z=BZ[i]+sea.position.z;// world z
+    const passed=z<fz;const tz=passed?ramp(fz,-70,40)*2.2+.35:tf;// time when the front passed (approx)
+    let tau;if(passed){const tp=lerp(.35,2.2,cl((z+70)/110));tau=Math.min(tf,tp);}else tau=tf;
+    const h=waveH(x,z,tau*1.0);pos.setY(i,h);
+    const iceK=passed?cl((fz-z)/3):0;const crest=cl((h-.35)*1.6);
+    const wr=.008+.25*crest,wg=.05+.28*crest,wb=.075+.28*crest;
+    const nn=fbm(x*.45,z*.45,7,4),crack=1-sm(cl(Math.abs(fbm(x*.22,z*.22,3,3))/.05)),fro=.5+.5*fbm(x*1.7,z*1.7,1,2);
+    const ir=(.42+.16*nn+.28*fro)*(1-.55*crack),ig=(.6+.14*nn+.22*fro)*(1-.42*crack),ib=(.78+.1*nn+.12*fro)*(1-.3*crack);
+    col.setXYZ(i,lerp(wr,ir,iceK),lerp(wg,ig,iceK),lerp(wb,ib,iceK));}
+  pos.needsUpdate=true;col.needsUpdate=true;seaG.computeVertexNormals();
+  seaM.roughness=lerp(.06,.22,sm(ramp(t,.6,2.2)));
+  // crystals appear just behind the front
+  const cp=crG.attributes.position;for(let i=0;i<CRO.length;i++){const [x,y,d]=CRO[i];const z=fz-d;cp.setXYZ(i,x,waveH(x,z,lerp(.35,2.2,cl((z+70)/110)))+.05+y*(1-d/6),z);}cp.needsUpdate=true;crM.opacity=sm(ramp(t,.45,.8))*(1-sm(ramp(t,2.1,2.3)));}
+// ================= shot B: the globe =================
+const B=new THREE.Group();sc.add(B);B.visible=false;
+const stars=starfield(B,3000,1500);
+const LAND=topojson.feature(LAND_50M,LAND_50M.objects.land);
+const TW=2048,TH=1024;const tcv=document.createElement('canvas');tcv.width=TW;tcv.height=TH;const tg=tcv.getContext('2d');
+const eqp=d3.geoEquirectangular().scale(TW/(2*Math.PI)).translate([TW/2,TH/2]);const epath=d3.geoPath(eqp,tg);
+const baseCv=off(TW,TH,(g)=>{const og=g.createLinearGradient(0,0,0,TH);og.addColorStop(0,'#071c38');og.addColorStop(.5,'#0b2d55');og.addColorStop(1,'#071c38');g.fillStyle=og;g.fillRect(0,0,TW,TH);
+  const r=mulberry32(3);for(let i=0;i<9000;i++){g.fillStyle=`rgba(${20+r()*20},${60+r()*40},${110+r()*40},.25)`;g.fillRect(r()*TW,r()*TH,3+r()*8,2);}
+  const ep=d3.geoPath(eqp,g);g.beginPath();ep(LAND);g.save();g.clip();
+  for(let y=0;y<TH;y+=4){const lat=90-y/TH*180;const dry=Math.abs(lat)<35&&Math.abs(lat)>12;g.fillStyle=dry?'#8f8160':(Math.abs(lat)>55?'#5a624f':'#4a5a3a');g.fillRect(0,y,TW,4);}
+  for(let i=0;i<20000;i++){const x=r()*TW,y=r()*TH;g.fillStyle=`rgba(${60+r()*80},${60+r()*60},${30+r()*30},.25)`;g.fillRect(x,y,2+r()*6,2+r()*4);}g.restore();});
+const iceNoise=[];{const r=mulberry32(17);for(let i=0;i<=256;i++)iceNoise.push(r()-.5);}
+function iceN(x){const a=x*Math.PI*2;return .5*Math.sin(3*a+1.3)+.3*Math.sin(7*a+.4)+.2*Math.sin(13*a+2.1);}
+const iceCv=off(TW,TH,(g)=>{g.fillStyle='#eef6fc';g.fillRect(0,0,TW,TH);const r=mulberry32(4);for(let i=0;i<30000;i++){g.fillStyle=`rgba(${190+r()*50},${215+r()*30},${235+r()*20},.35)`;g.fillRect(r()*TW,r()*TH,2+r()*10,1+r()*3);}
+  g.strokeStyle='rgba(150,185,215,.5)';g.lineWidth=1.5;for(let i=0;i<500;i++){let x=r()*TW,y=r()*TH;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){x+=(r()-.5)*40;y+=(r()-.5)*20;g.lineTo(x,y);}g.stroke();}
+  // coastlines faintly visible under the ice
+  const ep=d3.geoPath(eqp,g);g.beginPath();ep(LAND);g.strokeStyle='rgba(120,150,180,.7)';g.lineWidth=2.5;g.stroke();g.fillStyle='rgba(255,255,255,.35)';g.fill();});
+const earthTex=ctex(tcv);
+function paintEarth(il){tg.drawImage(baseCv,0,0);if(il>=90)return;
+  for(const [sgn,o] of [[1,0],[-1,.37]]){tg.save();tg.beginPath();const edge=sgn>0?0:TH;tg.moveTo(0,edge);
+    for(let x=0;x<=TW;x+=8){const lat=il+iceN(x/TW+o)*8;tg.lineTo(x,(90-sgn*lat)/180*TH);}tg.lineTo(TW,edge);tg.closePath();tg.clip();tg.drawImage(iceCv,0,0);tg.restore();}
+  // glowing front lines
+  tg.strokeStyle='rgba(225,248,255,.9)';tg.lineWidth=5;tg.shadowColor='rgba(170,230,255,1)';tg.shadowBlur=16;
+  for(const [s,o] of [[1,0],[-1,.37]]){if(il<-1)break;tg.beginPath();for(let x=0;x<=TW;x+=8){const lat=il+iceN(x/TW+o)*8;const y=(90-s*lat)/180*TH;x?tg.lineTo(x,y):tg.moveTo(x,y);}tg.stroke();}tg.shadowBlur=0;}
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1,128,64),new THREE.MeshStandardMaterial({map:earthTex,roughness:.75,metalness:0}));B.add(earth);
+const cloudCv=(()=>{const cw=1024,ch=512,c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');const im=g.createImageData(cw,ch);
+  for(let y=0;y<ch;y++){const lat=(.5-y/ch)*Math.PI;for(let x=0;x<cw;x++){const lon=x/cw*2*Math.PI;const px=Math.cos(lat)*Math.cos(lon),py=Math.sin(lat),pz=Math.cos(lat)*Math.sin(lon);
+    let n=fbm(px*3.2+9,py*6.5,pz*3.2,5);n+=.35*fbm(px*9,py*14,pz*9,3);const a=sm(cl((n-.08)*2.6));const i=(y*cw+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=255;im.data[i+3]=a*235;}}
+  g.putImageData(im,0,0);return c;})();
+const clouds=new THREE.Mesh(new THREE.SphereGeometry(1.012,96,48),new THREE.MeshStandardMaterial({map:ctex(cloudCv),transparent:true,depthWrite:false,opacity:.9}));B.add(clouds);
+const atm=fresnelShell(1.06,0x6fb4ff,3.0,1.6,THREE.BackSide);B.add(atm);
+const atm2=fresnelShell(1.0,0x8cc8ff,3.5,.9,THREE.FrontSide);atm2.scale.setScalar(1.013);B.add(atm2);
+const sunB=new THREE.DirectionalLight(0xffffff,3.0);sunB.position.set(-4,2.5,3.5);B.add(sunB);B.add(new THREE.AmbientLight(0x223344,.35));
+// ================= render =================
+function render(t){t=cl(t,0,DUR);
+  const inA=t<SWITCH;A.visible=inA;B.visible=!inA;sc.fog=inA?fogA:null;
+  if(inA){updateSea(t);paintRocks(t);
+    const k=eio(ramp(t,0,SWITCH));cam.fov=38;cam.position.set(lerp(1.0,0,k),lerp(1.05,2.6,k),lerp(7.5,9.5,k));cam.lookAt(lerp(-1.4,-.5,k),lerp(.5,.2,k),-10);
+    bloom.strength=.28;bloom.threshold=.9;ren.toneMappingExposure=.82;
+  }else{const u=t-SWITCH;const il=90-108*sm(ramp(t,2.4,4.9));paintEarth(il);earthTex.needsUpdate=true;
+    earth.rotation.y=-1.0+u*.08;clouds.rotation.y=earth.rotation.y+u*.03;earth.rotation.x=.42;clouds.rotation.x=.42;
+    const ck=sm(ramp(t,2.6,5));clouds.material.opacity=.9*(1-.75*ck);atm.material.uniforms.c.value.setRGB(lerp(.44,.85,ck),lerp(.7,.93,ck),1);
+    const k=eio(ramp(t,SWITCH,SWITCH+1.6));cam.fov=34;cam.position.set(lerp(.2,0,k),lerp(.62,.1,k),lerp(1.35,6.9,k));cam.lookAt(0,lerp(.5,-.12,k),0);bloom.strength=.42;bloom.threshold=.9;ren.toneMappingExposure=lerp(1.0,.78,sm(ramp(t,3.6,4.8)));}
+  cam.updateProjectionMatrix();comp.render();
+  // overlays
+  E('flash').style.opacity=Math.max(0,1-Math.abs(t-SWITCH)/.22)*.9;
+  const hr=Math.min(24,Math.floor(24*sm(ramp(t,.35,5.0))));E('hh').textContent=String(hr).padStart(2,'0');E('clock').style.opacity=sm(ramp(t,.4,.65));
+  capShow('c1',sm(ramp(t,.05,.3))*(1-sm(ramp(t,1.95,2.15))));capShow('c2',sm(ramp(t,2.5,2.75))*(1-sm(ramp(t,3.75,3.95))));capShow('c3',sm(ramp(t,3.95,4.2)));
+  showEl('pS',sm(ramp(t,4.7,5.0)),540,1560,.86+.14*popS(ramp(t,4.7,5.1)));
+}
+ready(render,1.22,DUR);
+</script>
+</body>
+</html>

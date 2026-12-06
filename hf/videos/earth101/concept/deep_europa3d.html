@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The hidden ocean under Europa's ice (3D)</title>
+<!-- earth101 r1 v2 (3D): /deep-dive the hidden ocean under Europa's ice. Procedural (no NASA imagery copied).
+  Facts (NASA Science "Europa Facts"; europa.nasa.gov "In Depth"; NASA "Europa: Water World" infographic; Europa Clipper "Why Europa"):
+  ice shell ~15–25 km (10–15 mi) thick; ocean ~60–150 km (40–100 mi) deep; may hold about twice as much water as all Earth's oceans.
+  Water spheres: 2x volume -> radius x 1.26. Layers and globes not to scale. Coastlines on the tiny Earth: Natural Earth (public domain). -->
+<script src="three.min.js"></script><script src="three-extras.js"></script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+<script src="lib3d.js"></script>
+<style>#fade{position:absolute;inset:0;background:#000;opacity:0}.lbl{position:absolute;opacity:0;transform:translate(-50%,0);color:#fff;font-weight:800;font-size:38px;text-align:center;white-space:nowrap;text-shadow:0 3px 16px rgba(0,0,0,.85)}.lbl small{display:block;font-size:27px;font-weight:600;color:#cfe3f2}</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="svg" width="1080" height="1920"></svg>
+  <div id="fade"></div>
+  <div class="cap" id="c1">Jupiter's moon<br><span class="hb c">Europa</span></div>
+  <div class="cap" id="c2">Under the ice:<br><span class="hb c">a hidden ocean</span></div>
+  <div class="cap" id="c3">About <span class="hb">twice the water</span><br>of all Earth's oceans</div>
+  <div class="pill w" id="pI">Ice shell<small>~10–15 mi (15–25 km) thick</small></div>
+  <div class="pill" id="pO">Salty ocean<small>~40–100 mi (60–150 km) deep</small></div>
+  <div class="lbl" id="lE">All Earth's oceans<small>as one ball of water</small></div>
+  <div class="lbl" id="lU">Europa's ocean<small>NASA estimate</small></div>
+  <div class="note" id="note">NASA estimates · layers not to scale</div>
+</div>
+<script>
+const DUR=6.33,S2=1.95,S3=4.05;
+const {ren,sc,cam,comp,bloom,bok}=setup3d({fov:32,bloom:.5,bloomT:.85,exposure:1.0,dof:.0009,far:6000});
+starfield(sc,3500,2500);
+const sun=new THREE.DirectionalLight(0xfff6ea,3.4);sun.position.set(6,2.2,4);sc.add(sun);sc.add(new THREE.AmbientLight(0x1a2233,.25));
+// ---------- Europa texture (equirect) ----------
+const TW=2048,TH=1024;
+function sph(x,y){const lon=x/TW*2*Math.PI,lat=(.5-y/TH)*Math.PI;return [Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon)];}
+const eu=(()=>{const col=document.createElement('canvas');col.width=TW;col.height=TH;const g=col.getContext('2d');const im=g.createImageData(TW,TH);
+  const bump=document.createElement('canvas');bump.width=TW;bump.height=TH;const gb=bump.getContext('2d');const ib=gb.createImageData(TW,TH);
+  for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){const [a,b,c]=sph(x,y);const n=fbm(a*2.2,b*2.2,c*2.2,5),m=fbm(a*7,b*7,c*7,3);
+    const brown=sm(cl((n+.05)*2.2));const i=(y*TW+x)*4;
+    im.data[i]=lerp(232,168,brown)+m*14;im.data[i+1]=lerp(226,128,brown)+m*12;im.data[i+2]=lerp(214,96,brown)+m*10;im.data[i+3]=255;
+    const h=128+m*40;ib.data[i]=ib.data[i+1]=ib.data[i+2]=h;ib.data[i+3]=255;}
+  g.putImageData(im,0,0);gb.putImageData(ib,0,0);
+  // lineae: great-circle-ish curves
+  const r=mulberry32(31);
+  for(let L=0;L<70;L++){let lon=r()*360-180,lat=(r()-.5)*150,hd=r()*6.283;const pts=[];for(let k=0;k<90;k++){pts.push([lon,lat]);hd+=(r()-.5)*.08;lon+=Math.cos(hd)*2.2/Math.max(.25,Math.cos(lat*Math.PI/180));lat+=Math.sin(hd)*2.2;if(lat>80||lat<-80)break;}
+    const w=1.5+r()*4,dark=r()<.65;
+    for(const [ctx,cw,cc,al] of [[g,w*3.5,dark?'rgba(150,80,45,':'rgba(120,70,40,',.28],[g,w,dark?'rgba(135,62,32,':'rgba(160,100,60,',.85],[gb,w*1.2,'rgba(230,230,230,',.9],[gb,w*3,'rgba(90,90,90,',.4]]){
+      ctx.strokeStyle=cc+al+')';ctx.lineWidth=cw;ctx.lineCap='round';ctx.beginPath();let px=null;
+      for(const [lo,la] of pts){const X=(lo+180)/360*TW,Y=(90-la)/180*TH;const xx=((X%TW)+TW)%TW;if(px!==null&&Math.abs(xx-px)>TW/2){ctx.stroke();ctx.beginPath();ctx.moveTo(xx,Y);}else if(px===null)ctx.moveTo(xx,Y);else ctx.lineTo(xx,Y);px=xx;}ctx.stroke();}}
+  // chaos terrain
+  for(let i=0;i<40;i++){const X=r()*TW,Y=TH*.2+r()*TH*.6;g.fillStyle='rgba(140,80,50,.22)';g.beginPath();g.ellipse(X,Y,20+r()*80,14+r()*40,r()*3,0,6.283);g.fill();}
+  return {col,bump};})();
+const euMat=new THREE.MeshStandardMaterial({map:ctex(eu.col),bumpMap:ctex(eu.bump,false),bumpScale:.012,roughness:.72,metalness:0});
+// clipping: remove the quarter x>0 && z>0
+const CLIP=[new THREE.Plane(new THREE.Vector3(-1,0,0),0),new THREE.Plane(new THREE.Vector3(0,0,-1),0)];
+const cut={v:0};// 0 = whole, 1 = wedge cut
+const EU=new THREE.Group();sc.add(EU);
+const shell=new THREE.Mesh(new THREE.SphereGeometry(1,192,96),euMat);EU.add(shell);
+const iceIn=new THREE.Mesh(new THREE.SphereGeometry(.86,96,48),new THREE.MeshStandardMaterial({color:0xbfdcf0,roughness:.35,side:THREE.BackSide}));EU.add(iceIn);
+const ocean=new THREE.Mesh(new THREE.SphereGeometry(.855,96,48),new THREE.MeshStandardMaterial({color:0x0b3d6e,emissive:0x0a3a78,emissiveIntensity:.6,roughness:.2}));EU.add(ocean);
+const mantle=new THREE.Mesh(new THREE.SphereGeometry(.66,96,48),new THREE.MeshStandardMaterial({color:0x6a5644,roughness:.9}));EU.add(mantle);
+const core=new THREE.Mesh(new THREE.SphereGeometry(.33,64,32),new THREE.MeshStandardMaterial({color:0x8a7a6a,metalness:.6,roughness:.45}));EU.add(core);
+// caps on the two cut planes
+function capTex(){return off(1024,1024,(g)=>{const cx=512,cy=512;const ring=(r0,r1,c0,c1)=>{const gr=g.createRadialGradient(cx,cy,r0*512,cx,cy,r1*512);gr.addColorStop(0,c0);gr.addColorStop(1,c1);g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r1*512,0,6.283);g.arc(cx,cy,r0*512,0,6.283,true);g.fill();};
+  ring(.855,1,'#a9d4f0','#f2f7fb');ring(.66,.855,'#062a55','#0e5aa0');ring(.33,.66,'#4a3b2e','#7a6450');ring(0,.33,'#a48f78','#6f5e4c');
+  const r=mulberry32(5);g.strokeStyle='rgba(120,160,200,.6)';g.lineWidth=2;for(let i=0;i<80;i++){const a=r()*6.283;g.beginPath();g.moveTo(cx+Math.cos(a)*.87*512,cy+Math.sin(a)*.87*512);g.lineTo(cx+Math.cos(a+(r()-.5)*.03)*.99*512,cy+Math.sin(a)*.99*512);g.stroke();}
+  for(let i=0;i<500;i++){const a=r()*6.283,d=(.68+r()*.16)*512;g.fillStyle=`rgba(160,220,255,${r()*.5})`;g.fillRect(cx+Math.cos(a)*d,cy+Math.sin(a)*d,2,2);}
+  for(let i=0;i<1500;i++){const a=r()*6.283,d=(.34+r()*.31)*512;g.fillStyle=`rgba(${r()<.5?30:150},${r()<.5?25:120},20,.25)`;g.fillRect(cx+Math.cos(a)*d,cy+Math.sin(a)*d,3,3);}});}
+const capT=ctex(capTex());
+const capMat=new THREE.MeshStandardMaterial({map:capT,emissiveMap:capT,emissive:0x2a6fb8,emissiveIntensity:.35,roughness:.6,side:THREE.DoubleSide});
+const capA=new THREE.Mesh(new THREE.CircleGeometry(1,128,-Math.PI/2,Math.PI),capMat);// plane z=0, x>=0
+const capB=new THREE.Mesh(new THREE.CircleGeometry(1,128,-Math.PI/2,Math.PI),capMat);capB.rotation.y=-Math.PI/2;// plane x=0, z>=0
+EU.add(capA,capB);
+for(const m of [shell,iceIn,ocean,mantle,core]){m.material.clippingPlanes=CLIP;m.material.clipIntersection=true;}
+const rim=fresnelShell(1.015,0xcfe2ff,3.2,.9,THREE.FrontSide);EU.add(rim);
+// Jupiter
+const jupCv=(()=>{const w=1024,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const im=g.createImageData(w,h);
+  const B=[[232,220,196],[178,132,92],[238,230,212],[160,108,72],[220,200,166],[190,146,104],[240,232,214],[170,118,80],[214,192,158]];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const lon=x/w*6.283,lat=(.5-y/h)*3.1416;const px=Math.cos(lat)*Math.cos(lon),pz=Math.cos(lat)*Math.sin(lon);
+    const v=y/h*9+fbm(px*3,lat*2,pz*3,4)*.9;const i0=Math.floor(v)%B.length,i1=(i0+1)%B.length,f=sm(v-Math.floor(v));const i=(y*w+x)*4;
+    for(let k=0;k<3;k++)im.data[i+k]=lerp(B[i0][k],B[i1][k],f)+fbm(px*12,lat*20,pz*12,2)*10;im.data[i+3]=255;}
+  g.putImageData(im,0,0);g.fillStyle='rgba(190,95,60,.8)';g.filter='blur(3px)';g.beginPath();g.ellipse(700,330,40,20,0,0,6.283);g.fill();return c;})();
+const jup=new THREE.Mesh(new THREE.SphereGeometry(30,128,64),new THREE.MeshStandardMaterial({map:ctex(jupCv),roughness:.95}));jup.position.set(-30,22,-95);jup.rotation.z=.05;sc.add(jup);
+const jupAtm=fresnelShell(30.6,0xe8c9a0,3,.6,THREE.BackSide);jupAtm.position.copy(jup.position);sc.add(jupAtm);
+// ---------- shot 3: water spheres ----------
+const W3=new THREE.Group();sc.add(W3);W3.visible=false;
+const back=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShaderMaterial({depthWrite:false,uniforms:{},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'varying vec2 u;void main(){float d=length((u-vec2(.5,.52))*vec2(1.,1.3));vec3 c=mix(vec3(.05,.13,.24),vec3(.005,.01,.025),smoothstep(0.,.45,d));gl_FragColor=vec4(c,1.);}'}));back.position.set(0,0,-6);W3.add(back);
+const waterMat=()=>new THREE.MeshPhysicalMaterial({color:0xd8f2ff,transmission:1,thickness:1.6,ior:1.333,roughness:.03,metalness:0,attenuationColor:new THREE.Color(0x1d7fd0),attenuationDistance:1.1,clearcoat:1,envMapIntensity:1.4,specularIntensity:1});
+const wE=new THREE.Mesh(new THREE.SphereGeometry(1,128,64),waterMat());wE.position.set(-1.15,-.25,0);W3.add(wE);
+const wU=new THREE.Mesh(new THREE.SphereGeometry(1,128,64),waterMat());wU.position.set(1.05,-.25,0);W3.add(wU);
+const LAND=topojson.feature(LAND_50M,LAND_50M.objects.land);
+const earthCv=off(1024,512,(g)=>{g.fillStyle='#0b2d55';g.fillRect(0,0,1024,512);const p=d3.geoPath(d3.geoEquirectangular().scale(1024/(2*Math.PI)).translate([512,256]),g);g.beginPath();p(LAND);g.fillStyle='#55693f';g.fill();});
+const tinyE=new THREE.Mesh(new THREE.SphereGeometry(.2,64,32),new THREE.MeshStandardMaterial({map:ctex(earthCv),roughness:.7}));tinyE.position.set(-1.15,1.45,0);W3.add(tinyE);
+const tinyU=new THREE.Mesh(new THREE.SphereGeometry(.2,64,32),new THREE.MeshStandardMaterial({map:ctex(eu.col),roughness:.7}));tinyU.position.set(1.05,1.45,0);W3.add(tinyU);
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(-3,4,5);W3.add(key);
+const rimL=new THREE.PointLight(0x7fd0ff,8,20);rimL.position.set(0,1,-3);W3.add(rimL);
+// ---------- render ----------
+const svg=E('svg');
+function render(t){t=cl(t,0,DUR);
+  const s3=t>=S3;W3.visible=s3;EU.visible=!s3;jup.visible=jupAtm.visible=!s3;
+  if(!s3){const cutK=sm(ramp(t,S2,S2+.55));capA.visible=capB.visible=cutK>0.001;
+    // cut grows: planes move from outside inwards
+    const off=lerp(1.05,0,cutK);CLIP[0].constant=off;CLIP[1].constant=off;capA.position.z=0;capB.position.x=0;capA.scale.setScalar(cutK>0?1:0);capB.scale.setScalar(cutK>0?1:0);
+    capA.material.opacity=1;EU.rotation.y=-.55+t*.06;
+    if(t<S2){const k=eio(ramp(t,0,S2));cam.position.set(lerp(.6,.25,k),lerp(.35,.18,k),lerp(4.6,2.35,k));cam.lookAt(0,lerp(.15,.05,k),0);}
+    else{const k=eio(ramp(t,S2,S2+1.3));const a0=Math.atan2(.25,2.35),a1=EU.rotation.y+.785;const ang=lerp(a0,a1,k),d=lerp(2.37,3.15,k);
+      cam.position.set(Math.sin(ang)*d,lerp(.18,.85,k),Math.cos(ang)*d);cam.lookAt(0,lerp(.05,-.05,k),0);}
+    if(bok){bok.uniforms.focus.value=cam.position.length();}
+  }else{const k=eio(ramp(t,S3,S3+1));cam.position.set(0,lerp(.4,.25,k),lerp(7.5,6.4,k));cam.lookAt(0,.25,0);
+    const ge=popS(ramp(t,S3+.05,S3+.55)),gu=popS(ramp(t,S3+.3,S3+.9));wE.scale.setScalar(Math.max(.001,.75*ge));wU.scale.setScalar(Math.max(.001,.75*1.26*gu));
+    wE.rotation.y=wU.rotation.y=t*.3;tinyE.rotation.y=tinyU.rotation.y=t*.4;tinyE.scale.setScalar(Math.max(.001,popS(ramp(t,S3+.5,S3+.9))));tinyU.scale.setScalar(Math.max(.001,popS(ramp(t,S3+.65,S3+1.05))));
+    if(bok)bok.uniforms.focus.value=6.4;}
+  comp.render();
+  // fades between shots
+  E('fade').style.opacity=Math.max(0,1-Math.abs(t-S3)/.18);
+  // labels on the cut
+  let sv='';const la=(id,t0,t1,anchor,px,py,col)=>{const a=sm(ramp(t,t0,t0+.3))*(1-sm(ramp(t,t1,t1+.25)));const [ax,ay]=toScreen(cam,...anchor.map(v=>v));showEl(id,a,px,py,.86+.14*popS(ramp(t,t0,t0+.4)));
+    if(a>.01)sv+=`<g opacity="${a}"><line x1="${px}" y1="${py+(ay>py?48:-48)}" x2="${ax}" y2="${ay}" stroke="${col}" stroke-width="3.5"/><circle cx="${ax}" cy="${ay}" r="9" fill="${col}"/></g>`;};
+  if(!s3){const ry=EU.rotation.y;const wp=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).applyAxisAngle(new THREE.Vector3(0,1,0),ry);return [v.x,v.y,v.z];};
+    la('pI',2.55,3.95,wp(.93*Math.cos(.6),.93*Math.sin(.6),0),330,560,'#e8eef5');la('pO',3.0,3.95,wp(0,-.76*Math.sin(.5),.76*Math.cos(.5)),720,1400,'#7fdcff');}
+  svg.innerHTML=sv;
+  E('note').style.opacity=sm(ramp(t,2.3,2.6))*(1-sm(ramp(t,3.9,4.0)))+(s3?sm(ramp(t,S3+.6,S3+.9)):0);if(s3)E('note').textContent='NASA estimate · globes not to scale';else E('note').textContent='NASA estimates · layers not to scale';
+  const lE=sm(ramp(t,S3+.65,S3+.95)),lU=sm(ramp(t,S3+.8,S3+1.1));
+  const [ex,ey]=toScreen(cam,-1.15,-1.3,0),[ux,uy]=toScreen(cam,1.05,-1.55,0);
+  E('lE').style.left=ex+'px';E('lE').style.top=ey+'px';E('lE').style.opacity=lE;E('lU').style.left=ux+'px';E('lU').style.top=uy+'px';E('lU').style.opacity=lU;
+  capShow('c1',sm(ramp(t,.05,.3))*(1-sm(ramp(t,1.75,1.95))));capShow('c2',sm(ramp(t,2.05,2.3))*(1-sm(ramp(t,3.85,4.0))));capShow('c3',sm(ramp(t,S3+.1,S3+.35)));
+}
+ready(render,1.22,DUR);
+</script>
+</body>
+</html>
