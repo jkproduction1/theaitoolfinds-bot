@@ -252,6 +252,12 @@ If `hf/render.sh` keeps getting killed (exit 137/143, render_cancelled), render 
 (~60-120 frames per call, resumable), then join the PNGs with ffmpeg at 30 fps and mix assets/music + sfx (see adstyles15).
 Never `pkill -f chrome`/`pkill -f hyperframes` in the same shell command: it matches and kills your own shell. Use `pkill -f "[h]yperframes"`.
 
+## 4a. Videos are made LIVE with Jan (Jan, 2026-12-06, CURRENT)
+The automatic 05:01 morning video run is OFF (it burned many tokens and Jan used few of those videos; live-made videos did
+better on IG: median 20k vs 12k, avg 129k vs 34k, incl. earth8 / earth73 / styles33). Process now, only when Jan asks:
+1) pull the data (stats, learnings) and propose topic trios that can go viral, 2) Jan picks, 3) build the 3 results and show
+him stills, 4) after his OK render, director review, publish, release (one at a time). The 07:52 check still sends the picklist.
+
 ## 4. Each run (3 videos, every MORNING from ~05:00 Prague; all 3 must be in Telegram before ~07:30 so Jan can approve them for 08:00 / 15:00 / 21:00 the same day)
 0. **Learn first:** read `data/stats.json` (daily read-only pull from Zernio, workflow `stats.yml`),
    `data/learnings.md` and `data/retention.md` (Jan's watch-time screenshots). Prefer topic types and hook patterns that are winning; avoid the losing ones. On Wednesday and Sunday runs (Jan, 2026-11-04: analyse more often),
