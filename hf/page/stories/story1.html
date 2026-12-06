@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+#kick{top:282px;background:#ff4b1f;color:#fff;font-weight:400}
+#h{top:366px;font-weight:700;font-size:92px;letter-spacing:-2px;line-height:1}
+#h .g{font-size:110px;letter-spacing:0}
+#sub{top:524px;font-family:Mono;font-size:28px;color:#a9a29b}
+#phone{left:318px;top:596px;width:444px;height:790px;border-radius:70px;background:#1b1b1e;
+ box-shadow:0 50px 120px rgba(0,0,0,.7),0 16px 36px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.09)}
+#scr{position:absolute;left:12px;top:12px;width:420px;height:766px;border-radius:60px;overflow:hidden;background:#000}
+#scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#isl{position:absolute;left:50%;top:18px;width:130px;height:36px;margin-left:-65px;border-radius:20px;background:#000;z-index:5}
+#chip{top:1424px;padding:14px 30px 14px 16px;border-radius:40px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);
+ font-weight:700;font-size:34px;display:flex;gap:16px;align-items:center;left:0;right:0;margin:0 auto;width:fit-content}
+.ok{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#3ccf7e;color:#0b1f12;font-size:26px}
+#hint{top:1516px;font-family:Mono;font-size:28px;color:#d8d2cb}
+#hint b{color:#ff4b1f;font-family:Inter;font-weight:700;font-size:38px;display:inline-block;vertical-align:-3px;margin:0 6px}
+</style></head><body><div id="stage">
+<div class="star" id="st1" style="width:200px;height:200px"></div><div class="star" id="st2" style="width:130px;height:130px"></div>
+<div class="abs pill" id="kick">BIG UPDATE</div>
+<div class="abs c" id="h">Now on <span class="g">your phone.</span></div>
+<div class="abs c" id="sub">Viral Styles Launchpad · iPhone &amp; Android</div>
+<div class="abs" id="phone"><div id="scr"><img id="i0" src="f_tunguska.jpg"><img id="i1" src="f_helens.jpg"><img id="i2" src="f_scale.jpg"></div><div id="isl"></div></div>
+<div class="abs" id="chip"><span class="ok">✓</span>No computer needed</div>
+<div class="abs c" id="hint">Tap <b id="arr">→</b> to see how</div>
+<div id="vig"></div><div id="grain"></div></div>
+<script>
+const $=id=>document.getElementById(id),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const expo=x=>x>=1?1:1-Math.pow(2,-10*x),back=x=>{const c=1.70158,c3=c+1;x=cl(x);return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function S(e,o){e=typeof e==='string'?$(e):e;for(const k in o)e.style[k]=o[k]}
+function io(id,t,a,dy=30,d=.5){const i=expo(seg(t,a,a+d));S(id,{opacity:i,transform:`translateY(${(1-i)*dy}px)`,filter:`blur(${(1-i)*10}px)`})}
+function draw(t){
+ S('st1',{left:(-90+t*16)+'px',top:(1480-t*12)+'px',opacity:.5});S('st2',{left:(950-t*12)+'px',top:(250+t*10)+'px',opacity:.4});
+ const k=back(seg(t,.05,.45));S('kick',{opacity:seg(t,.05,.2),transform:`scale(${.6+.4*k})`});
+ io('h',t,.2,40,.6);io('sub',t,.45,20,.5);
+ const p=expo(seg(t,.5,1.2));S('phone',{opacity:p,transform:`translateY(${(1-p)*140+Math.sin(t*1.4)*6}px) rotate(${(1-p)*-4}deg)`});
+ // clips cycle every ~1.5 s (stills: frame per clip)
+ const idx=Math.min(2,Math.floor(Math.max(0,t-1.0)/1.4));[0,1,2].forEach(i=>{const a=1.0+i*1.4;const v=i==0?1:seg(t,a,a+.25);S('i'+i,{opacity:i<=idx?v:0,transform:`scale(${1.06-.06*expo(seg(t,a,a+1.4))})`})});
+ const c=back(seg(t,1.3,1.75));S('chip',{opacity:seg(t,1.3,1.45),transform:`scale(${.7+.3*c})`});
+ io('hint',t,1.8,16,.5);S('arr',{transform:`translateX(${Math.max(0,Math.sin((t-1.8)*5))*12}px)`});
+}
+window.DUR=5.0;window.draw=draw;
+document.fonts.ready.then(()=>Promise.all([document.fonts.load('700 40px Inter'),document.fonts.load('400 30px Mono'),document.fonts.load('italic 500 60px Garamond')])).then(()=>{draw(0);document.title='ok'});
+</script></body></html>
