@@ -7768,5 +7768,48 @@
    "visuals": 16,
    "ending": 4
   }
+ },
+ {
+  "name": "styles100",
+  "date": "2026-12-06",
+  "score": 72,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 18,
+   "hook_end_s": 5.11,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.8,
+   "dur_s": 31.7,
+   "words": 54,
+   "pace": 0.08,
+   "length": 0.86,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 1.75,
+   "visual_changes": 79,
+   "visuals": 1.0,
+   "ending": 0.95,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
  }
 ]

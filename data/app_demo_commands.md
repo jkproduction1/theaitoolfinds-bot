@@ -84,3 +84,5 @@ Own command names, copy only the look: no logos, mascots or characters of the ch
 - earth97 (2026-12-06): /simulate the 1908 Tunguska explosion, /what-if the Gulf Stream suddenly stopped, /scale Angel Falls vs Niagara Falls (08:00 PROMPTS, mix v8; picklist trio 1, spoken /what-if instead of /zack-d-films)
 - money98 (2026-12-06): /explain-3d how an Amazon warehouse ships your order, /paper-collage how a mortgage really works, /painted-story how the 2008 housing crash began (15:00 SYSTEM, mix v8; picklist 12-05 trio 4, no taps)
 - tech99 (2026-12-06): /explain-3d how air traffic control keeps planes apart, /x-ray a data center that runs AI, /flat-science how 5G reaches your phone (21:00 SYSTEM, mix v8; picklist 12-05 trio 5, '5,000 planes' dropped from the spoken prompt)
+
+- styles100 (2026-12-06): /flat-science what happens to your body in space without a suit, /painted-story the 1980 Mount St. Helens eruption, /paper-collage how the Great Pyramid was built (Jan live; PROMPTS, styles92 'Krakatoa formula'; image-first caption test)

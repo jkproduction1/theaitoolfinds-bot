@@ -61,7 +61,7 @@ function draw(lt){
   if(ra>0){g.save();g.globalAlpha=ra;g.drawImage(RAMP,PCX+120,GY-420+(1-ra)*80,560,420);g.restore();}
   drawCore(lt);
   casing(EIO((lt-4.3)/0.9));
-  if(ra>0){ const u=CL((lt-2.15)/2.0), x0=PCX+660, y0=GY-12, x1=PCX+200, y1=GY-400; const bx=x0+(x1-x0)*u*0.85, by=y0+(y1-y0)*u*0.85, ang=Math.atan2(y1-y0,x1-x0)+Math.PI;
+  if(ra>0){ const u=CL((lt-2.15)/2.0), x0=PCX+660, y0=GY-12, x1=PCX+200, y1=GY-400; const bx=x0+(x1-x0)*(0.28+u*0.6), by=y0+(y1-y0)*(0.28+u*0.6), ang=Math.atan2(y1-y0,x1-x0)+Math.PI;
     g.save();g.globalAlpha=ra;
     // wet sand patch in front of the sledge
     g.fillStyle='rgba(120,80,40,.45)';g.beginPath();g.ellipse(bx-60,by-24,46,10,ang,0,7);g.fill();
@@ -79,13 +79,13 @@ function draw(lt){
   g.restore();
   // marker note on the ramp beat
   if(lt>2.6&&lt<4.35){const a=CL((lt-2.6)/0.2)*(1-CL((lt-4.2)/0.15));g.save();g.globalAlpha=a;g.fillStyle='#173a54';g.font="54px "+MK;g.fillText("wet sand = about",470,1460);g.fillText("half the pull",520,1524);
-    marker(g,[[900,1400],[960,1370],[990,1330]],CL((lt-2.7)/0.3),6,'#d7262e');g.restore();}
+    {const u=CL((lt-2.15)/2.0),sx=PCX+660+(-460)*(0.28+u*0.6),sy=GY-12+(-388)*(0.28+u*0.6),tx=540+(sx-60-540)*S,ty=1250+(sy-30-1250)*S;const e=marker(g,[[820,1395],[(820+tx)/2+30,(1395+ty)/2+20],[tx,ty+40]],CL((lt-2.7)/0.3),6,'#d7262e');if(lt>3.0)arrowHead(g,e[0],e[1],e[2],22,6,'#d7262e');}g.restore();}
   // tags
   const T=(t0,t1,x,y,r,h,s,seed,side)=>{if(lt<t0||lt>t1+0.12)return;g.save();g.globalAlpha=lt>t1?1-CL((lt-t1)/0.12):1;paperTag(g,lt,t0,x,y,r,h,s,seed,side);g.restore();};
   T(0.55,1.95,70,1440,-0.03,'2.3 million blocks','about 2.5 tons each',31,0);
   T(2.2,4.3,70,620,0.02,'Ramps + sledges','one leading theory',33,1);
   T(4.45,9,70,1440,-0.02,'481 ft (147 m) tall','~2560 BC, about 20 years',35,0);
-  T(5.0,9,70,620,0.02,'Paid workers,','not slaves',37,1);
+  T(4.6,9,70,620,0.02,'Paid workers,','not slaves',37,1);
   g.drawImage(GRAIN,0,0);}
 window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
 </script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'"),document.fonts.load("30px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
