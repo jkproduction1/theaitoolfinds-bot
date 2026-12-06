@@ -7728,5 +7728,45 @@
    "visuals": 12,
    "ending": 4
   }
+ },
+ {
+  "name": "styles100",
+  "date": "2026-12-06",
+  "score": 68,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 18,
+   "hook_end_s": 6.92,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 29.4,
+   "words": 54,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
  }
 ]
