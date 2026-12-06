@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles100 r2: /paper-collage how the Great Pyramid was built (paper-collage look of styles92 paper_colosseum; own drawing, no photo).
+// Facts: Britannica "Great Pyramid of Giza" (built for Khufu, c. 2560 BCE; about 2.3 million blocks averaging ~2.5 tons; original
+// height 481 ft / 146.6 m); National Geographic "How were the Pyramids of Giza built?" (paid, skilled workers housed in a nearby
+// workers' town - not slaves; ramps + sledges are the leading idea, exact ramp design still debated); Herodotus' ~20 years
+// (accepted estimate for Khufu's reign); Fall et al., Physical Review Letters 2014 (Univ. of Amsterdam): wetting the sand in front of
+// a sledge about halves the pulling force (Egyptian wall painting of Djehutihotep shows a worker pouring water).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const GY=1320;  // ground line
+const SKY=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,GY);sk.addColorStop(0,'#3f86b8');sk.addColorStop(.55,'#8fc0d4');sk.addColorStop(.9,'#f1dcae');sk.addColorStop(1,'#f6cf8c');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<GY;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(20,60,95,.13)';p.beginPath();p.arc(x,y,0.4+3.0*(1-y/GY),0,7);p.fill();}
+  const R=R0(9);for(let i=0;i<5000;i++){p.strokeStyle='rgba(255,250,235,'+(R()*.07)+')';p.lineWidth=1;const x=R()*w,y=R()*GY,a=R()*6.28,l=4+R()*16;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}});
+const SUN=sticker(off(220,220,(p)=>{p.fillStyle='#ffcf4a';p.beginPath();p.arc(110,110,100,0,7);p.fill();dotsOn(p,220,220,'rgba(230,120,20,.35)',10,2.2);}),6);
+function dune(seed,col,w,h,amp){return sticker(off(w,h,(p)=>{const R=R0(seed);p.fillStyle=col;p.beginPath();p.moveTo(0,h);for(let x=0;x<=w;x+=20)p.lineTo(x,h*0.45+Math.sin(x*0.004+seed)*amp+Math.sin(x*0.013)*amp*.3);p.lineTo(w,h);p.closePath();p.fill();dotsOn(p,w,h,'rgba(150,90,30,.18)',9,1.6);}),4);}
+const D1=dune(3,'#e9c88c',1400,300,50), D2=dune(7,'#dcae6a',1400,360,40);
+const GROUND=off(1300,700,(p,w,h)=>{p.fillStyle='#e4b876';p.fillRect(0,0,w,h);const R=R0(5);for(let i=0;i<3000;i++){p.fillStyle='rgba(150,90,40,'+(R()*.18)+')';p.fillRect(R()*w,R()*h,2+R()*6,1+R()*2);}dotsOn(p,w,h,'rgba(140,80,30,.16)',10,1.8);});
+function palm(seed,hh){return sticker(off(300,hh,(p,w,h)=>{const R=R0(seed);p.strokeStyle='#7a5434';p.lineWidth=18;p.lineCap='round';p.beginPath();p.moveTo(150,h);p.quadraticCurveTo(130,h*.5,160,90);p.stroke();
+  p.fillStyle='#3f7a3c';for(let i=0;i<7;i++){const a=-Math.PI+i/6*Math.PI;p.save();p.translate(160,90);p.rotate(a+(R()-.5)*.2);p.beginPath();p.ellipse(70,0,80,18,0.25,0,7);p.fill();p.restore();}dotsOn(p,w,160,'rgba(10,40,20,.25)',8,1.5);}),4);}
+const PA=palm(4,420),PB=palm(9,340);
+// ---- pyramid: rows of blocks (stepped core) ----
+const PCX=540, PBW=840, PH=560, NR=14, RH=PH/NR;
+const BLK=[];{const R=R0(21);for(let r=0;r<NR;r++){const y1=GY-r*RH, wRow=PBW*(1-r/NR), n=Math.max(1,Math.round(wRow/64));for(let i=0;i<n;i++){const bw=wRow/n;BLK.push({r,x:PCX-wRow/2+i*bw,y:y1-RH,w:bw-3,h:RH-3,c:['#d9b07a','#cfa36a','#e2bd88','#c79a5e'][Math.floor(R()*4)],t0:0.12+r*0.12+R()*0.1});}}}
+function drawCore(lt){BLK.forEach((b,i)=>{const u=CL((lt-b.t0)/0.3);if(u<=0)return;const e=u*u;const y=b.y-(1-e)*240,bo=u>=1?Math.max(0,Math.sin((lt-b.t0-.3)*20))*5*Math.exp(-(lt-b.t0-.3)*8):0;
+  g.fillStyle=b.c;g.fillRect(b.x,y-bo,b.w,b.h);g.fillStyle='rgba(120,70,30,.28)';g.fillRect(b.x,y-bo+b.h-6,b.w,6);g.fillStyle='rgba(255,240,210,.35)';g.fillRect(b.x,y-bo,b.w,4);});}
+const CORE_EDGE=(y)=>PBW/2*(GY-y)/PH;  // half-width shrink
+// casing (smooth white limestone) wipe
+function casing(a){if(a<=0)return;const top=GY-PH*a;g.save();g.beginPath();g.moveTo(PCX-PBW/2-8,GY);g.lineTo(PCX,GY-PH-6);g.lineTo(PCX+PBW/2+8,GY);g.closePath();g.clip();
+  const lg=g.createLinearGradient(PCX-PBW/2,0,PCX+PBW/2,0);lg.addColorStop(0,'#fbf6ea');lg.addColorStop(.5,'#f3e7cc');lg.addColorStop(.501,'#dcc7a0');lg.addColorStop(1,'#cdb68c');g.fillStyle=lg;g.fillRect(0,top,1080,GY-top+4);
+  const R=R0(4);g.globalCompositeOperation='source-atop';for(let i=0;i<60;i++){g.strokeStyle='rgba(160,120,70,.18)';g.lineWidth=2;const y=top+R()*(GY-top);g.beginPath();g.moveTo(PCX-PBW/2,y);g.lineTo(PCX+PBW/2,y);g.stroke();}g.restore();
+  // sun glint at the apex
+  if(a>0.95){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(PCX,GY-PH,0,PCX,GY-PH,120);gl.addColorStop(0,'rgba(255,240,190,.9)');gl.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=gl;g.fillRect(PCX-130,GY-PH-130,260,260);g.restore();}}
+// ---- ramp + sledge + workers (paper cut-outs) ----
+const RAMP=off(700,700,(p,w,h)=>{p.fillStyle='#c9965a';p.beginPath();p.moveTo(0,h);p.lineTo(w,h);p.lineTo(w,h-30);p.lineTo(40,0);p.lineTo(0,0);p.closePath();p.fill();const R=R0(8);for(let i=0;i<500;i++){p.fillStyle='rgba(110,60,20,'+(R()*.2)+')';p.fillRect(R()*w,R()*h,4+R()*10,2);}dotsOn(p,w,h,'rgba(110,60,20,.18)',9,1.6);});
+function worker(x,y,s,ph,pour){g.save();g.translate(x,y);g.scale(s,s);const lean=-0.35;g.rotate(lean);const st=Math.sin(ph)*0.35;
+  g.fillStyle='#7a4a2a';g.save();g.translate(0,-36);g.rotate(st);g.fillRect(-5,0,10,38);g.restore();g.save();g.translate(4,-36);g.rotate(-st);g.fillRect(-5,0,10,38);g.restore();
+  g.fillStyle='#fbf7ec';g.beginPath();g.moveTo(-14,-34);g.lineTo(18,-34);g.lineTo(12,-58);g.lineTo(-10,-58);g.closePath();g.fill();
+  g.fillStyle='#8a5634';g.fillRect(-9,-96,20,40);g.beginPath();g.arc(2,-108,13,0,7);g.fill();g.fillStyle='#1c1410';g.beginPath();g.arc(0,-112,13,Math.PI,2*Math.PI);g.fill();
+  g.strokeStyle='#8a5634';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(4,-86);g.lineTo(pour?30:-26,pour?-80:-74);g.stroke();
+  if(pour){g.fillStyle='#b5683a';g.beginPath();g.ellipse(38,-84,14,18,0.6,0,7);g.fill();}g.restore();}
+function sledgeBlock(x,y,rot){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle='#7a4e2a';g.beginPath();g.moveTo(-84,0);g.lineTo(80,0);g.quadraticCurveTo(100,0,104,-14);g.lineTo(-84,-12);g.closePath();g.fill();
+  g.shadowColor='rgba(40,20,10,.35)';g.shadowBlur=10;g.shadowOffsetY=6;g.fillStyle='#d6aa70';g.fillRect(-70,-92,140,80);g.shadowColor='transparent';g.fillStyle='rgba(120,70,30,.3)';g.fillRect(-70,-20,140,8);
+  g.strokeStyle='#e8d6a8';g.lineWidth=4;g.beginPath();g.moveTo(-60,-50);g.lineTo(60,-50);g.stroke();g.restore();}
+// ---- draw ----
+function draw(lt){
+  const S=1+0.04*EIO((lt-4.2)/1.6); g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(SKY,0,0);
+  {const j=jit(lt,1,1.5);g.drawImage(SUN,800+j[0],560+j[1]);}
+  // title (screen space)
+  {const j=jit(lt,5,1);g.fillStyle='#173a54';g.font="500 76px "+SERIF;g.fillText("How the",74+j[0],300+j[1]);g.font="italic 500 150px "+SERIF;g.fillText("Great Pyramid",60,440);
+   const a=EBK((lt-0.15)/0.5);if(a>0){g.save();g.translate(330+j[0],556+j[1]);g.rotate(-0.03+(1-a)*.2);g.scale(a,a);tornPath(g,-200,-54,420,104,19,8);g.fillStyle='#e8501f';g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';g.fillStyle='#fff7ea';g.font="500 76px "+SERIF;g.fillText("was built",-170,24);g.restore();}}
+  g.save(); g.translate(540,1250); g.scale(S,S); g.translate(-540,-1250);
+  {const j=jit(lt,2,1);g.drawImage(D1,-150+j[0],GY-260+j[1]);g.drawImage(PB,880,GY-340-PB.oy+40);}
+  // ramp (behind the right face), sledge pulled up it
+  const ra=CL((lt-1.9)/0.35)*(1-CL((lt-4.25)/0.35));
+  if(ra>0){g.save();g.globalAlpha=ra;g.drawImage(RAMP,PCX+120,GY-420+(1-ra)*80,560,420);g.restore();}
+  drawCore(lt);
+  casing(EIO((lt-4.3)/0.9));
+  if(ra>0){ const u=CL((lt-2.15)/2.0), x0=PCX+660, y0=GY-12, x1=PCX+200, y1=GY-400; const bx=x0+(x1-x0)*u*0.85, by=y0+(y1-y0)*u*0.85, ang=Math.atan2(y1-y0,x1-x0)+Math.PI;
+    g.save();g.globalAlpha=ra;
+    // wet sand patch in front of the sledge
+    g.fillStyle='rgba(120,80,40,.45)';g.beginPath();g.ellipse(bx-60,by-24,46,10,ang,0,7);g.fill();
+    sledgeBlock(bx,by,ang);
+    // rope + 4 pullers ahead, 1 water pourer
+    const dx=Math.cos(ang+Math.PI),dy=Math.sin(ang+Math.PI);g.strokeStyle='#5a3a20';g.lineWidth=4;g.beginPath();g.moveTo(bx-80,by-40);g.lineTo(bx-80-dx*-260,by-40-dy*-260);g.stroke();
+    for(let k=0;k<4;k++){const d=110+k*60;worker(bx-dx*-d,by-dy*-d,0.9,lt*9+k,false);}
+    worker(bx-120,by-40,0.85,0,true);
+    // water drops
+    const R=R0(5);for(let i=0;i<10;i++){const ph=(lt*2.5+R())%1;g.fillStyle='#4fa3d8';g.globalAlpha=ra*(1-ph);g.beginPath();g.arc(bx-90-ph*20,by-120+ph*70,4,0,7);g.fill();}
+    g.restore(); }
+  {const j=jit(lt,3,1);g.drawImage(GROUND,-110+j[0]*.4,GY);g.drawImage(PA,-90,GY-420-PA.oy+60);}
+  // height marker (final beat)
+  if(lt>4.9){const a=EIO((lt-4.9)/0.5);marker(g,[[PCX+PBW/2+40,GY-6],[PCX+PBW/2+40,GY-6-(PH)*a]],1,8,'#d7262e');if(a>0.95)arrowHead(g,PCX+PBW/2+40,GY-PH,-Math.PI/2,26,8,'#d7262e');}
+  g.restore();
+  // marker note on the ramp beat
+  if(lt>2.6&&lt<4.35){const a=CL((lt-2.6)/0.2)*(1-CL((lt-4.2)/0.15));g.save();g.globalAlpha=a;g.fillStyle='#173a54';g.font="54px "+MK;g.fillText("wet sand = about",470,1460);g.fillText("half the pull",520,1524);
+    marker(g,[[900,1400],[960,1370],[990,1330]],CL((lt-2.7)/0.3),6,'#d7262e');g.restore();}
+  // tags
+  const T=(t0,t1,x,y,r,h,s,seed,side)=>{if(lt<t0||lt>t1+0.12)return;g.save();g.globalAlpha=lt>t1?1-CL((lt-t1)/0.12):1;paperTag(g,lt,t0,x,y,r,h,s,seed,side);g.restore();};
+  T(0.55,1.95,70,1440,-0.03,'2.3 million blocks','about 2.5 tons each',31,0);
+  T(2.2,4.3,70,620,0.02,'Ramps + sledges','one leading theory',33,1);
+  T(4.45,9,70,1440,-0.02,'481 ft (147 m) tall','~2560 BC, about 20 years',35,0);
+  T(5.0,9,70,620,0.02,'Paid workers,','not slaves',37,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'"),document.fonts.load("30px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

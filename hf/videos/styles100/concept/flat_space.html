@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// styles100 r0: /flat-science what happens to your body in space without a suit (flat glowing look of styles92 flat_clot).
+// Facts: NASA / Scientific American "Survival in Space Unprotected Is Possible--Briefly" (2008, quoting NASA data); Live Science
+// "What would happen to the human body in the vacuum of space?"; Space.com "How long could you survive in space without a spacesuit?":
+//  near-zero pressure -> air in the lungs rushes out (holding your breath would damage the lungs); water in the body vaporises
+//  (ebullism): saliva on the tongue boils; the body swells but skin holds it together - you do not explode and do not freeze at once;
+//  ~10-15 s of useful consciousness; NASA 1965 vacuum-chamber accident (Johnson Space Center): the test subject passed out after
+//  ~14 s, remembered the saliva bubbling on his tongue, and recovered after the chamber was repressurised.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+// ---------- background: deep space, glow blobs, stars, Earth limb ----------
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#05041a'); gr.addColorStop(.6,'#0b0a33'); gr.addColorStop(1,'#120c3e'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(110px)'; [[180,700,320,'rgba(110,70,255,.30)'],[920,1050,340,'rgba(40,140,255,.25)'],[600,520,260,'rgba(255,80,170,.16)'],[300,1450,300,'rgba(60,200,255,.18)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  const R=R0(5); for(let i=0;i<260;i++){ const r=R()<.9?1+R()*1.6:2.5+R()*2; p.fillStyle='rgba(255,255,255,'+(.25+R()*.7)+')'; p.beginPath(); p.arc(R()*w,R()*h,r,0,7); p.fill(); } });
+const EARTH=off(1600,700,(p,w,h)=>{ const cx=800, cy=1500, r=1420;
+  p.save(); p.beginPath(); p.arc(cx,cy,r,0,7); p.clip(); const o=p.createLinearGradient(0,80,0,h); o.addColorStop(0,'#3fb0ff'); o.addColorStop(.25,'#1c6fd6'); o.addColorStop(1,'#0b2a78'); p.fillStyle=o; p.fillRect(0,0,w,h);
+  const R=R0(3); p.fillStyle='#29b37a'; for(let i=0;i<9;i++){ p.beginPath(); p.ellipse(R()*w,140+R()*500,90+R()*220,40+R()*90,R()*3,0,7); p.fill(); }
+  p.fillStyle='rgba(255,255,255,.55)'; for(let i=0;i<26;i++){ p.beginPath(); p.ellipse(R()*w,110+R()*560,60+R()*160,10+R()*18,-.1,0,7); p.fill(); } p.restore();
+  p.shadowColor='rgba(90,190,255,1)'; p.shadowBlur=60; p.strokeStyle='rgba(140,215,255,.95)'; p.lineWidth=14; p.beginPath(); p.arc(cx,cy,r,0,7); p.stroke(); });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<80000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.05)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+// ---------- flat body (side view, floating), local coords: chest at 0,0 ----------
+function capsule(x1,y1,x2,y2,w,col){ g.strokeStyle=col; g.lineWidth=w; g.lineCap='round'; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); }
+function body(t,sw,lung,mouthOpen){ // sw = swelling 0..1, lung = air left 1..0
+  const s=1+0.10*sw, OUT='#1b1460', SK='#ffb48a', SK2='#f39a78', SH='#3c6cff', SH2='#2a4fd8', PA='#23305c';
+  const lw=58*s, aw=44*s, bl=Math.sin(t*1.3)*0.08;
+  g.save(); g.shadowColor='rgba(120,160,255,.55)'; g.shadowBlur=40;
+  // back leg + arm
+  capsule(-20,150,-40+Math.sin(t*.9)*6,330,lw+10,OUT); capsule(-20,150,-40+Math.sin(t*.9)*6,330,lw,PA); capsule(-40+Math.sin(t*.9)*6,330,-150,460,lw*.92,PA);
+  capsule(10,-110,-140,-170+bl*60,aw+10,OUT); capsule(10,-110,-140,-170+bl*60,aw,SK2); capsule(-140,-170+bl*60,-230,-300,aw*.9,SK2);
+  g.shadowBlur=0;
+  // torso (t-shirt)
+  g.fillStyle=OUT; g.beginPath(); g.roundRect(-92*s-8,-168-8,184*s+16,340+16,80); g.fill();
+  g.fillStyle=SH; g.beginPath(); g.roundRect(-92*s,-168,184*s,340,74); g.fill();
+  g.fillStyle=SH2; g.beginPath(); g.roundRect(-92*s,40,184*s,132,[0,0,74,74]); g.fill();
+  // lungs (glowing, inside chest)
+  const lv=0.35+0.65*lung; g.save(); g.globalCompositeOperation='lighter';
+  [[-40,-60],[40,-60]].forEach(([x,y],i)=>{ const gl=g.createRadialGradient(x*s,y,10,x*s,y,95); gl.addColorStop(0,'rgba(255,150,210,'+(.85*lv)+')'); gl.addColorStop(1,'rgba(255,100,200,0)'); g.fillStyle=gl; g.beginPath(); g.ellipse(x*s,y,(48+22*lv)*s,(70+36*lv),i?-.12:.12,0,7); g.fill(); });
+  g.restore();
+  g.strokeStyle='rgba(255,210,235,'+(.4+.5*lv)+')'; g.lineWidth=5; [[-40,-60],[40,-60]].forEach(([x,y],i)=>{ g.beginPath(); g.ellipse(x*s,y,(42+20*lv)*s,(64+32*lv),i?-.12:.12,0,7); g.stroke(); });
+  // head + neck
+  capsule(0,-170,0,-215,58*s,SK2);
+  g.fillStyle=OUT; g.beginPath(); g.ellipse(6,-300,92*s+8,104*s+8,0,0,7); g.fill(); g.fillStyle=SK; g.beginPath(); g.ellipse(6,-300,92*s,104*s,0,0,7); g.fill();
+  g.fillStyle='#2a1c4a'; g.beginPath(); g.moveTo(-86*s,-280); g.bezierCurveTo(-110*s,-380,-20,-430,60*s,-392); g.bezierCurveTo(96*s,-376,104*s,-346,96*s,-330); g.bezierCurveTo(40,-360,-20,-350,-40,-300); g.bezierCurveTo(-50,-270,-70,-250,-86*s,-280); g.fill(); // hair
+  g.fillStyle='#1b1460'; g.beginPath(); g.ellipse(56,-308,9,13,0,0,7); g.fill(); // eye
+  g.fillStyle='#1b1460'; g.beginPath(); g.ellipse(70,-250,16,6+14*mouthOpen,0,0,7); g.fill(); // mouth
+  g.fillStyle=SK2; g.beginPath(); g.ellipse(-60,-300,16,26,0,0,7); g.fill(); // ear
+  // front leg + arm
+  g.shadowColor='rgba(120,160,255,.55)'; g.shadowBlur=30;
+  capsule(30,150,60-Math.sin(t*.9)*6,330,lw+10,OUT); capsule(30,150,60-Math.sin(t*.9)*6,330,lw,'#2d3d72'); capsule(60-Math.sin(t*.9)*6,330,-30,480,lw*.92,'#2d3d72');
+  capsule(40,-110,200,-120-bl*60,aw+10,OUT); capsule(40,-110,200,-120-bl*60,aw,SK); capsule(200,-120-bl*60,300,-240,aw*.9,SK);
+  g.restore(); }
+// ---------- labels ----------
+function label(txt,x,y,tx,ty,col,a,size){ if(a<=0) return; size=size||42; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); g.font='800 '+size+'px '+SANS; const w=g.measureText(txt).width+56, hh=size*1.75;
+  if(tx!=null){ g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=4; g.beginPath(); g.moveTo(x+w/2,y); g.lineTo(tx,ty); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(tx,ty,9,0,7); g.fill(); }
+  g.translate(x+w/2,y); g.scale(s,s); g.translate(-w/2,0);
+  g.fillStyle='rgba(10,8,44,.92)'; g.beginPath(); g.roundRect(0,-hh/2,w,hh,hh/2); g.fill(); g.strokeStyle=col; g.lineWidth=3; g.stroke(); g.fillStyle='#fff'; g.fillText(txt,28,size*.36); g.restore(); }
+// ---------- draw ----------
+function draw(lt){
+  // camera: wide -> push into the chest/mouth -> back out
+  const zin=EIO((lt-1.55)/0.7), zout=EIO((lt-3.55)/0.8), z=1+0.75*zin-0.75*zout*CL(zin*4);
+  const FX=560+20*zin*(1-zout), FY=900-140*zin*(1-zout);
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  // Earth limb drifts at the bottom
+  g.drawImage(EARTH,-260-lt*14,1340+12*Math.sin(lt*.6));
+  g.save(); g.translate(540,960); g.scale(z,z); g.translate(-FX,-FY);
+  // body enters, floats, slowly tumbles
+  const ent=E3(lt/1.0), bx=540+(1-ent)*620, by=960+Math.sin(lt*1.1)*14, rot=-0.22+0.05*Math.sin(lt*.8)+(1-ent)*0.35;
+  const sw=EIO((lt-3.7)/1.1), lung=1-EIO((lt-1.75)/0.9);
+  g.save(); g.translate(bx,by); g.rotate(rot); g.scale(1.02,1.02);
+  body(lt,sw,lung,CL((lt-1.6)/0.25)*(1-0.4*CL((lt-3.4)/0.5)));
+  // air streaming out of the mouth
+  if(lt>1.6&&lt<3.9){ const R=R0(12); for(let i=0;i<34;i++){ const ph=((lt*1.4+R())%1), fade=(1-CL((lt-3.3)/0.6))*CL((lt-1.6)/0.2); const x=80+ph*(260+R()*160), y=-250+(R()-.5)*90*ph-ph*60; g.globalAlpha=(1-ph)*.85*fade; g.fillStyle=R()<.5?'#bfe8ff':'#ffffff'; g.beginPath(); g.arc(x,y,4+R()*9*(1-ph),0,7); g.fill(); } g.globalAlpha=1; }
+  // boiling saliva bubbles on the tongue
+  if(lt>2.55&&lt<4.1){ const R=R0(44), fa=CL((lt-2.55)/0.2)*(1-CL((lt-3.8)/0.3)); for(let i=0;i<16;i++){ const ph=((lt*2.2+R())%1); const x=60+R()*36, y=-252-ph*44; g.globalAlpha=fa*(1-ph*.6); g.strokeStyle='#e8fbff'; g.lineWidth=2.5; g.fillStyle='rgba(200,240,255,.35)'; g.beginPath(); g.arc(x,y,3+ph*8,0,7); g.fill(); g.stroke(); } g.globalAlpha=1; }
+  // swelling outline pulse
+  if(sw>0.02){ g.save(); g.globalAlpha=.55*sw*(.6+.4*Math.sin(lt*6)); g.strokeStyle='#7fe3ff'; g.lineWidth=5; g.setLineDash([16,14]); g.beginPath(); g.ellipse(0,-20,250+40*sw,430+40*sw,0,0,7); g.stroke(); g.restore(); }
+  g.restore(); g.restore();
+  // pressure gauge (screen space, top right)
+  { const a=E3((lt-0.25)/0.5)*(1-CL((lt-1.55)/0.25)); if(a>0){ g.save(); g.globalAlpha=a; g.translate(860,560); g.scale(.8+.2*a,.8+.2*a);
+      g.fillStyle='rgba(10,8,44,.92)'; g.beginPath(); g.arc(0,0,118,0,7); g.fill(); g.strokeStyle='#7fe3ff'; g.lineWidth=5; g.stroke();
+      for(let i=0;i<=10;i++){ const an=Math.PI*.75+i/10*Math.PI*1.5; g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=i%5?3:6; g.beginPath(); g.moveTo(Math.cos(an)*80,Math.sin(an)*80); g.lineTo(Math.cos(an)*100,Math.sin(an)*100); g.stroke(); }
+      const nv=1-EIO((lt-0.45)/0.8), an=Math.PI*.75+nv*Math.PI*1.5; g.strokeStyle='#ff4b6e'; g.lineWidth=8; g.lineCap='round'; g.beginPath(); g.moveTo(0,0); g.lineTo(Math.cos(an)*86,Math.sin(an)*86); g.stroke();
+      g.fillStyle='#fff'; g.beginPath(); g.arc(0,0,12,0,7); g.fill(); g.font='800 30px '+SANS; g.textAlign='center'; g.fillText('PRESSURE',0,58); g.restore(); } }
+  // ~15 s timer (payoff)
+  { const a=EBK((lt-4.15)/0.45); if(a>0){ const n=15, ring=EIO((lt-4.3)/1.2); g.save(); g.translate(540,500); g.scale(a,a);
+      g.shadowColor='rgba(255,75,110,.8)'; g.shadowBlur=40; g.fillStyle='rgba(10,8,44,.94)'; g.beginPath(); g.roundRect(-300,-110,600,220,46); g.fill(); g.shadowBlur=0; g.strokeStyle='#ff4b6e'; g.lineWidth=5; g.stroke();
+      g.fillStyle='#ff6b86'; g.font='800 120px '+SANS; g.textAlign='center'; g.fillText('~'+n+' s',30,30); g.strokeStyle='rgba(255,107,134,.25)'; g.lineWidth=12; g.beginPath(); g.arc(-205,-8,52,0,7); g.stroke(); g.strokeStyle='#ff6b86'; g.lineCap='round'; g.beginPath(); g.arc(-205,-8,52,-Math.PI/2,-Math.PI/2+ring*6.283); g.stroke(); g.fillStyle='#fff'; g.font='800 40px '+SANS; g.fillText('until you black out',0,84); g.restore(); } }
+  g.drawImage(GRAIN,0,0);
+  // labels (screen space)
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.12),t1?CL((t1-lt)/0.12):1);
+  label('Almost zero air pressure',70,1300,null,null,'#7fe3ff',fo(0.5,1.6));
+  label('Air rushes out of your lungs',70,1330,440,1170,'#ff9ad0',fo(1.95,3.4));
+  label('Saliva on your tongue boils',300,580,530,790,'#bfe8ff',fo(2.65,3.95));
+  label('You swell, but you don\'t explode',70,1370,null,null,'#7fe3ff',fo(3.95));
+  // footer source line
+  { const a=CL((lt-4.6)/0.3); if(a>0){ g.save(); g.globalAlpha=a; g.fillStyle='rgba(6,5,30,.85)'; g.beginPath(); g.roundRect(70,1462,940,96,24); g.fill(); g.fillStyle='#dfe6ff'; g.font='600 32px '+SANS; g.fillText('NASA 1965: a test subject passed out after ~14 s',96,1504); g.fillText('in a vacuum chamber, and recovered.',96,1542); g.restore(); } }
+  // headline
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.textAlign='center'; g.fillStyle='#fff'; g.font='800 78px '+SANS; g.fillText('In space',540,250); g.fillStyle='#7fe3ff'; g.shadowColor='rgba(127,227,255,.9)'; g.shadowBlur=30; g.fillText('without a suit',540,346); g.restore(); }
+window.DUR=6.3; window.draw=draw; document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>
