@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if the Gulf Stream stopped</title>
+<!-- earth97 r1: /what-if the Gulf Stream suddenly stopped. 2D canvas globe, own palette; coastlines from Natural Earth 50m (public domain) via d3-geo.
+  Facts: NOAA Ocean Service ("What is the Gulf Stream?"): warm, swift current from the Gulf of Mexico along the US East Coast and across the
+  Atlantic; it helps keep Western/Northern Europe warmer than other places that far north. Met Office (blog 2024 "The AMOC in a changing climate",
+  news 2025 "AMOC likely to withstand future warming") + van Westen et al. 2025 (Utrecht; Carbon Brief summary): if the wider Atlantic
+  overturning circulation (AMOC) that drives the warm northward flow collapsed, climate models show strong cooling, colder winters in
+  northwestern Europe; a full collapse this century is considered unlikely. No numbers shown. -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#050a14;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.hb.c{background:#bfe6ff}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(8,12,20,.88);border:2.5px solid #ffb547;border-radius:18px;padding:10px 24px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(255,170,60,.35),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:42px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:28px;font-weight:600;color:#d6d6d6;margin-top:2px}
+.pill.cold{border-color:#9fdcff;box-shadow:0 0 26px rgba(120,200,255,.4),0 8px 30px rgba(0,0,0,.5)}
+#stop{position:absolute;left:330px;top:640px;transform:translate(-50%,-50%);opacity:0;background:#ff4b1f;color:#fff;font-weight:900;font-size:84px;letter-spacing:2px;padding:8px 40px 12px;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#note{position:absolute;left:0;right:0;top:1760px;padding:14px 50px 18px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:29px;line-height:1.35;color:#fff;background:rgba(4,8,16,.82)}
+#tag{position:absolute;left:50%;top:372px;transform:translateX(-50%);background:rgba(4,8,16,.85);border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 20px 8px;color:#fff;font-family:"JetBrains Mono",monospace;font-size:30px;white-space:nowrap}
+</style>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">Warm water flows<br><span class="hb">all the way to Europe</span></div>
+  <div class="cap" id="c2">Now it <span class="hb">stops</span></div>
+  <div class="cap" id="c3">Northern Europe's winters<br><span class="hb c">turn far colder</span></div>
+  <div class="pill" id="pG">Gulf Stream<small>warm water from the Gulf</small></div>
+  <div class="pill" id="pM">keeps NW Europe mild</div>
+  <div class="pill cold" id="pC">UK, Ireland, Norway<small>much colder winters</small></div>
+  <div id="stop">STOP</div>
+  <div id="tag">climate-model what-if</div>
+  <div id="note">climate models of an Atlantic current collapse (AMOC)<br>scientists see it as unlikely this century</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+const LAND=topojson.feature(LAND_50M,LAND_50M.objects.land);
+const PATHLL=[[-90,24.5],[-84,24],[-80.5,25],[-79.6,28],[-77.5,32],[-75,35.5],[-71,38.3],[-64,40],[-55,41.5],[-46,43.5],[-38,46.5],[-30,50],[-21,53.5],[-13,56.5],[-6,59.5],[1,62.5],[6,65.5],[11,68.5]];
+// densify
+const PL=[];for(let i=0;i<PATHLL.length-1;i++){const a=PATHLL[i],b=PATHLL[i+1];for(let k=0;k<8;k++){const u=k/8;PL.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]);}}PL.push(PATHLL[PATHLL.length-1]);
+const r=mulberry32(4);const PART=[];for(let i=0;i<220;i++)PART.push({u:r(),o:(r()-.5)*2,s:1.5+r()*3});
+const SNOW=[];for(let i=0;i<260;i++)SNOW.push({x:r(),y:r(),s:1.5+r()*3,v:.4+r()*.6});
+function proj(t){
+  const k=eio(ramp(t,3.2,5.6));
+  const lon=-50+44*k+t*1.0, lat=38+(17)*k;
+  const sc=780+(1600-780)*k;
+  return d3.geoOrthographic().rotate([-lon,-lat]).scale(sc).translate([540,1060]).clipAngle(90).precision(.5);
+}
+function render(t){t=cl(t,0,DUR);
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#050a14';g.fillRect(0,0,W,H);
+  const p=proj(t),path=d3.geoPath(p,g);
+  // halo
+  const [cx,cy]=p.translate(),R=p.scale();
+  const hg=g.createRadialGradient(cx,cy,R*.95,cx,cy,R*1.12);hg.addColorStop(0,'rgba(90,160,255,.35)');hg.addColorStop(1,'rgba(90,160,255,0)');g.fillStyle=hg;g.beginPath();g.arc(cx,cy,R*1.12,0,6.283);g.fill();
+  // ocean
+  const og=g.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R);og.addColorStop(0,'#1d4f86');og.addColorStop(1,'#0b2648');g.fillStyle=og;g.beginPath();path({type:'Sphere'});g.fill();
+  // land
+  g.beginPath();path(LAND);g.fillStyle='#5f7a52';g.fill();g.strokeStyle='rgba(230,240,220,.35)';g.lineWidth=1.5;g.stroke();
+  // warm glow over NW Europe (fades when stopped), frost after
+  const eu=p([2,60]);
+  const stopK=sm(ramp(t,2.55,3.3));
+  const frost=sm(ramp(t,3.4,5.0));
+  if(eu){g.save();g.beginPath();path(LAND);g.clip();
+    const wg=g.createRadialGradient(eu[0],eu[1],0,eu[0],eu[1],R*.42);wg.addColorStop(0,`rgba(255,150,60,${.45*(1-stopK)*sm(ramp(t,.9,1.8))})`);wg.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=wg;g.fillRect(0,0,W,H);
+    const fg=g.createRadialGradient(eu[0],eu[1]-R*.06,0,eu[0],eu[1],R*.36);fg.addColorStop(0,`rgba(236,246,255,${.95*frost})`);fg.addColorStop(.6,`rgba(210,232,250,${.8*frost})`);fg.addColorStop(1,'rgba(210,232,250,0)');g.fillStyle=fg;g.fillRect(0,0,W,H);
+    g.restore();
+    // sea ice / cold water tint north of the current
+    const ig=g.createRadialGradient(eu[0]-R*.05,eu[1]-R*.45,0,eu[0]-R*.05,eu[1]-R*.45,R*.6);ig.addColorStop(0,`rgba(200,230,255,${.55*frost})`);ig.addColorStop(1,'rgba(200,230,255,0)');
+    g.save();g.beginPath();path({type:'Sphere'});g.clip();g.fillStyle=ig;g.fillRect(0,0,W,H);g.restore();}
+  // current ribbon
+  const draw=eout(ramp(t,.1,1.6));
+  const n=Math.max(2,Math.floor(PL.length*draw));
+  const pts=[];for(let i=0;i<n;i++){const q=p(PL[i]);if(q)pts.push(q);}
+  const warm=1-stopK;
+  const col=(a)=>`rgba(${255*warm+120*(1-warm)|0},${110*warm+190*(1-warm)|0},${50*warm+255*(1-warm)|0},${a})`;
+  if(pts.length>1){g.lineCap='round';g.lineJoin='round';
+    for(const [w,a] of [[46,.18],[26,.35],[11,.9]]){g.strokeStyle=col(a*(0.55+0.45*warm));g.lineWidth=w*(p.scale()/850);g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();}
+    // flowing particles; speed eases to 0 when stopped
+    const tf=t<2.6?t:2.6+0.7*(1-Math.pow(1-ramp(t,2.6,3.3),2))*0.5;const flow=tf*0.22;
+    for(const s of PART){const u=((s.u+flow)%1+1)%1;if(u>draw)continue;const fi=u*(PL.length-1),i0=Math.floor(fi),f=fi-i0;const a=PL[i0],b=PL[Math.min(PL.length-1,i0+1)];
+      const q=p([a[0]+(b[0]-a[0])*f+s.o*.9,a[1]+(b[1]-a[1])*f+s.o*.6]);if(!q)continue;g.fillStyle=warm>.5?`rgba(255,235,170,${.9*warm})`:`rgba(220,240,255,${.6*(1-frost*.6)})`;
+      g.beginPath();g.arc(q[0],q[1],s.s*(p.scale()/850),0,6.283);g.fill();}
+    // arrowhead at the tip
+    const e=pts[pts.length-1],q=pts[Math.max(0,pts.length-4)];const ang=Math.atan2(e[1]-q[1],e[0]-q[0]);g.save();g.translate(e[0],e[1]);g.rotate(ang);g.fillStyle=col(.95);g.beginPath();g.moveTo(26,0);g.lineTo(-14,-20);g.lineTo(-14,20);g.fill();g.restore();}
+  // snow over Europe
+  if(frost>0){for(const s of SNOW){const y=((s.y+t*.08*s.v)%1)*H;g.fillStyle=`rgba(255,255,255,${.75*frost})`;g.beginPath();g.arc(s.x*W,y,s.s,0,6.283);g.fill();}}
+  // terminator shading
+  const sh=g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);sh.addColorStop(0,'rgba(255,255,255,.06)');sh.addColorStop(1,'rgba(0,0,10,.45)');g.save();g.beginPath();path({type:'Sphere'});g.clip();g.fillStyle=sh;g.fillRect(0,0,W,H);g.restore();
+  // labels
+  const P=(el,x,y,a,s)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  const fl=p([-80,28])||[0,0];P(E('pG'),Math.min(800,Math.max(260,fl[0]+120)),fl[1]+150,sm(ramp(t,.4,.7))*(1-sm(ramp(t,2.4,2.6))),.86+.14*popS(ramp(t,.4,.8)));
+  const ue=p([-3,55])||[0,0];P(E('pM'),Math.min(780,Math.max(300,ue[0])),ue[1]+120,sm(ramp(t,1.4,1.7))*(1-sm(ramp(t,2.4,2.6))),.86+.14*popS(ramp(t,1.4,1.8)));
+  P(E('pC'),540,1560,sm(ramp(t,4.4,4.7)),.86+.14*popS(ramp(t,4.4,4.8)));
+  const st=sm(ramp(t,2.65,2.85))*(1-sm(ramp(t,3.35,3.55)));E('stop').style.opacity=st;E('stop').style.transform=`translate(-50%,-50%) scale(${.6+.4*popS(ramp(t,2.65,3.0))}) rotate(-4deg)`;
+  const c1=sm(ramp(t,.05,.35))*(1-sm(ramp(t,2.4,2.6))),c2=sm(ramp(t,2.6,2.85))*(1-sm(ramp(t,3.4,3.6))),c3=sm(ramp(t,3.6,3.9));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c3').style.opacity=c3;E('c3').style.transform=`translateY(${(1-c3)*30}px)`;
+}
+window.renderAt=t=>render(Math.min(DUR,t*1.27));window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>

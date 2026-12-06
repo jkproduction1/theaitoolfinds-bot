@@ -7600,5 +7600,133 @@
    "visuals": 12,
    "ending": 4
   }
+ },
+ {
+  "name": "earth97",
+  "date": "2026-12-06",
+  "score": 59,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 11,
+   "hook_end_s": 4.88,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.46,
+   "dur_s": 31.7,
+   "words": 44,
+   "pace": 0.0,
+   "length": 0.87,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.0,
+   "visual_changes": 79,
+   "visuals": 1.0,
+   "ending": 0.89,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "money98",
+  "date": "2026-12-06",
+  "score": 68,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 5.36,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.74,
+   "dur_s": 32.1,
+   "words": 53,
+   "pace": 0.03,
+   "length": 0.79,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.0,
+   "visual_changes": 91,
+   "visuals": 1.0,
+   "ending": 0.67,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
+ },
+ {
+  "name": "tech99",
+  "date": "2026-12-06",
+  "score": 68,
+  "mode": "full",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 15,
+   "hook_end_s": 5.64,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.72,
+   "dur_s": 31.8,
+   "words": 52,
+   "pace": 0.02,
+   "length": 0.84,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 3.25,
+   "visual_changes": 96,
+   "visuals": 0.7,
+   "ending": 0.7,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 5,
+   "payoff": 4,
+   "pace": 6,
+   "length": 20,
+   "filler": 4,
+   "visuals": 12,
+   "ending": 4
+  }
  }
 ]

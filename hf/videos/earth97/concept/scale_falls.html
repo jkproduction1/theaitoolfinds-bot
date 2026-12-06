@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Angel Falls vs Niagara Falls</title>
+<!-- earth97 r2: /scale Angel Falls versus Niagara Falls. Side view drawn in code, one true vertical scale (1.25 px per metre); widths not to scale.
+  Facts: Angel Falls 979 m (3,212 ft), the world's tallest uninterrupted waterfall (Britannica "Angel Falls"; Guinness World Records "Tallest waterfall").
+  Horseshoe Falls (Niagara) about 57 m (188 ft) (Niagara Parks "Niagara Falls geology facts & figures"). 979 / 57 = 17.2 -> "about 17 Niagaras". -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0c1622;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:190px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(6,14,26,.88);border:2.5px solid rgba(80,235,215,.85);border-radius:18px;padding:10px 24px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(60,230,210,.3),0 8px 30px rgba(0,0,0,.45);font-weight:800;font-size:42px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:28px;font-weight:600;color:#cfd6e0;margin-top:2px}
+.pill.hot{border-color:#ffb547;box-shadow:0 0 30px rgba(255,170,60,.4),0 8px 30px rgba(0,0,0,.45)}
+#cnt{position:absolute;left:610px;top:900px;transform:translate(-50%,-50%);opacity:0;color:#fff;font-weight:900;font-size:110px;letter-spacing:-3px;font-variant-numeric:tabular-nums;text-shadow:0 6px 30px rgba(0,0,0,.8)}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.75)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">Niagara Falls</div>
+  <div class="cap" id="c2">Now <span class="hb">Angel Falls</span>, Venezuela</div>
+  <div class="cap" id="c3">About <span class="hb">17 Niagaras</span> stacked</div>
+  <div class="pill" id="pN">188 ft<small>(57 m) · Horseshoe Falls</small></div>
+  <div class="pill hot" id="pA">3,212 ft<small>(979 m) · tallest on Earth</small></div>
+  <div id="cnt">×1</div>
+  <div id="note">heights to scale · widths not</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33,K=1.25,BASE=1660; // px per metre, ground y
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+const AH=979*K, NH=57*K, ATOP=BASE-AH, AX=330; // angel lip x
+const NX=820, NW=200; // niagara center + width
+const r=mulberry32(12);
+const STREAK=[];for(let i=0;i<70;i++)STREAK.push({x:(r()-.5),p:r(),l:.05+r()*.12,w:1+r()*2.5});
+const MIST=[];for(let i=0;i<40;i++)MIST.push({x:r(),y:r(),s:20+r()*50,p:r()});
+const JUNG=[];for(let x=-40;x<1120;x+=10)JUNG.push({x,h:10+r()*24,k:r()});
+// cliff profile (jagged), precomputed
+const CLF=[];{const q=mulberry32(31);let x=AX;for(let y=ATOP;y<=BASE;y+=14){x=AX+Math.sin((y-ATOP)*.006)*26+Math.sin((y-ATOP)*.021)*10+(q()-.5)*14+((y-ATOP)/AH)*30;CLF.push([x,y]);}}
+const VEG=[];{const q=mulberry32(33);for(let x=-80;x<AX+20;x+=9)VEG.push({x,r:7+q()*9,k:q()});}
+const VST=[];{const q=mulberry32(35);for(let i=0;i<90;i++)VST.push({x:-60+q()*(AX+40),y:ATOP+q()*AH,l:40+q()*160,w:1+q()*3,k:q()});}
+function tepui(){
+  g.save();g.beginPath();g.moveTo(-80,BASE+10);g.lineTo(-80,ATOP);for(let x=-80;x<=AX;x+=20)g.lineTo(x,ATOP+Math.sin(x*.09)*3);for(const p of CLF)g.lineTo(p[0],p[1]);g.lineTo(AX+140,BASE+10);g.closePath();
+  const cg=g.createLinearGradient(-80,0,AX+60,0);cg.addColorStop(0,'#5b2e1f');cg.addColorStop(.6,'#8e4a2c');cg.addColorStop(1,'#b8693c');g.fillStyle=cg;g.fill();g.clip();
+  const vg=g.createLinearGradient(0,ATOP,0,BASE);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,20,15,.45)');g.fillStyle=vg;g.fillRect(-80,ATOP,AX+250,AH);
+  for(const v of VST){g.strokeStyle=v.k<.5?'rgba(40,15,8,.35)':'rgba(255,200,150,.12)';g.lineWidth=v.w;g.beginPath();g.moveTo(v.x,v.y);g.lineTo(v.x+(v.k-.5)*8,v.y+v.l);g.stroke();}
+  // rim highlight along the jagged edge
+  g.restore();g.strokeStyle='rgba(255,190,140,.35)';g.lineWidth=3;g.beginPath();CLF.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+  for(const v of VEG){g.fillStyle=v.k<.5?'#2b5527':'#3a6b30';g.beginPath();g.arc(v.x,ATOP-2,v.r,Math.PI,0);g.fill();}
+  // talus + jungle at the foot
+  g.fillStyle='#3b3227';g.beginPath();g.moveTo(-80,BASE+4);g.lineTo(-80,BASE-70);g.quadraticCurveTo(AX,BASE-110,AX+220,BASE+4);g.fill();
+}
+const SPR=[];{const q=mulberry32(37);for(let i=0;i<260;i++)SPR.push({p:q(),o:(q()-.5),s:1+q()*3.5});}
+function angelX(f){return AX+10+150*Math.pow(f,.75);} // water leaves the lip and drifts out
+function angelWater(t,a){ if(a<=0)return; g.save();g.globalAlpha=a;
+  // ribbon: solid in the upper 45%, thinning into spray below
+  for(let i=0;i<60;i++){const f0=i/60,f1=(i+1)/60;const y0=ATOP+f0*AH,y1=ATOP+f1*AH;const w=7+f0*26;const al=f0<.45?.92:Math.max(0,.92-(f0-.45)*1.9);
+    g.fillStyle=`rgba(238,246,250,${al})`;g.beginPath();g.moveTo(angelX(f0)-w/2,y0);g.lineTo(angelX(f0)+w/2,y0);g.lineTo(angelX(f1)+w/2,y1);g.lineTo(angelX(f1)-w/2,y1);g.fill();}
+  for(const s of SPR){const f=(s.p+t*.22)%1;if(f<.3)continue;const y=ATOP+f*AH;const spread=(f-.3)*110;g.fillStyle=`rgba(240,248,252,${.7*(1-f*.5)})`;g.beginPath();g.arc(angelX(f)+s.o*spread,y,s.s*(.6+f),0,6.283);g.fill();}
+  for(let i=0;i<5;i++){const ph=(t*.18+i*.2)%1;const mx=angelX(1)+(i-2)*40,my=BASE-30-ph*220;const mg=g.createRadialGradient(mx,my,5,mx,my,110+ph*90);mg.addColorStop(0,`rgba(232,240,244,${.5*(1-ph)})`);mg.addColorStop(1,'rgba(232,240,244,0)');g.fillStyle=mg;g.fillRect(mx-220,my-220,440,440);}
+  g.restore();}
+function hsPath(cx,by,h,w,back){ // horseshoe curtain: lip arches back (up on screen) in the middle
+  g.beginPath();g.moveTo(cx-w/2,by-h);g.bezierCurveTo(cx-w*.35,by-h-back,cx+w*.35,by-h-back,cx+w/2,by-h);g.lineTo(cx+w/2,by);g.bezierCurveTo(cx+w*.35,by-back*.25,cx-w*.35,by-back*.25,cx-w/2,by);g.closePath();}
+function niagara(cx,by,s,t,a,outline){
+  const h=NH*s,w=NW*s,back=outline?h*.12:h*.42;g.save();g.globalAlpha=a;
+  if(outline){hsPath(cx,by,h-3,w,back);g.fillStyle='rgba(200,240,235,.16)';g.fill();g.strokeStyle='rgba(255,226,120,.9)';g.lineWidth=2.2;g.stroke();g.restore();return;}
+  // rocky rims both sides
+  g.fillStyle='#4b4640';for(const sd of[-1,1]){g.beginPath();g.moveTo(cx+sd*w*.5,by-h-4);g.lineTo(cx+sd*w*.78,by-h-8);g.lineTo(cx+sd*w*.82,by-h*.4);g.lineTo(cx+sd*w*.76,by+2);g.lineTo(cx+sd*w*.5,by+2);g.closePath();g.fill();}
+  g.fillStyle='#36322e';for(const sd of[-1,1]){g.fillRect(cx+sd*w*.5-(sd<0?0:0),by-h-4,sd*w*.06,h+6);}
+  // river above the lip
+  const rg=g.createLinearGradient(0,by-h-back-14,0,by-h);rg.addColorStop(0,'#3f7f74');rg.addColorStop(1,'#7cc4b2');g.fillStyle=rg;
+  g.beginPath();g.moveTo(cx-w*.56,by-h-back-8);g.lineTo(cx+w*.56,by-h-back-8);g.lineTo(cx+w/2,by-h);g.bezierCurveTo(cx+w*.35,by-h-back,cx-w*.35,by-h-back,cx-w/2,by-h);g.closePath();g.fill();
+  // curtain
+  hsPath(cx,by,h,w,back);const cg=g.createLinearGradient(cx-w/2,0,cx+w/2,0);cg.addColorStop(0,'#eef8f5');cg.addColorStop(.5,'#a9d6cc');cg.addColorStop(1,'#eef8f5');g.fillStyle=cg;g.fill();
+  g.save();hsPath(cx,by,h,w,back);g.clip();
+  const lg=g.createLinearGradient(0,by-h-back,0,by);lg.addColorStop(0,'rgba(90,170,150,.55)');lg.addColorStop(.3,'rgba(255,255,255,0)');g.fillStyle=lg;g.fillRect(cx-w,by-h-back,w*2,h+back);
+  for(let i=0;i<46;i++){const x=cx-w/2+w*(i+.5)/46;const off=((t*.8+i*.37)%1);g.strokeStyle=`rgba(${i%3?255:70},${i%3?255:150},${i%3?255:135},.55)`;g.lineWidth=1.4*s;g.beginPath();g.moveTo(x,by-h-back+off*(h+back));g.lineTo(x,by-h-back+off*(h+back)+h*.3);g.stroke();}
+  g.restore();
+  // lip highlight
+  g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2*s;g.beginPath();g.moveTo(cx-w/2,by-h);g.bezierCurveTo(cx-w*.35,by-h-back,cx+w*.35,by-h-back,cx+w/2,by-h);g.stroke();
+  // mist plume
+  for(let i=0;i<7;i++){const ph=(t*.22+i/7)%1;const mx=cx+(i-3)*w*.1,my=by-back*.5-ph*h*1.5;const R=w*(.24+ph*.3);const mg=g.createRadialGradient(mx,my,2,mx,my,R);mg.addColorStop(0,`rgba(246,250,252,${.85*(1-ph)})`);mg.addColorStop(1,'rgba(246,250,252,0)');g.fillStyle=mg;g.fillRect(mx-R,my-R,R*2,R*2);}
+  g.restore();}
+function render(t){t=cl(t,0,DUR);
+  const k=eio(ramp(t,.9,2.4));
+  const z=3.4+(1-3.4)*k, cx=NX+(540-NX)*k, cy=(BASE-60)+(1000-(BASE-60))*k;
+  g.setTransform(1,0,0,1,0,0);
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0f2238');sky.addColorStop(.6,'#3f6a86');sky.addColorStop(1,'#9fb8bf');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  g.save();g.translate(540,1000);g.scale(z,z);g.translate(-cx,-cy);
+  // far hills
+  g.fillStyle='rgba(40,70,70,.55)';g.beginPath();g.moveTo(-200,BASE);for(let x=-200;x<=1300;x+=60)g.lineTo(x,BASE-140-Math.sin(x*.01)*50);g.lineTo(1300,BASE);g.fill();
+  tepui();angelWater(t,sm(ramp(t,.6,1.6)));
+  // river + ground
+  g.fillStyle='#22361f';g.fillRect(-200,BASE,1500,600);
+  for(const j of JUNG){g.fillStyle=j.k<.5?'#2c4a28':'#365a30';g.beginPath();g.arc(j.x,BASE-2,j.h*.6,Math.PI,0);g.fill();}
+  // niagara: river ledge it sits on
+  // upper river feeding the base falls + mist plume + tour boat for scale
+  for(let i=0;i<5;i++){const p=(t*.25+i*.2)%1;const mg=g.createRadialGradient(NX+(i-2)*30,BASE-p*NH*1.6,2,NX+(i-2)*30,BASE-p*NH*1.6,40+p*40);mg.addColorStop(0,`rgba(245,250,252,${.5*(1-p)})`);mg.addColorStop(1,'rgba(245,250,252,0)');g.fillStyle=mg;g.fillRect(NX-200,BASE-NH*2.2,400,NH*2.4);}
+  niagara(NX,BASE,1,t,1);
+  {const bx=NX-60+Math.sin(t*1.3)*4,by=BASE+8;g.fillStyle='#e8eef2';g.fillRect(bx-9,by-6,18,4);g.fillStyle='#1f5fbf';g.beginPath();g.moveTo(bx-12,by-2);g.lineTo(bx+12,by-2);g.lineTo(bx+9,by+3);g.lineTo(bx-9,by+3);g.fill();}
+  g.fillStyle='rgba(120,180,190,.5)';g.fillRect(NX-NW*.9,BASE+2,NW*1.8,10);
+  // stacked copies
+  const st=ramp(t,2.7,4.9);const nst=Math.floor(17*eio(st)+1e-6);
+  for(let i=1;i<=nst;i++){const yb=BASE-i*NH;const ap=1;niagara(NX,yb,1,t,1,true);}
+  // a dropping copy for smoothness
+  if(st>0&&st<1&&nst<17){const fr=(17*eio(st))%1;const yb=BASE-(nst+1)*NH-(1-eout(fr))*120;niagara(NX,yb,1,t,eout(fr),true);}
+  // height markers
+  const ma=sm(ramp(t,2.0,2.4));if(ma>0){g.save();g.globalAlpha=ma;g.strokeStyle='#ffd23f';g.lineWidth=4/z;g.setLineDash([16,12]);g.beginPath();g.moveTo(AX,ATOP);g.lineTo(1000,ATOP);g.stroke();g.restore();}
+  g.restore();
+  const P=(el,x,y,a,s)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  const nyS=1000+((BASE-NH)-cy)*z-190;
+  P(E('pN'),540+(NX-cx)*z,Math.min(1680,nyS),sm(ramp(t,.25,.55))*(1-sm(ramp(t,1.7,2.0))),.86+.14*popS(ramp(t,.25,.65)));
+  P(E('pA'),300,ATOP-85,sm(ramp(t,2.1,2.4)),.86+.14*popS(ramp(t,2.1,2.5)));
+  const cnt=Math.max(1,nst);E('cnt').textContent='×'+cnt;E('cnt').style.top=(BASE-cnt*NH+10)+'px';E('cnt').style.opacity=sm(ramp(t,2.7,2.9));
+  const c1=sm(ramp(t,.05,.3))*(1-sm(ramp(t,1.0,1.2))),c2=sm(ramp(t,1.25,1.5))*(1-sm(ramp(t,2.6,2.8))),c3=sm(ramp(t,4.9,5.2));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c3').style.opacity=c3;E('c3').style.transform=`translateY(${(1-c3)*30}px)`;
+}
+window.renderAt=t=>render(Math.min(DUR,t*1.3));window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tunguska 1908</title>
+<!-- earth97 r0: /simulate the 1908 Tunguska explosion. 2D canvas drawn in code (own design).
+  Facts: NASA "115 Years Ago: The Tunguska Asteroid Impact Event" (nasa.gov): June 30, 1908, a space rock exploded in the air over
+  Siberia (near the Podkamennaya Tunguska River) and flattened ~80 million trees over ~830 square miles (2,150 km2); no crater.
+  Phase 1 side view: fireball, airburst, shock wave, trees blown flat away from the blast. Phase 2 aerial: radial fallen-tree pattern. -->
+<style>
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0d1117;font-family:"Inter",system-ui,Arial,sans-serif}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:200px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.6)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(10,10,10,.88);border:2.5px solid #ffb547;border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(255,170,60,.35),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:48px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:29px;font-weight:600;color:#d6d6d6;margin-top:2px}
+.pill.s{font-size:34px;border-color:rgba(255,255,255,.6);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(240,236,225,.75)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div class="cap" id="c1">Siberia, <span class="hb">June 30, 1908</span></div>
+  <div class="cap" id="c2">It explodes <span class="hb">in the air</span></div>
+  <div class="cap" id="c3">The forest is <span class="hb">blown flat</span></div>
+  <div class="pill s" id="pA">space rock · no crater</div>
+  <div class="pill" id="pT">~80 million trees<small>knocked down</small></div>
+  <div class="pill" id="pS">~830 sq mi<small>(2,150 km²) of forest</small></div>
+  <div class="pill s" id="pC">blast center</div>
+  <div id="note">simulation · drawn in code · NASA figures</div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eout=x=>1-Math.pow(1-x,3), popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const g=document.getElementById('cv').getContext('2d');const E=id=>document.getElementById(id);
+const r=mulberry32(19);
+const GY=1120, BX=560, BY=560; // ground line, burst point (side view)
+// side-view trees in 4 depth rows
+const ROWS=[];for(let row=0;row<6;row++){const arr=[];const y=GY+row*95,s=.9+row*.5;for(let x=-40;x<1120;x+=(14+r()*12)*s)arr.push({x,y:y+r()*10,h:(60+r()*40)*s,k:r()});ROWS.push(arr);}
+const SPK=[];for(let i=0;i<160;i++)SPK.push({a:r()*6.283,v:.3+r()*.7,s:1+r()*3,d:r()});
+// aerial fallen trunks, radial (butterfly-ish density)
+const AER=[];for(let i=0;i<620;i++){const a=r()*6.283;const rr=50+Math.sqrt(r())*510*(0.78+0.28*Math.cos(2*(a-0.5)));AER.push({a:a+(r()-.5)*.12,rr,l:30+r()*16,k:r()});}
+const STAND=[];{const q=mulberry32(5);for(let i=0;i<900;i++){const x=(q()-.5)*1400,y=(q()-.5)*1800;if(Math.hypot(x,y)<590*(0.78+0.28*Math.cos(2*(Math.atan2(y,x)-0.5)))+20)continue;STAND.push({x,y,s:13+q()*9,k:q()});}STAND.sort((a,b)=>a.y-b.y);}
+function sky(t,flash){const gr=g.createLinearGradient(0,0,0,GY);gr.addColorStop(0,'#1a2233');gr.addColorStop(.6,'#46536a');gr.addColorStop(1,'#a3a69a');g.fillStyle=gr;g.fillRect(0,0,W,GY+40);
+  if(flash>0){const fg=g.createRadialGradient(BX,BY,0,BX,BY,1400);fg.addColorStop(0,`rgba(255,250,230,${flash})`);fg.addColorStop(.25,`rgba(255,200,120,${flash*.8})`);fg.addColorStop(1,`rgba(255,140,60,${flash*.15})`);g.fillStyle=fg;g.fillRect(0,0,W,H);}}
+function tree(x,y,h,col,lean){g.save();g.translate(x,y);g.rotate(lean);g.fillStyle='#2e2117';g.fillRect(-2.5,-h,5,h);g.fillStyle=col;
+  for(let i=0;i<4;i++){const yy=-h+i*h*.2,w=h*(.12+i*.07);g.beginPath();g.moveTo(0,yy-h*.08);g.lineTo(w,yy+h*.18);g.lineTo(-w,yy+h*.18);g.fill();}g.restore();}
+function side(t){
+  const shock=ramp(t,1.55,3.3); // shock radius progress
+  const R=eout(shock)*1500;
+  const shake=ramp(t,1.5,1.7)*(1-ramp(t,1.7,3.2));const sx=shake*(Math.sin(t*67)*12),sy=shake*Math.cos(t*51)*8;
+  const flash=sm(ramp(t,1.38,1.5))*(1-sm(ramp(t,1.5,2.4)));
+  g.save();g.translate(sx,sy);
+  sky(t,flash);
+  // distant hills
+  g.fillStyle='#384236';g.beginPath();g.moveTo(-20,GY+20);for(let x=-20;x<=1100;x+=40)g.lineTo(x,GY-30-Math.sin(x*.008)*30-Math.sin(x*.021)*14);g.lineTo(1100,GY+20);g.fill();
+  {const gg=g.createLinearGradient(0,GY-10,0,H);gg.addColorStop(0,'#3b4530');gg.addColorStop(1,'#151a11');g.fillStyle=gg;g.fillRect(-30,GY-10,W+60,H);}
+  // fireball streak
+  const fb=ramp(t,0,1.45);
+  if(t<1.5){const x0=-120,y0=-80,x=x0+(BX-x0)*eio(fb),y=y0+(BY-y0)*eio(fb);
+    const tl=g.createLinearGradient(x0,y0,x,y);tl.addColorStop(0,'rgba(255,180,90,0)');tl.addColorStop(1,'rgba(255,220,150,.85)');g.strokeStyle=tl;g.lineWidth=18;g.lineCap='round';g.beginPath();g.moveTo(x0+(x-x0)*.3,y0+(y-y0)*.3);g.lineTo(x,y);g.stroke();
+    const hg=g.createRadialGradient(x,y,0,x,y,60);hg.addColorStop(0,'#fffbe8');hg.addColorStop(.4,'rgba(255,190,90,.9)');hg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=hg;g.beginPath();g.arc(x,y,60,0,6.283);g.fill();}
+  // burst fireball + glow
+  const b=ramp(t,1.42,3.6);
+  if(b>0){const rr=40+eout(b)*260,a=1-sm(ramp(t,2.2,4.2));const bg=g.createRadialGradient(BX,BY,0,BX,BY,rr);bg.addColorStop(0,`rgba(255,250,225,${a})`);bg.addColorStop(.45,`rgba(255,170,70,${a*.85})`);bg.addColorStop(1,'rgba(255,90,30,0)');g.fillStyle=bg;g.beginPath();g.arc(BX,BY,rr,0,6.283);g.fill();
+    for(const s of SPK){const k=ramp(t,1.42,1.42+.9+s.d*.6);if(k<=0||k>=1)continue;const d=eout(k)*s.v*420;g.fillStyle=`rgba(255,${180+s.d*60|0},90,${1-k})`;g.beginPath();g.arc(BX+Math.cos(s.a)*d,BY+Math.sin(s.a)*d,s.s,0,6.283);g.fill();}}
+  // shock wave ring
+  if(shock>0&&shock<1){g.save();g.beginPath();g.rect(-50,-50,W+100,GY+60);g.clip();g.strokeStyle=`rgba(255,240,220,${.7*(1-shock)})`;g.lineWidth=10;g.beginPath();g.arc(BX,BY,R,0,6.283);g.stroke();
+    g.strokeStyle=`rgba(255,255,255,${.25*(1-shock)})`;g.lineWidth=40;g.beginPath();g.arc(BX,BY,R-30,0,6.283);g.stroke();g.restore();}
+  // trees: fall away from the blast when the ring reaches them
+  ROWS.forEach((arr,ri)=>{for(const tr of arr){const d=Math.hypot(tr.x-BX,tr.y-BY);const hitT=1.6+(d/1400)*1.0; const k=eout(ramp(t,hitT,hitT+.35));const dir=tr.x<BX?-1:1;
+    const col=['#3d5d3c','#33533a','#2a4a2c','#244428','#1f3a22','#1a3320'][ri];tree(tr.x,tr.y,tr.h,col,dir*k*(1.45+tr.k*.1));}});
+  // dust at ground
+  if(shock>0){const dg=g.createLinearGradient(0,GY-80,0,GY+280);dg.addColorStop(0,'rgba(190,170,140,0)');dg.addColorStop(.5,`rgba(190,170,140,${.35*sm(shock)*(1-ramp(t,3.4,4))})`);dg.addColorStop(1,'rgba(190,170,140,0)');g.fillStyle=dg;g.fillRect(0,GY-80,W,360);}
+  g.restore();
+}
+function aerial(t){
+  const k=ramp(t,3.3,DUR);const z=1.25-.25*eio(k);
+  g.fillStyle='#2c3324';g.fillRect(0,0,W,H);
+  g.save();g.translate(540,1060);g.scale(z,z);
+  // standing forest texture outside
+  for(const s2 of STAND){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(s2.x+5,s2.y+6,s2.s,0,6.283);g.fill();
+    const cg=g.createRadialGradient(s2.x-s2.s*.35,s2.y-s2.s*.35,1,s2.x,s2.y,s2.s);cg.addColorStop(0,s2.k<.5?'#4f7a45':'#5d8a4e');cg.addColorStop(1,s2.k<.5?'#1d3a1f':'#24452a');g.fillStyle=cg;g.beginPath();g.arc(s2.x,s2.y,s2.s,0,6.283);g.fill();}
+  // scorched ground
+  const sg=g.createRadialGradient(0,0,0,0,0,600);sg.addColorStop(0,'#6b5a45');sg.addColorStop(.7,'#56503d');sg.addColorStop(1,'rgba(60,70,50,0)');g.fillStyle=sg;g.beginPath();g.arc(0,0,620,0,6.283);g.fill();
+  // fallen trunks pointing away from the center; draw out with a growing radius
+  const grow=40+eout(ramp(t,2.95,3.9))*580;
+  g.lineCap='round';
+  for(const tr of AER){if(tr.rr>grow)continue;const x=Math.cos(tr.a)*tr.rr,y=Math.sin(tr.a)*tr.rr;const ca=Math.cos(tr.a),sa=Math.sin(tr.a);
+    const ex=x+ca*tr.l,ey=y+sa*tr.l;g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=8;g.beginPath();g.moveTo(x+3,y+4);g.lineTo(ex+3,ey+4);g.stroke();
+    g.strokeStyle=tr.k<.5?'#6b4a2e':'#7d5835';g.lineWidth=6.5;g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.stroke();
+    g.fillStyle='#3a2a1c';g.beginPath();g.arc(x,y,5.5,0,6.283);g.fill();
+    g.fillStyle=tr.k<.5?'#2f5a2e':'#3c6b37';g.beginPath();g.moveTo(ex+ca*12,ey+sa*12);g.lineTo(ex-ca*14-sa*9,ey-sa*14+ca*9);g.lineTo(ex-ca*14+sa*9,ey-sa*14-ca*9);g.closePath();g.fill();}
+  // standing dead trees at the center (it happened under the blast)
+  const cr=mulberry32(3);for(let i=0;i<40;i++){const a=cr()*6.283,d=cr()*40;g.fillStyle='#3a2e22';g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d,3.5,0,6.283);g.fill();}
+  // outline of flattened zone
+  const oa=sm(ramp(t,3.8,4.2));if(oa>0){g.save();g.globalAlpha=oa;g.strokeStyle='#ffd23f';g.lineWidth=5;g.setLineDash([18,12]);g.beginPath();
+    for(let i=0;i<=120;i++){const a=i/120*6.283;const R=560*(0.78+0.28*Math.cos(2*(a-0.5)))+6;i?g.lineTo(Math.cos(a)*R,Math.sin(a)*R):g.moveTo(Math.cos(a)*R,Math.sin(a)*R);}g.stroke();g.restore();}
+  const ca=sm(ramp(t,3.6,3.9));if(ca>0){g.fillStyle=`rgba(255,75,31,${ca})`;g.beginPath();g.arc(0,0,13,0,6.283);g.fill();g.strokeStyle=`rgba(255,75,31,${ca*.6})`;g.lineWidth=3;g.beginPath();g.arc(0,0,26+Math.sin(t*6)*4,0,6.283);g.stroke();}
+  g.restore();
+  return z;
+}
+function render(t){t=cl(t,0,DUR);
+  g.setTransform(1,0,0,1,0,0);
+  const sw=sm(ramp(t,3.0,3.35));
+  if(t<3.35){side(t);}
+  if(sw>0){g.save();g.globalAlpha=sw;aerial(t);g.restore();}
+  if(t>=3.35)aerial(t);
+  const P=(el,x,y,a,s)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${s})`;};
+  P(E('pA'),BX,BY+250,sm(ramp(t,1.75,2.05))*(1-sm(ramp(t,2.85,3.05))),.86+.14*popS(ramp(t,1.75,2.15)));
+  P(E('pC'),540,1010,sm(ramp(t,3.7,3.95)),.86+.14*popS(ramp(t,3.7,4.1)));
+  P(E('pT'),540,1395,sm(ramp(t,3.55,3.8)),.86+.14*popS(ramp(t,3.55,3.95)));
+  P(E('pS'),540,1535,sm(ramp(t,3.95,4.2)),.86+.14*popS(ramp(t,3.95,4.35)));
+  const c1=sm(ramp(t,.05,.35))*(1-sm(ramp(t,1.3,1.5))),c2=sm(ramp(t,1.55,1.8))*(1-sm(ramp(t,2.9,3.1))),c3=sm(ramp(t,3.3,3.6));
+  E('c1').style.opacity=c1;E('c2').style.opacity=c2;E('c3').style.opacity=c3;
+  E('c2').style.transform=`translateY(${(1-c2)*30}px)`;E('c3').style.transform=`translateY(${(1-c3)*30}px)`;
+}
+window.renderAt=t=>render(Math.min(DUR,t*1.22));window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>
