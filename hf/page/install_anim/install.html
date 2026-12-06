@@ -72,6 +72,10 @@ html,body{width:1080px;height:1920px;background:#0b0b0c;overflow:hidden}
 #C{background:#141416}
 #newsess{position:absolute;left:104px;right:104px;top:560px;height:130px;border-radius:36px;background:#ff4b1f;color:#fff;font-size:42px;font-weight:700;
  display:flex;align-items:center;justify-content:center;gap:18px;box-shadow:0 20px 50px rgba(255,75,31,.35)}
+#empty{position:absolute;left:0;right:0;top:430px;text-align:center;opacity:0}
+#empty .ei{width:150px;height:150px;margin:0 auto;border-radius:44px;background:rgba(255,75,31,.12);border:2px solid rgba(255,75,31,.45);color:#ff4b1f;font-family:Mono;font-size:52px;line-height:146px}
+#empty .et{margin-top:40px;font-size:46px;font-weight:700}
+#empty .es{margin-top:14px;font-family:Mono;font-size:28px;color:#8e8882}
 #codehint{position:absolute;left:0;right:0;top:420px;text-align:center;font-family:Mono;font-size:30px;color:#8e8882}
 /* sheet */
 #sheet{position:absolute;left:0;right:0;bottom:0;height:640px;border-radius:50px 50px 0 0;background:#232327;z-index:25;box-shadow:0 -30px 80px rgba(0,0,0,.6)}
@@ -85,6 +89,9 @@ html,body{width:1080px;height:1920px;background:#0b0b0c;overflow:hidden}
 .fr .zip{position:relative;width:76px;height:92px;margin-left:24px;margin-right:28px}
 .fr .zip:after{font-size:18px;bottom:10px}.fr .zip:before{left:32px;height:36px}
 .fr .n{font-family:Mono;font-size:32px}.fr .s{font-size:24px;color:#8e8882;margin-top:6px}
+.pic{position:relative;width:92px;height:92px;margin-left:16px;margin-right:28px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#7fb4e6 0%,#bfdcf2 55%,#4f8a4a 56%,#3c6e3a 100%)}
+.pic:before{content:"";position:absolute;left:10px;bottom:30px;border-left:34px solid transparent;border-right:34px solid transparent;border-bottom:40px solid #6d7f8f}
+.pic:after{content:"";position:absolute;right:14px;top:12px;width:20px;height:20px;border-radius:50%;background:#ffe27a}
 #frVS{background:rgba(255,75,31,.12);border:1.5px solid rgba(255,75,31,.45)}
 .gray{background:linear-gradient(160deg,#6b6b72,#4a4a50)!important;box-shadow:none!important}
 /* chat thread */
@@ -149,6 +156,7 @@ html,body{width:1080px;height:1920px;background:#0b0b0c;overflow:hidden}
    <div class="topbar"><div class="tbt" id="ctitle">Code</div></div>
    <div id="codehint">start a session</div>
    <div id="newsess">＋ New session</div>
+   <div id="empty"><div class="ei">&lt;/&gt;</div><div class="et">Session ready</div><div class="es">add files or type a message</div></div>
    <div id="thread"><div id="tin">
      <div class="ub" id="u1" style="top:30px"><div class="chip"><div class="dz"></div>viral-styles.zip</div><div style="margin-top:12px">Set this up</div></div>
      <div class="ab" id="a1" style="top:250px"><div>Setting up your 12 styles…</div>
@@ -168,7 +176,7 @@ html,body{width:1080px;height:1920px;background:#0b0b0c;overflow:hidden}
    <div id="picker"><div class="pt">Files · Downloads</div>
      <div class="fr" id="frVS" style="top:130px"><div class="zip"></div><div><div class="n">viral-styles.zip</div><div class="s">76 KB · just now</div></div></div>
      <div class="fr" style="top:300px"><div class="zip gray"></div><div><div class="n">bonus.zip</div><div class="s">7 MB</div></div></div>
-     <div class="fr" style="top:470px"><div class="zip gray"></div><div><div class="n">IMG_2041.jpg</div><div class="s">2.4 MB</div></div></div></div>
+     <div class="fr" style="top:470px"><div class="pic"></div><div><div class="n">IMG_2041.jpg</div><div class="s">2.4 MB</div></div></div></div>
   </div>
   <div class="tap" id="tap"></div><div class="rip" id="rip"></div>
  </div></div>
@@ -195,9 +203,10 @@ function io(el,t,a,b,dy=40,dur=.45,outDur=.3){
 const TAPS=[[0.75,344,660,'dlbtn'],[3.05,78,150,'ham'],[3.95,250,430,'miCode'],[4.75,344,625,'newsess'],
  [5.55,76,1219,'plusbtn'],[6.15,344,1075,'siFiles'],[6.75,344,783,'frVS'],[8.35,602,1219,'csend'],[10.85,602,1219,'csend']];
 function taps(t){
-  let best=null;for(const tp of TAPS){if(t>tp[0]-.45&&t<tp[0]+.35)best=tp}
+  const TP=TAPS.map(x=>[REAL(x[0]),x[1],x[2],x[3]]);
+  let best=null;for(const tp of TP){if(t>tp[0]-.45&&t<tp[0]+.35)best=tp}
   const tap=$('tap'),rip=$('rip');
-  for(const tp of TAPS){const e=$(tp[3]);if(e){const p=(t>=tp[0]&&t<tp[0]+2/30)?.96:1;e.style.scale=p}}
+  for(const tp of TP){const e=$(tp[3]);if(e){const p=(t>=tp[0]&&t<tp[0]+2/30)?.96:1;e.style.scale=p}}
   if(!best){S(tap,{opacity:0});S(rip,{opacity:0});return}
   const [tt,x,y]=best;const a=seg(t,tt-.45,tt-.2),d=seg(t,tt+.1,tt+.35);
   const press=(t>=tt&&t<tt+2/30)?.82:1;
@@ -206,7 +215,10 @@ function taps(t){
 }
 function typed(t,a,b,txt){const n=Math.round(seg(t,a,b)*txt.length);return txt.slice(0,n)}
 const T1='Set this up', T2='/scale Angel Falls vs Niagara';
-function draw(t){
+const HOLDS=[[2.5,0.45],[3.0,0.9],[4.3,0.45]];
+function U(t){let u=t;for(const [a,d] of HOLDS){if(u>=a){u=Math.max(a,u-d)}}return u}
+function REAL(u){let r=u;for(const [a,d] of HOLDS){if(u>a)r+=d}return r}
+function draw(rt){const t=U(rt);
   // stars drift
   S('st1',{left:(-80+t*14)+'px',top:(1500-t*10)+'px',opacity:.55});S('st2',{left:(960-t*9)+'px',top:(330+t*12)+'px',opacity:.45});
   io('title',t,0,null,30,.6); io('sub',t,.15,null,20,.6);
@@ -257,11 +269,12 @@ function draw(t){
   io('vidcap',t,11.6,null,30,.5);
   // scroll thread up when 2nd message arrives
   const sc=ease(seg(t,10.9,11.5));S('tin',{transform:`translateY(${-sc*560}px)`});
+  S('empty',{opacity:ease(seg(t,5.0,5.4))*(1-ease(seg(t,8.4,8.65))),transform:`translateY(${(1-expo(seg(t,5.0,5.5)))*30}px)`});
   // end line
   io('endl',t,11.9,null,30,.6);
   S('foot',{opacity:.9*seg(t,.4,1)});
-  taps(t);
+  taps(rt);
 }
-window.DUR=13.2; window.draw=draw;
+window.DUR=15.0; window.draw=draw;
 document.fonts.ready.then(()=>Promise.all([document.fonts.load('700 40px Inter'),document.fonts.load('400 30px Mono'),document.fonts.load('italic 500 60px Garamond')])).then(()=>{draw(0);document.title='ok'});
 </script></body></html>
