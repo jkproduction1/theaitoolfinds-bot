@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles102 r2: /painted-story the Great Molasses Flood of 1919 (painting approach of styles100 painted_helens / styles92 krakatoa;
+// own painting, no photo copied). Facts: Britannica "Great Molasses Flood"; Boston.gov "100 years ago today, molasses crashes
+// through Boston's North End"; History.com "The Great Molasses Flood of 1919"; NPR 2019: Jan 15, 1919, around 12:30 p.m., a 50-ft
+// tall, 90-ft wide steel tank in Boston's North End (Commercial Street) burst; about 2.3 million gallons (~8.7 million L) of molasses
+// poured out in a wave up to ~25 ft (7.6 m) high moving at about 35 mph (56 km/h); it damaged the elevated railway on Commercial St;
+// 21 people died and about 150 were injured.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SERIF="'EB Garamond','Lora','DejaVu Serif',Georgia,serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+function tornPath(g,x,y,w,h,seed,j){ const R=R0(seed); j=j||6; g.beginPath(); g.moveTo(x,y+R()*j);
+  for(let i=1;i<=24;i++) g.lineTo(x+w*i/24,y+(R()-.5)*j); for(let i=1;i<=12;i++) g.lineTo(x+w+(R()-.5)*j,y+h*i/12);
+  for(let i=23;i>=0;i--) g.lineTo(x+w*i/24,y+h+(R()-.5)*j); for(let i=11;i>=1;i--) g.lineTo(x+(R()-.5)*j,y+h*i/12); g.closePath(); }
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<150000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.11)+')':'rgba(255,255,255,'+(R()*.10)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const GY=1540; // street level
+// ---------- winter sky + harbor haze + far buildings ----------
+const sky=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,GY);s.addColorStop(0,'#5d6f80');s.addColorStop(.5,'#9aa7ae');s.addColorStop(1,'#d9d3c2');p.fillStyle=s;p.fillRect(0,0,w,GY+20);
+  strokes(p,1700,R,0,0,w,700,['#56687a','#6e8090','#7f8f9a','#4c5d6e'],200,36,0.04,0.08,0.2);
+  strokes(p,1300,R,0,650,w,700,['#a9b1b2','#c2c3ba','#9aa4a8','#d4cdbb'],170,28,-0.03,0.08,0.2);
+  // far warehouses/harbor silhouettes
+  p.fillStyle='#6e706c';const Rb=R0(4);let x=0;while(x<w){const bw=60+Rb()*110,bh=80+Rb()*160;p.fillRect(x,GY-260-bh,bw,bh+40);x+=bw+6;}
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,500,R,0,GY-480,w,260,['#7c7e78','#5e605c','#8a8a82'],60,14,1.57,0.1,0.25);p.restore();
+  const f=p.createLinearGradient(0,GY,0,h);f.addColorStop(0,'#5a5048');f.addColorStop(1,'#2a2420');p.fillStyle=f;p.fillRect(0,GY,w,h-GY);
+  strokes(p,1800,R,-40,GY,w+80,h-GY,['#4a4038','#6a5e52','#3a322c','#7a6c5c'],110,18,0,0.1,0.3);});
+// ---------- brick row houses (right side) ----------
+const HOUSES=off(1080,1100,(p,w,h)=>{const R=R0(22);const cols=['#8a3b2a','#9c4a34','#7a3326','#a65a40'];let x=430;
+  while(x<w+40){const bw=170+R()*80,bh=380+R()*260,c=cols[Math.floor(R()*4)];p.fillStyle=c;p.fillRect(x,h-bh,bw,bh);
+    p.save();p.beginPath();p.rect(x,h-bh,bw,bh);p.clip();strokes(p,260,R,x,h-bh,bw,bh,[c,'#5a2418','#b86a4e','#6e2c1e'],40,10,0,0.15,0.35);
+    for(let yy=h-bh+50;yy<h-70;yy+=110)for(let xx=x+24;xx<x+bw-40;xx+=62){p.fillStyle='#2a2622';p.fillRect(xx,yy,34,60);p.fillStyle='rgba(220,210,180,.35)';p.fillRect(xx+4,yy+4,10,52);p.fillStyle='#d9cfb8';p.fillRect(xx-4,yy+60,42,6);}
+    p.fillStyle='#4a2a20';p.fillRect(x-4,h-bh-14,bw+8,16);p.restore();x+=bw+4;}});
+// ---------- the tank (left), local canvas 520x620, base at bottom ----------
+const TW=520,TH=620;
+function tankCanvas(cracked){return off(TW+40,TH+40,(p)=>{const R=R0(cracked?9:7);const x0=20,y0=20;
+  const gr=p.createLinearGradient(x0,0,x0+TW,0);gr.addColorStop(0,'#3e403e');gr.addColorStop(.35,'#7c7e78');gr.addColorStop(.6,'#9a9a92');gr.addColorStop(1,'#4a4c48');
+  p.fillStyle=gr;p.beginPath();p.moveTo(x0,y0+60);p.lineTo(x0,y0+TH-30);p.ellipse(x0+TW/2,y0+TH-30,TW/2,30,0,Math.PI,0,true);p.lineTo(x0+TW,y0+60);p.ellipse(x0+TW/2,y0+60,TW/2,34,0,0,Math.PI,true);p.closePath();p.fill();
+  p.save();p.clip();strokes(p,700,R,x0,y0,TW,TH,['#6a6c66','#8c8c84','#55574f','#a8a69c','#7a5a3a'],70,14,1.57,0.08,0.25);
+  // riveted plate seams
+  p.strokeStyle='rgba(40,40,38,.6)';p.lineWidth=4;for(let yy=y0+140;yy<y0+TH;yy+=110){p.beginPath();p.ellipse(x0+TW/2,yy,TW/2,30,0,0,Math.PI);p.stroke();for(let k=0;k<22;k++){const a=k/21*Math.PI;p.fillStyle='rgba(30,30,28,.7)';p.beginPath();p.arc(x0+TW/2+Math.cos(a)*TW/2*0.98,yy+Math.sin(a)*30,3.5,0,7);p.fill();}}
+  // rust + molasses streaks
+  for(let i=0;i<40;i++){const xx=x0+R()*TW,yy=y0+60+R()*TH*.7;p.strokeStyle='rgba(90,50,20,'+(.2+R()*.3)+')';p.lineWidth=3+R()*6;p.beginPath();p.moveTo(xx,yy);p.lineTo(xx+(R()-.5)*6,yy+40+R()*120);p.stroke();}
+  if(cracked){p.strokeStyle='#1a0e06';p.lineWidth=9;p.lineCap='round';p.beginPath();p.moveTo(x0+TW*.62,y0+TH-20);for(let k=1;k<10;k++)p.lineTo(x0+TW*.62+(R()-.5)*50,y0+TH-20-k*58);p.stroke();
+}
+  p.restore();
+  p.fillStyle='#5c5e58';p.beginPath();p.ellipse(x0+TW/2,y0+60,TW/2,34,0,0,7);p.fill();p.strokeStyle='rgba(30,30,28,.5)';p.lineWidth=3;p.stroke();});}
+const TANK=tankCanvas(false), TANKC=tankCanvas(true);
+const TX=40, TY=GY-TH-10;
+// ---------- elevated railway (girders across the frame) ----------
+function elevated(bend){g.save();const y=GY-360;g.strokeStyle='#2c2a26';g.lineCap='square';
+  // deck
+  g.lineWidth=26;g.beginPath();g.moveTo(-40,y);for(let x=0;x<=1120;x+=40){const d=bend*Math.exp(-Math.pow((x-620)/180,2))*120;g.lineTo(x,y+d);}g.stroke();
+  g.lineWidth=8;g.beginPath();for(let x=0;x<=1120;x+=40){const d=bend*Math.exp(-Math.pow((x-620)/180,2))*120;x?g.lineTo(x,y-22+d):g.moveTo(x,y-22+d);}g.stroke();
+  // lattice + columns
+  for(let x=20;x<1100;x+=80){const d=bend*Math.exp(-Math.pow((x-620)/180,2))*120,d2=bend*Math.exp(-Math.pow((x+40-620)/180,2))*120;g.lineWidth=5;g.beginPath();g.moveTo(x,y-20+d);g.lineTo(x+40,y+10+d2);g.stroke();}
+  for(let x=120;x<1100;x+=260){const d=bend*Math.exp(-Math.pow((x-620)/180,2))*120;const lean=bend*Math.exp(-Math.pow((x-620)/200,2))*0.5;g.lineWidth=18;g.beginPath();g.moveTo(x,y+d);g.lineTo(x+Math.sin(lean)*360,GY);g.stroke();}
+  g.restore();}
+// ---------- molasses wave ----------
+function wave(u,t){ // u 0..1 progress, a tall curling front from the tank racing right
+  if(u<=0)return; const R=R0(5); const front=TX+300+u*950; const H=340*(1-0.6*CL((u-0.72)/0.28)); const back=TX-60;
+  const gr=g.createLinearGradient(0,GY-H-80,0,GY+80);gr.addColorStop(0,'#8a4610');gr.addColorStop(.3,'#5a2608');gr.addColorStop(1,'#1e0b02');
+  g.save();g.fillStyle=gr;g.beginPath();g.moveTo(back,1960);g.lineTo(back,GY-H*0.55);
+  for(let x=back;x<=front-140;x+=12){const k=(x-back)/(front-140-back+1);g.lineTo(x,GY-H*(0.55+0.4*Math.pow(k,2))+Math.sin(x*0.025+t*7)*9);}
+  // curling crest
+  g.bezierCurveTo(front-80,GY-H*1.08,front+10,GY-H*1.12,front+40,GY-H*0.82);
+  g.bezierCurveTo(front+60,GY-H*0.62,front+20,GY-H*0.55,front-10,GY-H*0.62);
+  g.bezierCurveTo(front+30,GY-H*0.4,front+90,GY-H*0.2,front+110,GY+10);
+  g.lineTo(front+110,1960);g.closePath();g.fill();
+  g.globalCompositeOperation='source-atop';
+  for(let i=0;i<220;i++){const x=back+R()*(front+100-back),y=GY-R()*H*1.1;g.strokeStyle='rgba(255,196,120,'+(R()*.32)+')';g.lineWidth=2+R()*7;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+30,y-10+Math.sin(t*3+i)*5,x+70+R()*50,y+(R()-.5)*12);g.stroke();}
+  // rim light on the crest
+  g.strokeStyle='rgba(255,210,150,.55)';g.lineWidth=6;g.beginPath();g.moveTo(front-200,GY-H*0.95);g.bezierCurveTo(front-80,GY-H*1.08,front+10,GY-H*1.12,front+40,GY-H*0.82);g.stroke();
+  g.restore();
+  // spray off the crest
+  for(let i=0;i<46;i++){const ph=(t*1.5+R())%1;const sx=front+20+ph*140*R(),sy=GY-H*1.02-ph*150*R()+ph*ph*260;g.fillStyle='rgba(80,34,8,'+(0.75*(1-ph))+')';g.beginPath();g.arc(sx,sy,5+R()*11*(1-ph),0,7);g.fill();}}
+// ---------- captions ----------
+function strip(t,t0,txt,x,y,rot,size,red,seed,t1){if(t<t0)return;const a=EBK((t-t0)/0.34);const out=t1!=null?CL((t-t1)/0.14):0;g.save();g.font='italic 500 '+size+'px '+SERIF;const w=g.measureText(txt).width+64,hh=size+26;g.translate(x,y);g.rotate(rot+(1-a)*0.06);g.globalAlpha=CL((t-t0)/0.12)*(1-out);g.translate((1-a)*-60-out*40,0);
+  tornPath(g,0,0,w,hh,seed,6);g.fillStyle='#f3e6c8';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';g.strokeStyle='rgba(150,100,50,.35)';g.lineWidth=3;g.stroke();g.fillStyle=red?'#8a1c10':'#2c1c0e';g.fillText(txt,32,size-2);g.restore();}
+const BOIL=off(1080,1920,(p)=>{const R=R0(17);strokes(p,420,R,-50,0,1180,1920,['#ffffff','#101010','#d0c0a0'],120,22,0.1,0.02,0.05);});
+function draw(t){
+  const T1=1.9,T2=3.8;
+  const shake=(t>0.6&&t<2.0)?Math.sin(t*70)*6*CL((t-0.6)/0.6)*(1-CL((t-1.85)/0.15)):0;
+  const burst=CL((t-1.75)/0.15), wu=CL((t-1.9)/2.1), bend=EIO((t-2.6)/0.8);
+  const z=1.08+0.06*EIO(t/6.3); g.setTransform(1,0,0,1,0,0); g.save(); g.translate(540,1250); g.scale(z,z); g.translate(-540+shake*.3,-1250+shake*.15);
+  g.drawImage(sky,0,0); g.drawImage(HOUSES,0,GY-1100);
+  elevated(bend*0.6);
+  // tank: shakes, then splits and its walls fall open
+  if(burst<1){g.save();g.translate(TX+shake,TY);g.drawImage(t>1.2?TANKC:TANK,0,0);g.restore();}
+  else{const o=E3((t-1.9)/0.7);const LW=TW*0.55+20,RW=TW*0.45+20,HH=TH+40;
+    g.save();g.translate(TX+20,TY+HH-40);g.rotate(-o*0.55);g.drawImage(TANKC,0,0,LW,HH,-20,-(HH-40),LW,HH);g.restore();
+    g.save();g.translate(TX+TW+20,TY+HH-40);g.rotate(o*0.75);g.drawImage(TANKC,LW,0,RW,HH,-RW,-(HH-40),RW,HH);g.restore();}
+  // molasses jets at the split seam
+  if(t>1.2&&t<1.95){const a=E3((t-1.2)/0.7);const R=R0(3);g.save();const sx=TX+TW*.64;const gr=g.createLinearGradient(0,GY-60,0,GY+40);gr.addColorStop(0,'#5a2608');gr.addColorStop(1,'#1e0b02');g.fillStyle=gr;g.beginPath();g.ellipse(sx+120*a,GY+10,60+260*a,18+30*a,0,0,7);g.fill();for(let i=0;i<5;i++){const y=TY+TH-120-i*90;g.fillStyle='#3a1804';g.beginPath();g.moveTo(sx-6,y);g.quadraticCurveTo(sx+20*a+i*4,y+40,sx+10+i*3,GY);g.lineTo(sx-8,GY);g.closePath();g.fill();}g.restore();}
+  wave(wu,t);
+  // aftermath gloss sheet over the street
+  if(t>T2){const a=CL((t-T2)/0.6);g.save();g.globalAlpha=a*.85;const gr=g.createLinearGradient(0,GY-60,0,1920);gr.addColorStop(0,'#3a1804');gr.addColorStop(1,'#140700');g.fillStyle=gr;g.fillRect(-60,GY-40,1200,600);g.globalAlpha=a*.35;const R=R0(8);for(let i=0;i<80;i++){g.strokeStyle='#d98a40';g.lineWidth=2+R()*4;const x=R()*1080,y=GY-20+R()*400;g.beginPath();g.moveTo(x,y);g.lineTo(x+40+R()*80,y+(R()-.5)*4);g.stroke();}g.restore();}
+  g.restore();
+  // captions
+  if(t<T1+0.1){strip(t,0.05,'Boston. January 15, 1919.',70,250,-0.02,66,false,80,T1-0.1);strip(t,0.2,'A giant tank of molasses',70,356,0.012,64,false,81,T1-0.1);strip(t,0.32,'bursts.',70,452,-0.008,82,true,82,T1-0.1);}
+  else if(t<T2+0.1){const u=t-T1;strip(u,0.04,'A wave up to 25 ft (7.6 m) high',70,250,-0.02,60,false,83,T2-T1-0.1);strip(u,0.16,'racing down the street',70,348,0.012,64,false,84,T2-T1-0.1);strip(u,0.28,'at ~35 mph (56 km/h).',70,446,-0.01,70,true,85,T2-T1-0.1);}
+  else{const u=t-T2;strip(u,0.04,'2.3 million gallons',70,250,-0.02,72,true,86);strip(u,0.16,'(8.7 million liters) of molasses.',70,358,0.012,56,false,87);strip(u,0.55,'21 people died. About 150 were hurt.',70,1600,-0.008,54,false,88);}
+  g.drawImage(BOIL,0,0);g.drawImage(GRAIN,0,0);
+  const vg=g.createRadialGradient(540,1000,380,540,1000,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(6,4,2,.5)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);}
+window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

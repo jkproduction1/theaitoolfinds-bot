@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles102 r0: /paper-collage why Mount Rushmore was never finished (paper-collage look of styles100 paper_pyramid; own stylised
+// paper cut-outs, no photo copied). Facts: NPS "Memorial History" / "Carving History" (nps.gov/moru): Gutzon Borglum's model showed
+// the four presidents carved to the waist; carving began 1927; Borglum died March 6, 1941; his son Lincoln Borglum continued until
+// funding ran out and work ended on October 31, 1941 - the faces were done, the bodies never carved (also the Hall of Records was
+// left unfinished). Each face is about 60 ft (18 m) tall (NPS).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const SKY=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,1500);sk.addColorStop(0,'#2f78b4');sk.addColorStop(.6,'#7fb6d6');sk.addColorStop(1,'#d8ead8');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<1500;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(20,60,95,.12)';p.beginPath();p.arc(x,y,0.4+3.0*(1-y/1500),0,7);p.fill();}});
+function cloud(seed,w){return sticker(off(w,160,(p)=>{const R=R0(seed);p.fillStyle='#fbfaf5';for(let i=0;i<7;i++){p.beginPath();p.arc(40+i*(w-80)/6,100-R()*40,30+R()*30,0,7);p.fill();}p.fillRect(30,90,w-60,50);dotsOn(p,w,160,'rgba(120,160,200,.18)',9,1.4);}),5);}
+const C1=cloud(3,340),C2=cloud(8,260);
+// mountain (granite paper) local 1200x1100
+const MTN=off(1300,1300,(p,w,h)=>{const R=R0(12);const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#c9c2b4');gr.addColorStop(1,'#9d9588');p.fillStyle=gr;p.beginPath();p.moveTo(0,h);p.lineTo(60,330);p.lineTo(220,170);p.lineTo(420,70);p.lineTo(620,40);p.lineTo(840,90);p.lineTo(1040,200);p.lineTo(1220,380);p.lineTo(1300,520);p.lineTo(w,h);p.closePath();p.fill();
+  p.save();p.clip();for(let i=0;i<420;i++){p.strokeStyle='rgba(90,80,70,'+(R()*.22)+')';p.lineWidth=2+R()*5;const x=R()*w,y=60+R()*(h-60);p.beginPath();p.moveTo(x,y);p.lineTo(x+(R()-.5)*30,y+20+R()*70);p.stroke();}p.restore();
+  dotsOn(p,w,h,'rgba(80,70,60,.15)',10,1.8);p.strokeStyle='#fbfaf5';p.lineWidth=10;p.beginPath();p.moveTo(0,h);p.lineTo(60,330);p.lineTo(220,170);p.lineTo(420,70);p.lineTo(620,40);p.lineTo(840,90);p.lineTo(1040,200);p.lineTo(1220,380);p.lineTo(1300,520);p.stroke();});
+// carved head (paper cut-out, front-ish 3/4), local 230x300
+function head(seed,tilt,hair){return off(260,320,(p)=>{p.save();p.translate(130,170);p.rotate(tilt);
+  const gr=p.createLinearGradient(-110,0,110,0);gr.addColorStop(0,'#e9e4d8');gr.addColorStop(.6,'#d8d1c2');gr.addColorStop(1,'#b8b0a0');p.fillStyle=gr;
+  p.beginPath();p.moveTo(-86,-100);p.quadraticCurveTo(-96,-150,-30,-158);p.quadraticCurveTo(60,-162,88,-110);p.quadraticCurveTo(102,-30,90,40);p.quadraticCurveTo(70,120,0,138);p.quadraticCurveTo(-70,120,-90,40);p.quadraticCurveTo(-100,-30,-86,-100);p.fill();
+  p.fillStyle='rgba(110,100,85,.55)';
+  p.fillRect(-62,-46,48,12);p.fillRect(14,-46,48,12); // brows
+  p.fillStyle='rgba(110,100,85,.35)';p.beginPath();p.ellipse(-38,-20,20,8,0,0,7);p.ellipse(38,-20,20,8,0,0,7);p.fill();p.fillStyle='rgba(110,100,85,.55)'; // eye sockets
+  p.beginPath();p.moveTo(0,-30);p.lineTo(-14,34);p.lineTo(12,36);p.closePath();p.fill(); // nose shadow
+  p.fillRect(-30,62,60,9); // mouth
+  if(hair){p.fillStyle='rgba(150,140,125,.55)';p.beginPath();p.moveTo(-90,-96);p.quadraticCurveTo(-40,-170,60,-150);p.quadraticCurveTo(10,-130,-70,-80);p.fill();}
+  p.restore(); dotsOn(p,260,320,'rgba(90,80,70,.13)',9,1.5);});}
+const HEADS=[sticker(head(1,-0.06,1),5),sticker(head(2,0.03,1),5),sticker(head(3,-0.02,0),5),sticker(head(4,0.05,1),5)];
+const HP=[[300,900,0.78],[460,870,0.82],[612,950,0.72],[785,905,0.78]]; // x,y,scale on screen
+function pine(seed,hh){return sticker(off(160,hh,(p,w,h)=>{p.fillStyle='#5a3c24';p.fillRect(74,h-40,12,40);p.fillStyle='#2f5e3a';for(let k=0;k<5;k++){const y=h-40-k*(h-60)/5,ww=70-k*11;p.beginPath();p.moveTo(80-ww,y);p.lineTo(80,y-(h-60)/3.2);p.lineTo(80+ww,y);p.closePath();p.fill();}dotsOn(p,w,h,'rgba(10,40,20,.25)',8,1.5);}),4);}
+const PINES=[];{const R=R0(5);for(let i=0;i<14;i++)PINES.push([i*86-40+R()*30,1880+R()*50,pine(i,170+R()*90)]);}
+// dashed "planned" bodies under each head: shoulders + coat to the waist
+function plannedBody(cx,cy,s,f){ const P=(dx,dy)=>[cx+dx*s,cy+dy*s];
+  const L=[[P(-34,130),P(-140,190),P(-175,330),P(-170,560)],[P(34,130),P(140,190),P(175,330),P(170,560)],[P(-34,130),P(0,250),P(34,130)],[P(0,250),P(0,560)],[P(-170,560),P(170,560)]];
+  L.forEach((l,i)=>marker(g,l,CL(f*1.5-i*0.1),7,'rgba(255,250,235,.95)',[18,14])); }
+function draw(lt){
+  const S=1+0.05*EIO((lt-0.2)/6); g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(SKY,0,0);
+  {const j=jit(lt,1,1.5);g.drawImage(C1,620+lt*8+j[0],580+j[1]);g.drawImage(C2,90-lt*6,690);}
+  // title
+  {const j=jit(lt,5,1);g.fillStyle='#173a54';g.font="500 76px "+SERIF;g.fillText("Why",74+j[0],300+j[1]);g.font="italic 500 140px "+SERIF;g.fillText("Mount Rushmore",42,432);
+   const a=EBK((lt-0.15)/0.5);if(a>0){g.save();g.translate(380+j[0],552+j[1]);g.rotate(-0.03+(1-a)*.2);g.scale(a,a);tornPath(g,-300,-54,600,104,19,8);g.fillStyle='#e8501f';g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';g.fillStyle='#fff7ea';g.font="500 72px "+SERIF;g.fillText("was never finished",-270,24);g.restore();}}
+  g.save(); g.translate(540,1300); g.scale(S,S); g.translate(-540,-1300);
+  {const j=jit(lt,2,1);g.drawImage(MTN,-110+j[0],700+j[1]);}
+  // heads pop in one by one
+  HEADS.forEach((h,i)=>{const [x,y,s]=HP[i];g.fillStyle='rgba(80,70,60,.28)';g.beginPath();g.ellipse(x+6,y+14,118*s,150*s,0,0,7);g.fill();const a=EBK((lt-0.35-i*0.12)/0.45);if(a<=0)return;const j=jit(lt,10+i,1.2);g.save();g.translate(x+j[0],y+j[1]);g.scale(s*a,s*a);g.drawImage(h,-h.width/2,-h.height/2);g.restore();});
+  // the plan: dashed bodies to the waist
+  const pf=CL((lt-2.0)/1.4);
+  if(pf>0){g.save();g.globalAlpha=1-0.45*CL((lt-4.0)/0.4);HP.forEach(([x,y,s],i)=>plannedBody(x,y,s,pf-i*0.08));g.restore();}
+  // unfinished rubble at the base
+  {const R=R0(30);for(let i=0;i<60;i++){const a=CL((lt-4.2)/0.6);if(a<=0)break;g.fillStyle=['#a49c8e','#8e877a','#c2bcae'][i%3];g.globalAlpha=a;const x=200+R()*680,y=1800+R()*60;g.beginPath();g.moveTo(x,y);g.lineTo(x+14+R()*20,y-6-R()*12);g.lineTo(x+24+R()*20,y+6);g.closePath();g.fill();}g.globalAlpha=1;}
+  PINES.forEach(([x,y,p])=>g.drawImage(p,x,y-p.height+40));
+  g.restore();
+  // marker notes
+  if(lt>4.5){const a=CL((lt-4.5)/0.2);g.save();g.globalAlpha=a;g.fillStyle='#d7262e';g.font="60px "+MK;g.fillText("what got carved",70,1560);const e=marker(g,[[140,1500],[110,1250],[210,980]],CL((lt-4.6)/0.35),7,'#d7262e');if(lt>4.95)arrowHead(g,e[0],e[1],e[2],24,7,'#d7262e');g.restore();}
+  // tags
+  const T=(t0,t1,x,y,r,h,s,seed,side)=>{if(lt<t0||lt>t1+0.12)return;g.save();g.globalAlpha=lt>t1?1-CL((lt-t1)/0.12):1;paperTag(g,lt,t0,x,y,r,h,s,seed,side);g.restore();};
+  T(0.8,1.95,70,1520,-0.03,'Each face: ~60 ft','about 18 m tall',31,0);
+  T(2.05,3.9,560,1520,0.02,'The plan:','carved to the waist',33,1);
+  T(4.0,9,540,1600,0.02,'Oct 31, 1941','the money ran out',35,1);
+  T(4.25,9,470,1740,-0.03,'Work stopped','sculptor died that March',37,0);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'"),document.fonts.load("30px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
