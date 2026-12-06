@@ -8,6 +8,7 @@ html,body{width:1080px;height:1920px;overflow:hidden}
 body{font-family:I;color:#fff;background:#0b0b0c radial-gradient(70% 38% at 50% 26%,rgba(255,75,31,.20),transparent 70%);position:relative}
 .k{position:absolute;left:72px;top:232px;color:#ff4b1f;font:700 33px I;letter-spacing:.16em;display:flex;align-items:center;gap:18px}
 .k:before{content:"✦";font-size:34px}
+.k span:only-child{}
 h1{position:absolute;left:72px;right:60px;top:292px;font:900 92px/1.0 I;letter-spacing:-.045em}
 .o{color:#ff4b1f}
 .card{position:absolute;border-radius:34px;overflow:hidden;border:2px solid #2b2b31;box-shadow:0 40px 90px rgba(0,0,0,.6);background:#111}
