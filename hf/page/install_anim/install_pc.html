@@ -108,7 +108,7 @@ html,body{width:1920px;height:1080px;background:#0b0b0c;overflow:hidden}
  <div class="step" id="s1"><b>1</b>Download <span class="m">viral-styles.zip</span></div>
  <div class="step" id="s2"><b>2</b>Click <span class="m">&lt;/&gt;</span> Code → choose Downloads</div>
  <div class="step" id="s3"><b>3</b>Drag the zip into the box · don't unzip</div>
- <div class="step" id="s4"><b>4</b>Paste the setup line → send</div>
+ <div class="step" id="s4"><b>4</b>Type <span class="m">"Set this up"</span> → send</div>
  <div class="step" id="s5"><b>5</b>Click Allow · setup runs</div>
  <div class="abs" id="endl">Then just <i>type a topic.</i></div>
 
@@ -128,8 +128,8 @@ html,body{width:1920px;height:1080px;background:#0b0b0c;overflow:hidden}
      <div id="greet">How can I help?</div>
      <div id="empty"><div class="ei">&lt;/&gt;</div><div class="et">Session ready</div><div class="es">folder: Downloads</div></div>
      <div id="thread"><div id="tin">
-       <div class="ub" id="u1" style="top:0px;width:640px"><div class="chip"><div class="dz"></div>viral-styles.zip</div><div>Set up this video system for me. Follow SETUP.md inside viral-styles.zip.</div></div>
-       <div class="ab" id="a1" style="top:152px">
+       <div class="ub" id="u1" style="top:0px"><div class="chip"><div class="dz"></div>viral-styles.zip</div><div>Set this up</div></div>
+       <div class="ab" id="a1" style="top:112px">
          <div id="perm"><span style="font-weight:700">Allow?</span><span style="color:#9a948e;font-size:18px">run the setup in Downloads</span><span id="pbtns" style="display:inline-flex;gap:10px;margin-left:auto"><span class="btn" id="allow">Allow</span><span class="btn" id="deny">Deny</span></span></div>
          <div class="ck" id="c1"><div class="bx">✓</div>12 styles installed</div>
          <div class="ck" id="c2"><div class="bx">✓</div>Test video made</div>
@@ -171,7 +171,7 @@ const WP=[[0,[1300,900]],[0.45,'dl'],[1.4,'dl'],[2.0,[1300,820]],[3.3,[1300,820]
  [7.0,'fzip'],[7.35,'fzip'],[8.15,'btxt'],[8.6,[1150,800]],[9.6,[1250,820]],[10.05,'send'],[10.5,[1000,760]],[11.75,'allow'],[12.2,[1100,800]],[15.3,[1150,860]],[15.75,'send'],[16.6,[1400,900]],[18.5,[1420,910]]];
 const CLK=[[0.7,'dl'],[3.95,'mdCode'],[5.35,'foDL'],[6.1,'open'],[7.4,'fzip'],[10.15,'send'],[11.85,'allow'],[15.85,'send']];
 function curPos(t){for(let i=0;i<WP.length-1;i++){const[a,p]=WP[i],[b,q]=WP[i+1];if(t>=a&&t<=b){const P=typeof p==='string'?C(p):p,Q=typeof q==='string'?C(q):q;const k=ease(seg(t,a,b));return [P[0]+(Q[0]-P[0])*k,P[1]+(Q[1]-P[1])*k]}}const L=WP[WP.length-1][1];return typeof L==='string'?C(L):L}
-const TXT='Set up this video system for me. Follow SETUP.md inside viral-styles.zip.',CMD='/scale Angel Falls vs Niagara';
+const TXT='Set this up',CMD='/scale Angel Falls vs Niagara';
 function draw(t){
  io('title',t,0,null,24,.6);io('sub',t,.15,null,16,.6);S('foot',{opacity:.9*seg(t,.4,1)});
  const st=[[.1,3.1],[3.1,6.35],[6.35,8.45],[8.45,10.2],[10.2,14.55]];st.forEach((s,i)=>io('s'+(i+1),t,s[0],s[1],20,.4,.25));
@@ -201,7 +201,7 @@ function draw(t){
  // box text
  let h='';
  if(t<8.6||(t>=10.15&&t<14.85)||t>=15.85)h='<span class="ph">Type a message…</span>';
- else if(t<10.15){const f=seg(t,8.6,8.75);h=`<span style="background:rgba(255,75,31,${.25*(1-f)})">${TXT}</span><span class="caret"></span>`}
+ else if(t<10.15){const n=Math.round(seg(t,8.75,9.5)*TXT.length);h=`${TXT.slice(0,n)}<span class="caret"></span>`}
  else{const n=Math.round(seg(t,14.85,15.55)*CMD.length);h=`<span style="font-family:Mono">${CMD.slice(0,n)}</span><span class="caret"></span>`}
  $('btxt').innerHTML=h;
  // thread
