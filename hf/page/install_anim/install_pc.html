@@ -1,0 +1,226 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(Inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;src:url(Inter-700.woff2) format('woff2')}
+@font-face{font-family:Mono;font-weight:400;src:url(JetBrainsMono-400.woff2) format('woff2')}
+@font-face{font-family:Garamond;font-style:italic;font-weight:500;src:url(eb-garamond-latin-500-italic.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;background:#0b0b0c;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Inter,sans-serif;color:#f4f2ee;
+ background:radial-gradient(1400px 800px at 50% 55%,#2a1a14 0%,#141112 50%,#0a0a0b 100%)}
+.abs{position:absolute}
+#grain{position:absolute;inset:0;background:url(noise.png);opacity:.07;mix-blend-mode:overlay;z-index:90}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(0,0,0,.5) 100%);z-index:89}
+#title{left:0;right:0;top:44px;text-align:center;font-weight:700;font-size:62px;letter-spacing:-1.2px}
+#title i{font-family:Garamond;font-style:italic;font-weight:500;color:#ff4b1f;font-size:74px;letter-spacing:0}
+#sub{left:0;right:0;top:142px;text-align:center;font-family:Mono;font-size:24px;color:#a9a29b}
+.step{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:186px;height:54px;padding:0 26px 0 10px;border-radius:32px;
+ background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:14px;font-size:25px;font-weight:700;white-space:nowrap}
+.step b{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#ff4b1f;color:#fff;font-size:21px}
+.step .m{font-family:Mono;font-weight:400;color:#ff8a66}
+#foot{left:0;right:0;top:1012px;text-align:center;font-family:Mono;font-size:19px;color:#8a837c}
+/* window */
+.win{position:absolute;border-radius:22px;background:#161618;box-shadow:0 50px 120px rgba(0,0,0,.65),0 14px 34px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(255,255,255,.08);overflow:hidden}
+.tb{position:absolute;left:0;right:0;top:0;height:46px;background:#1d1d20;border-bottom:1px solid rgba(255,255,255,.06)}
+.dots{position:absolute;left:20px;top:16px;display:flex;gap:9px}.dots i{width:14px;height:14px;border-radius:50%;background:#3a3a3f}
+.tbt{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:18px;color:#9a948e}
+#W1{left:250px;top:268px;width:1420px;height:720px}
+#W2{left:250px;top:268px;width:1420px;height:720px}
+/* W1 purchase */
+#W1 .hdr{position:absolute;left:420px;top:120px;font-family:Mono;font-size:22px;color:#9a948e}
+#W1 .prod{position:absolute;left:420px;top:156px;font-size:44px;font-weight:700}
+.card{position:absolute;left:420px;width:580px;top:250px;height:170px;border-radius:24px;background:#1f1f23;border:1.5px solid rgba(255,255,255,.07)}
+.zip{position:absolute;width:70px;height:84px;border-radius:12px;background:linear-gradient(160deg,#ff7a52,#ff4b1f);box-shadow:0 8px 20px rgba(255,75,31,.35)}
+.zip:after{content:'ZIP';position:absolute;left:0;right:0;bottom:9px;text-align:center;font-family:Mono;font-size:16px;color:#fff}
+.zip:before{content:'';position:absolute;left:30px;top:8px;width:10px;height:34px;background:repeating-linear-gradient(#fff 0 5px,transparent 5px 10px);opacity:.8}
+.card .fn{position:absolute;left:120px;top:38px;font-family:Mono;font-size:28px}.card .fs{position:absolute;left:120px;top:78px;font-size:20px;color:#8e8882}
+#bar{position:absolute;left:120px;right:30px;top:120px;height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}#barf{height:100%;width:0;background:#ff4b1f}
+#dl{position:absolute;left:420px;width:580px;top:450px;height:80px;border-radius:22px;background:#ff4b1f;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(255,75,31,.35)}
+#toast{position:absolute;left:470px;width:480px;top:560px;height:84px;border-radius:22px;background:#262a26;border:1.5px solid rgba(126,226,168,.35);display:flex;align-items:center;justify-content:center;gap:14px;font-size:28px;font-weight:700;color:#eafff2}
+.ok{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#3ccf7e;color:#0b1f12;font-size:22px;font-weight:700}
+/* W2 app */
+#side{position:absolute;left:0;top:46px;bottom:0;width:290px;background:#1a1a1d;border-right:1px solid rgba(255,255,255,.06)}
+.sit{position:absolute;left:18px;right:18px;height:44px;border-radius:12px;background:rgba(255,255,255,.04)}
+#side .lbl{position:absolute;left:24px;top:22px;font-family:Mono;font-size:16px;color:#77726d}
+#modes{position:absolute;left:0;right:0;margin:0 auto;top:66px;width:fit-content;display:flex;gap:8px;padding:6px;border-radius:18px;background:#232327;border:1.5px solid rgba(255,255,255,.07);z-index:3;transform:translateX(145px)}
+.md{height:44px;padding:0 22px;border-radius:13px;display:flex;align-items:center;font-size:20px;font-weight:700;color:#bbb}
+#mdCode{font-family:Mono;font-weight:400;font-size:20px}
+#main{position:absolute;left:290px;right:0;top:46px;bottom:0}
+#greet{position:absolute;left:0;right:0;top:250px;text-align:center;font-family:Garamond;font-style:italic;font-size:56px;color:#e9e2d8}
+#empty{position:absolute;left:0;right:0;top:170px;text-align:center}
+#empty .ei{width:96px;height:96px;margin:0 auto;border-radius:28px;background:rgba(255,75,31,.12);border:2px solid rgba(255,75,31,.45);color:#ff4b1f;font-family:Mono;font-size:34px;line-height:92px}
+#empty .et{margin-top:22px;font-size:32px;font-weight:700}#empty .es{margin-top:8px;font-family:Mono;font-size:19px;color:#8e8882}
+#path{position:absolute;left:34px;top:24px;font-family:Mono;font-size:18px;color:#9a948e}
+#box{position:absolute;left:60px;right:60px;bottom:34px;height:112px;border-radius:24px;background:#232327;border:1.5px solid rgba(255,255,255,.09)}
+#btxt{position:absolute;left:28px;right:110px;top:20px;font-size:22px;line-height:1.35;color:#f2efe9}
+.ph{color:#77726d}
+.caret{display:inline-block;width:2px;height:26px;background:#ff4b1f;vertical-align:-5px;margin-left:2px}
+#send{position:absolute;right:18px;top:26px;width:60px;height:60px;border-radius:50%;background:#ff4b1f}
+#send:before{content:'';position:absolute;left:28px;top:17px;width:4px;height:28px;background:#fff;border-radius:2px}
+#send:after{content:'';position:absolute;left:22px;top:20px;width:14px;height:14px;border:solid #fff;border-width:4px 4px 0 0;transform:rotate(-45deg)}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:14px;background:#2f2f34;font-family:Mono;font-size:18px}
+.chip .dz{width:24px;height:28px;border-radius:5px;background:linear-gradient(160deg,#ff7a52,#ff4b1f)}
+#bchip{position:absolute;left:24px;top:-52px}
+#note{position:absolute;left:300px;top:-60px;padding:8px 16px;border-radius:12px;background:#ffd54a;color:#1a1408;font-weight:700;font-size:20px;transform:rotate(-3deg);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+/* folder dialog */
+#dlg{position:absolute;left:360px;top:120px;width:600px;height:430px;border-radius:20px;background:#202024;border:1.5px solid rgba(255,255,255,.1);box-shadow:0 40px 90px rgba(0,0,0,.6);z-index:10}
+#dlg .t{position:absolute;left:28px;top:22px;font-size:24px;font-weight:700}
+.fo{position:absolute;left:20px;right:20px;height:56px;border-radius:12px;display:flex;align-items:center;gap:16px;padding-left:18px;font-size:22px}
+.fo .fi{width:32px;height:24px;border-radius:5px;background:#5b8de0;position:relative}.fo .fi:before{content:'';position:absolute;left:0;top:-5px;width:14px;height:7px;border-radius:3px 3px 0 0;background:#5b8de0}
+#foDL{border:1.5px solid transparent}
+#open{position:absolute;right:20px;bottom:20px;width:140px;height:52px;border-radius:12px;background:#ff4b1f;font-weight:700;font-size:21px;display:flex;align-items:center;justify-content:center}
+#cancel{position:absolute;right:176px;bottom:20px;width:120px;height:52px;border-radius:12px;background:rgba(255,255,255,.07);font-size:21px;display:flex;align-items:center;justify-content:center;color:#bbb}
+/* finder */
+#fw{position:absolute;left:1240px;top:330px;width:400px;height:300px;z-index:20}
+#fw .lst{position:absolute;left:0;right:0;top:46px;bottom:0;padding:20px}
+.frow{display:flex;align-items:center;gap:16px;height:72px;padding-left:12px;border-radius:12px;font-family:Mono;font-size:18px}
+.frow .zip{position:relative;width:44px;height:54px}.frow .zip:after{font-size:11px;bottom:5px}.frow .zip:before{left:18px;top:5px;height:20px;width:7px}
+#ghost{position:absolute;z-index:70;opacity:0;display:flex;align-items:center;gap:10px}
+#ghost .zip{position:relative;width:52px;height:62px}
+#ghost span{font-family:Mono;font-size:18px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px}
+/* thread */
+#thread{position:absolute;left:0;right:0;top:120px;bottom:150px;overflow:hidden}
+#tin{position:absolute;left:0;right:0;top:0}
+.ub{position:absolute;right:60px;max-width:640px;padding:16px 22px;border-radius:24px 24px 8px 24px;background:#ff4b1f;color:#fff;font-size:21px;font-weight:700;line-height:1.35}
+.ub .chip{background:rgba(0,0,0,.22);margin-bottom:10px}.ub .chip .dz{background:#fff}
+.ab{position:absolute;left:60px;width:620px;padding:20px 24px;border-radius:24px 24px 24px 8px;background:#222226;border:1.5px solid rgba(255,255,255,.07);font-size:21px}
+#perm{display:flex;align-items:center;gap:14px}
+.btn{height:44px;padding:0 22px;border-radius:12px;display:inline-flex;align-items:center;font-weight:700;font-size:20px}
+#allow{background:#ff4b1f;color:#fff}#deny{background:rgba(255,255,255,.07);color:#bbb}
+.ck{display:flex;align-items:center;gap:12px;margin-top:12px;color:#ddd}
+.ck .bx{width:32px;height:32px;border-radius:50%;border:2.5px solid #555;display:flex;align-items:center;justify-content:center;font-size:18px;color:transparent;font-weight:700}
+#voice{margin-top:16px;display:flex;align-items:center;gap:12px}
+#vid{position:absolute;left:60px;width:180px;height:320px;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.12)}
+#vid img{width:100%;height:100%;object-fit:cover}
+#vid .pl{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(0,0,0,.45)}
+#vid .pl:after{content:'';position:absolute;left:27px;top:19px;border-left:24px solid #fff;border-top:16px solid transparent;border-bottom:16px solid transparent}
+#vidcap{position:absolute;left:270px;font-size:30px;font-weight:700}
+#vidcap span{display:block;font-family:Mono;font-weight:400;font-size:18px;color:#9a948e;margin-top:8px}
+#endl{left:0;right:0;top:180px;text-align:center;font-weight:700;font-size:40px}
+#endl i{font-family:Garamond;font-style:italic;font-weight:500;color:#ff4b1f;font-size:48px}
+/* cursor */
+#cur{position:absolute;left:0;top:0;width:34px;height:44px;z-index:80;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));transform-origin:0 0}
+#rip{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid rgba(255,255,255,.75);z-index:79;opacity:0}
+</style></head><body><div id="stage">
+ <div class="abs" id="title">Set it up on <i>your computer</i></div>
+ <div class="abs" id="sub">Mac or Windows · a few minutes</div>
+ <div class="step" id="s1"><b>1</b>Download <span class="m">viral-styles.zip</span></div>
+ <div class="step" id="s2"><b>2</b>Click <span class="m">&lt;/&gt;</span> Code → choose Downloads</div>
+ <div class="step" id="s3"><b>3</b>Drag the zip into the box · don't unzip</div>
+ <div class="step" id="s4"><b>4</b>Paste the setup line → send</div>
+ <div class="step" id="s5"><b>5</b>Click Allow · setup runs</div>
+ <div class="abs" id="endl">Then just <i>type a topic.</i></div>
+
+ <div class="win" id="W1"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="tbt">Your purchase</div></div>
+   <div class="hdr">Your purchase</div><div class="prod">Viral Styles Launchpad</div>
+   <div class="card"><div class="zip" style="left:28px;top:42px"></div><div class="fn">viral-styles.zip</div><div class="fs">76 KB</div><div id="bar"><div id="barf"></div></div></div>
+   <div id="dl">↓ Download</div>
+   <div id="toast"><span class="ok">✓</span>Saved to Downloads</div>
+ </div>
+
+ <div class="win" id="W2"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="tbt" id="w2t">Chat</div></div>
+   <div id="side"><div class="lbl">Recents</div>
+     <div class="sit" style="top:56px;width:220px"></div><div class="sit" style="top:110px;width:180px"></div><div class="sit" style="top:164px;width:236px"></div><div class="sit" style="top:218px;width:150px"></div></div>
+   <div id="modes"><div class="md" id="mdChat" style="background:rgba(255,255,255,.08);color:#fff">Chat</div><div class="md" id="mdCode">&lt;/&gt; Code</div></div>
+   <div id="main">
+     <div id="path">~/Downloads</div>
+     <div id="greet">How can I help?</div>
+     <div id="empty"><div class="ei">&lt;/&gt;</div><div class="et">Session ready</div><div class="es">folder: Downloads</div></div>
+     <div id="thread"><div id="tin">
+       <div class="ub" id="u1" style="top:0px;width:640px"><div class="chip"><div class="dz"></div>viral-styles.zip</div><div>Set up this video system for me. Follow SETUP.md inside viral-styles.zip.</div></div>
+       <div class="ab" id="a1" style="top:152px">
+         <div id="perm"><span style="font-weight:700">Allow?</span><span style="color:#9a948e;font-size:18px">run the setup in Downloads</span><span id="pbtns" style="display:inline-flex;gap:10px;margin-left:auto"><span class="btn" id="allow">Allow</span><span class="btn" id="deny">Deny</span></span></div>
+         <div class="ck" id="c1"><div class="bx">✓</div>12 styles installed</div>
+         <div class="ck" id="c2"><div class="bx">✓</div>Test video made</div>
+         <div id="voice"><span>Want a voice?</span><span class="btn" style="background:#ff4b1f;color:#fff;height:38px;font-size:18px">Yes</span><span class="btn" style="background:rgba(255,255,255,.07);color:#bbb;height:38px;font-size:18px">Later</span></div>
+       </div>
+       <div class="ub" id="u2" style="top:520px;font-family:Mono;font-weight:400">/scale Angel Falls vs Niagara</div>
+       <div id="vid" style="top:575px"><img src="video_frame.jpg"><div class="pl"></div></div>
+       <div id="vidcap" style="top:700px">Your video is ready<span>9:16 · MP4 · voice + captions</span></div>
+     </div></div>
+     <div id="box"><div id="bchip" class="chip"><div class="dz"></div>viral-styles.zip</div><div id="note">Don't unzip it</div>
+       <div id="btxt"></div><div id="send"></div></div>
+     <div id="dlg"><div class="t">Choose a folder</div>
+       <div class="fo" style="top:76px"><div class="fi"></div>Desktop</div>
+       <div class="fo" style="top:138px"><div class="fi"></div>Documents</div>
+       <div class="fo" id="foDL" style="top:200px"><div class="fi"></div>Downloads</div>
+       <div class="fo" style="top:262px"><div class="fi"></div>Pictures</div>
+       <div id="cancel">Cancel</div><div id="open">Open</div></div>
+   </div>
+ </div>
+ <div class="win" id="fw"><div class="tb"><div class="dots"><i></i><i></i><i></i></div><div class="tbt">Downloads</div></div>
+   <div class="lst"><div class="frow" id="fzip"><div class="zip"></div>viral-styles.zip</div><div class="frow" style="color:#8e8882"><div class="zip" style="background:linear-gradient(160deg,#6b6b72,#4a4a50);box-shadow:none"></div>bonus.zip</div></div></div>
+ <div id="ghost"><div class="zip"></div><span>viral-styles.zip</span></div>
+ <div class="abs" id="foot">needs Claude Pro · Claude desktop app</div>
+ <svg id="cur" viewBox="0 0 34 44"><path d="M3 2 L3 34 L11 26 L17 40 L23 37 L17 24 L29 24 Z" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/></svg>
+ <div id="rip"></div>
+ <div id="vig"></div><div id="grain"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const expo=x=>x>=1?1:1-Math.pow(2,-10*x),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.70158,c3=c+1;x=cl(x);return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function S(el,o){const e=typeof el==='string'?$(el):el;for(const k in o)e.style[k]=o[k]}
+function io(el,t,a,b,dy=30,dur=.45,od=.3){const i=expo(seg(t,a,a+dur)),o=b==null?0:ease(seg(t,b,b+od));
+ S(el,{opacity:i*(1-o),transform:`translateY(${(1-i)*dy-o*dy*.4}px)`,filter:`blur(${(1-i)*8+o*6}px)`})}
+function C(id){const r=$(id).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
+// cursor waypoints: [time, target(id|[x,y])]; clicks: [time,id]
+const WP=[[0,[1300,900]],[0.45,'dl'],[1.4,'dl'],[2.0,[1300,820]],[3.3,[1300,820]],[3.85,'mdCode'],[4.5,'mdCode'],[5.15,'foDL'],[5.6,'foDL'],[6.0,'open'],[6.5,[1100,720]],
+ [7.0,'fzip'],[7.35,'fzip'],[8.15,'btxt'],[8.6,[1150,800]],[9.6,[1250,820]],[10.05,'send'],[10.5,[1000,760]],[11.75,'allow'],[12.2,[1100,800]],[15.3,[1150,860]],[15.75,'send'],[16.6,[1400,900]],[18.5,[1420,910]]];
+const CLK=[[0.7,'dl'],[3.95,'mdCode'],[5.35,'foDL'],[6.1,'open'],[7.4,'fzip'],[10.15,'send'],[11.85,'allow'],[15.85,'send']];
+function curPos(t){for(let i=0;i<WP.length-1;i++){const[a,p]=WP[i],[b,q]=WP[i+1];if(t>=a&&t<=b){const P=typeof p==='string'?C(p):p,Q=typeof q==='string'?C(q):q;const k=ease(seg(t,a,b));return [P[0]+(Q[0]-P[0])*k,P[1]+(Q[1]-P[1])*k]}}const L=WP[WP.length-1][1];return typeof L==='string'?C(L):L}
+const TXT='Set up this video system for me. Follow SETUP.md inside viral-styles.zip.',CMD='/scale Angel Falls vs Niagara';
+function draw(t){
+ io('title',t,0,null,24,.6);io('sub',t,.15,null,16,.6);S('foot',{opacity:.9*seg(t,.4,1)});
+ const st=[[.1,3.1],[3.1,6.35],[6.35,8.45],[8.45,10.2],[10.2,14.55]];st.forEach((s,i)=>io('s'+(i+1),t,s[0],s[1],20,.4,.25));
+ io('endl',t,14.65,null,20,.5);
+ // windows
+ const w1=expo(seg(t,0,.7))*(1-ease(seg(t,3.0,3.3)));S('W1',{opacity:w1,transform:`translateY(${(1-expo(seg(t,0,.7)))*60}px) scale(${.97+.03*expo(seg(t,0,.7))-ease(seg(t,3.0,3.3))*.02})`});
+ const w2=ease(seg(t,3.0,3.35));S('W2',{opacity:w2,transform:`scale(${.98+.02*w2}) translateY(${Math.sin(t*.9)*2}px)`});
+ // W1
+ S('barf',{width:ease(seg(t,.85,1.8))*100+'%'});S('bar',{opacity:t<.8?0:1});S('dl',{opacity:1-seg(t,.95,1.2)*.5});
+ const ta=back(seg(t,1.85,2.25));S('toast',{opacity:seg(t,1.85,2.05),transform:`translateY(${(1-ta)*40}px) scale(${.92+.08*ta})`});
+ // W2 modes
+ const code=t>=3.95;S('mdChat',{background:code?'transparent':'rgba(255,255,255,.08)',color:code?'#bbb':'#fff'});
+ S('mdCode',{background:code?'rgba(255,75,31,.18)':'transparent',color:code?'#ff8a66':'#bbb',border:code?'1.5px solid rgba(255,75,31,.5)':'1.5px solid transparent'});
+ $('w2t').textContent=code?'Code':'Chat';
+ S('greet',{opacity:1-seg(t,3.95,4.15)});
+ const dg=expo(seg(t,4.1,4.45))*(1-ease(seg(t,6.15,6.35)));S('dlg',{opacity:dg,transform:`scale(${.94+.06*dg})`});
+ const sel=t>=5.35;S('foDL',{background:sel?'rgba(255,75,31,.16)':'transparent',borderColor:sel?'rgba(255,75,31,.5)':'transparent'});
+ S('path',{opacity:seg(t,6.3,6.6)});
+ S('empty',{opacity:ease(seg(t,6.3,6.7))*(1-ease(seg(t,10.15,10.4)))});
+ S('box',{opacity:ease(seg(t,6.3,6.6))});
+ // finder + drag
+ const fw=expo(seg(t,6.4,6.8))*(1-ease(seg(t,8.15,8.4)));S('fw',{opacity:fw,transform:`translateX(${(1-expo(seg(t,6.4,6.8)))*60}px)`});
+ S('fzip',{background:t>=7.4&&t<8.2?'rgba(255,75,31,.14)':'transparent'});
+ if(t>=7.4&&t<8.2){const[x,y]=curPos(t);S('ghost',{opacity:.92,left:(x-20)+'px',top:(y-20)+'px',transform:'rotate(-4deg)'})}else S('ghost',{opacity:0});
+ const bc=back(seg(t,8.15,8.5));S('bchip',{opacity:seg(t,8.15,8.25)*(1-seg(t,10.15,10.25)),transform:`scale(${.6+.4*bc})`});
+ const nt=back(seg(t,8.3,8.7));S('note',{opacity:seg(t,8.3,8.45)*(1-seg(t,10.1,10.25)),transform:`rotate(-3deg) scale(${.6+.4*nt})`});
+ // box text
+ let h='';
+ if(t<8.6||(t>=10.15&&t<14.85)||t>=15.85)h='<span class="ph">Type a message…</span>';
+ else if(t<10.15){const f=seg(t,8.6,8.75);h=`<span style="background:rgba(255,75,31,${.25*(1-f)})">${TXT}</span><span class="caret"></span>`}
+ else{const n=Math.round(seg(t,14.85,15.55)*CMD.length);h=`<span style="font-family:Mono">${CMD.slice(0,n)}</span><span class="caret"></span>`}
+ $('btxt').innerHTML=h;
+ // thread
+ io('u1',t,10.25,null,40,.45);io('a1',t,10.55,null,40,.5);
+ S('pbtns',{opacity:1-seg(t,12.0,12.2)*.6});
+ [['c1',12.5],['c2',12.95]].forEach(([id,a])=>{S(id,{opacity:seg(t,a-.3,a)});const bx=$(id).firstElementChild,v=back(seg(t,a,a+.25));
+   S(bx,{background:t>=a?'#3ccf7e':'transparent',borderColor:t>=a?'#3ccf7e':'#555',color:t>=a?'#0b1f12':'transparent',transform:`scale(${t>=a?.7+.3*v:1})`})});
+ io('voice',t,13.35,null,16,.4);
+ const sc=ease(seg(t,15.9,16.5));S('tin',{transform:`translateY(${-sc*520}px)`});
+ io('u2',t,15.95,null,40,.45);
+ const v=back(seg(t,16.3,16.8));S('vid',{opacity:seg(t,16.3,16.5),transform:`scale(${.7+.3*v})`,filter:`blur(${(1-seg(t,16.3,16.65))*10}px)`});
+ io('vidcap',t,16.55,null,24,.5);
+ // cursor + clicks
+ const [x,y]=curPos(t);let pr=1;for(const[c] of CLK){if(t>=c&&t<c+.12)pr=.86}
+ S('cur',{left:x+'px',top:y+'px',transform:`scale(${pr})`,opacity:seg(t,.2,.5)});
+ let rp=null;for(const c of CLK){if(t>=c[0]&&t<c[0]+.45)rp=c}
+ for(const c of CLK){const e=$(c[1]);e.style.scale=(t>=c[0]&&t<c[0]+2/30)?.96:1}
+ if(rp){const r=seg(t,rp[0],rp[0]+.45);S('rip',{left:x+'px',top:y+'px',opacity:(1-r)*.9,transform:`scale(${.4+r*1.4})`})}else S('rip',{opacity:0});
+}
+window.DUR=18.4;window.draw=draw;
+document.fonts.ready.then(()=>Promise.all([document.fonts.load('700 40px Inter'),document.fonts.load('400 30px Mono'),document.fonts.load('italic 500 60px Garamond')])).then(()=>{draw(0);document.title='ok'});
+</script></body></html>
