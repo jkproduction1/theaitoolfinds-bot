@@ -57,13 +57,13 @@ function draw(lt){
   PINES.forEach(([x,y,p])=>g.drawImage(p,x,y-p.height+40));
   g.restore();
   // marker notes
-  if(lt>4.5){const a=CL((lt-4.5)/0.2);g.save();g.globalAlpha=a;g.fillStyle='#d7262e';g.font="60px "+MK;g.fillText("what got carved",70,1560);const e=marker(g,[[140,1500],[110,1250],[210,980]],CL((lt-4.6)/0.35),7,'#d7262e');if(lt>4.95)arrowHead(g,e[0],e[1],e[2],24,7,'#d7262e');g.restore();}
+  if(lt>4.5){const a=CL((lt-4.5)/0.2);g.save();g.globalAlpha=a;g.fillStyle='#d7262e';g.font="60px "+MK;g.fillText("what got carved",70,1322);const e=marker(g,[[140,1270],[110,1130],[210,990]],CL((lt-4.6)/0.35),7,'#d7262e');if(lt>4.95)arrowHead(g,e[0],e[1],e[2],24,7,'#d7262e');g.restore();}
   // tags
   const T=(t0,t1,x,y,r,h,s,seed,side)=>{if(lt<t0||lt>t1+0.12)return;g.save();g.globalAlpha=lt>t1?1-CL((lt-t1)/0.12):1;paperTag(g,lt,t0,x,y,r,h,s,seed,side);g.restore();};
-  T(0.8,1.95,70,1520,-0.03,'Each face: ~60 ft','about 18 m tall',31,0);
-  T(2.05,3.9,560,1520,0.02,'The plan:','carved to the waist',33,1);
-  T(4.0,9,540,1600,0.02,'Oct 31, 1941','the money ran out',35,1);
-  T(4.25,9,470,1740,-0.03,'Work stopped','sculptor died that March',37,0);
+  T(0.8,1.95,70,1120,-0.03,'Each face: ~60 ft','about 18 m tall',31,0);
+  T(2.05,3.9,560,1120,0.02,'The plan:','carved to the waist',33,1);
+  T(4.0,9,540,1030,0.02,'Oct 31, 1941','the money ran out',35,1);
+  T(4.25,9,575,1180,-0.03,'Work stopped','sculptor died that March',37,0);
   g.drawImage(GRAIN,0,0);}
 window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
 </script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'"),document.fonts.load("30px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

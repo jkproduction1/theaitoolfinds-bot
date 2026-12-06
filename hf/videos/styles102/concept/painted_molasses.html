@@ -104,7 +104,7 @@ function draw(t){
   // captions
   if(t<T1+0.1){strip(t,0.05,'Boston. January 15, 1919.',70,250,-0.02,66,false,80,T1-0.1);strip(t,0.2,'A giant tank of molasses',70,356,0.012,64,false,81,T1-0.1);strip(t,0.32,'bursts.',70,452,-0.008,82,true,82,T1-0.1);}
   else if(t<T2+0.1){const u=t-T1;strip(u,0.04,'A wave up to 25 ft (7.6 m) high',70,250,-0.02,60,false,83,T2-T1-0.1);strip(u,0.16,'racing down the street',70,348,0.012,64,false,84,T2-T1-0.1);strip(u,0.28,'at ~35 mph (56 km/h).',70,446,-0.01,70,true,85,T2-T1-0.1);}
-  else{const u=t-T2;strip(u,0.04,'2.3 million gallons',70,250,-0.02,72,true,86);strip(u,0.16,'(8.7 million liters) of molasses.',70,358,0.012,56,false,87);strip(u,0.55,'21 people died. About 150 were hurt.',70,1600,-0.008,54,false,88);}
+  else{const u=t-T2;strip(u,0.04,'2.3 million gallons',70,250,-0.02,72,true,86);strip(u,0.16,'(8.7 million liters) of molasses.',70,358,0.012,56,false,87);strip(u,0.55,'21 people died. About 150 were hurt.',70,1230,-0.008,54,false,88);}
   g.drawImage(BOIL,0,0);g.drawImage(GRAIN,0,0);
   const vg=g.createRadialGradient(540,1000,380,540,1000,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(6,4,2,.5)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);}
 window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
