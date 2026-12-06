@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// tech99 r2: /flat-science how 5G reaches your phone. Our own flat vector look (no carrier, no phone brand).
+// Facts (general, FCC "5G" / FCC spectrum frontiers, Nokia/Ericsson band explainers): a phone talks by radio to an antenna on a cell tower or
+// small cell; the cell site is linked by fiber (backhaul) to the operator's core network, which connects to the internet; the answer comes
+// back the same way. Low-band travels far but is slower; mid-band balances both; high-band (millimeter wave) is fastest but short range.
+// Schematic, not to scale, no numbers.
+const g=document.getElementById('c').getContext('2d');const PI=Math.PI,LERP=(a,b,t)=>a+(b-a)*t;
+const GY=1320;
+const bg=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#050a24');gr.addColorStop(.6,'#0e1d4e');gr.addColorStop(1,'#13285e');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  p.filter='blur(90px)';[[200,800,300,'rgba(90,160,255,.18)'],[880,700,280,'rgba(150,90,255,.18)'],[540,1600,420,'rgba(80,255,200,.08)']].forEach(([x,y,r,c])=>{p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,7);p.fill();});p.filter='none';
+  const R=R0(9);for(let i=0;i<180;i++){p.fillStyle='rgba(225,235,255,'+(R()*.6)+')';p.beginPath();p.arc(R()*w,R()*h*.5,R()*2.2,0,7);p.fill();}});
+function label(txt,x,y,tx,ty,col,fs){g.save();fs=fs||40;g.font='800 '+fs+'px '+SANS;const w=g.measureText(txt).width+52,hh=fs*.9+36;x=Math.max(70,Math.min(1010-w,x));
+  if(tx!=null){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.beginPath();const ax=tx>x+w?x+w:(tx<x?x:Math.min(Math.max(tx,x+30),x+w-30));g.moveTo(ax,Math.abs(ty-y)<hh/2?y:(ty<y?y-hh/2:y+hh/2));g.lineTo(tx,ty);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(tx,ty,9,0,7);g.fill();}
+  g.fillStyle='rgba(8,12,44,.93)';g.beginPath();g.roundRect(x,y-hh/2,w,hh,hh/2);g.fill();g.strokeStyle=col;g.lineWidth=3;g.shadowColor=col;g.shadowBlur=14;g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.fillText(txt,x+26,y+fs*.35);g.restore();}
+function pop(t,x,y,fn,out){if(t<=0)return;g.save();const s=EBK(t/.45)*(out==null?1:1-.3*out);g.globalAlpha*=CL(t/.15)*(out==null?1:1-out);if(g.globalAlpha<=0.001){g.restore();return;}g.translate(x,y);g.scale(s,s);g.translate(-x,-y);fn();g.restore();}
+const glow=(c,b)=>{g.shadowColor=c;g.shadowBlur=b;};
+const PX=190,PY=1150, TWX=640, CORE=[930,1560], NET=[880,560];
+function phone(lt,on,reply){g.save();g.translate(PX,PY);g.rotate(-.12);
+  g.fillStyle='#1a2340';g.strokeStyle='rgba(190,230,255,.9)';g.lineWidth=5;glow('#7fd0ff',20);g.beginPath();g.roundRect(-70,-130,140,260,26);g.fill();g.stroke();g.shadowBlur=0;
+  g.fillStyle=on>0?`rgba(40,${90+80*on|0},${160+60*on|0},1)`:'#0b1536';g.beginPath();g.roundRect(-58,-112,116,224,16);g.fill();
+  if(reply>0){g.globalAlpha=reply;g.fillStyle='#0b1536';g.beginPath();g.roundRect(-50,-70,100,70,8);g.fill();g.fillStyle='#ffd27a';g.beginPath();g.moveTo(-12,-50);g.lineTo(16,-35);g.lineTo(-12,-20);g.closePath();g.fill();
+    for(let i=0;i<3;i++){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(-48,15+i*24,96*(i==2?.6:1),10);}g.globalAlpha=1;}
+  g.fillStyle='#0b1536';g.beginPath();g.roundRect(-18,-122,36,8,4);g.fill();g.restore();
+}
+function tower(lt,lit){const x=TWX,top=GY-620;g.save();g.strokeStyle=lit>0?`rgba(255,${210+40*lit|0},120,1)`:'#9bb4d8';g.lineWidth=7;glow('#ffd27a',lit*18);
+  g.beginPath();g.moveTo(x-70,GY);g.lineTo(x-14,top);g.lineTo(x+14,top);g.lineTo(x+70,GY);g.stroke();
+  for(let i=1;i<7;i++){const y=GY-i*88,w=70-56*i/7;g.beginPath();g.moveTo(x-w,y);g.lineTo(x+w-8,y-88);g.moveTo(x+w,y);g.lineTo(x-w+8,y-88);g.stroke();}
+  g.shadowBlur=0;for(const s of [-1,1]){g.fillStyle=lit>0?'#ffe7a8':'#cfe3ff';glow('#ffd27a',lit*26);g.beginPath();g.roundRect(x+s*34-11,top+10,22,110,8);g.fill();}
+  g.fillStyle='#cfe3ff';g.beginPath();g.roundRect(x-11,top-40,22,90,8);g.fill();g.restore();}
+function waves(lt,a,x0,y0,x1,y1,col,dir){if(a<=0)return;const ang=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);g.save();g.translate(x0,y0);g.rotate(ang);g.lineCap='round';
+  for(let i=0;i<5;i++){let u=((lt*.9)+i/5)%1;if(dir<0)u=1-u;g.globalAlpha=a*Math.sin(u*PI);g.strokeStyle=col;g.lineWidth=8;glow(col,16);g.beginPath();g.arc(u*L-60,0,60,-.6,.6);g.stroke();}g.restore();}
+function line(pts,f,col,w,lt,flow){const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d;}
+  g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle='#22396e';g.lineWidth=w+10;g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.stroke();
+  let left=tot*CL(f);g.strokeStyle=col;g.lineWidth=w;glow(col,18);g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length&&left>0;i++){const u=Math.min(1,left/L[i-1]);g.lineTo(LERP(pts[i-1][0],pts[i][0],u),LERP(pts[i-1][1],pts[i][1],u));left-=L[i-1];}g.stroke();
+  if(flow&&f>=1){g.setLineDash([8,34]);g.lineDashOffset=-lt*160*flow;g.strokeStyle='#fff';g.lineWidth=w*.5;g.shadowBlur=0;g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.stroke();}g.restore();}
+function core(lt,a){const [x,y]=CORE;g.save();g.fillStyle='#24407e';g.strokeStyle='rgba(190,230,255,.85)';g.lineWidth=5;glow('#7fd0ff',14+20*a);g.beginPath();g.roundRect(x-110,y-100,220,170,18);g.fill();g.stroke();g.shadowBlur=0;
+  for(let r=0;r<4;r++){g.fillStyle='#0b1536';g.fillRect(x-90,y-80+r*36,180,24);for(let k=0;k<5;k++){g.fillStyle=a>0&&Math.sin(lt*14+k*2+r)>0?'#7dffb0':'#2b4a7a';g.fillRect(x-80+k*14,y-72+r*36,8,8);}}g.fillStyle='#fff';g.font='800 34px '+SANS;g.textAlign='center';g.fillText('Core',x-20,y-118);g.restore();}
+function cloud(lt,a){const [x,y]=NET;g.save();g.globalAlpha=.35+.65*a;g.fillStyle='#2a4a8e';g.strokeStyle='rgba(190,230,255,.9)';g.lineWidth=5;glow('#9be6ff',10+24*a);
+  g.beginPath();g.arc(x-70,y+20,60,PI*.5,PI*1.5);g.arc(x-10,y-40,75,PI,PI*1.9);g.arc(x+80,y,65,PI*1.3,PI*.5);g.closePath();g.fill();g.stroke();g.shadowBlur=0;
+  g.fillStyle='#fff';g.font='800 40px '+SANS;g.textAlign='center';g.fillText('Internet',x,y+28);g.restore();}
+function lamp(x){g.save();g.strokeStyle='#5d77ad';g.lineWidth=10;g.beginPath();g.moveTo(x,GY);g.lineTo(x,GY-300);g.lineTo(x+60,GY-300);g.stroke();g.fillStyle='#ffe7a8';g.beginPath();g.ellipse(x+70,GY-292,26,10,0,0,7);g.fill();g.restore();}
+const CITY=(()=>{const R=R0(21),b=[];let x=-200;while(x<1300){const w=70+R()*80,h=80+R()*200;b.push({x,w,h});x+=w+10;}return b;})();
+function bands(lt,a){if(a<=0)return;const x=TWX,y=GY-560;g.save();g.globalAlpha=a;
+  const B=[[620,'#7fd0ff','Low-band','reaches farthest, slower'],[380,'#7dffb0','Mid-band','balance of both'],[170,'#ffb547','mmWave','fastest, short range']];
+  B.forEach(([r,col],i)=>{const k=EIO(CL((lt-4.0-i*.18)/.6));g.strokeStyle=col;g.lineWidth=6;glow(col,18);g.setLineDash([22,14]);g.beginPath();g.arc(x,y,r*k,PI*.08,PI*.92);g.stroke();g.setLineDash([]);});
+  g.shadowBlur=0;g.restore();
+  const by=[480,570,660];B.forEach(([r,col,n,d],i)=>pop(lt-4.1-i*.18,90,by[i],()=>{g.save();g.fillStyle='rgba(8,12,44,.95)';g.beginPath();g.roundRect(70,by[i]-38,672,76,38);g.fill();g.strokeStyle=col;g.lineWidth=3;glow(col,14);g.stroke();g.shadowBlur=0;
+    g.fillStyle=col;g.font='800 38px '+SANS;g.fillText(n,100,by[i]+13);const nw=g.measureText(n).width;g.fillStyle='#fff';g.font='600 34px '+SANS;g.fillText(d,100+nw+18,by[i]+12);g.restore();}));}
+function draw(lt){lt=Math.min(lt*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);
+  const k=EIO(CL((lt-.3)/1.6));const z=LERP(1.55,1.0,k),cx=LERP(PX+120,540,k),cy=LERP(PY-120,1060,k);const dx=Math.sin(lt*.6)*4;
+  const TX=(x,y)=>[540+dx+(x-cx)*z,1060+(y-cy)*z];
+  g.save();g.translate(540+dx,1060);g.scale(z,z);g.translate(-cx,-cy);
+  g.save();g.fillStyle='#16295f';CITY.forEach(b=>g.fillRect(b.x,GY-b.h,b.w,b.h));g.restore();
+  g.fillStyle='#0f2153';g.fillRect(-400,GY,1900,700);g.fillStyle='rgba(140,220,255,.35)';g.fillRect(-400,GY,1900,4);
+  const on=CL((lt-.1)/.3), up=CL((lt-.5)/.4)*(1-CL((lt-2.0)/.3)), lit=CL((lt-1.2)/.3), fib=CL((lt-1.9)/.5), coreA=CL((lt-2.4)/.3), netA=CL((lt-2.8)/.3), back=CL((lt-3.3)/.3)*(1-CL((lt-4.6)/.4)), rep=CL((lt-3.8)/.3);
+  lamp(400);
+  tower(lt,lit);
+  line([[TWX,GY-40],[TWX,GY+120],[CORE[0]-110,GY+120],[CORE[0]-110,CORE[1]-30]],fib,'#7dffb0',12,lt,fib>=1?1:0);
+  line([[CORE[0]+60,CORE[1]-100],[CORE[0]+60,NET[1]+260],[NET[0]+40,NET[1]+65]],CL((lt-2.6)/.4),'#9be6ff',12,lt,1);
+  core(lt,coreA);cloud(lt,netA);
+  waves(lt,up,PX+60,PY-150,TWX-20,GY-560,'#9be6ff',1);
+  waves(lt,back,PX+60,PY-150,TWX-20,GY-560,'#ffd27a',-1);
+  phone(lt,on,rep);
+  g.restore();
+  bands(lt,CL((lt-3.9)/.3));
+  const P=(x,y)=>TX(x,y), fade=CL((lt-3.8)/.3);
+  let p=P(PX+40,PY-130);pop(lt-.3,330,1500,()=>label('Your phone sends radio waves',90,1500,p[0],p[1],'#9be6ff',44),CL((lt-1.3)/.25));
+  p=P(TWX,GY-600);pop(lt-1.3,560,660,()=>label('Antenna on a tower',150,660,p[0],p[1],'#ffd27a',46),fade);
+  p=P(TWX+150,GY+120);pop(lt-2.0,560,1500,()=>label('Fiber to the core network',130,1500,p[0],p[1],'#7dffb0',44),fade);
+  p=P(NET[0]-60,NET[1]+40);pop(lt-3.3,330,830,()=>label('The answer comes back',90,830,p[0],p[1],'#ffd27a',44),fade);
+  g.drawImage(GRAIN,0,0);
+  g.save();g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font='800 84px '+SANS;g.fillText('How 5G reaches',540,280);
+  g.fillStyle='#9be6ff';g.shadowColor='#4fb8ff';g.shadowBlur=26;g.fillText('your phone',540,376);g.restore();}
+window.DUR=6.3;window.draw=draw;draw(4.5);document.title='ok';
+</script></body></html>

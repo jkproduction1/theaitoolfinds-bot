@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money98 r2: /painted-story how the 2008 housing crash began. Painterly generic American suburb (no real people, no bank logos), drawn in code.
+// Facts: Federal Reserve History "Subprime Mortgage Crisis, 2007-2010" + Britannica "Financial crisis of 2007-08": lenders made many risky
+// (subprime) mortgages; the loans were pooled into mortgage-backed securities sold to investors worldwide; US house prices peaked in 2006 and fell,
+// defaults and foreclosures rose; Lehman Brothers filed for bankruptcy on September 15, 2008, and a global financial crisis followed.
+// Chart = illustrative shape of US home prices 2000-2009 (rise to a 2006 peak, then a fall); no index values shown.
+const g=document.getElementById('c').getContext('2d');const LERP=(a,b,t)=>a+(b-a)*t;
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const WW=1400, WH=2200, GY=1380; const HOUSES=[];
+const SKY=off(WW,GY,(p,w,h)=>{const R=R0(41);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#4a5160');s.addColorStop(.6,'#8a8a86');s.addColorStop(1,'#c2b59a');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,2600,R,0,0,w,h,['#5a6070','#7a7a78','#a09a88','#c8bca0'],220,28,0.05,0.06,0.16);});
+const SKYD=off(WW,GY,(p,w,h)=>{const R=R0(43);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#1c1e28');s.addColorStop(.7,'#3a3a44');s.addColorStop(1,'#5a5448');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,2400,R,0,0,w,h,['#22242e','#34363f','#4a4740'],220,28,0.05,0.08,0.18);});
+// suburban street: gabled houses both sides, lawns, receding to a vanishing point
+const CITY=off(WW,WH,(p,w,h)=>{const R=R0(31);
+  const lawn=p.createLinearGradient(0,GY-40,0,h);lawn.addColorStop(0,'#5d6b3e');lawn.addColorStop(1,'#2c3420');p.fillStyle=lawn;p.fillRect(0,GY-40,w,h-GY+40);
+  strokes(p,3200,R,0,GY-40,w,h-GY+40,['#6f7e48','#4d5a32','#8a955a'],50,9,-1.4,0.1,0.25);
+  // road to the vanishing point
+  p.fillStyle='#4a4640';p.beginPath();p.moveTo(w/2-40,GY);p.lineTo(w/2+40,GY);p.lineTo(w/2+520,h);p.lineTo(w/2-520,h);p.closePath();p.fill();
+  strokes(p,1400,R,w/2-400,GY,800,h-GY,['#5a554e','#3a3732','#6a645a'],70,10,0,0.1,0.2);
+  p.strokeStyle='rgba(230,210,140,.7)';p.lineWidth=10;p.setLineDash([60,60]);p.beginPath();p.moveTo(w/2,GY);p.lineTo(w/2,h);p.stroke();p.setLineDash([]);
+  // houses: far (small) to near (big) on both sides
+  const cols=['#d9cfbd','#b8c4c8','#e2d6b0','#c9b49a','#a9b7a2','#d8c3b8'];
+  for(let k=7;k>=0;k--)for(const side of [-1,1]){const s=0.35+k*0.22,cx=w/2+side*(120+k*k*6+k*62),by=GY+k*k*6+k*26,hw=150*s,hh=150*s;
+    p.fillStyle=cols[(k*2+(side>0?1:0))%cols.length];p.fillRect(cx-hw,by-hh,2*hw,hh);
+    p.fillStyle=['#5a3b30','#3e4652','#6a4a38'][k%3];p.beginPath();p.moveTo(cx-hw-14*s,by-hh);p.lineTo(cx,by-hh-115*s);p.lineTo(cx+hw+14*s,by-hh);p.closePath();p.fill();
+    p.fillStyle='rgba(255,236,180,.75)';p.fillRect(cx-hw*0.7,by-hh*0.7,40*s,40*s);p.fillRect(cx+hw*0.7-40*s,by-hh*0.7,40*s,40*s);
+    p.fillStyle='#4a3428';p.fillRect(cx-16*s,by-62*s,32*s,62*s);
+    strokes(p,Math.round(160*s),R,cx-hw,by-hh-110*s,2*hw,hh+110*s,['rgba(255,255,255,.5)','rgba(0,0,0,.4)'],22*s,5*s,1.57,0.05,0.15);
+    HOUSES.push([cx,by,s]);}
+});
+// crowd: rows of dark coats + hats (painted silhouettes), offscreen strip
+function crowdRow(seed,n,scale,col){return off(WW,300,(p,w,h)=>{const R=R0(seed);for(let i=0;i<n;i++){const x=R()*w,y=h-10-R()*40,s=scale*(0.85+R()*0.3);
+  p.fillStyle=col[Math.floor(R()*col.length)];p.beginPath();p.moveTo(x-34*s,y);p.lineTo(x-26*s,y-110*s);p.quadraticCurveTo(x,y-130*s,x+26*s,y-110*s);p.lineTo(x+34*s,y);p.closePath();p.fill();
+  p.fillStyle='#4a3a2c';p.beginPath();p.arc(x,y-140*s,17*s,0,7);p.fill();
+  p.fillStyle='#1a1714';p.beginPath();p.moveTo(x-34*s,y-150*s);p.lineTo(x,y-176*s);p.lineTo(x+34*s,y-150*s);p.quadraticCurveTo(x,y-158*s,x-34*s,y-150*s);p.fill();}
+  strokes(p,400,R,0,0,w,h,['#1e1b18','#33302a'],30,6,1.57,0.1,0.2);});}
+function sign(x,y,s,a,txt){if(a<=0)return;g.save();g.translate(x,y);g.scale(s,s*a);g.fillStyle='#3a2a1e';g.fillRect(-5,-120,10,120);g.fillRect(-70,-120,140,8);
+  g.fillStyle='#f2ead6';g.fillRect(-64,-112,128,64);g.strokeStyle='#b3261e';g.lineWidth=5;g.strokeRect(-60,-108,120,56);g.fillStyle='#b3261e';g.font='700 '+(txt.length>9?15:22)+'px '+SANS;g.textAlign='center';g.fillText(txt,0,-73);g.restore();}
+const BOIL=off(1080,1920,(p)=>{const R=R0(17);strokes(p,420,R,-50,0,1180,1920,['#f0e6d0','#2a2a3a','#8a8070'],120,22,0.1,0.02,0.05);});
+// ticker tape: paper strips falling
+const TAPE=[...Array(18)].map((_, i)=>{const R=R0(100+i*7919);R();R();return [R()*1080,R()*1920,0.6+R()*0.8,R()*6.28,40+R()*80];});
+function tape(lt,a){if(a<=0)return;g.save();g.globalAlpha=a;for(const [x0,y0,sp,ph,L] of TAPE){const y=(y0+lt*170*sp)%2100-100,x=x0+Math.sin(lt*1.6+ph)*60;g.save();g.translate(x,y);g.rotate(Math.sin(lt*2+ph)*1.2);g.scale(1,0.55+0.45*Math.cos(lt*3+ph));
+  const ww=L*1.3,hh=L*0.9;g.fillStyle='#efe4c8';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=8;g.fillRect(-ww/2,-hh/2,ww,hh);g.shadowColor='transparent';g.strokeStyle='rgba(90,60,30,.6)';g.lineWidth=2;g.strokeRect(-ww/2+5,-hh/2+5,ww-10,hh-10);
+  g.fillStyle='rgba(60,40,25,.55)';for(let k=0;k<3;k++)g.fillRect(-ww/2+12,-hh/2+14+k*hh*0.25,ww*(0.5+0.2*k%2),3);g.fillStyle='rgba(150,30,20,.7)';g.beginPath();g.arc(ww/2-16,hh/2-16,7,0,7);g.fill();g.restore();}g.restore();}
+// painted chart card: line drawn up to fraction f (illustrative shape: rise to 1929 peak, crash, slide to 1932)
+const CHART=off(760,520,(p,w,h)=>{const R=R0(61);p.save();tornPath(p,10,10,w-20,h-20,61,10);p.fillStyle='#efe3c6';p.fill();p.clip();strokes(p,900,R,0,0,w,h,['#e2d4b2','#f6ecd4','#d4c49e'],50,10,0,0.12,0.22);
+  p.strokeStyle='rgba(90,70,40,.25)';p.lineWidth=2;for(let y=90;y<h-40;y+=70){p.beginPath();p.moveTo(50,y);p.lineTo(w-30,y);p.stroke();}p.restore();
+  p.fillStyle='#3a2716';p.font="italic 500 34px "+SERIF;p.fillText('US home prices',56,64);p.fillText('2000',60,h-34);p.fillText('2009',w-130,h-34);});
+const CP=[[70,420],[140,395],[210,360],[280,310],[350,250],[420,185],[470,150],[520,165],[575,230],[630,330],[690,390]];
+function chart(x,y,a,f,lt){if(a<=0)return;g.save();g.translate(x,y);g.rotate(-0.03+(1-a)*0.1);g.globalAlpha=CL(a*3);g.scale(.6+.4*a,.6+.4*a);g.translate(-380,-260);
+  g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=26;g.shadowOffsetY=12;g.drawImage(CHART,0,0);g.shadowColor='transparent';
+  const n=f*(CP.length-1);g.strokeStyle='#b3261e';g.lineWidth=12;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(...CP[0]);
+  for(let i=1;i<=Math.floor(n);i++)g.lineTo(...CP[i]);const k=Math.floor(n),u=n-k;if(k<CP.length-1)g.lineTo(LERP(CP[k][0],CP[k+1][0],u),LERP(CP[k][1],CP[k+1][1],u));g.stroke();
+  g.strokeStyle='rgba(255,220,200,.5)';g.lineWidth=3;g.stroke();g.restore();}
+function cap(t,t0,t1,lt,i,y,fs,col){if(lt<t0||lt>t1+0.5)return;const e=E3((lt-t0)/0.45),o=E3((lt-t1)/0.4);g.save();g.textAlign='left';g.font='italic 500 '+fs+'px '+SERIF;const w=g.measureText(t).width+64,hh=fs*1.5;
+  g.globalAlpha=CL(e*1.6)*(1-o);g.translate(72+w/2,y+hh/2);g.scale(0.86+0.14*e,0.86+0.14*e);g.rotate(-0.012+(1-e)*0.02);g.translate(-w/2,-hh/2);tornPath(g,0,0,w,hh,80+i,6);g.fillStyle='#f3e6c8';g.shadowColor='rgba(0,5,15,.6)';g.shadowBlur=14;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
+  g.strokeStyle='rgba(150,100,50,.35)';g.lineWidth=3;g.stroke();g.fillStyle=col||'#2c1c0e';g.fillText(t,32,hh*0.7);g.restore();}
+function draw(lt0){const lt=Math.min(lt0*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  const dark=EIO((lt-3.0)/1.4), push=EIO(lt/6.3);
+  const z=1.0+0.16*push, cx=700+10*Math.sin(lt*.5), cy=LERP(1100,1000,push);
+  g.save();g.translate(540,980);g.scale(z,z);g.translate(-cx,-cy);
+  g.drawImage(SKY,0,0);g.globalAlpha=dark;g.drawImage(SKYD,0,0);g.globalAlpha=1;g.drawImage(CITY,0,0);
+  // foreclosure signs pop up on the lawns as it gets dark
+  g.globalAlpha=dark*0.35;g.fillStyle='#0a0c18';g.fillRect(0,0,WW,WH);g.globalAlpha=1;
+  g.restore();
+  // 5 foreclosure signs in screen space on the lawns, inside the 70 px margins, below the caption strip
+  [[200,1580,1.2,2.6,'FOR SALE'],[870,1580,1.2,2.85,'FORECLOSURE'],[330,1470,0.85,3.1,'FORECLOSURE'],[760,1470,0.85,3.3,'FOR SALE'],[930,1400,0.65,3.5,'FOR SALE']].forEach(([x,y,sc,t0,tx])=>sign(x,y,sc,EBK((lt-t0)/0.4),tx));
+  tape(lt,1-0.7*dark);
+  chart(540,790,EBK((lt-1.6)/0.6),EIO((lt-1.8)/2.6),lt);
+  const bk=Math.floor(lt*8+0.001),BRr=R0(1000+bk*7);BRr();g.save();g.translate(540+(BRr()-.5)*50,960+(BRr()-.5)*50);g.scale(bk%2?-1:1,(bk>>1)%2?-1:1);g.rotate((BRr()-.5)*0.04);g.drawImage(BOIL,-540,-960);g.restore();
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.drawImage(GRAIN,-540,-960);g.restore();
+  const vg=g.createRadialGradient(540,900,420,540,900,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,6,20,.55)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);
+  cap('USA, mid-2000s',0.15,1.6,lt,0,230,64,'#8a1c10');
+  cap('Risky “subprime” home loans',0.45,1.6,lt,1,345,50,'#2c1c0e');
+  cap('Bundled into bonds, sold worldwide',1.75,9,lt,2,230,50,'#8a1c10');
+  cap('2006: home prices start falling',2.6,9,lt,3,345,48,'#2c1c0e');
+  cap('Sept 15, 2008: Lehman Brothers fails',3.9,9,lt,4,1090,50,'#8a1c10');
+  cap('A global financial crisis',4.4,9,lt,5,1200,48,'#2c1c0e');
+}
+window.DUR=6.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money98 r1: /paper-collage how a mortgage really works. Torn-paper collage drawn in code, no logos, no lender names.
+// EXAMPLE only (labelled on screen): $400,000 home, 20% down = $80,000, loan $320,000, 30-year fixed, example rate 6.5% a year.
+// Standard amortization formula M = L*r/(1-(1+r)^-n), r = 0.065/12, n = 360: M = $2,022.62 -> "$2,023 a month" (principal + interest only).
+// Payment #1: interest = 320,000*0.065/12 = $1,733.33 -> $1,733; principal = $289.28 -> $289 (86% interest).
+// Total paid 360*2,022.62 = $728,142; total interest $408,142 -> "~$408k". (python check in build.py docstring)
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+function dots(p,w,h,step,rad,col){for(let y=0;y<h;y+=step)for(let x=(y/step%2)*step/2;x<w;x+=step){p.fillStyle=col;p.beginPath();p.arc(x,y,rad,0,7);p.fill();}}
+const BG=off(1080,1920,(p,w,h)=>{p.fillStyle='#ece3cf';p.fillRect(0,0,w,h);const R=R0(4);
+  for(let i=0;i<9000;i++){p.strokeStyle='rgba(120,95,60,'+(R()*.08)+')';p.lineWidth=1;const x=R()*w,y=R()*h,a=R()*6.28,l=4+R()*14;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}
+  p.strokeStyle='rgba(60,90,120,.10)';p.lineWidth=2;for(let y=40;y<h;y+=58){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();}});
+// paper house cut-out
+const HOUSE=sticker(off(440,400,(p,w,h)=>{p.fillStyle='#3d6b8c';p.fillRect(40,170,360,230);dots(p,w,h,11,1.8,'rgba(0,0,0,.0)');
+  p.save();p.beginPath();p.rect(40,170,360,230);p.clip();dots(p,w,h,11,1.8,'rgba(0,0,0,.15)');p.restore();
+  p.fillStyle='#e4572e';p.beginPath();p.moveTo(10,185);p.lineTo(220,20);p.lineTo(430,185);p.closePath();p.fill();
+  p.fillStyle='#8a2f18';p.fillRect(300,40,46,90);
+  p.fillStyle='#f6f1e4';p.fillRect(80,220,90,80);p.fillRect(270,220,90,80);p.fillStyle='#e9b949';p.fillRect(180,260,80,140);
+  p.strokeStyle='#3d6b8c';p.lineWidth=6;p.beginPath();p.moveTo(125,220);p.lineTo(125,300);p.moveTo(80,260);p.lineTo(170,260);p.moveTo(315,220);p.lineTo(315,300);p.moveTo(270,260);p.lineTo(360,260);p.stroke();}),6);
+function torn(x,y,w,h,seed,col,a,rot){g.save();g.translate(x,y);g.rotate(rot||0);g.globalAlpha=a;tornPath(g,0,0,w,h,seed,7);g.fillStyle=col;g.shadowColor='rgba(30,20,10,.35)';g.shadowBlur=14;g.shadowOffsetY=7;g.fill();g.shadowColor='transparent';
+  g.save();g.clip();dots(g,w,h,12,1.8,'rgba(0,0,0,.10)');g.restore();g.restore();}
+function mtext(lt,t0,dur,t,x,y,size,col,rot,center){if(lt<t0)return 0;g.save();g.translate(x,y);g.rotate(rot||0);g.font=size+"px "+MK;const w=g.measureText(t).width;if(center)g.translate(-w/2,0);
+  const k=CL((lt-t0)/dur);g.beginPath();g.rect(-10,-size*1.2,(w+20)*k,size*1.8);g.clip();g.fillStyle=col;g.fillText(t,0,0);g.restore();return w;}
+function slip(lt,t0,x,y,h1,h2,seed,side,out){if(lt<t0)return;const a=out?1-CL((lt-out)/0.3):1;if(a<=0)return;g.save();g.globalAlpha=a;paperTag(g,lt,t0,x,y,side?0.03:-0.03,h1,h2,seed,side);g.restore();}
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+function draw(lt0){const lt=Math.min(lt0*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);
+  const s=1.0+0.035*EIO(lt/6.3);g.save();g.translate(540,960);g.scale(s,s);g.translate(-540,-960);
+  // ---- stage A: the house and the loan (0 - 2.5)
+  const mv=EIO((lt-2.3)/0.6); // house moves to the top-left corner
+  if(lt>0.05){const a=EBK((lt-0.05)/0.5),j=jit(lt,1,1.2);g.save();g.translate(LERP(540,215,mv)+j[0],LERP(640,370,mv)+j[1]);const sc=(0.5+0.5*a)*LERP(1,0.42,mv);g.scale(sc,sc);g.rotate(-0.03+j[2]);g.globalAlpha=CL((lt-0.05)/0.1);
+    g.drawImage(HOUSE,-HOUSE.width/2,-HOUSE.height/2);g.restore();}
+  const outA=2.0;
+  slip(lt,0.35,110,880,'$400,000 home','the price (example)',11,0,outA);
+  slip(lt,0.8,430,1040,'− $80,000','20% down payment',12,1,outA);
+  slip(lt,1.25,150,1200,'= $320,000 loan','30 years · 6.5% rate',13,0,outA);
+  if(lt>0.2&&lt<outA+0.3){g.save();g.globalAlpha=1-CL((lt-outA)/0.3);mtext(lt,0.2,0.6,'How a mortgage works',540,330,70,'#17222b',-0.02,true);g.restore();}
+  // ---- stage B: the monthly payment and where it goes (2.5 - 6.3)
+  if(lt>2.5){mtext(lt,2.5,0.5,'You pay',400,330,56,'#4c4338',-0.02);
+    const k=CL((lt-2.6)/0.6);g.save();g.translate(400,450);g.rotate(-0.02);g.font="400 116px "+DISP;g.fillStyle='#17222b';g.fillText(money(2023*E3(k)),0,0);g.font="italic 500 46px "+SERIF;g.fillStyle='#4c4338';g.fillText('a month',0,58);g.restore();}
+  if(lt>3.0){const a=E3((lt-3.0)/0.5),X=90,Y=640,Wd=900,Hh=130,j=jit(lt,7,0.9);
+    mtext(lt,3.0,0.4,'Payment #1 goes to…',X,Y-28,46,'#17222b',-0.01);
+    const wi=Wd*0.857*a,wp=Wd*0.143*E3((lt-3.25)/0.4);
+    torn(X+j[0],Y+j[1],Math.max(4,wi),Hh,31,'#c4473a',1,-0.006);
+    if(wp>4)torn(X+wi+8+j[0],Y+j[1],wp,Hh,32,'#5fae6a',1,0.008);
+    g.save();g.fillStyle='#fbf8f0';g.font="400 54px "+DISP;g.textBaseline='middle';if(a>0.6)g.fillText('Interest $1,733',X+34,Y+Hh/2+2);
+    g.fillStyle='#17222b';g.font="italic 500 36px "+SERIF;if(wp>60){g.textAlign='center';g.font="400 44px "+DISP;g.fillText('$289',X+wi+8+wp/2,Y+Hh+50);g.font="italic 500 34px "+SERIF;g.fillText('loan',X+wi+8+wp/2,Y+Hh+88);}g.restore();
+    if(lt>3.6)mtext(lt,3.6,0.4,'86% is interest',X+20,Y+Hh+80,52,'#b3261e',-0.03);}
+  // two bars: what you borrowed vs the interest you pay over 30 years
+  if(lt>3.8){const base=1450,bw=300,sc=1.25;const b1=E3((lt-3.8)/0.6),b2=E3((lt-4.05)/0.7);
+    const h1=320*sc*b1,h2=408*sc*b2;
+    torn(150,base-h1,bw,Math.max(6,h1),41,'#3d6b8c',1,-0.004); torn(600,base-h2,bw,Math.max(6,h2),42,'#c4473a',1,0.004);
+    g.save();g.textAlign='center';g.fillStyle='#fbf8f0';g.font="400 60px "+DISP;if(b1>0.5)g.fillText('$320k',300,base-h1+80);if(b2>0.5)g.fillText('$408k',750,base-h2+80);
+    g.fillStyle='#17222b';g.font="italic 500 40px "+SERIF;g.fillText('borrowed',300,base+50);g.fillText('interest',750,base+50);g.restore();
+    mtext(lt,4.55,0.5,'over 30 years',560,base-h2-40,48,'#b3261e',-0.04);}
+  g.restore();
+  // small honest label
+  g.save();g.globalAlpha=CL((lt-0.3)/0.3);g.font="italic 500 34px "+SERIF;g.fillStyle='#4c4338';g.textAlign='center';g.fillText('example numbers · principal + interest only · not advice',540,1585);g.restore();
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.globalAlpha=.6;g.drawImage(GRAIN,-540,-960);g.restore();
+}
+const LERP=(a,b,t)=>a+(b-a)*t;
+window.DUR=6.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'Permanent Marker'"),document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

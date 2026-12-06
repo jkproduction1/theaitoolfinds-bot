@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How a warehouse ships your order</title>
+<!-- money98 r0: /explain-3d how an Amazon warehouse ships your order. Own procedural generic fulfillment center (no logo, no brand colours, no real UI).
+  Facts (aboutamazon.com "Ever wonder how people and robots team up on your Amazon order?" + "Amazon Robotics: robots in fulfillment centers"):
+  mobile drive robots slide under shelf "pods", lift them and carry them to an employee at a station, who picks the item into a tote;
+  totes ride conveyors to packing, the package gets a shipping label and goes onto a truck. No numbers shown. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Robot lifts the whole shelf</div>
+    <div class="pill hot" id="pB">Your item → tote</div>
+    <div class="pill" id="pC">Packed + labelled</div>
+    <div class="cap" id="cap">The <span class="hb">shelf comes to the worker</span><small><span class="sub">not the other way round</span></small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:1330px;text-align:center;color:#fff;font-weight:800;font-size:70px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:36px;font-weight:600;color:#cfd8e6;margin-top:16px;letter-spacing:0}
+.sub{display:inline-block;background:rgba(10,12,16,.86);color:#fff;padding:8px 26px 12px;border-radius:16px}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}</style>`);
+const { renderer, scene, camera, bgU } = setup(34, [.56, .57, .59], [.60, .61, .63]);
+const rnd = mulberry32(9801);
+scene.add(new THREE.HemisphereLight('#dfe6f5', '#1a1712', 1.0));
+const key = new THREE.DirectionalLight('#fff3e2', 1.7); key.position.set(20, 40, 25); scene.add(key);
+const rim = new THREE.DirectionalLight('#7fb0ff', 1.0); rim.position.set(-30, 20, -30); scene.add(rim);
+// floor with fiducial grid
+const fc = document.createElement('canvas'); fc.width = fc.height = 512; const fg = fc.getContext('2d');
+fg.fillStyle = '#8c8f94'; fg.fillRect(0, 0, 512, 512); fg.strokeStyle = 'rgba(30,34,40,.35)'; fg.lineWidth = 3; fg.strokeRect(0, 0, 512, 512);
+fg.fillStyle = '#2a2e35'; fg.fillRect(236, 236, 40, 40); fg.fillStyle = '#dfe2e6'; fg.fillRect(246, 246, 8, 8); fg.fillRect(258, 258, 8, 8);
+const ft = new THREE.CanvasTexture(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(64, 64); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 8;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ map: ft, roughness: .7, metalness: .05 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 0); scene.add(floor);
+// ---- shelf pods (fabric bins on a frame)
+const binCols = ['#c9cdd3', '#b9c2cc', '#d4d0c6'];
+function makePod(seed) {
+  const g = new THREE.Group(), R = mulberry32(seed);
+  const frame = new THREE.MeshStandardMaterial({ color: '#3b4048', metalness: .6, roughness: .4 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.12, 5.4, .12), frame); p.position.set(sx * 1.05, 3.2, sz * 1.05); g.add(p); }
+  for (let r = 0; r < 6; r++) for (const face of [0, 1, 2, 3]) {
+    const c = new THREE.Mesh(new RoundedBoxGeometry(2.0, .78, .5, 2, .05), new THREE.MeshStandardMaterial({ color: binCols[Math.floor(R() * 3)], roughness: .9 }));
+    const y = .9 + r * .86, a = face * Math.PI / 2; c.position.set(Math.sin(a) * .78, y, Math.cos(a) * .78); c.rotation.y = a; g.add(c);
+    if (R() < .55) { const it = new THREE.Mesh(new THREE.BoxGeometry(.4 + R() * .5, .3 + R() * .25, .35), new THREE.MeshStandardMaterial({ color: ['#c08a52', '#3d6b8c', '#e4572e', '#5fae6a', '#d8d2c4'][Math.floor(R() * 5)], roughness: .7 }));
+      it.position.set(Math.sin(a) * 1.0 + Math.cos(a) * (R() - .5) * 1.0, y + .25, Math.cos(a) * 1.0 - Math.sin(a) * (R() - .5) * 1.0); it.rotation.y = a; g.add(it); }
+  }
+  const base = new THREE.Mesh(new THREE.BoxGeometry(2.3, .14, 2.3), frame); base.position.y = .52; g.add(base);
+  return g;
+}
+const pods = [];
+for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { if (i === 4 && j === 1) continue; const p = makePod(100 + i * 9 + j); p.position.set(-16 + i * 3.1, 0, -4.65 + j * 3.1); scene.add(p); pods.push(p); }
+const hero = makePod(777); scene.add(hero);
+// the hero item (your order) sits in the bin facing the station
+const item = new THREE.Mesh(new RoundedBoxGeometry(.75, .5, .55, 2, .05), new THREE.MeshStandardMaterial({ color: '#ff6a2b', roughness: .45, emissive: '#ff4b1f', emissiveIntensity: .25 })); scene.add(item);
+// ---- drive robot
+const bot = new THREE.Group();
+const body = new THREE.Mesh(new RoundedBoxGeometry(1.9, .42, 1.9, 4, .18), new THREE.MeshStandardMaterial({ color: '#2d3340', metalness: .5, roughness: .35 })); body.position.y = .24; bot.add(body);
+const lift = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .12, 32), new THREE.MeshStandardMaterial({ color: '#a8b0bc', metalness: .8, roughness: .25 })); lift.position.y = .5; bot.add(lift);
+const strip = new THREE.Mesh(new THREE.BoxGeometry(1.92, .06, 1.92), new THREE.MeshStandardMaterial({ color: '#5fe0ff', emissive: '#3fc8ff', emissiveIntensity: 2 })); strip.position.y = .3; bot.add(strip);
+scene.add(bot);
+// ---- pick station + conveyor + truck
+const st = new THREE.Group(); scene.add(st);
+const sm1 = new THREE.MeshStandardMaterial({ color: '#4a515c', metalness: .4, roughness: .5 });
+const desk = new THREE.Mesh(new RoundedBoxGeometry(2.4, 1.2, 1.6, 3, .1), sm1); desk.position.set(5.6, .6, 0); st.add(desk);
+const screenM = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .75), new THREE.MeshStandardMaterial({ color: '#0d1a24', emissive: '#1f6f9a', emissiveIntensity: .8 })); screenM.position.set(6.4, 2.1, -.75); screenM.rotation.y = -.35; st.add(screenM);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 3, 8), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0 })); scene.add(beam);
+const conv = new THREE.Mesh(new THREE.BoxGeometry(14, .25, 1.4), new THREE.MeshStandardMaterial({ color: '#2b2f36', metalness: .5, roughness: .45 })); conv.position.set(13.2, 1.25, 0); scene.add(conv);
+const rollers = []; for (let i = 0; i < 28; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 1.35, 10), new THREE.MeshStandardMaterial({ color: '#9aa2ad', metalness: .8, roughness: .3 })); r.rotation.x = Math.PI / 2; r.position.set(6.5 + i * .5, 1.42, 0); scene.add(r); rollers.push(r); }
+for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(.15, 1.15, 1.2), sm1); l.position.set(7 + i * 2.5, .6, 0); scene.add(l); }
+const tote = new THREE.Group(); const toteM = new THREE.MeshStandardMaterial({ color: '#f2c230', roughness: .55 });
+const tb = new THREE.Mesh(new THREE.BoxGeometry(1.2, .08, .9), toteM); tote.add(tb);
+for (const [x, z, w, d] of [[0, .42, 1.2, .07], [0, -.42, 1.2, .07], [.58, 0, .07, .9], [-.58, 0, .07, .9]]) { const s = new THREE.Mesh(new THREE.BoxGeometry(w, .6, d), toteM); s.position.set(x, .3, z); tote.add(s); }
+scene.add(tote);
+const boxC = document.createElement('canvas'); boxC.width = 256; boxC.height = 256; const bg2 = boxC.getContext('2d');
+const boxT = new THREE.CanvasTexture(boxC); boxT.colorSpace = THREE.SRGBColorSpace;
+function drawBox(lb) { bg2.fillStyle = '#c69a62'; bg2.fillRect(0, 0, 256, 256); bg2.fillStyle = 'rgba(90,60,30,.25)'; bg2.fillRect(0, 118, 256, 20);
+  if (lb > 0) { bg2.save(); bg2.globalAlpha = lb; bg2.fillStyle = '#fbfaf6'; bg2.fillRect(50, 60, 156, 120); bg2.fillStyle = '#16181c'; for (let i = 0; i < 22; i++) bg2.fillRect(64 + i * 6, 72, (i % 3) + 1, 44); bg2.fillRect(64, 128, 120, 8); bg2.fillRect(64, 146, 90, 8); bg2.restore(); }
+  boxT.needsUpdate = true; }
+drawBox(0);
+const box = new THREE.Mesh(new RoundedBoxGeometry(1.1, .8, .85, 2, .04), [0, 1, 2, 3, 4, 5].map(i => new THREE.MeshStandardMaterial({ color: '#fff', map: i === 2 ? boxT : null, roughness: .8, ...(i === 2 ? {} : { color: '#c69a62' }) }))); scene.add(box);
+// truck trailer at the end of the conveyor
+const tr = new THREE.Group(); const trM = new THREE.MeshStandardMaterial({ color: '#e9ebee', metalness: .2, roughness: .5, side: THREE.DoubleSide });
+const tf = new THREE.Mesh(new THREE.BoxGeometry(9, .2, 4), trM); tf.position.set(0, 1.0, 0); tr.add(tf);
+const tt = new THREE.Mesh(new THREE.BoxGeometry(9, .2, 4), trM); tt.position.set(0, 4.6, 0); tr.add(tt);
+for (const z of [-2]) { const w = new THREE.Mesh(new THREE.BoxGeometry(9, 3.8, .12), trM); w.position.set(0, 2.8, z); tr.add(w); }
+const fw = new THREE.Mesh(new THREE.BoxGeometry(.12, 3.8, 4), trM); fw.position.set(4.5, 2.8, 0); tr.add(fw);
+for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new RoundedBoxGeometry(1.0, .75, .8, 2, .04), new THREE.MeshStandardMaterial({ color: '#c69a62', roughness: .85 })); b.position.set(-2.6 + (i % 3) * 1.05, 1.5 + Math.floor(i / 3) * .78, -1.2 + (i % 2) * 1.0); tr.add(b); }
+for (const x of [-3.2, -2.1, 2.6, 3.7]) for (const z of [-1.6, 1.6]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .4, 20), new THREE.MeshStandardMaterial({ color: '#1b1d22', roughness: .8 })); w.rotation.x = Math.PI / 2; w.position.set(x, .5, z); tr.add(w); }
+tr.position.set(25.2, 0, 0);
+const worker = new THREE.Group(); { const vest = new THREE.MeshStandardMaterial({ color: '#f2c230', roughness: .6 }), shirt = new THREE.MeshStandardMaterial({ color: '#3d4f66', roughness: .7 }), skin = new THREE.MeshStandardMaterial({ color: '#c9a184', roughness: .7 });
+  const legs = new THREE.Mesh(new THREE.CapsuleGeometry(.26, .9, 6, 12), new THREE.MeshStandardMaterial({ color: '#2b3340', roughness: .8 })); legs.position.y = .7; worker.add(legs);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.36, .7, 6, 14), vest); torso.position.y = 1.75; worker.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.27, 20, 16), skin); head.position.y = 2.62; worker.add(head);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.29, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), shirt); cap.position.y = 2.66; worker.add(cap);
+  for (const z of [-.42, .42]) { const arm = new THREE.Group(); const a = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .75, 4, 8), shirt); a.position.y = -.45; arm.add(a); arm.position.set(0, 2.1, z); arm.name = 'arm'; worker.add(arm); } }
+worker.position.set(4.9, 0, -1.25); worker.rotation.y = 0; scene.add(worker);
+const pickL = new THREE.PointLight('#ffe6a8', 0, 14, 1.6); pickL.position.set(4.4, 4.5, 0.5); scene.add(pickL);
+const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 1.9, 48), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0 })); ring.rotation.x = -Math.PI / 2; ring.position.set(3.2, .02, 0); scene.add(ring);
+const sp = softTex(); const sparks = [];
+for (let i = 0; i < 24; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sp, color: '#ffe08a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(s); sparks.push([s, rnd() * 6.28, .5 + rnd()]); }
+
+const POD0 = V(-3.6, 0, -1.55), STOP = V(3.2, 0, 0);
+function botPos(t) { // drive under (0.2-0.9), lift (0.9-1.4), carry to the station (1.4-2.9)
+  const under = eio(ramp(t, 0.15, 0.85)), go = eio(ramp(t, 1.35, 2.85));
+  const p = POD0.clone().add(V(3.4 * (1 - under), 0, 0));
+  const path = [POD0, V(-0.5, 0, -1.55), V(1.6, 0, -0.4), STOP];
+  if (go > 0) { const seg = go * 3, k = Math.min(2, Math.floor(seg)), u = sm(seg - k); return path[k].clone().lerp(path[k + 1], u); }
+  return p; }
+function setCam(t) {
+  const a = eio(ramp(t, 1.35, 3.0)), b = eio(ramp(t, 4.0, 5.2));
+  const p0 = V(2.2, 4.6, 10.5), l0 = V(-2.6, 1.6, -1.4), p1 = V(12.4, 10.5, 20), l1 = V(7.0, 2.4, 0), p2 = V(13.2, 6.2, 10.5), l2 = V(11.4, 1.9, 0);
+  camera.position.copy(p0.clone().lerp(p1, a).lerp(p2, b)).add(V(Math.sin(t * .7) * .25, 0, 0)); camera.lookAt(l0.clone().lerp(l1, a).lerp(l2, b)); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: 0.9, t1: 2.75, at: () => hero.position.clone().add(V(0, 5.9, 0)), pos: (x, y) => [cl(x, 380, 700), cl(y - 170, 330, 1250)] },
+  { el: E('pB'), t0: 3.15, t1: 3.95, at: () => tote.position.clone().add(V(0, .7, 0)), col: '#ffb547', pos: (x, y) => [cl(x - 40, 360, 720), cl(y - 260, 330, 1250)] },
+  { el: E('pC'), t0: 4.5, at: () => box.position.clone().add(V(0, .45, 0)), pos: (x, y) => [cl(x, 360, 720), cl(y - 300, 330, 1150)] },
+]);
+const SPEED = 1.3;
+function render(t) {
+  t = cl(t * SPEED, 0, DUR); setCam(t);
+  const bp = botPos(t), lifted = popS(ramp(t, 0.9, 1.3));
+  bot.position.copy(bp); const dir = ramp(t, 1.35, 2.85); bot.rotation.y = 0;
+  lift.position.y = .5 + .45 * lifted; strip.material.emissiveIntensity = 1.4 + Math.sin(t * 9) * .6;
+  // the hero pod rides on the robot once it is lifted
+  hero.position.copy(t < 0.9 ? POD0 : bp).add(V(0, .45 * lifted, 0)); hero.rotation.y = 0;
+  // item: sits in the hero pod's bin facing +x, flies into the tote at 3.0-3.5
+  const ip = hero.position.clone().add(V(1.0, .9 + 2 * .86 + .3, 0));
+  const toteStart = V(6.5, 1.55, 0), toteEnd = V(10.2, 1.55, 0);
+  const ride = eio(ramp(t, 3.55, 4.15)); tote.position.copy(toteStart.clone().lerp(toteEnd, ride)); tote.visible = t < 4.3;
+  const fly = eio(ramp(t, 3.0, 3.5)); const it = ip.clone().lerp(tote.position.clone().add(V(0, .45, 0)), fly).add(V(0, Math.sin(fly * Math.PI) * 1.6, 0));
+  item.position.copy(t < 3.5 ? it : tote.position.clone().add(V(0, .45, 0))); item.rotation.set(0, fly * 1.4, fly * .3); item.visible = t < 4.3;
+  beam.material.opacity = sm(ramp(t, 2.75, 3.0)) * (1 - sm(ramp(t, 3.4, 3.6))) * .85; beam.position.copy(ip.clone().add(V(0, 1.6, 0)));
+  // box: appears from the tote at 4.2, label at 4.5, rides into the truck 4.7-5.6
+  const bA = popS(ramp(t, 4.2, 4.5)); box.visible = t >= 4.2; box.scale.setScalar(Math.max(.001, bA));
+  const toTruck = ramp(t, 4.5, 6.33); box.position.copy(V(10.2, 1.82, 0).lerp(V(12.6, 1.82, 0), toTruck)); box.rotation.y = 0;
+  drawBox(sm(ramp(t, 4.4, 4.6)));
+  const arr = ramp(t, 2.75, 3.0), pk = Math.sin(ramp(t, 2.9, 3.4) * Math.PI); pickL.intensity = 60 * sm(arr); ring.material.opacity = .85 * sm(arr) * (1 - sm(ramp(t, 4.2, 4.5)));
+  worker.children.filter(c => c.name === 'arm').forEach((a, i) => { a.rotation.z = -(0.15 + 1.1 * pk) * (i ? 1 : .6); });
+  worker.rotation.y = Math.PI * 0.08;
+  sparks.forEach(([s, a, r], i) => { const k = ramp(t, 4.45, 5.05); s.material.opacity = Math.sin(k * Math.PI) * .8; s.position.set(10.2 + Math.cos(a) * (.6 + k * 1.6 * r), 2.0 + Math.sin(a * 2) * .6 + k, Math.sin(a) * 1.2 + .5); s.scale.setScalar(.35 + .3 * r); });
+  rollers.forEach((r, i) => r.rotation.y = t * 8);
+  bgU.uGrid.value = .15;
+  renderer.render(scene, camera); lab(t);
+  const cc = sm(ramp(t, 2.8, 3.1)) * (1 - sm(ramp(t, 4.35, 4.6))); E('cap').style.opacity = cc; E('cap').style.transform = `translateY(${(1 - cc) * 30}px)`;
+}
+await ready(render);
+</script>
+</body>
+</html>

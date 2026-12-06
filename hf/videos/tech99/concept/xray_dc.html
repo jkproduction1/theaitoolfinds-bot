@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray: an AI data center</title>
+<!-- tech99 r1: /x-ray a data center that runs AI. Generic building from primitives (no brand, no chip logo).
+  Facts: DOE / LBNL "2024 United States Data Center Energy Usage Report" (Dec 2024): data centers used about 4.4% of total U.S. electricity
+  in 2023 and could reach 6.7-12% by 2028, driven by AI servers (GPUs). Liquid cooling of high-density AI racks, chillers/cooling towers that
+  reject heat, utility substation + backup generators: generic data-center design elements (DOE FEMP data center best practices). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="pill" id="pA">Racks of AI chips</div>
+    <div class="pill" id="pB">Liquid cools the chips</div>
+    <div class="pill hot" id="pC">Heat goes out the roof</div>
+    <div class="pill red" id="pD">Power from the grid<small>+ backup generators</small></div>
+    <div class="cap" id="cap">Data centers use<br><span class="hb">4.4%</span> of U.S. power<small>2023 · U.S. Dept. of Energy</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:80px;right:80px;top:180px;background:rgba(4,10,22,.62);border-radius:28px;padding:22px 20px 26px;text-align:center;color:#fff;font-weight:800;font-size:76px;line-height:1.15;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cap small{display:block;font-size:36px;font-weight:600;color:#bfe6ff;margin-top:12px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.pill{font-size:42px;text-align:center}
+.pill small{display:block;font-size:28px;font-weight:600;color:#ffd0d0;margin-top:4px;letter-spacing:0}</style>`);
+const { renderer, scene, camera, bgU } = setup(30, [.006, .012, .03], [.04, .09, .16]);
+renderer.toneMappingExposure = 1.1;
+const rnd = mulberry32(99), R = (a, b) => a + rnd() * (b - a);
+scene.add(new THREE.HemisphereLight('#9fdcff', '#0a1424', .9));
+const key = new THREE.DirectionalLight('#e8f4ff', 2.0); key.position.set(10, 16, 12); scene.add(key);
+const rim = new THREE.DirectionalLight('#5fc8ff', 1.3); rim.position.set(-12, 8, -12); scene.add(rim);
+// ground
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+  vertexShader: `varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `varying vec2 vU; void main(){ float d = length(vU); vec2 g = abs(fract(vU/1.5)-.5); float gl = 1.-smoothstep(0.,.03,min(g.x,g.y));
+    gl_FragColor = vec4(vec3(.02,.05,.09)+gl*vec3(.04,.11,.17), 1.-smoothstep(12.,34.,d)); }` }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+// ---- building shell (solid -> ghost)
+const solidM = new THREE.MeshPhysicalMaterial({ color: '#c9d0d8', roughness: .45, metalness: .3, clearcoat: .4, transparent: true, opacity: 1 });
+const ghostM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uA: { value: 0 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.-abs(dot(vN,vV)),2.2); gl_FragColor = vec4(vec3(.35,.75,1.)*(f*1.1+.05),uA*(f+.06)); }` });
+const edgeM = new THREE.LineBasicMaterial({ color: '#8fdcff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const shell = [];
+function part(geo, mat, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); scene.add(m);
+  const g = new THREE.Mesh(geo, ghostM); g.position.copy(m.position); scene.add(g);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeM); e.position.copy(m.position); scene.add(e); shell.push(m); return m; }
+const BW = 12, BH = 3.2, BD = 7;
+part(new THREE.BoxGeometry(BW, BH, BD), solidM, 0, BH / 2, 0);
+// wall stripes (vents) on the solid shell
+const ventM = new THREE.MeshStandardMaterial({ color: '#6c7682', roughness: .6, transparent: true, opacity: 1 });
+const vents = []; for (let i = 0; i < 10; i++) { const v = new THREE.Mesh(new THREE.BoxGeometry(.7, 1.4, .05), ventM); v.position.set(-5.2 + i * 1.15, 1.7, BD / 2 + .03); scene.add(v); vents.push(v); }
+// ---- racks inside (4 rows)
+const rackM = new THREE.MeshStandardMaterial({ color: '#1d232c', roughness: .5, metalness: .6, transparent: true, opacity: 1 });
+const ledM = new THREE.MeshBasicMaterial({ color: '#3ee0ff', transparent: true, opacity: 0 });
+const chipM = new THREE.MeshStandardMaterial({ color: '#ff6a3d', emissive: '#ff6a3d', emissiveIntensity: .2, roughness: .4 });
+const racks = [], leds = [];
+for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) { const x = -4.6 + i * 1.3, z = -2.4 + r * 1.6;
+  const k = new THREE.Mesh(new RoundedBoxGeometry(.9, 2.2, .7, 2, .05), rackM); k.position.set(x, 1.15, z); scene.add(k); racks.push(k);
+  for (let s = 0; s < 6; s++) { const l = new THREE.Mesh(new THREE.BoxGeometry(.7, .05, .02), ledM); l.position.set(x, .45 + s * .32, z + .36); l.userData.ph = R(0, 6.3); scene.add(l); leds.push(l);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(.5, .08, .4), chipM); c.position.set(x, .45 + s * .32, z); scene.add(c); } }
+// ---- liquid cooling loops: cold (blue) supply along each row, warm (red) return up to the roof
+const coldM = new THREE.MeshBasicMaterial({ color: '#2fa8ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const warmM = new THREE.MeshBasicMaterial({ color: '#ff5a3d', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const loops = [];
+for (let r = 0; r < 4; r++) { const z = -2.4 + r * 1.6;
+  const cold = new THREE.CatmullRomCurve3([V(5.5, BH + .3, z + .45), V(5.5, 2.45, z + .45), V(-5.2, 2.45, z + .45)]);
+  const warm = new THREE.CatmullRomCurve3([V(-5.2, 2.6, z - .45), V(5.2, 2.6, z - .45), V(5.2, BH + .3, z - .45)]);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(cold, 60, .06, 6), coldM)); scene.add(new THREE.Mesh(new THREE.TubeGeometry(warm, 60, .06, 6), warmM));
+  loops.push(cold, warm); }
+const NB = 90, BP = new Float32Array(NB * 3), BC = new Float32Array(NB * 3), BG = new THREE.BufferGeometry();
+BG.setAttribute('position', new THREE.BufferAttribute(BP, 3)); BG.setAttribute('color', new THREE.BufferAttribute(BC, 3));
+const bits = new THREE.Points(BG, new THREE.PointsMaterial({ size: .22, map: softTex(), vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(bits);
+// ---- roof: cooling units with fans + rising heat
+const unitM = new THREE.MeshStandardMaterial({ color: '#8c96a3', roughness: .5, metalness: .5 });
+const fans = [];
+for (let i = 0; i < 4; i++) { const x = -4 + i * 2.7; const u = new THREE.Mesh(new RoundedBoxGeometry(2, .7, 2.2, 2, .08), unitM); u.position.set(x, BH + .35, 0); scene.add(u);
+  for (const z of [-.5, .5]) { const f = new THREE.Group(); f.position.set(x, BH + .72, z); scene.add(f);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.42, .04, 8, 30), unitM); ring.rotation.x = Math.PI / 2; f.add(ring);
+    for (let b = 0; b < 4; b++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(.7, .02, .14), new THREE.MeshStandardMaterial({ color: '#2b313a' })); bl.rotation.y = b * Math.PI / 4; f.add(bl); } fans.push(f); } }
+const heatM = new THREE.MeshBasicMaterial({ color: '#ff8a4a', map: softTex(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const heat = []; for (let i = 0; i < 26; i++) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ color: '#ff8a4a', map: softTex(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); h.userData = { x: R(-5, 5), z: R(-1, 1), o: R(0, 1) }; scene.add(h); heat.push(h); }
+// ---- power: substation + line + backup generators
+const subM = new THREE.MeshStandardMaterial({ color: '#59616c', roughness: .5, metalness: .6 });
+const genM = new THREE.MeshStandardMaterial({ color: '#d9d2c3', roughness: .6 }), finM = new THREE.MeshStandardMaterial({ color: '#8a8578', roughness: .6 });
+const gens = []; for (let i = 0; i < 3; i++) { const gn = new THREE.Group(); gn.position.set(-1.6 + i * 2.1, 0, 5.2); scene.add(gn); gens.push(gn);
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.6, .8, .9, 2, .08), genM); body.position.y = .4; gn.add(body);
+  for (let f = 0; f < 7; f++) { const fin = new THREE.Mesh(new THREE.BoxGeometry(.04, .5, .02), finM); fin.position.set(-.6 + f * .2, .42, .46); gn.add(fin); }
+  const stack = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .55, 12), finM); stack.position.set(.55, 1.05, 0); gn.add(stack);
+  const capM = new THREE.Mesh(new THREE.CylinderGeometry(.1, .07, .08, 12), finM); capM.position.set(.55, 1.34, 0); gn.add(capM); }
+// small grid substation (two transformers + bushings) right of the generators
+const sub = new THREE.Group(); sub.position.set(5.2, 0, 5.0); scene.add(sub);
+for (const x of [-.45, .55]) { const tr = new THREE.Mesh(new RoundedBoxGeometry(.8, .9, .8, 2, .06), subM); tr.position.set(x, .45, 0); sub.add(tr);
+  for (let k = 0; k < 3; k++) { const bu = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .35, 10), new THREE.MeshStandardMaterial({ color: '#c8d2dc', roughness: .3 })); bu.position.set(x - .25 + k * .25, 1.07, 0); sub.add(bu); } }
+const pwM = new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const pwC = new THREE.CatmullRomCurve3([V(5.2, 1.0, 4.6), V(5.2, .35, 4.0), V(5.2, .3, 3.6)]);
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(pwC, 30, .07, 6), pwM));
+const pwC2 = new THREE.CatmullRomCurve3([V(.5, .5, 4.7), V(.5, .3, 4.1), V(.5, .3, 3.6)]);
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(pwC2, 20, .05, 6), pwM));
+// scan plane
+const scanM = new THREE.MeshBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const scan = new THREE.Mesh(new THREE.PlaneGeometry(BD + 1, BH + 1.2), scanM); scan.rotation.y = Math.PI / 2; scene.add(scan);
+// camera: close 3/4 on the facade, pull back + rise to see roof and power
+function setCam(t) { const a = eio(ramp(t, 0, 6.2));
+  const p0 = V(9.5, 4.2, 12.5), l0 = V(.5, 1.6, 0), p1 = V(9, 15, 22), l1 = V(-1.6, 1.2, .8);
+  const p = p0.clone().lerp(p1, a), l = l0.clone().lerp(l1, a); p.x += Math.sin(t * .7) * .1;
+  camera.position.copy(p); camera.lookAt(l); camera.updateMatrixWorld(); }
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: 1.2, t1: 4.3, at: [1.2, 2.2, 2.4], col: '#7fd4ff', pos: [620, 1300] },
+  { el: E('pB'), t0: 2.0, t1: 4.3, at: [-2, 2.45, -.4], col: '#2fa8ff', pos: [440, 560] },
+  { el: E('pC'), t0: 2.8, at: [2.8, BH + 1.2, 0], col: '#ffb547', pos: [700, 720] },
+  { el: E('pD'), t0: 3.4, at: [.5, .9, 5.2], col: '#ff4a4a', pos: [360, 1500] },
+]);
+const SPEED = 1.3;
+function render(t) { t = cl(t * SPEED, 0, DUR); setCam(t);
+  const sc = sm(ramp(t, .05, .3)) * (1 - sm(ramp(t, 1.2, 1.5))); scan.position.set(BW / 2 + .2 - (BW + .4) * eio(ramp(t, .05, 1.3)), BH / 2, 0); scanM.opacity = .35 * sc;
+  const x = sm(ramp(t, .15, 1.1)); solidM.opacity = 1 - x; ventM.opacity = 1 - x; ghostM.uniforms.uA.value = .15 + .85 * x; edgeM.opacity = .55 * x;
+  shell.forEach(m => m.visible = m.material.opacity > .01); vents.forEach(v => v.visible = ventM.opacity > .01);
+  const la = sm(ramp(t, 1.0, 1.4)); leds.forEach(l => l.material.opacity = la); ledM.opacity = la * (.7 + .3 * Math.sin(t * 20));
+  chipM.emissiveIntensity = .2 + 1.4 * sm(ramp(t, 1.2, 1.6));
+  const ca = sm(ramp(t, 2.0, 2.4)); coldM.opacity = .8 * ca; warmM.opacity = .8 * sm(ramp(t, 2.3, 2.7)); bits.material.opacity = ca;
+  for (let i = 0; i < NB; i++) { const k = i % loops.length, c = loops[k]; const u = ((t * .45 + i / NB * 4) % 1); BP.set(c.getPoint(u).toArray(), i * 3); BC.set(k % 2 ? [1, .4, .25] : [.3, .7, 1], i * 3); } BG.attributes.position.needsUpdate = true; BG.attributes.color.needsUpdate = true;
+  fans.forEach((f, i) => f.rotation.y = t * (6 + i * .3) * sm(ramp(t, 2.6, 3.0)));
+  const ha = sm(ramp(t, 2.8, 3.2)); heat.forEach(h => { const d = h.userData, u = ((t * .5) + d.o) % 1; h.position.set(d.x, BH + .9 + u * 3.2, d.z); h.scale.setScalar(.8 + u * 1.6); h.material.opacity = ha * (1 - u) * .7; });
+  pwM.opacity = sm(ramp(t, 3.5, 3.9)) * (.75 + .25 * Math.sin(t * 14));
+  renderer.render(scene, camera); lab(t);
+  const c = sm(ramp(t, 4.05, 4.4)); E('cap').style.opacity = c; E('cap').style.transform = `translateY(${(1 - c) * 30}px)`; }
+await ready(render);
+</script>
+</body>
+</html>
