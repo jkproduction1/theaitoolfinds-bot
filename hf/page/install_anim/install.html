@@ -82,7 +82,7 @@ html,body{width:1080px;height:1920px;background:#0b0b0c;overflow:hidden}
 #sheet .grab{position:absolute;left:50%;top:18px;width:90px;height:8px;margin-left:-45px;border-radius:4px;background:rgba(255,255,255,.25)}
 .si{position:absolute;left:40px;right:40px;height:110px;border-radius:28px;background:rgba(255,255,255,.05);display:flex;align-items:center;gap:24px;padding-left:30px;font-size:38px;font-weight:700}
 .si .ic{font-size:36px;width:50px;text-align:center;color:#b8b2ab;font-weight:400}
-#siFiles{background:rgba(255,75,31,.14);border:1.5px solid rgba(255,75,31,.5)}
+#siFiles{border:1.5px solid transparent}
 #picker{position:absolute;left:0;right:0;bottom:0;height:760px;border-radius:50px 50px 0 0;background:#202024;z-index:26;box-shadow:0 -30px 80px rgba(0,0,0,.6)}
 #picker .pt{position:absolute;left:44px;top:46px;font-size:36px;font-weight:700}
 .fr{position:absolute;left:36px;right:36px;height:150px;border-radius:30px;display:flex;align-items:center}
@@ -274,6 +274,7 @@ function draw(rt){const t=U(rt);
   // end line
   io('endl',t,11.9,null,30,.6);
   S('foot',{opacity:.9*seg(t,.4,1)});
+  const hf=t>=6.15?ease(seg(t,6.15,6.3)):0;S('siFiles',{background:hf?`rgba(255,75,31,${.05+.09*hf})`:'rgba(255,255,255,.05)',borderColor:`rgba(255,75,31,${.5*hf})`});
   taps(rt);
 }
 window.DUR=15.5; window.draw=draw;
