@@ -24,4 +24,13 @@ people's moments. Not for "how X works" (use how-it-works) or science (flat-scie
   band revealing a detail.
 - **Honesty notes** on dramatised pictures: "Dramatised", "Illustration".
 
+## Learned on Alcatraz v3/v4 (2026-12-07)
+- **Camera = one smooth Hermite path per shot** (keys [t, pos, look], Catmull-Rom tangents, linear run-out past the ends), never ease-in/ease-out per shot: that is what made v2 feel choppy. Cuts are hidden inside parallax wipes (smoke layers at 3 depths, prison bars at 4 depths, searchlight flash), the camera keeps moving through them.
+- **Real lens**: every painted plane gets thin-lens depth of field (focal length from FOV, f-stop per shot, focus distance keyed or auto = distance to the look target), rendered as texture mip blur; rack focus = changing focus keys.
+- **Film pass over everything**: render target with mipmaps -> grain (2 sizes, per frame), dust specks, hairs, occasional scratch, warm halation/bloom, gate weave, chromatic edges, split-tone (teal shadows, amber highlights), lifted-but-deep blacks, vignette. Clamp before the contrast curve (otherwise bright paper turns blue).
+- **Painterly brush pass** (`painterize`) on every painted canvas: thousands of short strokes that pick up the colour underneath.
+- **People**: real anatomy (square shoulders wider than the head x3, neck, hanging arms, cap brims), hair covering the back of the head when seen from behind, rim light only on the lit side (shape minus itself shifted away from the light). Never full outline glow.
+- **Objects lie in 3D** (horizontal planes on a table/bed/sand with contact shadows), seen from above at an angle: reads far better than upright cut-outs.
+- Review every version with an independent reviewer agent (reference sheet + 15 frames) before sending.
+
 (Kit, shot grammar and /story integration follow once the look is approved.)
