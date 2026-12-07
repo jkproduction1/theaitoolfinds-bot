@@ -83,7 +83,7 @@ cardMesh.castShadow = true; card.add(cardMesh);
 const aPts = []; for (let k = 0; k < 4; k++) { const ix = 4.0 - k * .14, iz = 2.4 - k * .14; aPts.push(V(-ix, .0, -iz), V(ix, 0, -iz), V(ix, 0, iz), V(-ix, 0, iz)); } aPts.push(V(-4 + .56, 0, -2.4 + .56));
 const antPath = new THREE.CurvePath(); for (let i = 0; i < aPts.length - 1; i++) antPath.add(new THREE.LineCurve3(aPts[i], aPts[i + 1]));
 const antM = new THREE.MeshStandardMaterial({ color: '#d08a4a', metalness: .9, roughness: .25, emissive: '#ff9a40', emissiveIntensity: 0, transparent: true, opacity: 0 });
-const ant = new THREE.Mesh(new THREE.TubeGeometry(antPath, 800, .03, 5), antM); card.add(ant);
+const ant = new THREE.Mesh(new THREE.TubeGeometry(antPath, 800, .03, 5), antM); ant.position.y = .05; ant.renderOrder = 10; antM.depthTest = false; card.add(ant);
 const chip = new THREE.Mesh(new THREE.BoxGeometry(.9, .06, .75), new THREE.MeshStandardMaterial({ color: '#d9b66a', metalness: .95, roughness: .2, emissive: '#ffcf70', emissiveIntensity: 0 })); chip.position.set(-2.6, 0, -.15); card.add(chip);
 // ---------------- field lines: dipole loops out of the reader coil (r = L sin^2 theta) ----------------
 const fieldG = new THREE.Group(); world.add(fieldG); const fieldMats = [];
@@ -91,7 +91,7 @@ for (let i = 0; i < 36; i++) { const phi = (i % 12) / 12 * Math.PI * 2 + (i > 11
   const pts = []; for (let k = 1; k < 90; k++) { const th = k / 90 * Math.PI * .5 + .06, r = L * Math.sin(th) ** 2, rad = r * Math.sin(th), hy = r * Math.cos(th);
     pts.push(V(Math.cos(phi) * rad * 1.15, 1.0 + hy * 1.25, -2.4 + Math.sin(phi) * rad)); }
   const m = new THREE.MeshBasicMaterial({ color: '#3ff0c8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); fieldMats.push(m);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 140, .022, 5), m); tube.userData.ph = rnd(); fieldG.add(tube); }
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 140, .016, 5), m); tube.userData.ph = rnd(); fieldG.add(tube); }
 // mirror copy of the world under the floor
 const mirror = new THREE.Group();
 // ---------------- captions (word by word; key word gets a selection box) ----------------
@@ -116,7 +116,7 @@ function render(t) { t = cl(t, 0, DUR); caption(t);
     const u = eio(ramp(t, 2.05, 4.05));
     card.position.set(0, 4.2, -2.4); card.rotation.set(0, .04 + .05 * u, 0);
     camera.position.set(.3 - .6 * u, 4.2 + 33, -2.4 + 19 - 1.5 * u); camera.lookAt(V(0, 4.2, -2.4)); camera.updateMatrixWorld();
-    term.visible = false; mirror.visible = false; const xr = sm(ramp(t, 2.35, 2.9)); cardM.opacity = 1 - .78 * xr; antM.opacity = xr; antM.emissiveIntensity = .15 * xr; rCoil.material.opacity = 0; fieldMats.forEach(m => m.opacity = 0);
+    term.visible = false; mirror.visible = false; const xr = sm(ramp(t, 2.35, 2.9)); cardM.opacity = 1 - .35 * xr; antM.opacity = xr; antM.emissiveIntensity = .15 * xr; rCoil.material.opacity = 0; fieldMats.forEach(m => m.opacity = 0);
     const aL = sm(ramp(t, 2.9, 3.2)), aC = sm(ramp(t, 3.1, 3.4));
     const [ax, ay] = label(E('lA'), 3.86, 4.2, -2.4 - 1.0, aL, -190, -190); const [cx, cy] = label(E('lC'), -2.6, 4.2, -2.55, aC, -40, -200);
     svg += aL > .01 ? `<line x1="${ax - 20}" y1="${ay - 150}" x2="${ax}" y2="${ay}" stroke="rgba(232,236,242,${aL})" stroke-width="2.5"/><circle cx="${ax}" cy="${ay}" r="6" fill="#fff" opacity="${aL}"/>` : '';
@@ -127,13 +127,13 @@ function render(t) { t = cl(t, 0, DUR); caption(t);
   } else { // SHOT C: the reader's field reaches the card and lights up its coil
     const u = eio(ramp(t, 4.05, DUR));
     card.position.set(0, 3.2 - .4 * eout(ramp(t, 4.1, 5)), -2.4); card.rotation.set(-.12, .2, .03);
-    camera.position.set(14 - 3 * u, 13 + 1 * u, 27 - 2 * u); camera.lookAt(V(-1.6, 3.2, -2.4)); camera.updateMatrixWorld();
+    camera.position.set(8 - 2 * u, 16 + 1 * u, 33 - 3 * u); camera.lookAt(V(0, 2.8, -2.4)); camera.updateMatrixWorld();
     const f = sm(ramp(t, 4.15, 4.6)); cardM.opacity = 1 - .7 * f; antM.opacity = f; rCoil.material.opacity = f;
     antM.emissiveIntensity = f * (1.2 + .8 * Math.sin(t * 30)); chip.material.emissiveIntensity = sm(ramp(t, 4.7, 5.0)) * 1.5; rCoil.material.emissive.set('#ff7a20');
-    fieldG.children.forEach((c, i) => { c.material.opacity = f * (.45 + .35 * Math.sin(t * 6 + c.userData.ph * 6));  });
+    fieldG.children.forEach((c, i) => { c.material.opacity = f * (.5 + .3 * Math.sin(t * 3 + c.userData.ph * 6));  });
     E('lA').style.opacity = E('lC').style.opacity = 0; E('ruler').style.opacity = 0;
-    const aR = sm(ramp(t, 4.5, 4.8)); const [rx, ry] = label(E('lR'), 1.9, .9, -1.2, aR, 60, 150);
-    svg += aR > .01 ? `<line x1="${rx + 60}" y1="${ry + 140}" x2="${rx}" y2="${ry}" stroke="rgba(232,236,242,${aR})" stroke-width="2.5"/><circle cx="${rx}" cy="${ry}" r="6" fill="#fff" opacity="${aR}"/>` : '';
+    const aR = sm(ramp(t, 4.5, 4.8)); const [rx, ry] = label(E('lR'), 1.9, .9, -1.2, aR, -300, 150);
+    svg += aR > .01 ? `<line x1="${rx - 120}" y1="${ry + 140}" x2="${rx}" y2="${ry}" stroke="rgba(232,236,242,${aR})" stroke-width="2.5"/><circle cx="${rx}" cy="${ry}" r="6" fill="#fff" opacity="${aR}"/>` : '';
     const b = E('big'), ba = sm(ramp(t, 5.0, 5.3)); b.style.opacity = ba; b.style.transform = `translateY(${(1 - ba) * 24}px)`;
     E('note').style.opacity = sm(ramp(t, 4.3, 4.6)); E('note').textContent = 'Field shown in teal, invisible in real life';
   }
