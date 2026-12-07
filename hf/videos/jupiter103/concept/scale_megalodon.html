@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Megalodon versus a great white shark</title>
+<!-- jupiter103 r1: /scale a megalodon versus a great white shark. Underwater side view, true proportions (1 unit = 1 m).
+  Facts: Florida Museum of Natural History ("Five facts: Megalodon"; Shimada et al. 2021): megalodon reached about 15-20 m (50-65 ft);
+  we use ~18 m (60 ft). Great white shark: up to ~6 m (20 ft) (NOAA Fisheries / Florida Museum). 18 / 6 = 3x longer. Diver 1.8 m.
+  Megalodon hunted whales (bite marks on fossil whale bones, Florida Museum). Shark shapes are our own generic models, body shape of the
+  megalodon is a reconstruction (no complete skeleton exists). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Great white: <span class="hb">6 m (20 ft)</span></div>
+    <div class="cap" id="c2">Megalodon: <span class="hb">3× longer</span></div>
+    <div class="cap" id="c3">It hunted <span class="hb">whales</span></div>
+    <div class="pill" id="pD">You<small>1.8 m</small></div>
+    <div class="pill" id="pG">Great white<small>up to 6 m</small></div>
+    <div class="pill red" id="pM">Megalodon<small>~18 m · 60 ft</small></div>
+    <div id="note">scale · true proportions · megalodon shape reconstructed</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps, glowSprite } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(34, [.004, .03, .07], [.03, .2, .34]);
+scene.fog = new THREE.FogExp2('#06263f', .006);
+const rnd = mulberry32(1032);
+// ---- light: sun from above through the surface
+const key = new THREE.DirectionalLight('#dff4ff', 3.2); key.position.set(10, 80, 30); scene.add(key);
+scene.add(new THREE.HemisphereLight('#8fd8ff', '#021018', .7));
+// god rays: additive tall planes from above
+const rayT = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 512; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, 'rgba(200,240,255,.55)'); gr.addColorStop(1, 'rgba(200,240,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 512);
+  const h = g.createLinearGradient(0, 0, 64, 0); h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = h; g.fillRect(0, 0, 64, 512); return new THREE.CanvasTexture(c); })();
+const rays = []; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(3 + rnd() * 6, 90), new THREE.MeshBasicMaterial({ map: rayT, transparent: true, opacity: .16 + rnd() * .16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  m.position.set(-50 + rnd() * 100, 20, -30 - rnd() * 40); m.rotation.z = -.25 + rnd() * .1; scene.add(m); rays.push(m); }
+// sea floor far below (sand + rocks), and drifting particles (marine snow)
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(800, 800, 80, 80), new THREE.MeshStandardMaterial({ color: '#2f5b66', roughness: 1 }));
+{ const p = floor.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, (rnd() - .5) * 1.6 + 2.2 * Math.sin(p.getX(i) * .05) * Math.cos(p.getY(i) * .04)); floor.geometry.computeVertexNormals(); }
+floor.rotation.x = -Math.PI / 2; floor.position.y = -12; scene.add(floor);
+const PG = new THREE.BufferGeometry(), pp = new Float32Array(1500 * 3); for (let i = 0; i < 1500; i++) pp.set([-80 + rnd() * 160, -25 + rnd() * 55, -60 + rnd() * 100], i * 3);
+PG.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const snow = new THREE.Points(PG, new THREE.PointsMaterial({ color: '#cdefff', size: .12, transparent: true, opacity: .55 })); scene.add(snow);
+// ---- shark builder: length L along +x (nose at +L/2), countershaded (dark back, white belly)
+function shark(L, back, belly, bulk) {
+  const g = new THREE.Group(), tail = new THREE.Group();
+  const prof = []; for (let k = 0; k <= 60; k++) { const u = k / 60; // 0 tail stock -> 1 nose
+    const r = u < .55 ? .04 + .96 * Math.pow(Math.sin(u / .55 * Math.PI / 2), 1.5) : Math.pow(Math.max(0, 1 - Math.pow((u - .55) / .45, 1.6)), .62);
+    prof.push(new THREE.Vector2(Math.max(.002, r * .105 * L * bulk), -L / 2 + L * .82 * u)); }
+  const geo = new THREE.LatheGeometry(prof, 56); geo.rotateZ(-Math.PI / 2); geo.translate(L * .09, 0, 0);
+  const col = new Float32Array(geo.attributes.position.count * 3), cB = new THREE.Color(back), cW = new THREE.Color(belly), tmp = new THREE.Color();
+  for (let i = 0; i < geo.attributes.position.count; i++) { const y = geo.attributes.normal.getY(i); tmp.copy(cW).lerp(cB, sm(cl((y + .02) / .22))); col.set([tmp.r, tmp.g, tmp.b], i * 3); }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.scale(1, .92, .8);
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .05, envMapIntensity: .35 }), fm = new THREE.MeshStandardMaterial({ color: back, roughness: .6, envMapIntensity: .35 });
+  const body = new THREE.Mesh(geo, mat); g.add(body);
+  const fin = (pts, d) => new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a * L, b * L))), { depth: d * L, bevelEnabled: true, bevelThickness: d * L * .4, bevelSize: d * L * .4, bevelSegments: 2 }), fm);
+  const dor = fin([[0, 0], [.16, 0], [.03, .16], [-.02, .15]], .012); dor.position.set(-L * .02, L * .075, -L * .006); g.add(dor);
+  for (const s of [-1, 1]) { const pc = fin([[0, 0], [.13, 0], [-.07, -.15], [-.1, -.13]], .01); pc.position.set(L * .12, -L * .05, s * L * .055); pc.rotation.x = s * .7; g.add(pc); }
+  const cf = fin([[.02, -.01], [.04, .01], [-.06, .1], [-.15, .2], [-.12, .2], [-.07, .08], [-.05, .02], [-.1, -.1], [-.13, -.13], [-.05, -.05]], .008); cf.position.set(0, 0, -L * .005); tail.add(cf);
+  tail.position.set(-L * .31, 0, 0); g.add(tail);
+  for (let k = 0; k < 5; k++) { const gl = new THREE.Mesh(new THREE.BoxGeometry(L * .0025, L * .05, L * .002), new THREE.MeshBasicMaterial({ color: '#1a2630', transparent: true, opacity: .45 })); gl.position.set(L * .25 - k * L * .018, -L * .005, L * .074); g.add(gl); }
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(L * .008, 16, 10), new THREE.MeshBasicMaterial({ color: '#05080a' })); eye.position.set(L * .38, L * .02, L * .045); g.add(eye);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(L * .09, L * .004, L * .003), new THREE.MeshBasicMaterial({ color: '#1a1414' })); mouth.position.set(L * .37, -L * .045, L * .045); mouth.rotation.z = -.35; g.add(mouth);
+  g.userData.tail = tail; return g; }
+const GW = shark(6, '#34424e', '#f4f4f0', 1.0); GW.position.set(1.2, 0, 0); scene.add(GW);
+const MG = shark(18, '#222c35', '#e2e4e0', 1.18); scene.add(MG);
+// ---- diver: simple figure 1.8 m, fins, tank (lying horizontally, facing the shark)
+const diver = new THREE.Group(); { const dm = new THREE.MeshStandardMaterial({ color: '#1c2228', roughness: .6 }), ym = new THREE.MeshStandardMaterial({ color: '#ffb000', roughness: .4 });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .7, 6, 16), dm); torso.rotation.z = Math.PI / 2; diver.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), dm); head.position.set(.62, .04, 0); diver.add(head);
+  const mask = new THREE.Mesh(new THREE.BoxGeometry(.06, .1, .2), new THREE.MeshStandardMaterial({ color: '#9fe6ff', roughness: .1, metalness: .5 })); mask.position.set(.75, .06, 0); diver.add(mask);
+  const tank = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .5, 6, 12), ym); tank.rotation.z = Math.PI / 2; tank.position.set(.05, .24, 0); diver.add(tank);
+  for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CapsuleGeometry(.08, .55, 6, 10), dm); leg.rotation.z = Math.PI / 2; leg.position.set(-.62, 0, s * .1); diver.add(leg);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(.4, .02, .16), ym); f.position.set(-1.05, 0, s * .1); diver.add(f);
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.06, .45, 6, 10), dm); arm.rotation.z = Math.PI / 2 + .3; arm.position.set(.55, -.12, s * .22); diver.add(arm); } }
+diver.position.set(-3.8, 1.4, 0); diver.rotation.y = 0; scene.add(diver);
+const lamp = glowSprite(scene, 1.2, 'rgba(255,240,200,.9)', .8);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pD'), t0: .55, t1: 2.2, at: () => [diver.position.x, diver.position.y + .25, diver.position.z], pos: (x, y) => [cl(x, 220, 860), y - 230], col: '#9fd4ff' },
+  { el: E('pG'), t0: .75, t1: 4.0, at: () => [GW.position.x + .5, GW.position.y + .5, GW.position.z], pos: (x, y) => [cl(x + 60, 260, 820), cl(y - 230, 470, 1500)], col: '#9fd4ff' },
+  { el: E('pM'), t0: 2.85, at: () => [MG.position.x + 2, MG.position.y - 1.6, MG.position.z], pos: (x, y) => [cl(x - 40, 280, 800), cl(y + 300, 560, 1600)], col: '#ff4a4a' },
+]);
+function render(t) { t = cl(t, 0, DUR);
+  // great white cruises slowly right; megalodon glides in from the left behind them, its shadow passing first
+  GW.position.x = 1.2 + t * .35; GW.rotation.y = .05 * Math.sin(t * 1.4); GW.userData.tail.rotation.y = .35 * Math.sin(t * 4.2);
+  const mi = eout(ramp(t, 1.5, 3.0));
+  MG.position.set(-40 + 38 * mi + t * .4, -4.6 - 1.5 * (1 - mi), 0); MG.rotation.y = .06 * Math.sin(t * .9); MG.rotation.z = .02 * Math.sin(t * .7); MG.userData.tail.rotation.y = .28 * Math.sin(t * 2.6);
+  MG.visible = t > 1.85;
+  diver.position.y = .6 + .08 * Math.sin(t * 1.7); diver.rotation.z = .04 * Math.sin(t * 1.3);
+  lamp.position.copy(diver.position).add(V(.82, .06, .1));
+  snow.position.set(-t * .25, t * .06, 0);
+  rays.forEach((r, i) => { r.material.opacity = (.16 + .1 * Math.sin(t * .8 + i)) * (1 - .2 * mi); });
+  // camera: close on diver + great white, then a slow pull back to fit the 18 m megalodon
+  const pb = eio(ramp(t, 1.6, 3.0));
+  camera.position.set(-.5 + 2.5 * pb + .3 * Math.sin(t * .5), 3 + 7 * pb, 30 + 34 * pb);
+  camera.lookAt(V(.2 + 1.6 * pb, -1.2 - 4.6 * pb, 0)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.15, 2.05], [2.6, 3.9], [4.05, null]]);
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

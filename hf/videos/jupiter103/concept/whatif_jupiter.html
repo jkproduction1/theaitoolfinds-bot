@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if Jupiter replaced the Moon</title>
+<!-- jupiter103 r0: /what-if Jupiter replaced the Moon. Night city, the real Moon in the sky, then Jupiter at the Moon's distance, true angular size.
+  Facts: NASA planetary fact sheets: Moon mean distance 384,400 km, diameter 3,475 km; Jupiter diameter 139,820 km (about 11x Earth's 12,756 km),
+  mass 318x Earth. At 384,400 km Jupiter would span ~20.6 deg of sky vs ~0.52 deg for the Moon = about 40x wider. With 318x Earth's mass,
+  Earth would orbit Jupiter (the pair's centre of mass sits inside Jupiter). City, buildings and texture are our own drawing. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Our Moon: <span class="hb">384,000 km</span> away</div>
+    <div class="cap" id="c2">Put Jupiter there: <span class="hb">40× wider</span></div>
+    <div class="cap" id="c3">We'd end up <span class="hb">orbiting Jupiter</span></div>
+    <div class="pill" id="pM">The Moon</div>
+    <div class="pill hot" id="pJ">Jupiter<small>11× Earth's width</small></div>
+    <div id="note">what-if · true sizes in the sky</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { jupiterTex, stars, glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(42, [.005, .008, .02], [.03, .05, .11]);
+const rnd = mulberry32(1031);
+const ST = stars(scene, rnd, 2600, 1300, 2.0);
+// ---- sky body: centre direction ~13 deg above horizon, distance D
+const D = 1000, EL = 0.25, AZ = -0.06;
+const C = V(Math.sin(AZ) * Math.cos(EL) * D, Math.sin(EL) * D, -Math.cos(AZ) * Math.cos(EL) * D);
+const RJ = D * Math.tan(20.6 / 2 * Math.PI / 180), RM = D * Math.tan(0.52 / 2 * Math.PI / 180);
+const jup = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshStandardMaterial({ map: jupiterTex(), roughness: .95, metalness: 0, envMapIntensity: 0, emissive: '#1a0f08', emissiveIntensity: .2 }));
+jup.position.copy(C); jup.rotation.set(.05, -1.9, .12); scene.add(jup);
+const moonTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#d9d6cc'; g.fillRect(0, 0, 512, 256);
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(90,90,90,${.08 + rnd() * .18})`; g.beginPath(); g.arc(rnd() * 512, rnd() * 256, 3 + rnd() * 26, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const moon = new THREE.Mesh(new THREE.SphereGeometry(RM, 48, 32), new THREE.MeshBasicMaterial({ map: moonTex, transparent: true })); moon.position.copy(C); scene.add(moon);
+const mGlow = glowSprite(scene, RM * 14, 'rgba(220,230,255,.9)', .55); mGlow.position.copy(C);
+const jGlow = glowSprite(scene, 1, 'rgba(255,214,160,.55)', 0); jGlow.position.copy(C).add(V(0, 0, -40));
+// sunlight from the right-behind: Jupiter shows a big lit 3/4 phase
+const sun = new THREE.DirectionalLight('#fff1dc', 2.6); sun.position.copy(C).add(V(1300, 300, 900)); sun.target = jup; scene.add(sun);
+scene.add(new THREE.HemisphereLight('#3a4a7a', '#05060a', .35));
+// ---- night city: rows of buildings with lit windows, a dark bay in front
+function winTex(seed) { const r = mulberry32(seed), c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#0b0e16'; g.fillRect(0, 0, 128, 256);
+  for (let y = 6; y < 256; y += 14) for (let x = 6; x < 128; x += 12) if (r() < .42) { g.fillStyle = r() < .8 ? `rgba(255,${190 + r() * 50 | 0},${110 + r() * 60 | 0},${.55 + r() * .45})` : 'rgba(170,210,255,.8)'; g.fillRect(x, y, 6, 8); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+const wT = [winTex(1), winTex(2), winTex(3)];
+const city = new THREE.Group(); scene.add(city);
+for (let row = 0; row < 6; row++) { const z = -170 - row * 26; let x = -150 + rnd() * 6;
+  while (x < 150) { const w = 3 + rnd() * 6, d = 4 + rnd() * 5, h = 3 + rnd() * (row < 2 ? 7 : 12) + (Math.abs(x) < 35 && row > 1 ? rnd() * 14 : 0);
+    const t = wT[(rnd() * 3) | 0].clone(); t.needsUpdate = true; t.repeat.set(w / 8, h / 14);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: '#05070c', roughness: .9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 1.3, envMapIntensity: 0 }));
+    m.position.set(x + w / 2, h / 2 - 1, z + (rnd() - .5) * 6); city.add(m); x += w + .6 + rnd() * 2.5; } }
+const bay = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshBasicMaterial({ color: '#03060d', transparent: true, opacity: .62, depthWrite: false })); bay.rotation.x = -Math.PI / 2; bay.position.set(0, -.6, -60); bay.renderOrder = 5; scene.add(bay);
+// mirror images under the water: city + sky body (calm bay reflection)
+const cityM = city.clone(); cityM.scale.y = -1; cityM.position.y = -1.2; scene.add(cityM);
+const jupM = jup.clone(); jupM.position.set(C.x, -C.y - 1.2, C.z); jupM.scale.y = -1; scene.add(jupM);
+const ripC = document.createElement('canvas'); ripC.width = 64; ripC.height = 512; { const g = ripC.getContext('2d'); for (let y = 0; y < 512; y += 6) { g.fillStyle = `rgba(255,220,170,${(.25 + rnd() * .5) * (1 - y / 512)})`; const w = 20 + rnd() * 40; g.fillRect(32 - w / 2, y, w, 2); } }
+const rip = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(ripC), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); rip.renderOrder = 6; scene.add(rip);
+// warm reflection streak of the sky body on the water
+const refl = glowSprite(scene, 1, 'rgba(255,200,140,.7)', 0); refl.position.set(C.x * .1, -.5, -120);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pM'), t0: .5, t1: 1.45, at: () => [C.x, C.y - RM * 1.4, C.z], pos: (x, y) => [x, y + 170], col: '#9fd4ff' },
+  { el: E('pJ'), t0: 3.0, t1: 4.4, at: () => [C.x + RJ * .45, C.y - RJ * .55, C.z + RJ * .5], pos: (x, y) => [cl(x + 120, 300, 780), y + 260], col: '#ffb547' },
+]);
+function render(t) { t = cl(t, 0, DUR);
+  const g = eio(ramp(t, 1.55, 2.75));
+  const r = RM + (RJ - RM) * g;
+  jup.scale.setScalar(r); jup.visible = g > 0.001; moon.visible = g < .02; mGlow.material.opacity = .55 * (1 - sm(ramp(t, 1.5, 1.8)));
+  jGlow.scale.setScalar(r * 3.2); jGlow.material.opacity = .35 * g;
+  refl.visible = false; rip.position.set(C.x * .25 + 30, -30, -230); rip.scale.set(20 + 140 * g, 58, 1); rip.material.opacity = .25 + .5 * g;
+  jupM.scale.set(r, -r, r); jupM.visible = g > .001; jupM.rotation.y = -1.9 + t * .035;
+  jup.rotation.y = -1.9 + t * .035;
+  // camera: street level, slow push + tilt up as Jupiter grows; tiny rumble at the end (tides!)
+  const sh = .25 * sm(ramp(t, 4.6, 5.0)) * (1 - sm(ramp(t, 5.6, 6.2)));
+  camera.position.set(-3 + t * .5 + Math.sin(t * 31) * sh, 2.2 + t * .08 + Math.cos(t * 27) * sh, 20 - t * 2.5);
+  const tilt = .16 + .04 * g + .004 * t;
+  camera.lookAt(camera.position.clone().add(V(Math.sin(AZ) * .4, tilt, -1))); camera.updateMatrixWorld();
+  ST.material.opacity = 1 - .5 * g;
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.15, 1.5], [1.75, 4.3], [4.5, null]]);
+  E('note').style.opacity = sm(ramp(t, 1.8, 2.4)); }
+await ready(render);
+</script>
+</body>
+</html>
