@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it works: a tap-to-pay card</title>
+<!-- New Launchpad style test "/how-it-works" (our own look): premium 3D product-explainer. Dark studio with a reflective floor,
+  product-render materials, the invisible made visible (teal field lines), proof details (real dimensions, a frequency), small
+  uppercase leader labels, word-by-word captions on top with the key word in a selection box.
+  Topic: how a contactless card pays with no battery. Facts: Thales "Contactless cards and the urban legend" + ISO/IEC 14443
+  (Wikipedia "Contactless smart card"): the card has no battery; an antenna coil inside it picks up energy from the reader's
+  magnetic field, which alternates at 13.56 MHz (13.56 million times a second), and powers the chip; it works only within a few cm.
+  ISO/IEC 7810 ID-1 card: 85.60 x 53.98 mm. Terminal and card are generic, no brand, no logo. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="cap"></div>
+    <div class="lab" id="lA">ANTENNA</div>
+    <div class="lab" id="lC">CHIP</div>
+    <div class="lab" id="lR">READER COIL</div>
+    <div class="big" id="big"><b>13.56 million</b><span>times a second</span><i>13.56 MHz · ISO/IEC 14443</i></div>
+    <div class="ruler" id="ruler"><span>85.6 mm</span></div>
+    <div class="note" id="note"></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, projector, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:80px;right:80px;top:210px;text-align:center;font-weight:600;font-size:60px;line-height:1.22;letter-spacing:-.5px;color:#8a8f98}
+.cap .w{display:inline-block;margin:0 .13em;transition:none}.cap .on{color:#fff}
+.cap .k{position:relative;color:#fff;padding:0 .14em}
+.cap .k::before{content:'';position:absolute;inset:-4px -2px;border:2.5px solid #4b8dff;border-radius:3px}
+.cap .k i{position:absolute;width:11px;height:11px;background:#fff;border:2.5px solid #4b8dff;border-radius:50%}
+.lab{position:absolute;opacity:0;font-weight:700;font-size:30px;letter-spacing:2px;color:#e8ecf2}
+.big{position:absolute;left:90px;top:400px;opacity:0;color:#fff}.big b{display:block;font-size:96px;font-weight:800;letter-spacing:-2px}
+.big span{display:block;font-size:40px;font-weight:600;color:#cfd5de}.big i{display:block;font-style:normal;font-size:24px;color:#8a919c;margin-top:8px;font-family:"JetBrains Mono",monospace}
+.ruler{position:absolute;opacity:0;height:44px;border:2px solid rgba(230,236,245,.85);border-top:none;background:repeating-linear-gradient(90deg,rgba(230,236,245,.85) 0 2px,transparent 2px 22px);background-size:22px 16px;background-repeat:repeat-x}
+.ruler span{position:absolute;left:50%;top:52px;transform:translateX(-50%);font-weight:700;font-size:34px;color:#fff}
+.note{position:absolute;left:90px;top:1640px;font-size:24px;color:#7f8692;opacity:0}</style>`);
+const { renderer, scene, camera, bgU } = setup(26, [.004, .005, .007], [.06, .065, .075]);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(4401);
+// ---------------- studio: reflective dark floor (mirrored objects under a glossy translucent plane) ----------------
+const world = new THREE.Group(); scene.add(world);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#0b0c0f', roughness: .35, metalness: .2, transparent: true, opacity: .86 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = 5; scene.add(floor);
+const key = new THREE.SpotLight('#fff4e8', 900, 0, .5, .7, 2); key.position.set(-8, 22, 14); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); scene.add(key); key.target.position.set(0, 2, 0); scene.add(key.target);
+const rim = new THREE.SpotLight('#9fc8ff', 500, 0, .6, .8, 2); rim.position.set(12, 10, -14); scene.add(rim);
+scene.add(new THREE.HemisphereLight('#c8d4e6', '#050506', .35));
+// ---------------- the reader (generic payment terminal) ----------------
+const term = new THREE.Group(); world.add(term);
+const bodyM = new THREE.MeshPhysicalMaterial({ color: '#1c1e22', roughness: .32, metalness: .1, clearcoat: .6, clearcoatRoughness: .3 });
+const body = new THREE.Mesh(new RoundedBoxGeometry(7, 1.1, 11, 6, .5), bodyM); body.position.y = .55; body.castShadow = true; term.add(body);
+const scrC = document.createElement('canvas'); scrC.width = 512; scrC.height = 384; { const g = scrC.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 384); gr.addColorStop(0, '#0e1a2c'); gr.addColorStop(1, '#09101c'); g.fillStyle = gr; g.fillRect(0, 0, 512, 384);
+  g.strokeStyle = '#e9f2ff'; g.lineWidth = 12; g.lineCap = 'round'; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(200, 170, 30 + k * 34, -0.75, 0.75); g.stroke(); }
+  g.fillStyle = '#e9f2ff'; g.font = '600 46px Inter, Arial'; g.textAlign = 'center'; g.fillText('$4.20', 256, 330); }
+const scrT = new THREE.CanvasTexture(scrC); scrT.colorSpace = THREE.SRGBColorSpace;
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 4.05), new THREE.MeshStandardMaterial({ map: scrT, emissive: '#ffffff', emissiveMap: scrT, emissiveIntensity: .9, roughness: .15 }));
+screen.rotation.x = -Math.PI / 2; screen.position.set(0, 1.111, -2.4); term.add(screen);
+for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const b = new THREE.Mesh(new RoundedBoxGeometry(1.35, .25, .85, 3, .12), new THREE.MeshStandardMaterial({ color: r === 3 && c === 2 ? '#2e9d62' : '#2a2d33', roughness: .5 }));
+  b.position.set(-1.7 + c * 1.7, 1.15, 1.2 + r * 1.05); term.add(b); }
+// reader coil (hidden under the screen; shown in the x-ray/field shots)
+const coilPts = []; for (let i = 0; i <= 400; i++) { const a = i / 400 * Math.PI * 2 * 4, r = 1.9 - i / 400 * .45; coilPts.push(V(Math.cos(a) * r * 1.3, .9, -2.4 + Math.sin(a) * r)); }
+const rCoil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coilPts), 600, .045, 6), new THREE.MeshStandardMaterial({ color: '#c8773c', metalness: .9, roughness: .3, emissive: '#3a1a08', transparent: true, opacity: 0 }));
+term.add(rCoil);
+// ---------------- the card (ISO ID-1: 85.6 x 54 mm -> 8.56 x 5.4 units, 1 unit = 1 cm) ----------------
+const card = new THREE.Group(); world.add(card);
+const cardC = document.createElement('canvas'); cardC.width = 1024; cardC.height = 646; { const g = cardC.getContext('2d'); const gr = g.createLinearGradient(0, 0, 1024, 646); gr.addColorStop(0, '#24324d'); gr.addColorStop(.55, '#3c3f71'); gr.addColorStop(1, '#141a2b'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 646);
+  for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(160,190,255,${.03 + rnd() * .05})`; g.lineWidth = 2; g.beginPath(); g.arc(780, 900, 300 + i * 18, 3.4, 5.2); g.stroke(); }
+  g.fillStyle = '#d9b66a'; g.beginPath(); g.roundRect(110, 230, 150, 116, 18); g.fill(); g.strokeStyle = 'rgba(90,60,20,.6)'; g.lineWidth = 3; g.strokeRect(150, 250, 70, 76);
+  g.strokeStyle = '#e8ecf5'; g.lineWidth = 9; g.lineCap = 'round'; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(330, 288, 16 + k * 17, -0.8, 0.8); g.stroke(); }
+  g.fillStyle = 'rgba(235,240,250,.9)'; g.font = '500 54px "JetBrains Mono", monospace'; g.fillText('4000  1234  5678  9010', 110, 480); g.font = '600 34px Inter, Arial'; g.fillText('A. CARDHOLDER', 110, 560); }
+const cardT = new THREE.CanvasTexture(cardC); cardT.colorSpace = THREE.SRGBColorSpace; cardT.anisotropy = 8;
+const cardM = new THREE.MeshPhysicalMaterial({ map: cardT, roughness: .28, metalness: .15, clearcoat: 1, clearcoatRoughness: .15, transparent: true, opacity: 1 });
+const cardMesh = new THREE.Mesh(new RoundedBoxGeometry(8.56, .08, 5.4, 4, .04), [cardM, cardM, cardM, cardM, cardM, cardM]);
+cardMesh.castShadow = true; card.add(cardMesh);
+// card antenna: a rectangular coil running round the edge (4 turns) + the chip
+const aPts = []; for (let k = 0; k < 4; k++) { const ix = 4.0 - k * .14, iz = 2.4 - k * .14; aPts.push(V(-ix, .0, -iz), V(ix, 0, -iz), V(ix, 0, iz), V(-ix, 0, iz)); } aPts.push(V(-4 + .56, 0, -2.4 + .56));
+const antPath = new THREE.CurvePath(); for (let i = 0; i < aPts.length - 1; i++) antPath.add(new THREE.LineCurve3(aPts[i], aPts[i + 1]));
+const antM = new THREE.MeshStandardMaterial({ color: '#d08a4a', metalness: .9, roughness: .25, emissive: '#ff9a40', emissiveIntensity: 0, transparent: true, opacity: 0 });
+const ant = new THREE.Mesh(new THREE.TubeGeometry(antPath, 800, .03, 5), antM); card.add(ant);
+const chip = new THREE.Mesh(new THREE.BoxGeometry(.9, .06, .75), new THREE.MeshStandardMaterial({ color: '#d9b66a', metalness: .95, roughness: .2, emissive: '#ffcf70', emissiveIntensity: 0 })); chip.position.set(-2.6, 0, -.15); card.add(chip);
+// ---------------- field lines (teal loops rising out of the reader coil) ----------------
+const fieldG = new THREE.Group(); world.add(fieldG); const fieldMats = [];
+for (let i = 0; i < 26; i++) { const ang = i / 26 * Math.PI * 2, r0 = .6 + rnd() * 1.3, h = 3 + rnd() * 6, w = 2 + rnd() * 3.5;
+  const pts = []; for (let k = 0; k <= 60; k++) { const u = k / 60 * Math.PI; const rr = r0 + Math.sin(u) * w; pts.push(V(Math.cos(ang) * rr * 1.15, .95 + Math.sin(u) * h, -2.4 + Math.sin(ang) * rr)); }
+  pts.push(...pts.slice(1).reverse().map(p => V(p.x * .35, p.y * .2 + .7, -2.4 + (p.z + 2.4) * .35)));
+  const m = new THREE.MeshBasicMaterial({ color: '#3ff0c8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); fieldMats.push(m);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, .03 + rnd() * .03, 5), m); tube.userData.ph = rnd(); fieldG.add(tube); }
+// mirror copy of the world under the floor
+const mirror = world.clone(true); mirror.scale.y = -1; scene.add(mirror);
+// ---------------- captions (word by word; key word gets a selection box) ----------------
+const CAPS = [
+  { t0: .1, words: [['How', .1], ['does', .3], ['a', .45], ['card', .55], ['pay', .85], ['with', 1.05], ['no battery?', 1.25, 1]] },
+  { t0: 2.1, words: [['Inside:', 2.15], ['just', 2.45], ['a', 2.6], ['coil', 2.7, 1], ['of', 3.0], ['wire', 3.15]] },
+  { t0: 4.1, words: [["The reader's", 4.15], ['field', 4.5, 1], ['powers', 4.8], ['the', 5.05], ['chip', 5.2]] }];
+const capEl = document.getElementById('cap');
+function caption(t) { let c = CAPS[0]; for (const x of CAPS) if (t >= x.t0) c = x;
+  capEl.innerHTML = c.words.map(([w, s, k]) => { const on = t >= s; if (k && on) return `<span class="w k">${w}<i style="left:-8px;top:-9px"></i><i style="right:-8px;top:-9px"></i><i style="left:-8px;bottom:-9px"></i><i style="right:-8px;bottom:-9px"></i></span>`; return `<span class="w${on ? ' on' : ''}">${w}</span>`; }).join(' '); }
+const proj = projector(camera), E = id => document.getElementById(id);
+function label(el, x, y, z, a, dx, dy) { const [px, py] = proj(x, y, z); el.style.left = (px + dx) + 'px'; el.style.top = (py + dy) + 'px'; el.style.opacity = a; return [px, py]; }
+function render(t) { t = cl(t, 0, DUR); caption(t);
+  let svg = '';
+  if (t < 2.05) { // SHOT A: hero. Card glides in over the reader; slow orbit
+    const u = eio(ramp(t, 0, 2.05));
+    card.position.set(4.5 - 4.5 * eout(ramp(t, .2, 1.6)), 5.5 - 1.5 * eout(ramp(t, .2, 1.6)), -2.4); card.rotation.set(-.35 + .25 * u, .25, .08);
+    camera.position.set(-15 + 4 * u, 9.5, 20 - 2 * u); camera.lookAt(V(0, 2.2, -.8));
+    antM.opacity = 0; rCoil.material.opacity = 0; cardM.opacity = 1; fieldMats.forEach(m => m.opacity = 0);
+    E('lA').style.opacity = E('lC').style.opacity = E('lR').style.opacity = 0; E('big').style.opacity = 0; E('ruler').style.opacity = 0; E('note').style.opacity = 0;
+  } else if (t < 4.05) { // SHOT B: macro x-ray of the card, ruler + labels
+    const u = eio(ramp(t, 2.05, 4.05));
+    card.position.set(0, 4.2, -2.4); card.rotation.set(-1.05 + .08 * u, .04, 0);
+    camera.position.set(.3 - .6 * u, 6.2, 9.2 - .6 * u); camera.lookAt(V(0, 4.2, -2.2));
+    const xr = sm(ramp(t, 2.35, 2.9)); cardM.opacity = 1 - .78 * xr; antM.opacity = xr; antM.emissiveIntensity = .15 * xr; rCoil.material.opacity = 0; fieldMats.forEach(m => m.opacity = 0);
+    const aL = sm(ramp(t, 2.9, 3.2)), aC = sm(ramp(t, 3.1, 3.4));
+    const [ax, ay] = label(E('lA'), 4.0, 4.2, -2.4 + 1.2, aL, 40, -120); const [cx, cy] = label(E('lC'), -2.6, 4.2, -2.55, aC, -150, -150);
+    svg += aL > .01 ? `<line x1="${ax + 40}" y1="${ay - 84}" x2="${ax}" y2="${ay}" stroke="rgba(232,236,242,${aL})" stroke-width="2.5"/><circle cx="${ax}" cy="${ay}" r="6" fill="#fff" opacity="${aL}"/>` : '';
+    svg += aC > .01 ? `<line x1="${cx - 90}" y1="${cy - 114}" x2="${cx}" y2="${cy}" stroke="rgba(232,236,242,${aC})" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="6" fill="#fff" opacity="${aC}"/>` : '';
+    const [l0x, l0y] = proj(-4.28, 4.2, 2.6 * Math.cos(1) + -2.4), [l1x] = proj(4.28, 4.2, -2.4 + 2.6 * Math.cos(1)); const rl = E('ruler'), ra = sm(ramp(t, 2.6, 2.95));
+    rl.style.left = l0x + 'px'; rl.style.width = Math.max(10, (l1x - l0x) * sm(ramp(t, 2.6, 3.1))) + 'px'; rl.style.top = (l0y + 120) + 'px'; rl.style.opacity = ra;
+    E('lR').style.opacity = 0; E('big').style.opacity = 0; E('note').style.opacity = sm(ramp(t, 2.5, 2.9)); E('note').textContent = 'Magnified illustration';
+  } else { // SHOT C: the reader's field reaches the card and lights up its coil
+    const u = eio(ramp(t, 4.05, DUR));
+    card.position.set(0, 3.2 - .4 * eout(ramp(t, 4.1, 5)), -2.4); card.rotation.set(-.12, .2, .03);
+    camera.position.set(11 - 3 * u, 7 + 1 * u, 13 - 2 * u); camera.lookAt(V(0, 2.4, -2.4));
+    const f = sm(ramp(t, 4.15, 4.6)); cardM.opacity = 1 - .7 * f; antM.opacity = f; rCoil.material.opacity = f;
+    antM.emissiveIntensity = f * (1.2 + .8 * Math.sin(t * 30)); chip.material.emissiveIntensity = sm(ramp(t, 4.7, 5.0)) * 1.5; rCoil.material.emissive.set('#ff7a20');
+    fieldG.children.forEach((c, i) => { c.material.opacity = f * (.45 + .35 * Math.sin(t * 6 + c.userData.ph * 6)); c.scale.setScalar(.6 + .4 * f); });
+    E('lA').style.opacity = E('lC').style.opacity = 0; E('ruler').style.opacity = 0;
+    const aR = sm(ramp(t, 4.5, 4.8)); const [rx, ry] = label(E('lR'), 1.9, .9, -1.2, aR, 60, 150);
+    svg += aR > .01 ? `<line x1="${rx + 60}" y1="${ry + 140}" x2="${rx}" y2="${ry}" stroke="rgba(232,236,242,${aR})" stroke-width="2.5"/><circle cx="${rx}" cy="${ry}" r="6" fill="#fff" opacity="${aR}"/>` : '';
+    const b = E('big'), ba = sm(ramp(t, 5.0, 5.3)); b.style.opacity = ba; b.style.transform = `translateY(${(1 - ba) * 24}px)`;
+    E('note').style.opacity = sm(ramp(t, 4.3, 4.6)); E('note').textContent = 'Field shown in teal, invisible in real life';
+  }
+  document.getElementById('lines').innerHTML = svg;
+  camera.updateMatrixWorld(); renderer.render(scene, camera); }
+await ready(render);
+</script>
+</body>
+</html>
