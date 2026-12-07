@@ -48,7 +48,7 @@ const rnd = mulberry32(4401);
 // ---------------- studio: reflective dark floor (mirrored objects under a glossy translucent plane) ----------------
 const world = new THREE.Group(); scene.add(world);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#0b0c0f', roughness: .35, metalness: .2, transparent: true, opacity: .86 }));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = 5; scene.add(floor);
+floor.material.opacity = .93; floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = 5; scene.add(floor);
 const key = new THREE.SpotLight('#fff4e8', 900, 0, .5, .7, 2); key.position.set(-8, 22, 14); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); scene.add(key); key.target.position.set(0, 2, 0); scene.add(key.target);
 const rim = new THREE.SpotLight('#9fc8ff', 500, 0, .6, .8, 2); rim.position.set(12, 10, -14); scene.add(rim);
 scene.add(new THREE.HemisphereLight('#c8d4e6', '#050506', .35));
@@ -85,15 +85,15 @@ const antPath = new THREE.CurvePath(); for (let i = 0; i < aPts.length - 1; i++)
 const antM = new THREE.MeshStandardMaterial({ color: '#d08a4a', metalness: .9, roughness: .25, emissive: '#ff9a40', emissiveIntensity: 0, transparent: true, opacity: 0 });
 const ant = new THREE.Mesh(new THREE.TubeGeometry(antPath, 800, .03, 5), antM); card.add(ant);
 const chip = new THREE.Mesh(new THREE.BoxGeometry(.9, .06, .75), new THREE.MeshStandardMaterial({ color: '#d9b66a', metalness: .95, roughness: .2, emissive: '#ffcf70', emissiveIntensity: 0 })); chip.position.set(-2.6, 0, -.15); card.add(chip);
-// ---------------- field lines (teal loops rising out of the reader coil) ----------------
+// ---------------- field lines: dipole loops out of the reader coil (r = L sin^2 theta) ----------------
 const fieldG = new THREE.Group(); world.add(fieldG); const fieldMats = [];
-for (let i = 0; i < 26; i++) { const ang = i / 26 * Math.PI * 2, r0 = .6 + rnd() * 1.3, h = 3 + rnd() * 6, w = 2 + rnd() * 3.5;
-  const pts = []; for (let k = 0; k <= 60; k++) { const u = k / 60 * Math.PI; const rr = r0 + Math.sin(u) * w; pts.push(V(Math.cos(ang) * rr * 1.15, .95 + Math.sin(u) * h, -2.4 + Math.sin(ang) * rr)); }
-  pts.push(...pts.slice(1).reverse().map(p => V(p.x * .35, p.y * .2 + .7, -2.4 + (p.z + 2.4) * .35)));
+for (let i = 0; i < 36; i++) { const phi = (i % 12) / 12 * Math.PI * 2 + (i > 11 ? .26 : 0), L = [3.2, 5.2, 7.6][Math.floor(i / 12)];
+  const pts = []; for (let k = 1; k < 90; k++) { const th = k / 90 * Math.PI * .5 + .06, r = L * Math.sin(th) ** 2, rad = r * Math.sin(th), hy = r * Math.cos(th);
+    pts.push(V(Math.cos(phi) * rad * 1.15, 1.0 + hy * 1.25, -2.4 + Math.sin(phi) * rad)); }
   const m = new THREE.MeshBasicMaterial({ color: '#3ff0c8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); fieldMats.push(m);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, .03 + rnd() * .03, 5), m); tube.userData.ph = rnd(); fieldG.add(tube); }
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 140, .022, 5), m); tube.userData.ph = rnd(); fieldG.add(tube); }
 // mirror copy of the world under the floor
-const mirror = world.clone(true); mirror.scale.y = -1; scene.add(mirror);
+const mirror = new THREE.Group();
 // ---------------- captions (word by word; key word gets a selection box) ----------------
 const CAPS = [
   { t0: .1, words: [['How', .1], ['does', .3], ['a', .45], ['card', .55], ['pay', .85], ['with', 1.05], ['no battery?', 1.25, 1]] },
@@ -101,36 +101,36 @@ const CAPS = [
   { t0: 4.1, words: [["The reader's", 4.15], ['field', 4.5, 1], ['powers', 4.8], ['the', 5.05], ['chip', 5.2]] }];
 const capEl = document.getElementById('cap');
 function caption(t) { let c = CAPS[0]; for (const x of CAPS) if (t >= x.t0) c = x;
-  capEl.innerHTML = c.words.map(([w, s, k]) => { const on = t >= s; if (k && on) return `<span class="w k">${w}<i style="left:-8px;top:-9px"></i><i style="right:-8px;top:-9px"></i><i style="left:-8px;bottom:-9px"></i><i style="right:-8px;bottom:-9px"></i></span>`; return `<span class="w${on ? ' on' : ''}">${w}</span>`; }).join(' '); }
+  capEl.innerHTML = c.words.map(([w, s, k]) => { const on = t >= s; if (k && on) return `<span class="w k">${w}<i style="left:-8px;top:-9px"></i><i style="right:-8px;top:-9px"></i><i style="left:-8px;bottom:-9px"></i><i style="right:-8px;bottom:-9px"></i></span>`; return `<span class="w${on ? ' on' : ''}">${w}</span>`; }).join(''); }
 const proj = projector(camera), E = id => document.getElementById(id);
 function label(el, x, y, z, a, dx, dy) { const [px, py] = proj(x, y, z); el.style.left = (px + dx) + 'px'; el.style.top = (py + dy) + 'px'; el.style.opacity = a; return [px, py]; }
 function render(t) { t = cl(t, 0, DUR); caption(t);
-  let svg = '';
+  let svg = ''; term.visible = true; mirror.visible = true;
   if (t < 2.05) { // SHOT A: hero. Card glides in over the reader; slow orbit
     const u = eio(ramp(t, 0, 2.05));
     card.position.set(4.5 - 4.5 * eout(ramp(t, .2, 1.6)), 5.5 - 1.5 * eout(ramp(t, .2, 1.6)), -2.4); card.rotation.set(-.35 + .25 * u, .25, .08);
-    camera.position.set(-15 + 4 * u, 9.5, 20 - 2 * u); camera.lookAt(V(0, 2.2, -.8));
+    camera.position.set(-24 + 5 * u, 17 - 2 * u, 30 - 3 * u); camera.lookAt(V(.5, 2.6, -1.2)); camera.updateMatrixWorld();
     antM.opacity = 0; rCoil.material.opacity = 0; cardM.opacity = 1; fieldMats.forEach(m => m.opacity = 0);
     E('lA').style.opacity = E('lC').style.opacity = E('lR').style.opacity = 0; E('big').style.opacity = 0; E('ruler').style.opacity = 0; E('note').style.opacity = 0;
   } else if (t < 4.05) { // SHOT B: macro x-ray of the card, ruler + labels
     const u = eio(ramp(t, 2.05, 4.05));
-    card.position.set(0, 4.2, -2.4); card.rotation.set(-1.05 + .08 * u, .04, 0);
-    camera.position.set(.3 - .6 * u, 6.2, 9.2 - .6 * u); camera.lookAt(V(0, 4.2, -2.2));
-    const xr = sm(ramp(t, 2.35, 2.9)); cardM.opacity = 1 - .78 * xr; antM.opacity = xr; antM.emissiveIntensity = .15 * xr; rCoil.material.opacity = 0; fieldMats.forEach(m => m.opacity = 0);
+    card.position.set(0, 4.2, -2.4); card.rotation.set(0, .04 + .05 * u, 0);
+    camera.position.set(.3 - .6 * u, 4.2 + 33, -2.4 + 19 - 1.5 * u); camera.lookAt(V(0, 4.2, -2.4)); camera.updateMatrixWorld();
+    term.visible = false; mirror.visible = false; const xr = sm(ramp(t, 2.35, 2.9)); cardM.opacity = 1 - .78 * xr; antM.opacity = xr; antM.emissiveIntensity = .15 * xr; rCoil.material.opacity = 0; fieldMats.forEach(m => m.opacity = 0);
     const aL = sm(ramp(t, 2.9, 3.2)), aC = sm(ramp(t, 3.1, 3.4));
-    const [ax, ay] = label(E('lA'), 4.0, 4.2, -2.4 + 1.2, aL, 40, -120); const [cx, cy] = label(E('lC'), -2.6, 4.2, -2.55, aC, -150, -150);
-    svg += aL > .01 ? `<line x1="${ax + 40}" y1="${ay - 84}" x2="${ax}" y2="${ay}" stroke="rgba(232,236,242,${aL})" stroke-width="2.5"/><circle cx="${ax}" cy="${ay}" r="6" fill="#fff" opacity="${aL}"/>` : '';
-    svg += aC > .01 ? `<line x1="${cx - 90}" y1="${cy - 114}" x2="${cx}" y2="${cy}" stroke="rgba(232,236,242,${aC})" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="6" fill="#fff" opacity="${aC}"/>` : '';
-    const [l0x, l0y] = proj(-4.28, 4.2, 2.6 * Math.cos(1) + -2.4), [l1x] = proj(4.28, 4.2, -2.4 + 2.6 * Math.cos(1)); const rl = E('ruler'), ra = sm(ramp(t, 2.6, 2.95));
-    rl.style.left = l0x + 'px'; rl.style.width = Math.max(10, (l1x - l0x) * sm(ramp(t, 2.6, 3.1))) + 'px'; rl.style.top = (l0y + 120) + 'px'; rl.style.opacity = ra;
+    const [ax, ay] = label(E('lA'), 3.86, 4.2, -2.4 - 1.0, aL, -190, -190); const [cx, cy] = label(E('lC'), -2.6, 4.2, -2.55, aC, -40, -200);
+    svg += aL > .01 ? `<line x1="${ax - 20}" y1="${ay - 150}" x2="${ax}" y2="${ay}" stroke="rgba(232,236,242,${aL})" stroke-width="2.5"/><circle cx="${ax}" cy="${ay}" r="6" fill="#fff" opacity="${aL}"/>` : '';
+    svg += aC > .01 ? `<line x1="${cx + 20}" y1="${cy - 160}" x2="${cx}" y2="${cy}" stroke="rgba(232,236,242,${aC})" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="6" fill="#fff" opacity="${aC}"/>` : '';
+    const [l0x, l0y] = proj(-4.28, 4.2, .35), [l1x] = proj(4.28, 4.2, .35); const rl = E('ruler'), ra = sm(ramp(t, 2.6, 2.95));
+    rl.style.left = l0x + 'px'; rl.style.width = Math.max(10, (l1x - l0x) * sm(ramp(t, 2.6, 3.1))) + 'px'; rl.style.top = (l0y + 40) + 'px'; rl.style.opacity = ra;
     E('lR').style.opacity = 0; E('big').style.opacity = 0; E('note').style.opacity = sm(ramp(t, 2.5, 2.9)); E('note').textContent = 'Magnified illustration';
   } else { // SHOT C: the reader's field reaches the card and lights up its coil
     const u = eio(ramp(t, 4.05, DUR));
     card.position.set(0, 3.2 - .4 * eout(ramp(t, 4.1, 5)), -2.4); card.rotation.set(-.12, .2, .03);
-    camera.position.set(11 - 3 * u, 7 + 1 * u, 13 - 2 * u); camera.lookAt(V(0, 2.4, -2.4));
+    camera.position.set(14 - 3 * u, 13 + 1 * u, 27 - 2 * u); camera.lookAt(V(-1.6, 3.2, -2.4)); camera.updateMatrixWorld();
     const f = sm(ramp(t, 4.15, 4.6)); cardM.opacity = 1 - .7 * f; antM.opacity = f; rCoil.material.opacity = f;
     antM.emissiveIntensity = f * (1.2 + .8 * Math.sin(t * 30)); chip.material.emissiveIntensity = sm(ramp(t, 4.7, 5.0)) * 1.5; rCoil.material.emissive.set('#ff7a20');
-    fieldG.children.forEach((c, i) => { c.material.opacity = f * (.45 + .35 * Math.sin(t * 6 + c.userData.ph * 6)); c.scale.setScalar(.6 + .4 * f); });
+    fieldG.children.forEach((c, i) => { c.material.opacity = f * (.45 + .35 * Math.sin(t * 6 + c.userData.ph * 6));  });
     E('lA').style.opacity = E('lC').style.opacity = 0; E('ruler').style.opacity = 0;
     const aR = sm(ramp(t, 4.5, 4.8)); const [rx, ry] = label(E('lR'), 1.9, .9, -1.2, aR, 60, 150);
     svg += aR > .01 ? `<line x1="${rx + 60}" y1="${ry + 140}" x2="${rx}" y2="${ry}" stroke="rgba(232,236,242,${aR})" stroke-width="2.5"/><circle cx="${rx}" cy="${ry}" r="6" fill="#fff" opacity="${aR}"/>` : '';
