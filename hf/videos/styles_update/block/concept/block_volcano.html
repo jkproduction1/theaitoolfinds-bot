@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Block world: what's inside a volcano</title>
+<!-- Style test "/block-world" (new Launchpad style): everything built from blocks with our own pixel textures (no game assets, logos or
+  characters). Topic: what's inside a volcano. Facts: USGS Volcano Hazards Program: magma collects in a magma chamber a few km below
+  the surface; magma is about 700-1,200 C (1,300-2,200 F); pressure from gas and new magma pushes it up the conduit and it erupts.
+  Not to scale (noted on screen). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Under every volcano: <span class="hb">a magma chamber</span></div>
+    <div class="cap" id="c2">Magma: up to <span class="hb">1,200 °C</span> (2,200 °F)</div>
+    <div class="cap" id="c3">Pressure builds, then <span class="hb">it erupts</span></div>
+    <div class="pill hot" id="pM">Magma chamber<small>a few km down</small></div>
+    <div class="pill" id="pV">Vent<small>the way up</small></div>
+    <div id="note">block-world · not to scale</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps, glowSprite } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(32, [.35, .6, .85], [.62, .82, .97]);
+const rnd = mulberry32(2101);
+// ---- pixel textures (16x16, our own palettes)
+function pix(base, spread, seed, extra) { const r = mulberry32(seed), c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const k = (r() - .5) * spread; g.fillStyle = `rgb(${cl(base[0] + k, 0, 255) | 0},${cl(base[1] + k, 0, 255) | 0},${cl(base[2] + k, 0, 255) | 0})`; g.fillRect(x, y, 1, 1); }
+  if (extra) extra(g, r); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; }
+const T = {
+  grass: pix([96, 168, 72], 40, 1, (g, r) => { for (let i = 0; i < 20; i++) { g.fillStyle = '#4f8f3a'; g.fillRect(r() * 16 | 0, r() * 16 | 0, 1, 1); } }),
+  dirt: pix([134, 96, 64], 36, 2), stone: pix([128, 128, 132], 34, 3), deep: pix([78, 76, 84], 30, 4),
+  ash: pix([70, 66, 64], 30, 5), lava: pix([255, 120, 20], 70, 6, (g, r) => { for (let i = 0; i < 26; i++) { g.fillStyle = '#ffd34a'; g.fillRect(r() * 16 | 0, r() * 16 | 0, 2, 1); } }),
+  basalt: pix([48, 44, 46], 26, 7), sand: pix([214, 196, 140], 30, 8) };
+const M = {}; for (const k in T) M[k] = new THREE.MeshStandardMaterial({ map: T[k], roughness: .95, envMapIntensity: .2 });
+M.lava = new THREE.MeshStandardMaterial({ map: T.lava, emissive: '#ff6a10', emissiveMap: T.lava, emissiveIntensity: 1.6, roughness: .6 });
+// ---- voxel model of a cut-open volcano (front half removed at z > 0)
+const R = 24, BASE = -16;
+const hAt = (x, z) => { const d = Math.hypot(x, z); let h = 30 - 1.25 * d; if (d < 4) h = 30 - 1.25 * 4 - (4 - d) * 1.2; return Math.max(1, Math.round(h + Math.sin(x * .7) * .6 + Math.cos(z * .6) * .6)); };
+const chamber = (x, y, z) => (x * x) / 100 + ((y + 9) * (y + 9)) / 16 + (z * z) / 100 < 1;
+const vent = (x, z) => x * x + z * z <= 3;
+const cells = { grass: [], dirt: [], stone: [], deep: [], basalt: [], sand: [], lava: [] }, lavaCells = [];
+for (let x = -R; x <= R; x++) for (let z = -R; z <= 0; z++) { const d = Math.hypot(x, z); if (d > R) continue; const h = d > 20 ? 0 : hAt(x, z);
+  const edge = d > R - 1.2 || z === 0;
+  for (let y = BASE; y <= h; y++) {
+    const top = y >= h - 1; if (!top && !edge) continue;
+    if (vent(x, z) && y > -6 && y <= h) { lavaCells.push([x, y, z]); continue; }
+    if (chamber(x, y, z)) { lavaCells.push([x, y, z]); continue; }
+    let m = y < -6 ? 'deep' : y < h - 3 ? 'stone' : y === h ? (h > 16 ? 'basalt' : h <= 1 ? 'sand' : 'grass') : (h > 16 ? 'stone' : 'dirt');
+    cells[m].push([x, y, z]); } }
+const box = new THREE.BoxGeometry(1, 1, 1);
+const tmpM = new THREE.Matrix4();
+for (const k in cells) { if (!cells[k].length) continue; const im = new THREE.InstancedMesh(box, M[k], cells[k].length); cells[k].forEach((p, i) => { tmpM.makeTranslation(p[0], p[1], p[2]); im.setMatrixAt(i, tmpM); }); scene.add(im); }
+// lava: one instanced mesh, cells fill up from the bottom over time (sorted by y)
+lavaCells.sort((a, b) => a[1] - b[1]);
+const lavaIM = new THREE.InstancedMesh(box, M.lava, lavaCells.length); lavaCells.forEach((p, i) => { tmpM.makeTranslation(p[0], p[1], p[2]); lavaIM.setMatrixAt(i, tmpM); }); scene.add(lavaIM);
+const chamberCount = lavaCells.filter(p => p[1] <= -5).length;
+const ventBack = new THREE.Mesh(new THREE.BoxGeometry(5, 34, 1), M.basalt); ventBack.position.set(0, 9, -2.2); scene.add(ventBack);
+// water around (a flat blue block sheet) + a few clouds made of blocks
+const sea = new THREE.Mesh(new THREE.BoxGeometry(400, 17, 150), new THREE.MeshStandardMaterial({ color: '#3d8fd6', roughness: .3 })); sea.position.set(0, -8, -100); scene.add(sea);
+const cloudM = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, transparent: true, opacity: .92 });
+const clouds = []; for (let i = 0; i < 6; i++) { const g = new THREE.Group(); for (let k = 0; k < 7; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(4 + rnd() * 5, 2, 3 + rnd() * 3), cloudM); b.position.set(k * 3 - 9, rnd() * 1.5, rnd() * 3); g.add(b); } g.position.set(-60 + i * 26, 44 + rnd() * 10, -40 - rnd() * 40); scene.add(g); clouds.push(g); }
+// eruption: flying lava + rock blocks, then ash blocks rising
+const N = 140, fly = new THREE.InstancedMesh(box, M.lava, N), rock = new THREE.InstancedMesh(box, M.basalt, N), ash = new THREE.InstancedMesh(box, M.ash, 90);
+scene.add(fly); scene.add(rock); scene.add(ash);
+const P = []; for (let i = 0; i < N; i++) P.push({ v: V((rnd() - .5) * 18, 22 + rnd() * 20, (rnd() - .5) * 14), t0: rnd() * 1.6, s: .5 + rnd() * .8 });
+const A = []; for (let i = 0; i < 90; i++) A.push({ x: (rnd() - .5) * 6, z: (rnd() - .5) * 6, sp: 3 + rnd() * 4, t0: rnd() * 1.8, s: .6 + rnd() * 1.1 });
+const glowC = glowSprite(scene, 40, 'rgba(255,140,40,.9)', 0); glowC.position.set(0, -9, 1);
+const glowT = glowSprite(scene, 30, 'rgba(255,170,60,.9)', 0); glowT.position.set(0, 27, 0);
+const lavaL = new THREE.PointLight('#ff7a20', 0, 80, 1.4); lavaL.position.set(0, -6, 8); scene.add(lavaL);
+const sun = new THREE.DirectionalLight('#fff3dc', 2.4); sun.position.set(-40, 70, 50); scene.add(sun);
+scene.add(new THREE.HemisphereLight('#cfe6ff', '#4a3a2a', .9));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pM'), t0: .7, t1: 3.8, at: [7, -9, 0.6], pos: (x, y) => [cl(x + 60, 300, 800), y + 260], col: '#ffb547' },
+  { el: E('pV'), t0: 2.3, t1: 3.8, at: [1, 12, 0.6], pos: (x, y) => [cl(x + 230, 300, 800), y - 40], col: '#9fd4ff' },
+]);
+const ERUPT = 4.0;
+function render(t) { t = cl(t, 0, DUR);
+  // lava fills the chamber first, then climbs the vent
+  const fillC = eio(ramp(t, .2, 1.6)), fillV = eio(ramp(t, 2.0, ERUPT));
+  const nShow = Math.round(chamberCount * fillC + (lavaCells.length - chamberCount) * fillV);
+  lavaIM.count = Math.max(1, nShow);
+  M.lava.emissiveIntensity = 1.4 + .4 * Math.sin(t * 9);
+  glowC.material.opacity = .7 * fillC; lavaL.intensity = 260 * fillC;
+  // eruption
+  const e = t - ERUPT; glowT.material.opacity = e > 0 ? .9 * sm(cl(e / .2)) : 0;
+  let nf = 0, nr = 0;
+  P.forEach((p, i) => { const k = e - p.t0 * .5; if (k <= 0) return; const pos = V(p.v.x * k, 27 + p.v.y * k - 16 * k * k, p.v.z * k); if (pos.y < -2) return;
+    tmpM.compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(k * 4 + i, k * 3, 0)), V(p.s, p.s, p.s));
+    if (i % 3) fly.setMatrixAt(nf++, tmpM); else rock.setMatrixAt(nr++, tmpM); });
+  fly.count = nf; rock.count = nr; fly.instanceMatrix.needsUpdate = true; rock.instanceMatrix.needsUpdate = true;
+  let na = 0; A.forEach(a => { const k = e - a.t0 * .4; if (k <= 0) return; const s = a.s * (1 + k * .9); tmpM.compose(V(a.x * (1 + k), 28 + a.sp * k, a.z * (1 + k)), new THREE.Quaternion(), V(s, s, s)); ash.setMatrixAt(na++, tmpM); });
+  ash.count = na; ash.instanceMatrix.needsUpdate = true;
+  clouds.forEach((c, i) => c.position.x += 0);
+  // camera: 3/4 front on the cut face, slow orbit + push; small shake on the eruption
+  const sh = e > 0 && e < 1 ? .35 * (1 - e) : 0, a = -.42 + t * .03;
+  const dist = 150 - 14 * eio(ramp(t, 0, 4)) + 14 * eio(ramp(t, ERUPT, DUR));
+  camera.position.set(Math.sin(a) * dist + Math.sin(t * 43) * sh, 30 + 8 * eio(ramp(t, ERUPT, DUR)) + Math.cos(t * 37) * sh, Math.cos(a) * dist);
+  camera.lookAt(V(0, 4 + 8 * eio(ramp(t, ERUPT - .5, DUR)), 0)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.15, 1.9], [2.05, 3.85], [4.0, null]]);
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
