@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan: the hidden void in the Great Pyramid</title>
+<!-- New Launchpad style test "/scan" (our own look, written from scratch): a famous place as a glowing laser-point cloud, a scan line
+  lights it up, a cutting plane opens it and reveals what is inside. Topic: the hidden void in the Great Pyramid.
+  Facts: Morishima et al. 2017, Nature 552 "Discovery of a big void in Khufu's Pyramid by observation of cosmic-ray muons" (ScanPyramids):
+  a void at least 30 m long above the Grand Gallery, cross-section similar to the Gallery. Great Pyramid: ~2.3 million blocks, original
+  height ~146.6 m, base ~230.3 m (Britannica). Passages and chambers placed approximately from published plans (descending passage,
+  ascending passage, Grand Gallery, Queen's and King's Chamber, subterranean chamber). Points are generated, not real survey data. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Great Pyramid: <span class="hb">2.3 million blocks</span></div>
+    <div class="cap" id="c2">Scanned with <span class="hb">cosmic rays</span></div>
+    <div class="cap" id="c3">Found inside: <span class="hb">a hidden void</span></div>
+    <div class="pill" id="pG">Grand Gallery<small>47 m long</small></div>
+    <div class="pill" id="pK">King's Chamber</div>
+    <div class="pill hot" id="pV">The Big Void<small>30 m+ · found 2017</small></div>
+    <div id="note">scan · ScanPyramids, Nature 2017 · positions approximate</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+document.head.insertAdjacentHTML('beforeend', `<style>.hb{background:#ffb547}</style>`);
+const { renderer, scene, camera } = setup(30, [.0, .004, .012], [.012, .03, .06]);
+const rnd = mulberry32(3301);
+// ---------------- geometry helpers (metres; north = -z, east = +x) ----------------
+const HP = 146.6, B = 115.15, SL = B / HP; // half base / height
+const inside = (x, y, z) => y >= 0 && y <= HP && Math.max(Math.abs(x), Math.abs(z)) <= B * (1 - y / HP);
+// passages as oriented boxes: centre c, direction d (unit, in y-z plane), length L, half width hw (x), half height hh (perp. in y-z)
+const PASS = [];
+function seg(z0, y0, z1, y1, hw, hh, kind) { const L = Math.hypot(z1 - z0, y1 - y0), d = [(z1 - z0) / L, (y1 - y0) / L]; PASS.push({ z0, y0, d, L, hw, hh, kind }); }
+const ent = [-101.6, 17];
+seg(ent[0], ent[1], -7, -30, .55, .6, 1);              // descending passage
+seg(-76.6, 4.5, -42.5, 21, .55, .6, 1);                // ascending passage
+seg(-42.5, 21, 0, 42.3, 1.05, 4.3, 1);                 // Grand Gallery (8.6 m high)
+seg(-42.5, 21.6, -3, 21.6, .55, .6, 1);                // passage to Queen's Chamber
+seg(-3, 24, 3, 24, 2.9, 3, 1);                         // Queen's Chamber
+seg(0, 43.5, 9.5, 43.5, .6, .6, 1);                    // antechamber passage
+seg(9.5, 46, 14.7, 46, 5.25, 2.9, 1);                  // King's Chamber (10.5 x 5.2 x 5.8)
+for (let k = 0; k < 5; k++) seg(9.5, 51 + k * 2.6, 14.7, 51 + k * 2.6, 5.25, .5, 1); // relieving chambers
+seg(-7, -30, 7, -30, 4, 2, 1);                         // subterranean chamber
+seg(-96.5, 23, -87.5, 23, 1, 1, 1);                    // north face corridor (2023)
+seg(-35, 37, -6, 51.5, 1.0, 3.6, 2);                   // the Big Void (above the Gallery, ~30 m+)
+function inPass(x, y, z, pad) { for (const p of PASS) { const rz = z - p.z0, ry = y - p.y0, a = rz * p.d[0] + ry * p.d[1], b = -rz * p.d[1] + ry * p.d[0];
+  if (a >= -pad && a <= p.L + pad && Math.abs(b) <= p.hh + pad && Math.abs(x) <= p.hw + pad) return p; } return null; }
+// ---------------- build the point cloud ----------------
+const pos = [], rndA = [], kind = [], section = [];
+function add(x, y, z, k, s) { pos.push(x, y, z); rndA.push(rnd()); kind.push(k); section.push(s || 0); }
+// shell: block courses (horizontal rows ~1.3 m) on the 4 faces
+for (let y = 0; y < HP - .5; y += 1.32) { const h = B * (1 - y / HP), n = Math.floor(h * 9);
+  for (let i = 0; i < n; i++) { const u = (rnd() * 2 - 1) * h, yy = y + rnd() * .5, hh = B * (1 - yy / HP);
+    add(u, yy, -hh, 0); add(u, yy, hh, 0); add(-hh, yy, u, 0); add(hh, yy, u, 0); } }
+// section fill (the cut face at x = cut): dense points in the y-z triangle, passages left empty
+for (let i = 0; i < 70000; i++) { const z = (rnd() * 2 - 1) * B, y = rnd() * HP; if (Math.abs(z) > B * (1 - y / HP)) continue; const p = inPass(0, y, z, 0); if (p) continue; add(0, y, z, 4, 1); }
+for (let i = 0; i < 9000; i++) { const z = (rnd() * 2 - 1) * 40, y = -rnd() * 40; if (inPass(0, y, z, 0)) continue; add(0, y, z, 5, 1); } // bedrock under the pyramid
+// passage walls (glow cyan) + the void (amber)
+for (const p of PASS) { const n = Math.floor(p.L * (p.hh + p.hw) * (p.kind === 2 ? 70 : 34));
+  for (let i = 0; i < n; i++) { const a = rnd() * p.L, side = rnd(); let b, x;
+    if (side < .5) { b = (rnd() < .5 ? -1 : 1) * p.hh; x = (rnd() * 2 - 1) * p.hw; } else { b = (rnd() * 2 - 1) * p.hh; x = (rnd() < .5 ? -1 : 1) * p.hw; }
+    const z = p.z0 + a * p.d[0] - b * p.d[1], y = p.y0 + a * p.d[1] + b * p.d[0]; add(x, y, z, p.kind); } }
+// ground: plateau grid + sparse sand
+for (let i = 0; i < 46000; i++) { const r = 130 + Math.pow(rnd(), .6) * 520, a = rnd() * 6.283; add(Math.cos(a) * r, (rnd() - .5) * .6, Math.sin(a) * r, 3); }
+for (let g = -600; g <= 600; g += 40) for (let k = -600; k <= 600; k += 3) { if (Math.hypot(g, k) < 128) continue; add(g, 0, k, 6); add(k, 0, g, 6); }
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+geo.setAttribute('aR', new THREE.Float32BufferAttribute(rndA, 1));
+geo.setAttribute('aK', new THREE.Float32BufferAttribute(kind, 1));
+geo.setAttribute('aS', new THREE.Float32BufferAttribute(section, 1));
+const U = { uT: { value: 0 }, uScan: { value: -10 }, uCut: { value: 200 }, uShell: { value: 1 }, uVoid: { value: 0 }, uIn: { value: 0 }, uPx: { value: 1 } };
+const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `attribute float aR; attribute float aK; attribute float aS; uniform float uT,uScan,uCut,uShell,uVoid,uIn,uPx; varying vec3 vC; varying float vA;
+  vec3 ramp(float h){ h=clamp(h,0.,1.); return mix(mix(vec3(.10,.30,.85),vec3(.15,.85,1.0),smoothstep(0.,.5,h)),vec3(1.,.95,.75),smoothstep(.55,1.,h)); }
+  void main(){ vec3 p = position; float k = aK;
+    if (aS > .5) p.x = uCut;                                   // section points ride the cutting plane
+    // assemble: points fly in from scattered positions
+    float arrive = clamp((uIn*1.25 - aR*.25), 0., 1.); arrive = 1. - pow(1.-arrive, 3.);
+    vec3 from = p + vec3(sin(aR*91.)*60., 80.+aR*120., cos(aR*57.)*60.);
+    if (k < 2.5 || k > 3.5) p = mix(from, p, arrive);
+    float a = 1.;
+    vec3 c = ramp(p.y / 146.6);
+    if (k == 0.) { a = 1.0 * uShell * step(p.x, uCut + .01); a *= arrive; }
+    if (k == 4. || k == 5.) { a = .5 * step(uCut, 60.) ; c = k == 5. ? vec3(.35,.28,.22) : ramp(p.y/146.6)*.8; a *= arrive; }
+    if (k == 1.) { c = vec3(.45,.95,1.); a = .95 * step(uCut, 60.) * arrive; }
+    if (k == 2.) { c = vec3(1.,.62,.18); a = uVoid * (.75 + .25*sin(uT*9. + aR*6.)); }
+    if (k == 3.) { c = vec3(.55,.45,.32); a = .16; }
+    if (k == 6.) { c = vec3(.2,.5,.8); a = .10; }
+    // scan line: a bright band sweeping up
+    float sb = exp(-pow((p.y - uScan) / 2.2, 2.));
+    c += vec3(.9,1.,1.) * sb * 1.4; a += sb * .5 * step(k, 1.5);
+    vec4 mv = modelViewMatrix * vec4(p, 1.);
+    float base = (k == 2. ? 4.0 : k == 1. ? 3.2 : k > 2.5 ? 2.0 : 2.8);
+    gl_PointSize = clamp(base * uPx * 700. / -mv.z, 1.2, 10.);
+    gl_Position = projectionMatrix * mv; vC = c; vA = a; }`,
+  fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 q = gl_PointCoord - .5; float d = length(q); if (d > .5) discard; float s = smoothstep(.5, .0, d); gl_FragColor = vec4(vC * s, vA * s); }` });
+const cloud = new THREE.Points(geo, mat); scene.add(cloud);
+// glowing pyramid edges
+const eG = new THREE.BufferGeometry().setFromPoints([V(-B,0,-B),V(B,0,-B),V(B,0,B),V(-B,0,B),V(-B,0,-B),V(0,HP,0),V(B,0,-B),V(0,HP,0),V(B,0,B),V(0,HP,0),V(-B,0,B)]);
+const edges = new THREE.Line(eG, new THREE.LineBasicMaterial({ color: '#8fdcff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending })); scene.add(edges);
+// cutting plane: a faint glowing frame
+const frameG = new THREE.BufferGeometry().setFromPoints([V(0, 0, -B), V(0, HP, 0), V(0, 0, B), V(0, -40, B), V(0, -40, -B), V(0, 0, -B)]);
+const frame = new THREE.Line(frameG, new THREE.LineBasicMaterial({ color: '#7fe6ff', transparent: true, opacity: 0 })); scene.add(frame);
+// measurement line along the void
+const mG = new THREE.BufferGeometry().setFromPoints([V(0, 37 + 6, -35 - 3), V(0, 51.5 + 6, -6 - 3)]);
+const mLine = new THREE.Line(mG, new THREE.LineDashedMaterial({ color: '#ffb547', dashSize: 1.2, gapSize: .8, transparent: true, opacity: 0 })); mLine.computeLineDistances(); scene.add(mLine);
+// cosmic-ray muons: thin streaks raining down through the pyramid (the scan method)
+const MU = 60, muPos = new Float32Array(MU * 6), muG = new THREE.BufferGeometry(); muG.setAttribute('position', new THREE.BufferAttribute(muPos, 3));
+const mu = new THREE.LineSegments(muG, new THREE.LineBasicMaterial({ color: '#d8f6ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending })); scene.add(mu);
+const muP = []; for (let i = 0; i < MU; i++) muP.push({ x: (rnd() - .5) * 260, z: (rnd() - .5) * 260, dx: (rnd() - .5) * .5, dz: (rnd() - .5) * .5, ph: rnd() });
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pG'), t0: 2.2, t1: 3.5, at: [0, 31, -21], pos: (x, y) => [cl(x - 140, 260, 820), y + 300], col: '#7fe6ff' },
+  { el: E('pK'), t0: 2.45, t1: 3.5, at: [0, 46, 12], pos: (x, y) => [cl(x + 120, 260, 820), y + 210], col: '#7fe6ff' },
+  { el: E('pV'), t0: 3.75, at: [0, 46, -20], pos: (x, y) => [cl(x, 280, 800), cl(y - 320, 560, 1500)], col: '#ffb547' },
+]);
+function render(t) { t = cl(t, 0, DUR);
+  U.uT.value = t; U.uIn.value = eout(ramp(t, 0, 1.3));
+  U.uScan.value = -20 + 190 * ramp(t, .35, 1.75) + (t > 1.75 ? 1000 : 0);
+  U.uCut.value = 200 - 200 * eio(ramp(t, 1.75, 2.75));
+  U.uShell.value = 1;
+  U.uVoid.value = sm(ramp(t, 3.4, 3.9)) * (1 + .3 * sm(ramp(t, 3.9, 4.2)));
+  frame.material.opacity = .8 * sm(ramp(t, 1.8, 2.2)) * (1 - .55 * sm(ramp(t, 3.0, 3.5))); edges.material.opacity = .55 * sm(ramp(t, .6, 1.4)) * (1 - .5 * sm(ramp(t, 2.0, 2.8))); frame.position.x = U.uCut.value;
+  mLine.material.opacity = sm(ramp(t, 4.0, 4.4));
+  mu.material.opacity = .75 * sm(ramp(t, 1.7, 2.0)) * (1 - sm(ramp(t, 3.3, 3.6)));
+  muP.forEach((m, i) => { const u = (t * 1.6 + m.ph) % 1, y0 = 260 - u * 330, L = 40; const x0 = m.x + m.dx * y0, z0 = m.z + m.dz * y0;
+    muPos.set([x0, y0, z0, x0 + m.dx * L, y0 - L, z0 + m.dz * L], i * 6); }); muG.attributes.position.needsUpdate = true;
+  // one continuous camera move: wide 3/4 from north-east -> swing round to the east side (looking at the cut) -> push in to the void
+  const a1 = eio(ramp(t, 0, 2.9)), a2 = eio(ramp(t, 2.9, DUR));
+  const P0 = V(560, 300, -660), P1 = V(560, 90, 40), P2 = V(400, 95, -10);
+  const T0 = V(0, 52, 0), T1 = V(0, 50, -5), T2 = V(0, 50, -18);
+  const p = P0.clone().lerp(P1, a1).lerp(P2, a2), tg = T0.clone().lerp(T1, a1).lerp(T2, a2);
+  camera.position.copy(p).add(V(Math.sin(t * .7) * 2, Math.cos(t * .5) * 1.5, 0)); camera.lookAt(tg); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.15, 1.6], [1.75, 3.3], [3.45, null]]);
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
