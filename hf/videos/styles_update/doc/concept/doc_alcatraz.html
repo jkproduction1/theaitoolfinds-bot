@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Documentary: the 1962 escape from Alcatraz</title>
+<!-- New Launchpad style test "/documentary" (our own look, inspired by mixed-media museum documentaries): warm panelled wall with a
+  picture light, objects that drop and settle, a huge serif year with a red underline, torn yellow labels, serif-italic word reveals,
+  an evidence table (cutting mat) with a red magnifier band, and a 3D location at night. No people, no real photos: everything drawn.
+  Facts: FBI "Alcatraz Escape" (fbi.gov/history/famous-cases/alcatraz-escape) + NPS Alcatraz escapes: night of June 11-12, 1962,
+  Frank Morris and John and Clarence Anglin; they dug through the vent openings in their cells with sharpened spoons, left dummy heads
+  made of soap, toilet paper and real hair in their beds, and built a raft and life vests from more than 50 stolen raincoats.
+  They were never found; the FBI closed its case in 1979, the US Marshals' case stays open. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'DM Serif Display';font-style:italic;src:url(dm-serif-display-latin-400-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-style:italic;font-weight:500;src:url(eb-garamond-latin-500-italic.woff2)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="yr" id="yr"><span id="yrt">1962</span><i id="yru"></i></div>
+    <div class="tag" id="tag1">ALCATRAZ</div>
+    <div class="tag" id="tag2">NEVER FOUND</div>
+    <div class="words" id="words"></div>
+    <div class="it" id="i1">Spoons</div><div class="it" id="i2">Fake heads</div><div class="it" id="i3">50 raincoats</div>
+    <div class="band" id="band"><span>soap · toilet paper · real hair</span></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, projector, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.yr{position:absolute;left:0;right:0;top:300px;text-align:center;opacity:0}
+.yr span{font-family:'DM Serif Display',serif;font-size:250px;color:#f3e9dc;letter-spacing:-4px;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+.yr i{position:absolute;left:50%;top:300px;height:16px;background:#e0241b;transform:translateX(-50%);width:0}
+.tag{position:absolute;opacity:0;padding:16px 34px 14px;background:#f6d531;color:#d4161b;font-family:Inter,Arial,sans-serif;font-weight:900;font-size:54px;letter-spacing:1px;
+ clip-path:polygon(0 8%,4% 0,12% 6%,22% 1%,35% 5%,48% 0,60% 6%,72% 1%,85% 5%,96% 0,100% 9%,98% 52%,100% 92%,90% 100%,78% 94%,64% 100%,50% 95%,36% 100%,22% 94%,10% 100%,0 93%,2% 50%);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.words{position:absolute;left:80px;right:80px;top:230px;text-align:center;font-family:'EB Garamond',serif;font-style:italic;font-weight:500;font-size:84px;color:#fff;line-height:1.1;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+.words span{display:inline-block;margin:0 .14em}
+.it{position:absolute;opacity:0;font-family:'DM Serif Display',serif;font-style:italic;font-size:58px;color:#1b1b1b}
+.band{position:absolute;opacity:0;height:86px;border-radius:43px;background:linear-gradient(180deg,#f4f4f2,#cfcfcb);box-shadow:0 0 0 3px rgba(230,40,40,.9),0 0 40px rgba(230,40,40,.8);display:flex;align-items:center;justify-content:center}
+.band span{font-family:'EB Garamond',serif;font-style:italic;font-size:44px;color:#2a2a2a}</style>`);
+const { renderer, scene, camera } = setup(30, [.02, .015, .01], [.08, .06, .045]);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMappingExposure = 1.05;
+const rnd = mulberry32(5501);
+function tex(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function noiseFill(g, w, h, base, amp, n, seed) { const r = mulberry32(seed); g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const v = (r() - .5) * amp; g.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); } }
+// ================= SET 1: panelled wall with a picture light (x around 0) =================
+const set1 = new THREE.Group(); scene.add(set1);
+const wallT = tex(1024, 1024, (g, w, h) => noiseFill(g, w, h, '#5a3f2c', .10, 60000, 1));
+const wallM = new THREE.MeshStandardMaterial({ map: wallT, roughness: .85, envMapIntensity: .2 });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), wallM); wall.position.set(0, 10, 0); wall.receiveShadow = true; set1.add(wall);
+const moldM = new THREE.MeshStandardMaterial({ color: '#634631', roughness: .6, envMapIntensity: .3 });
+function panel(x, y, w, h) { const t = .14, d = .12; [[x, y + h / 2, w + t, t], [x, y - h / 2, w + t, t], [x - w / 2, y, t, h], [x + w / 2, y, t, h]].forEach(([px, py, pw, ph]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(pw, ph, d), moldM); m.position.set(px, py, d / 2); m.castShadow = true; m.receiveShadow = true; set1.add(m); }); }
+panel(0, 9.2, 7.2, 9.2); panel(0, 2.1, 7.2, 3.0); panel(-8.6, 9.2, 7.2, 9.2); panel(8.6, 9.2, 7.2, 9.2); panel(-8.6, 2.1, 7.2, 3.0); panel(8.6, 2.1, 7.2, 3.0);
+const rail = new THREE.Mesh(new THREE.BoxGeometry(40, .3, .25), moldM); rail.position.set(0, 4.1, .12); set1.add(rail);
+const floor1 = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshStandardMaterial({ color: '#2a1c13', roughness: .5 })); floor1.rotation.x = -Math.PI / 2; floor1.position.set(0, 0, 10); floor1.receiveShadow = true; set1.add(floor1);
+// picture light (brass bar) + its light
+const brass = new THREE.MeshStandardMaterial({ color: '#b58a4a', metalness: .9, roughness: .3 });
+const bar = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 3.2, 20), brass); bar.rotation.z = Math.PI / 2; bar.position.set(0, 14.9, .9); set1.add(bar);
+const arm = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .9, 10), brass); arm.rotation.x = Math.PI / 2; arm.position.set(0, 14.9, .45); set1.add(arm);
+const plight = new THREE.SpotLight('#ffcf8f', 0, 22, .62, .55, 1.4); plight.position.set(0, 14.7, 1.1); plight.target.position.set(0, 9, 0); plight.castShadow = true; plight.shadow.mapSize.set(1024, 1024); set1.add(plight, plight.target);
+const glowM = new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0 }); const glowBar = new THREE.Mesh(new THREE.BoxGeometry(3.0, .08, .08), glowM); glowBar.position.set(0, 14.8, .95); set1.add(glowBar);
+// a framed "archive picture" of the island, drawn as a monochrome illustration, drops onto the wall
+const picT = tex(800, 1000, (g, w, h) => { const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#c9c9c4'); sk.addColorStop(.55, '#9b9b96'); sk.addColorStop(1, '#4a4a47'); g.fillStyle = sk; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#3b3b39'; g.beginPath(); g.moveTo(0, 640); g.bezierCurveTo(150, 560, 230, 520, 330, 520); g.lineTo(560, 510); g.bezierCurveTo(660, 520, 740, 580, 800, 640); g.lineTo(800, 1000); g.lineTo(0, 1000); g.fill();
+  g.fillStyle = '#262624'; g.fillRect(300, 430, 300, 100); for (let i = 0; i < 14; i++) { g.fillStyle = '#6e6e69'; g.fillRect(318 + i * 20, 450, 8, 16); g.fillRect(318 + i * 20, 486, 8, 16); }
+  g.fillRect(250, 330, 26, 120); g.fillRect(244, 320, 38, 16); g.fillStyle = '#1e1e1d'; for (let i = 0; i < 40; i++) g.fillRect(i * 20, 690 + Math.sin(i) * 6, 14, 2);
+  noiseFill(g, 0, 0, 'rgba(0,0,0,0)', 0, 0, 1); const r = mulberry32(3); for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * .12})`; g.fillRect(r() * w, r() * h, 2, 2); } });
+const frame = new THREE.Group(); set1.add(frame);
+const fr = new THREE.Mesh(new RoundedBoxGeometry(5.0, 6.2, .35, 3, .08), new THREE.MeshStandardMaterial({ color: '#2a1a10', roughness: .4, metalness: .2 })); fr.castShadow = true; frame.add(fr);
+const mat = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 5.7), new THREE.MeshStandardMaterial({ color: '#efe9df', roughness: .9 })); mat.position.z = .18; frame.add(mat);
+const pic = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 4.6), new THREE.MeshStandardMaterial({ map: picT, roughness: .7 })); pic.position.z = .19; frame.add(pic);
+// ================= SET 2: evidence table on a green cutting mat (x around 100) =================
+const set2 = new THREE.Group(); set2.position.set(100, 0, 0); scene.add(set2);
+const matT = tex(1024, 1024, (g, w, h) => { g.fillStyle = '#1f6a4a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(220,255,235,.22)'; g.lineWidth = 2; for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  g.strokeStyle = 'rgba(220,255,235,.45)'; g.lineWidth = 3; for (let i = 0; i <= w; i += 160) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } noiseFill(g, 0, 0, 'rgba(0,0,0,0)', 0, 0, 1); });
+matT.wrapS = matT.wrapT = THREE.RepeatWrapping; matT.repeat.set(2, 2);
+const cm = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: matT, roughness: .8 })); cm.rotation.x = -Math.PI / 2; cm.receiveShadow = true; set2.add(cm);
+const steel = new THREE.MeshPhysicalMaterial({ color: '#c9ccd0', metalness: 1, roughness: .28 });
+function spoon() { const g = new THREE.Group(); const bowl = new THREE.Mesh(new THREE.SphereGeometry(.55, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), steel); bowl.scale.set(1, .25, 1.45); bowl.rotation.x = Math.PI; bowl.position.y = .16; g.add(bowl);
+  const hs = new THREE.Shape(); hs.moveTo(-.12, 0); hs.lineTo(.12, 0); hs.lineTo(.2, 3.2); hs.quadraticCurveTo(0, 3.5, -.2, 3.2); hs.closePath(); const handle = new THREE.Mesh(new THREE.ExtrudeGeometry(hs, { depth: .06, bevelEnabled: true, bevelSize: .03, bevelThickness: .03 }), steel); handle.rotation.x = -Math.PI / 2; handle.position.set(0, .06, -.75); g.add(handle);
+  g.traverse(o => o.castShadow = true); return g; }
+const sp1 = spoon(); sp1.position.set(-4.6, .2, 1.0); sp1.rotation.y = .5; sp1.scale.setScalar(1.8); set2.add(sp1); const sp2 = spoon(); sp2.position.set(-2.4, .2, 1.8); sp2.rotation.y = -.2; sp2.scale.setScalar(1.8); set2.add(sp2);
+// dummy head: plaster-like head, painted skin, dark hair
+const headT = tex(512, 256, (g, w, h) => { noiseFill(g, w, h, '#d8b394', .12, 9000, 4); g.fillStyle = '#3a2a1e'; g.fillRect(0, 0, w, 96); const r = mulberry32(6); for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(30,20,12,${.4 + r() * .5})`; g.lineWidth = 1.5; const x = r() * w; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - .5) * 20, 80 + r() * 40); g.stroke(); }
+  g.fillStyle = 'rgba(60,40,30,.55)'; g.beginPath(); g.ellipse(w * .72, 150, 18, 7, 0, 0, 7); g.ellipse(w * .78, 150, 18, 7, 0, 0, 7); g.fill(); });
+const head = new THREE.Mesh(new THREE.SphereGeometry(1.45, 64, 48), new THREE.MeshStandardMaterial({ map: headT, roughness: .85 })); head.scale.set(.9, 1.1, 1); head.position.set(3.6, 1.9, -1.0); head.rotation.y = -2.4; head.scale.multiplyScalar(1.6); head.castShadow = true; set2.add(head);
+const nose = new THREE.Mesh(new THREE.SphereGeometry(.25, 16, 12), new THREE.MeshStandardMaterial({ color: '#cfa585', roughness: .85 })); nose.scale.set(.7, 1, .9); set2.add(nose);
+// raincoat raft: rubberized sheets glued together, an inflated tube rim
+const rubberT = tex(512, 512, (g, w, h) => { noiseFill(g, w, h, '#4c4a3a', .14, 30000, 8); g.strokeStyle = 'rgba(20,20,14,.6)'; g.lineWidth = 6; const r = mulberry32(9); for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(r() * w, 0); g.lineTo(r() * w, h); g.stroke(); g.beginPath(); g.moveTo(0, r() * h); g.lineTo(w, r() * h); g.stroke(); } });
+const rubber = new THREE.MeshStandardMaterial({ map: rubberT, roughness: .45, metalness: .05 });
+const raftShape = new THREE.Shape(); raftShape.moveTo(-5, -2.4); raftShape.lineTo(5, -2.6); raftShape.quadraticCurveTo(6, 0, 5, 2.5); raftShape.lineTo(-5, 2.4); raftShape.quadraticCurveTo(-6, 0, -5, -2.4);
+const raft = new THREE.Mesh(new THREE.ExtrudeGeometry(raftShape, { depth: .25, bevelEnabled: true, bevelSize: .2, bevelThickness: .15, bevelSegments: 4 }), rubber); raft.rotation.x = -Math.PI / 2; raft.position.set(0, .2, 7.5); raft.scale.set(.6, .6, 1); raft.castShadow = true; raft.receiveShadow = true; set2.add(raft);
+const rim = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(raftShape.getPoints(40).map(p => V(p.x * .97 * .6, .7, -p.y * .97 * .6 + 7.5)), true), 160, .42, 14, true), rubber); rim.castShadow = true; set2.add(rim);
+const tkey = new THREE.SpotLight('#fff1dc', 1400, 0, .55, .6, 2); tkey.position.set(-6, 26, 10); tkey.target.position.set(0, 0, 0); tkey.castShadow = true; tkey.shadow.mapSize.set(2048, 2048); set2.add(tkey, tkey.target);
+// ================= SET 3: the island at night in fog (x around -200) =================
+const set3 = new THREE.Group(); set3.position.set(-200, 0, 0); scene.add(set3);
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 600, 120, 120), new THREE.MeshStandardMaterial({ color: '#0c1822', roughness: .25, metalness: .6, envMapIntensity: .15 })); sea.rotation.x = -Math.PI / 2; set3.add(sea);
+const rockG = new THREE.SphereGeometry(14, 96, 48); { const p = rockG.attributes.position, col = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const n = Math.sin(x * .55) * Math.cos(z * .5) * .9 + Math.sin(x * 1.7 + z * 1.3) * .35 + Math.sin(z * 2.9) * .15; const k = 1 + n * .06; p.setXYZ(i, x * k, y * .32 + (y > 0 ? n * .6 : 0), z * k * 1.5);
+    const c = y > 9 ? [.36, .38, .31] : [.30 + n * .03, .30 + n * .03, .29]; col.push(...c); } rockG.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); rockG.computeVertexNormals(); }
+const rock = new THREE.Mesh(rockG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, envMapIntensity: 0 })); rock.position.y = 0; set3.add(rock);
+const cell = new THREE.Mesh(new THREE.BoxGeometry(12, 3.4, 4.4), new THREE.MeshStandardMaterial({ color: '#b9b6ad', roughness: .8, envMapIntensity: .2 })); cell.position.set(0, 5.6, -1); set3.add(cell);
+const winT = tex(512, 128, (g, w, h) => { g.fillStyle = '#b9b6ad'; g.fillRect(0, 0, w, h); for (let i = 0; i < 24; i++) { g.fillStyle = i % 5 === 2 ? '#ffd88a' : '#2a2b2c'; g.fillRect(10 + i * 21, 30, 10, 26); g.fillRect(10 + i * 21, 76, 10, 26); } });
+const front = new THREE.Mesh(new THREE.PlaneGeometry(12, 3.4), new THREE.MeshStandardMaterial({ map: winT, emissive: '#ffffff', emissiveMap: winT, emissiveIntensity: .25 })); front.position.set(0, 5.6, 1.21); set3.add(front);
+const tower = new THREE.Mesh(new THREE.CylinderGeometry(.6, .8, 7, 16), new THREE.MeshStandardMaterial({ color: '#d8d4c8', roughness: .7 })); tower.position.set(-6.5, 7.4, 1); set3.add(tower);
+const beacon = new THREE.Mesh(new THREE.SphereGeometry(.55, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff2c4' })); beacon.position.set(-6.5, 11.2, 1); set3.add(beacon);
+const moon = new THREE.DirectionalLight('#9fb6d6', 1.6); moon.position.set(-60, 50, -40); set3.add(moon); moon.target = rock;
+const fogC = document.createElement('canvas'); fogC.width = fogC.height = 256; { const g = fogC.getContext('2d'); const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, 'rgba(200,215,230,.55)'); r.addColorStop(1, 'rgba(200,215,230,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); }
+const fogT = new THREE.CanvasTexture(fogC); const fogs = []; for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogT, transparent: true, opacity: .25 + rnd() * .2, depthWrite: false })); const a = rnd() * 6.283, rr = 30 + rnd() * 60; s.material.opacity *= .5; s.position.set(Math.cos(a) * rr, 1 + rnd() * 4, Math.sin(a) * rr - 20); s.scale.set(30 + rnd() * 30, 8 + rnd() * 5, 1); set3.add(s); fogs.push(s); }
+// escape route: dashed line north-east across the bay
+const route = new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3([V(8, .4, -2), V(26, .4, -14), V(46, .4, -36), V(60, .4, -62)]).getPoints(100)), new THREE.LineDashedMaterial({ color: '#ff4a3a', dashSize: 1.4, gapSize: 1, transparent: true }));
+route.computeLineDistances(); set3.add(route); const routeN = route.geometry.attributes.position.count;
+scene.add(new THREE.HemisphereLight('#c7b8a8', '#120c08', .25));
+const ambient2 = new THREE.HemisphereLight('#e8f0ea', '#203028', 0); scene.add(ambient2);
+// ================= captions (serif italic words) =================
+const WORDS = [{ t0: 0, w: [['Three', .1], ['men', .3], ['vanished', .5], ['from', .85], ['Alcatraz', 1.0]] },
+  { t0: 2.15, w: [['With', 2.15], ['spoons,', 2.35], ['fake', 2.7], ['heads', 2.85], ['and', 3.05], ['raincoats', 3.2]] },
+  { t0: 4.3, w: [['They', 4.3], ['were', 4.45], ['never', 4.6], ['seen', 4.85], ['again', 5.0]] }];
+const wEl = document.getElementById('words');
+function words(t) { let c = null; for (const x of WORDS) if (t >= x.t0) c = x; if (!c) { wEl.innerHTML = ''; return; }
+  wEl.innerHTML = c.w.map(([w, s]) => { const a = sm(cl((t - s) / .25)); return `<span style="opacity:${a};transform:translateY(${(1 - a) * 18}px)">${w}</span>`; }).join(''); }
+const proj = projector(camera), E = id => document.getElementById(id);
+function place(el, p, dx, dy, a, rot) { const [x, y] = proj(p.x, p.y, p.z); el.style.left = (x + dx) + 'px'; el.style.top = (y + dy) + 'px'; el.style.opacity = a; el.style.transform = `rotate(${rot || 0}deg)`; }
+function render(t) { t = cl(t, 0, DUR); words(t);
+  set1.visible = set2.visible = set3.visible = false; ['yr', 'tag1', 'tag2', 'i1', 'i2', 'i3', 'band'].forEach(i => E(i).style.opacity = 0); E('words').style.top = '230px';
+  if (t < 2.1) { // SHOT 1: the wall, light switches on, picture drops and settles, 1962 + ALCATRAZ
+    set1.visible = true; const on = sm(ramp(t, .05, .35)); plight.intensity = 160 * on; glowM.opacity = on;
+    const d = eout(ramp(t, .25, .95)); frame.position.set(0, 9.4 + 9 * (1 - d), .3); frame.rotation.z = (1 - d) * .4 + Math.sin(t * 9) * .03 * (1 - sm(ramp(t, .9, 1.6))) * d;
+    camera.position.set(1.2 - 2.4 * eio(t / 2.1), 7.6 + .6 * Math.sin(t * 1.7), 40 - 6 * eio(t / 2.1)); camera.lookAt(V(0, 7.8, 0)); camera.updateMatrixWorld();
+    const ya = sm(ramp(t, .9, 1.2)); E('yr').style.opacity = ya; E('yr').style.top = '1180px'; E('yru').style.width = (360 * eout(ramp(t, 1.15, 1.6))) + 'px';
+    const ta = popS(ramp(t, 1.35, 1.7)); E('tag1').style.left = '560px'; E('tag1').style.top = '1110px'; E('tag1').style.opacity = cl(ta); E('tag1').style.transform = `rotate(-4deg) scale(${.6 + .4 * ta})`;
+  } else if (t < 4.25) { // SHOT 2: evidence on the cutting mat, top-down, labels + red magnifier band over the head
+    set2.visible = true; ambient2.intensity = .6; const u = t - 2.1;
+    camera.position.set(100 + 1.2 * Math.sin(u * 1.3), 44 - 5 * eio(u / 2.15), 16 - 2 * u); camera.lookAt(V(100, 0, 2.0)); camera.updateMatrixWorld();
+    const n = head.position.clone().add(V(-1.6, .1, 1.6)); nose.position.copy(n); nose.scale.set(1.1, 1.6, 1.4);
+    place(E('i1'), V(100 - 3.6, .3, 4.4), -90, 0, sm(ramp(t, 2.35, 2.6)), -3); place(E('i2'), V(103.6, .3, 2.6), -110, 10, sm(ramp(t, 2.75, 3.0)), 2); place(E('i3'), V(100, .3, 11.4), -150, 10, sm(ramp(t, 3.2, 3.45)), -2);
+    const b = E('band'), ba = sm(ramp(t, 3.5, 3.75)); const [hx, hy] = proj(103.6, 1.9, -1.0); b.style.left = (hx - 300 * ba) + 'px'; b.style.top = (hy - 43) + 'px'; b.style.width = (600 * ba) + 'px'; b.style.opacity = ba; b.style.transform = 'rotate(-6deg)';
+    E('words').style.top = '200px'; ambient2.intensity = .6;
+  } else { // SHOT 3: the island at night in fog, the route draws, NEVER FOUND
+    set3.visible = true; ambient2.intensity = 0; const u = t - 4.25;
+    route.geometry.setDrawRange(0, Math.floor(routeN * eout(ramp(t, 4.4, 5.6))));
+    fogs.forEach((f, i) => f.position.x += 0); beacon.material.color.setScalar(.7 + .3 * Math.sin(t * 6));
+    camera.position.set(-200 - 40 + 6 * eio(u / 2.05), 22 + 2 * u, 70 - 6 * eio(u / 2.05)); camera.lookAt(V(-200 + 14, 3, -16)); camera.updateMatrixWorld();
+    const ta = popS(ramp(t, 5.2, 5.55)); E('tag2').style.left = '260px'; E('tag2').style.top = '1320px'; E('tag2').style.opacity = cl(ta); E('tag2').style.transform = `rotate(3deg) scale(${.6 + .4 * ta})`;
+  }
+  renderer.render(scene, camera); }
+await ready(render);
+</script>
+</body>
+</html>
