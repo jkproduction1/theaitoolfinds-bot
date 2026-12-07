@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simulate: a Tunguska-size rock over New York</title>
+<!-- /simulate look test (2026-12-08). What if the 1908 Tunguska impactor arrived over Manhattan?
+  Computed: atmospheric entry (drag + ablation ODE, exponential atmosphere, scale height 8 km, stony body 50 m, 3,000 kg/m^3,
+  19 km/s, 45 deg) down to the burst altitude ~8.5 km (Tunguska estimates 5-10 km); blast front radius from the Sedov-Taylor
+  solution R = 1.03 (E t^2 / rho)^(1/5) with E ~ 12 Mt TNT (Tunguska estimates 3-30 Mt; 1 Mt = 4.184e15 J).
+  Tunguska flattened ~2,150 km^2 of forest (radius ~26 km), drawn as the final ring. City: generic blocks on Manhattan's outline. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(jetbrains-mono-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Inter,Arial,sans-serif}
+#stage canvas{position:absolute;inset:0}#ov{position:absolute;inset:0;pointer-events:none}
+.cap{position:absolute;left:70px;right:70px;top:210px;text-align:center;color:#fff;font-weight:800;font-size:66px;line-height:1.15;letter-spacing:-1.5px;text-shadow:0 4px 30px rgba(0,0,0,.9)}.cap b{color:#ffb14a}
+.badge{position:absolute;left:56px;top:70px;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:3px;color:#e9eef5;display:flex;gap:14px;align-items:center}.badge i{width:14px;height:14px;border-radius:50%;background:#ff3b30;box-shadow:0 0 12px #ff3b30}
+.phys{position:absolute;right:56px;top:72px;font-family:'JetBrains Mono',monospace;font-size:19px;letter-spacing:2px;color:rgba(220,228,240,.6);text-align:right;line-height:1.5}
+.hud{position:absolute;left:56px;bottom:150px;font-family:'JetBrains Mono',monospace;font-size:26px;color:#e9eef5;line-height:1.55;text-shadow:0 2px 10px #000}.hud span{color:rgba(220,228,240,.6);display:inline-block;width:150px}.hud em{font-style:normal;color:#ffb14a}
+.note{position:absolute;left:56px;bottom:70px;font-family:'JetBrains Mono',monospace;font-size:18px;letter-spacing:2px;color:rgba(220,228,240,.45)}
+.lab{position:absolute;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:2px;color:#fff;white-space:nowrap;transform:translate(-50%,-50%);text-shadow:0 2px 10px #000}
+</style>
+</head>
+<body>
+<div id="stage"><div id="ov"><div class="cap" id="cap"></div><div class="badge"><i></i>SIMULATION</div><div class="phys" id="phys"></div><div class="hud" id="hud"></div><div class="note" id="note"></div><div class="lab" id="lab"></div></div></div>
+<script type="module">
+import * as THREE from 'three';
+const W = 1080, H = 1920, DUR = 9;
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (t, a, b) => cl((t - a) / (b - a)), sm = x => x * x * (3 - 2 * x);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const $ = id => document.getElementById(id);
+// ================= physics: entry ODE (SI) =================
+const D0 = 50, RHO_I = 3000, V0 = 19000, TH = Math.PI / 4, H0 = 100000, HB = 8500, CD = 1, SIG = 1.4e-8, Hs = 8000, RHO0 = 1.225, E_MT = 12, E = E_MT * 4.184e15;
+const entry = (() => { let m = RHO_I * Math.PI / 6 * D0 ** 3, v = V0, h = H0, x = 0, t = 0; const out = []; const A = Math.PI * D0 * D0 / 4, dt = .01;
+  while (h > HB) { const rho = RHO0 * Math.exp(-h / Hs), drag = .5 * CD * rho * A * v * v; v += (-drag / m + 9.81 * Math.sin(TH)) * dt; m -= SIG * drag * v * dt; h -= v * Math.sin(TH) * dt; x += v * Math.cos(TH) * dt; t += dt;
+    if (out.length === 0 || t - out[out.length - 1].t >= .05) out.push({ t, h, v, x, m }); }
+  out.push({ t, h, v, x, m }); return out; })();
+const T_ENTRY = entry[entry.length - 1].t; // seconds from 100 km to the burst
+const sedov = t => 1.03 * Math.pow(E * t * t / RHO0, .2); // m
+// ================= renderer + post =================
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, logarithmicDepthBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+document.getElementById('stage').prepend(renderer.domElement);
+const RT = new THREE.WebGLRenderTarget(W, H, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, type: THREE.HalfFloatType });
+const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tD: { value: RT.texture }, uT: { value: 0 }, uFlash: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `uniform sampler2D tD; uniform float uT,uFlash; varying vec2 vUv; float h2(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+  void main(){ vec2 dc=vUv-.5; float e=dot(dc,dc); vec2 ca=dc*e*.012; vec3 c=vec3(texture(tD,vUv+ca).r,texture(tD,vUv).g,texture(tD,vUv-ca).b);
+    vec3 b=vec3(0.); for(int i=0;i<8;i++){ float an=float(i)*.785; vec2 o=vec2(cos(an),sin(an)*.5625); b+=textureLod(tD,vUv+o*.006,3.).rgb*.06+textureLod(tD,vUv+o*.018,4.5).rgb*.05+textureLod(tD,vUv+o*.04,5.5).rgb*.04; } c+=max(b-.3,0.)*vec3(1.,.8,.6)*1.1;
+    c=c/(1.+c*.35); c=mix(c,vec3(1.,.97,.92),uFlash); float v=length(dc*vec2(1.,1.2)); c*=1.-smoothstep(.4,1.,v)*.6; c+=(h2(gl_FragCoord.xy*.71+floor(uT*24.)*13.)-.5)*.04; gl_FragColor=vec4(clamp(c,0.,1.),1.); }` }));
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); postScene.add(post);
+// ================= world (1 unit = 1 m; x east, z south, y up; Midtown at origin) =================
+const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(40, W / H, 1, 4e5);
+const SKY = new THREE.Mesh(new THREE.SphereGeometry(3e5, 64, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uFlash: { value: 0 }, uB: { value: new THREE.Vector3() } },
+  vertexShader: `#include <common>
+  #include <logdepthbuf_pars_vertex>
+  varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  #include <logdepthbuf_vertex>
+  }`,
+  fragmentShader: `#include <common>
+  #include <logdepthbuf_pars_fragment>
+  uniform float uFlash; uniform vec3 uB; varying vec3 vD; void main(){
+  #include <logdepthbuf_fragment>
+  float y=vD.y; vec3 c=mix(vec3(.55,.28,.16),vec3(.05,.07,.14),smoothstep(0.,.35,y)); c=mix(c,vec3(.01,.015,.03),smoothstep(.35,.9,y)); float sun=pow(max(dot(vD,normalize(vec3(-1.,.02,.3))),0.),8.); c+=vec3(.9,.45,.2)*sun*.6;
+  if(y<0.) c=vec3(.02,.025,.035); float b=pow(max(dot(vD,normalize(uB)),0.),200.)*1.2+pow(max(dot(vD,normalize(uB)),0.),12.)*.12; c+=vec3(1.,.8,.55)*b; c+=vec3(1.,.85,.7)*uFlash; gl_FragColor=vec4(c,1.); }` }));
+scene.add(SKY);
+const water = new THREE.Mesh(new THREE.PlaneGeometry(4e5, 4e5), new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uB: { value: new THREE.Vector3() }, uFlash: { value: 0 }, uCam: { value: new THREE.Vector3() } },
+  vertexShader: `#include <common>
+  #include <logdepthbuf_pars_vertex>
+  varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);
+  #include <logdepthbuf_vertex>
+  }`,
+  fragmentShader: `#include <common>
+  #include <logdepthbuf_pars_fragment>
+  uniform float uT,uFlash; uniform vec3 uB,uCam; varying vec3 vP; void main(){
+  #include <logdepthbuf_fragment>
+  vec3 vd=normalize(vP-uCam); float w=sin(vP.x*.05+uT)*.5+sin(vP.z*.08-uT*1.3)*.5; vec3 n=normalize(vec3(w*.08,1.,sin(vP.x*.13+vP.z*.07+uT*2.)*.06)); vec3 r=reflect(vd,n);
+  float y=r.y; vec3 sky=mix(vec3(.55,.28,.16),vec3(.05,.07,.14),smoothstep(0.,.35,y)); sky+=vec3(1.,.8,.55)*pow(max(dot(r,normalize(uB)),0.),200.)*.8;
+  float fres=.04+.96*pow(1.-max(dot(-vd,n),0.),5.); vec3 c=mix(vec3(.01,.015,.02),sky,fres*.9+.05); c+=vec3(1.,.9,.8)*uFlash*.5; gl_FragColor=vec4(c,1.); }` }));
+water.rotation.x = -Math.PI / 2; scene.add(water);
+// land + buildings: Manhattan outline (rotated 29 deg), boroughs around as low-rise
+const ROT = 29 * Math.PI / 180, R = mulberry32(5);
+const manhattan = (u) => { // u = metres from the southern tip (0..21500) -> half width and centre offset
+  const w = u < 3000 ? 600 + u * .3 : u < 16000 ? 1800 + Math.sin(u * .0003) * 200 : 1500 - (u - 16000) * .15; return w; };
+const winCanvas = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#0b0d12'; g.fillRect(0, 0, 64, 128); const r = mulberry32(3);
+  for (let y = 4; y < 128; y += 8) for (let x = 3; x < 64; x += 7) { const L = r(); g.fillStyle = L < .35 ? `rgba(255,${190 + r() * 50},${110 + r() * 60},${.6 + r() * .4})` : '#151820'; g.fillRect(x, y, 4, 5); } return c; })();
+const wtex = new THREE.CanvasTexture(winCanvas); wtex.wrapS = wtex.wrapT = THREE.RepeatWrapping; wtex.magFilter = THREE.NearestFilter;
+const bmat = new THREE.MeshStandardMaterial({ color: '#2b3038', roughness: .6, metalness: .2, emissive: '#ffffff', emissiveMap: wtex, emissiveIntensity: 1.1 });
+const blds = []; const addB = (x, z, w, d, h) => blds.push([x, z, w, d, h]);
+const toWorld = (u, s) => { const x0 = s, z0 = -(u - 8000); return [x0 * Math.cos(ROT) - z0 * Math.sin(ROT), x0 * Math.sin(ROT) + z0 * Math.cos(ROT)]; }; // Midtown (u = 8 km) at origin
+for (let u = 200; u < 21000; u += 85) { const hw = manhattan(u); for (let s = -hw + 60; s < hw - 60; s += 75) { if (R() < .12) continue;
+  const mid = Math.exp(-(((u - 8000) / 1500) ** 2)), down = Math.exp(-(((u - 800) / 900) ** 2)); const hmax = 40 + 330 * mid * (1 - Math.abs(s) / hw * .5) + 420 * down; const h = 18 + Math.pow(R(), 2.2) * hmax + (R() < .02 ? hmax * .6 : 0);
+  const [x, z] = toWorld(u, s); addB(x, z, 30 + R() * 35, 30 + R() * 30, h); } }
+for (let i = 0; i < 6000; i++) { const a = R() * 6.28, r = 3000 + Math.pow(R(), .7) * 26000; const x = Math.cos(a) * r, z = Math.sin(a) * r; const [mx, mz] = [x * Math.cos(-ROT) - z * Math.sin(-ROT), x * Math.sin(-ROT) + z * Math.cos(-ROT)];
+  if (Math.abs(mx) < 2600) continue; if (mx > 2600 && mx < 3600 && mz > -12000 && mz < 9000) continue; if (mx < -2600 && mx > -4000) continue; addB(x, z, 30 + R() * 50, 30 + R() * 50, 8 + Math.pow(R(), 3) * 60); }
+{ const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, .5, 0); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), uv.getY(i));
+  const im = new THREE.InstancedMesh(geo, bmat, blds.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), ROT);
+  blds.forEach(([x, z, w, d, h], i) => { m.compose(V(x, 0, z), q, V(w, h, d)); im.setMatrixAt(i, m); }); scene.add(im);
+  bmat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vec3 sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vEmissiveMapUv = uv * vec2(abs(normal.x) > .5 ? sc.z : sc.x, abs(normal.y) > .5 ? 0. : sc.y) / vec2(30., 60.);'); }; }
+const land = new THREE.Mesh(new THREE.CircleGeometry(200000, 64), new THREE.MeshStandardMaterial({ color: '#0d1014', roughness: 1 })); land.rotation.x = -Math.PI / 2; land.position.y = .5; scene.add(land);
+// rivers cut through the land: draw them as water strips above the land
+const strip = (cx, cz, w, l) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), water.material); m.rotation.set(-Math.PI / 2, 0, -ROT); m.position.set(cx, 1, cz); scene.add(m); };
+{ const [hx, hz] = toWorld(8000, -2600); strip(hx, hz, 1500, 40000); const [ex, ez] = toWorld(8000, 2600); strip(ex, ez, 1100, 40000); const [bx, bz] = toWorld(-6000, 0); const m = new THREE.Mesh(new THREE.CircleGeometry(9000, 48), water.material); m.rotation.x = -Math.PI / 2; m.position.set(bx, 1, bz); scene.add(m); }
+const hemi = new THREE.HemisphereLight('#6a5a70', '#0a0c10', .55); scene.add(hemi); const sunL = new THREE.DirectionalLight('#ff9a60', .9); sunL.position.set(-1, .08, .3); scene.add(sunL);
+const boL = new THREE.PointLight('#ffd7a0', 0, 0, 2); scene.add(boL);
+// the bolide: head glow + ionised trail (camera-facing ribbon of glow sprites)
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.15, 'rgba(255,230,190,.8)'); r.addColorStop(.5, 'rgba(255,150,70,.18)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); scene.add(head);
+const TR = 140; const trail = Array.from({ length: TR }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, color: '#ffb070' })); scene.add(s); return s; });
+const fire = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); scene.add(fire);
+// blast front: a ring on the ground (Sedov radius) + a translucent dome
+const ringMat = new THREE.MeshBasicMaterial({ color: '#ffcf9a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const ring = new THREE.Mesh(new THREE.RingGeometry(.97, 1, 256), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 30; scene.add(ring);
+const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
+  vertexShader: `#include <common>
+  #include <logdepthbuf_pars_vertex>
+  varying vec3 vN, vV; void main(){ vec4 wp=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-wp.xyz); gl_Position=projectionMatrix*viewMatrix*wp;
+  #include <logdepthbuf_vertex>
+  }`, fragmentShader: `#include <common>
+  #include <logdepthbuf_pars_fragment>
+  uniform float uA; varying vec3 vN, vV; void main(){
+  #include <logdepthbuf_fragment>
+  float f=pow(1.-abs(dot(vN,vV)),3.); gl_FragColor=vec4(vec3(1.,.85,.65)*f*uA,1.); }` })); scene.add(dome);
+const tunguska = new THREE.Mesh(new THREE.RingGeometry(.994, 1, 256), new THREE.MeshBasicMaterial({ color: '#ff5a3c', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); tunguska.rotation.x = -Math.PI / 2; tunguska.position.y = 40; tunguska.scale.setScalar(26160); scene.add(tunguska);
+// path: comes in from the south-east, bursts above Midtown
+const [CX0, CZ0] = [((1500 - 0) * 0), 0]; let DIR = V(-.55, 0, -.83).normalize(); const BURST = V(0, HB, 0);
+const posAt = e => { const back = (entry[entry.length - 1].x - e.x); return BURST.clone().addScaledVector(DIR, -back).setY(e.h); };
+const proj = (v) => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z]; };
+const fmt = n => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+function render(t) { t = cl(t, 0, DUR); post.material.uniforms.uFlash.value = 0; $('lab').textContent = '';
+  const TB = 4.2; // video second of the burst
+  { const [cx0, cz0] = toWorld(1500, 5200); const vd = V(-cx0, 0, -cz0).normalize(); DIR = vd.clone().applyAxisAngle(V(0, 1, 0), -1.45).normalize(); }
+  const WIN = (28000 - HB) / Math.sin(TH) / 19000; const simT = t < TB ? T_ENTRY - (TB - t) * WIN / TB : 0; // the last ~28 km of the fall, in slow motion
+  let e = entry[0]; for (const s of entry) if (s.t <= simT) e = s;
+  const hp = posAt(e); head.position.copy(hp); const s = 900 + 2500 * (1 - e.h / H0); head.scale.setScalar(t < TB ? s : 0); head.material.opacity = t < TB ? 1 : 0;
+  trail.forEach((sp, i) => { const k = i / TR, back = 300 + k * k * 30000; const p = hp.clone().addScaledVector(DIR, -back).setY(hp.y + back * Math.tan(TH)); sp.position.copy(p); const sc = (700 + k * 3200); sp.scale.setScalar(sc); sp.material.opacity = (t < TB ? .55 : .5 * Math.exp(-(t - TB) / 2)) * (1 - k) * (1 - k); });
+  boL.position.copy(hp); boL.intensity = t < TB ? 2.5e8 * Math.pow(1 - e.h / H0, 2) : 0; SKY.material.uniforms.uB.value.copy(hp.clone().sub(cam.position).normalize()); water.material.uniforms.uB.value.copy(SKY.material.uniforms.uB.value);
+  const tb = t - TB, tSim = tb > 0 ? tb * 12 : 0; // after the burst: 1 video second = 12 s
+  fire.position.copy(BURST); fire.scale.setScalar(tb > 0 ? 6000 + 14000 * (1 - Math.exp(-tb * 2)) : 0); fire.material.opacity = tb > 0 ? Math.exp(-tb / 1.6) * 1.2 : 0;
+  post.material.uniforms.uFlash.value = tb > 0 ? .9 * Math.exp(-tb / .35) : 0; SKY.material.uniforms.uFlash.value = tb > 0 ? .5 * Math.exp(-tb / .8) : 0;
+  const Rb = tSim > 0 ? sedov(tSim) : 0; ring.scale.setScalar(Math.max(1, Math.sqrt(Math.max(0, Rb * Rb - HB * HB)))); ringMat.opacity = tb > 0 ? .9 : 0; dome.position.copy(BURST); dome.position.y = 0; dome.scale.set(Rb, Rb, Rb); dome.material.uniforms.uA.value = tb > 0 ? .8 : 0;
+  tunguska.material.opacity = sm(ramp(t, 7.4, 8)) * .9;
+  // camera: from the Brooklyn waterfront, low over the water, looking at Midtown; after the burst it climbs to see the ring
+  const up = sm(ramp(t, 5, 8.6)); const [cx, cz] = toWorld(1500, 5200); const vd = V(-cx, 0, -cz).normalize(); const far = V(0, 0, 0).addScaledVector(vd, -38000 + t * 300);
+  cam.fov = 30 + 10 * up; cam.updateProjectionMatrix();
+  cam.position.set(far.x * (1 - up) + 9000 * up, 250 * (1 - up) + up * 52000, far.z * (1 - up) + 30000 * up); cam.lookAt(V(0, 6000 * (1 - up), 0)); cam.updateMatrixWorld(); water.material.uniforms.uCam.value.copy(cam.position); water.material.uniforms.uT.value = t;
+  if (t < TB) { $('cap').innerHTML = `A <b>Tunguska-size</b> rock over New York`; $('phys').innerHTML = 'ENTRY: DRAG + ABLATION<br>EXPONENTIAL ATMOSPHERE';
+    $('hud').innerHTML = `<span>ALTITUDE</span><em>${(e.h / 1000).toFixed(1)} km</em><br><span>SPEED</span>${(e.v / 1000).toFixed(1)} km/s<br><span>SIZE</span>~50 m stone · 45°`; $('note').textContent = 'WHAT-IF · ENTRY IN SLOW MOTION'; }
+  else { $('cap').innerHTML = `It explodes <b>8 km</b> above Midtown`; $('phys').innerHTML = 'BLAST FRONT: SEDOV-TAYLOR<br>E ≈ 12 Mt TNT';
+    $('hud').innerHTML = `<span>T</span>+${tSim.toFixed(0)} s after the burst<br><span>BLAST</span><em>${(Rb / 1000).toFixed(1)} km radius</em><br><span>ENERGY</span>≈ ${fmt(E_MT * 1000)} kt · ~800× Hiroshima`; $('note').textContent = 'TUNGUSKA 1908: 2,150 KM² OF FOREST FLATTENED';
+    if (t > 7.6) { const p = proj(V(0, 0, 26160)); $('lab').style.left = Math.min(900, Math.max(180, p[0])) + 'px'; $('lab').style.top = Math.min(1500, p[1] - 40) + 'px'; $('lab').textContent = 'TUNGUSKA DAMAGE AREA'; } }
+  post.material.uniforms.uT.value = t; renderer.setRenderTarget(RT); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
+window.DURATION = DUR; window.renderAt = t => render(t);
+await Promise.race([document.fonts.load('800 60px Inter'), document.fonts.load('400 20px "JetBrains Mono"'), new Promise(r => setTimeout(r, 1500))]);
+render(1); window.READY = true; requestAnimationFrame(() => document.title = 'ok');
+</script>
+</body>
+</html>
