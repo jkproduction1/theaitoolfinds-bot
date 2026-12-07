@@ -8,5 +8,5 @@ for w in v:
     else: m.append(w)
 sc = (H.parent / 'script.txt').read_text().strip()
 assert len(m) == len(sc.split()), (len(m), len(sc.split()))
-s = (H / 'doc_story.html').read_text().replace('/*WORDS*/[]', json.dumps(m)).replace("/*SCRIPT*/''", json.dumps(sc))
-(H / 'doc_story_built.html').write_text(s); print('built', len(m), m[-1]['end'])
+src = (sys.argv[1] if len(sys.argv)>1 else 'doc_story'); s = (H / (src + '.html')).read_text().replace('/*WORDS*/[]', json.dumps(m)).replace("/*SCRIPT*/''", json.dumps(sc))
+(H / (sys.argv[1] if len(sys.argv)>1 else 'doc_story') .replace('.html','') .__add__('_built.html')).write_text(s); print('built', len(m), m[-1]['end'])
