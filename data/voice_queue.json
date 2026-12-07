@@ -1,6 +1,6 @@
 [
  {
-  "name": "hiw_tapcard",
-  "text": "How does a tap-to-pay card pay with no battery? Hidden inside the plastic, a thin wire coil loops around the edge of the card. The terminal sends out an invisible magnetic field. Hold the card within a few centimetres, and that field pushes a tiny current through the coil. That's enough to wake the chip. The field flips over thirteen million times a second, and the chip answers by changing how much power it draws. It sends a one-time code that can't be reused. Pull the card away, and it goes dead again. The terminal powers the card, just long enough to pay."
+  "name": "hiw_gates",
+  "text": "How do shop gates know you didn't pay? They don't. They're listening for a sticker. In many shops, that label hides a thin metal strip and a small magnet. The gates send out pulses of a magnetic field that flips about fifty-eight thousand times a second. Each pulse makes the strip vibrate, too little to see. When the pulse stops, the strip keeps ringing, and the gates listen for it. Hear it? Alarm. At the till, the cashier slides the label over a pad. That wipes the magnet, and the strip falls silent. So the gates never knew you paid. They only heard a tag nobody silenced."
  }
 ]
