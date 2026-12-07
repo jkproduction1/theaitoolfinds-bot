@@ -73,8 +73,19 @@ words.json one to one; show the exact figure on screen with `makeBig` ("13.56 mi
 FOV 24–28°. Fit the subject by distance, not by FOV. Check every shot's first and last frame: nothing important cut off, the subject
 centre between y 700 and 1300, labels and ruler inside the frame. Use quint in-out (`eio`) for camera moves, `eout` for arrivals.
 
+**Tall or long subjects** (a gate, a fridge, a car, a 45 mm label): don't force the 75 % rule on the long side. Show tall things in a
+3/4 view from a slightly low camera so they fill the height between y 450 and 1650 (captions stay clear above), and turn long flat
+things diagonally across the frame. Big number + tall subject: put the number beside the subject (left column), not above it.
+**Several scales in one story** (a 1.5 m gate, a 4 cm tag, a counter): build each as its own set at its own scale, far apart in the
+scene (e.g. 200 units), and move the camera between them on the cuts; pass the set's size to `studio({ scale })` once (the biggest),
+and keep the small set lit by moving `S.key`/`S.rim` with the camera on those shots.
+**Floor glare:** if a camera behind the subject sees the key light's hot spot on the floor, lower the camera or move `S.key`.
+**Canvas text:** use "Inter" for anything drawn on canvas textures (screens, labels, printed parts); mono only in the overlay.
+**Fields:** `fieldLines(parent, centre, { axis, both })` — `axis` = the direction the field leaves the source (a gate's antenna faces
+sideways: `V(1,0,0)`), `both: true` for a bar magnet or strip (field on both ends). Use `note(text, a, y)` to move the note off the subject.
+
 ## Self-check before you finish
 Render stills at t = 0, the middle of every shot and each cut ± 0.1 s (`node <skill>/scripts/export.mjs <file.html> --stills …`), move them
-into `<folder>/checks/` (keep them, the user may review them) and LOOK at each:
+into `<folder>/checks/` (keep them, the user may review them; this replaces /story's "delete the stills") and LOOK at each:
 subject whole and readable, printed text on objects readable, captions not covering the subject, labels inside the frame and not
 overlapping, at least one proof number, a note on every non-literal picture, no console errors. Fix and re-check before you finish.

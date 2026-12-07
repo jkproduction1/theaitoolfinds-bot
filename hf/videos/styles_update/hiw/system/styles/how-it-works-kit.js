@@ -69,7 +69,7 @@ function studio(opts = {}) {
   key.target.position.set(0, 2, 0); scene.add(key, key.target);
   const rim = new THREE.SpotLight('#9fc8ff', 500, 0, .6, .8, 2); rim.position.set(12, 10, -14); scene.add(rim);
   const hemi = new THREE.HemisphereLight('#c8d4e6', '#050506', .35); scene.add(hemi);
-  // scale the light rig to the subject size (s = 1 for a ~10-unit subject)
+  // scale the light rig to the subject size (s = 1 for a ~10-unit subject; light intensity grows with s², so the look stays the same)
   const s = opts.scale || 1; key.position.multiplyScalar(s); rim.position.multiplyScalar(s); key.intensity *= s * s; rim.intensity *= s * s; key.target.position.multiplyScalar(s);
   function setMode(m) { // 'dark' | 'light'
     if (m === 'light') { bgU.uA.value.set('#d9dbdf'); bgU.uB.value.set('#f6f6f4'); floorM.color.set('#e9e9e6'); floorM.roughness = .6; hemi.intensity = 1.3; renderer.toneMappingExposure = 1.05; }
@@ -106,18 +106,20 @@ function overlay(camera) {
     // a ruler under the span p0 -> p1 (3D points), drawn growing with g (0..1)
     ruler(el, p0, p1, a, g = 1, dy = 40) { const [x0, y0] = proj(p0), [x1] = proj(p1); el.style.left = x0 + 'px'; el.style.top = (y0 + dy) + 'px'; el.style.width = Math.max(10, (x1 - x0) * g) + 'px'; el.style.opacity = a; },
     big(el, a) { el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * 24}px)`; },
-    note(text, a) { const n = document.getElementById('hw-note'); n.textContent = text; n.style.opacity = a; },
+    note(text, a, y = 1640) { const n = document.getElementById('hw-note'); n.textContent = text; n.style.opacity = a; n.style.top = y + 'px'; }, // move y up/down so it never sits on the subject
     end() { svg.innerHTML = parts.join(''); } };
 }
 
 // ---------- the invisible made visible ----------
 // field lines: dipole loops (r = L sin^2 θ) rising out of a coil/magnet at `center`, around the vertical axis.
-function fieldLines(parent, center, { loops = [3, 5, 7.5], perRing = 12, color = '#3ff0c8', stretch = 1.25, width = .016, seed = 7 } = {}) {
-  const rnd = mulberry32(seed), g = new THREE.Group(); g.position.copy(center); parent.add(g); const mats = [];
+function fieldLines(parent, center, { loops = [3, 5, 7.5], perRing = 12, color = '#3ff0c8', stretch = 1.25, width = .016, seed = 7, axis = V(0, 1, 0), both = false } = {}) {
+  // axis: the direction the field leaves the source (e.g. V(1,0,0) for an antenna in a wall); both: also draw the mirrored half (a bar magnet / strip)
+  const rnd = mulberry32(seed), g = new THREE.Group(); g.position.copy(center); g.quaternion.setFromUnitVectors(V(0, 1, 0), axis.clone().normalize()); parent.add(g); const mats = [];
   loops.forEach((L, ring) => { for (let i = 0; i < perRing; i++) { const phi = i / perRing * Math.PI * 2 + ring * .26, pts = [];
     for (let k = 1; k < 90; k++) { const th = k / 90 * Math.PI * .5 + .06, r = L * Math.sin(th) ** 2; pts.push(V(Math.cos(phi) * r * Math.sin(th) * 1.15, r * Math.cos(th) * stretch, Math.sin(phi) * r * Math.sin(th))); }
     const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); m.userData.ph = rnd(); mats.push(m);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 140, width, 5), m)); } });
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 140, width, 5), m));
+    if (both) { const mm = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(p.x, -p.y, p.z))), 140, width, 5), m); g.add(mm); } } });
   // set(t, alpha, grow): grow 0..1 lets the field rise out of the source (scale from the centre)
   return { group: g, set(t, a, grow = 1) { const light = document.getElementById('stage').classList.contains('hw-light'); g.scale.setScalar(Math.max(.001, grow)); g.visible = a > .001;
     mats.forEach(m => { m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; m.color.set(light ? '#0c9c7f' : color); m.opacity = a * (.5 + .3 * Math.sin(t * 3 + m.userData.ph * 6)); }); } };
