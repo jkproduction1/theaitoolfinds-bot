@@ -7933,5 +7933,85 @@
    "visuals": 16,
    "ending": 4
   }
+ },
+ {
+  "name": "jupiter103",
+  "date": "2026-12-07",
+  "score": 71,
+  "mode": "script",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 12,
+   "hook_end_s": 4.62,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 25.5,
+   "words": 44,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
+ },
+ {
+  "name": "jupiter103",
+  "date": "2026-12-07",
+  "score": 75,
+  "mode": "full",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 12,
+   "hook_end_s": 3.82,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.58,
+   "dur_s": 29.5,
+   "words": 44,
+   "pace": 0.0,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.75,
+   "visual_changes": 61,
+   "visuals": 0.9,
+   "ending": 0.92,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
  }
 ]
