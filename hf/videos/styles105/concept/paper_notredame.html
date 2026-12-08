@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles105 r2: /paper-collage how Notre-Dame rose from the fire (paper-collage look of styles102 paper_rushmore; own stylised
+// paper cut-outs of the public monument, no photo copied). Facts: Artnet "Notre-Dame Rises Again: The Stats Behind the Cathedral's
+// Remarkable Restoration" (fire broke out 6:50 p.m. April 15, 2019; spire fell 7:53 p.m.; ~2,000 craftspeople; $900 million
+// (EUR 846 million) from 340,000 donors in 150 countries; spire: 500 tons of oak under 250 tons of lead); PBS NewsHour Dec 7, 2024
+// (reopening ceremony Saturday Dec 7, 2024, "in just five years").
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+function skyCanvas(top,mid,bot,dot){return off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,1500);sk.addColorStop(0,top);sk.addColorStop(.6,mid);sk.addColorStop(1,bot);p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<1500;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle=dot;p.beginPath();p.arc(x,y,0.4+3.0*(1-y/1500),0,7);p.fill();}});}
+const SKYF=skyCanvas('#2a1630','#a8432a','#f0a050','rgba(60,10,20,.16)'), SKYB=skyCanvas('#2f78b4','#7fb6d6','#d8ead8','rgba(20,60,95,.12)');
+const K=1.15, OX=70, BY=1480; // cathedral local px -> screen
+const STONE=['#e9dfc8','#d9ccb0','#c7b99a'];
+const BODY=sticker(off(900,700,(p)=>{const B=690;
+  // west towers block
+  const tg=p.createLinearGradient(0,0,200,0);tg.addColorStop(0,'#efe6d0');tg.addColorStop(1,'#cfc2a4');p.fillStyle=tg;p.fillRect(0,B-450,200,450);
+  p.fillStyle='rgba(70,60,50,.6)';for(let k=0;k<2;k++){p.beginPath();p.moveTo(40+k*80,B-300);p.lineTo(40+k*80,B-390);p.quadraticCurveTo(70+k*80,B-430,100+k*80,B-390);p.lineTo(100+k*80,B-300);p.closePath();p.fill();}
+  p.fillStyle='rgba(70,60,50,.45)';p.fillRect(0,B-460,200,14);p.fillRect(0,B-250,200,10);for(let x=8;x<200;x+=16)p.fillRect(x,B-246,6,30);
+  p.beginPath();p.moveTo(60,B);p.lineTo(60,B-110);p.quadraticCurveTo(100,B-170,140,B-110);p.lineTo(140,B);p.closePath();p.fill();
+  // nave wall
+  const ng=p.createLinearGradient(0,B-215,0,B);ng.addColorStop(0,'#e3d7bd');ng.addColorStop(1,'#c5b694');p.fillStyle=ng;p.fillRect(200,B-215,590,215);
+  // apse (rounded east end)
+  p.beginPath();p.moveTo(790,B);p.lineTo(790,B-215);p.quadraticCurveTo(880,B-200,885,B-100);p.lineTo(885,B);p.closePath();p.fill();
+  // transept gable with rose window
+  p.fillStyle='#e7dcc3';p.beginPath();p.moveTo(450,B-215);p.lineTo(450,B-260);p.lineTo(500,B-330);p.lineTo(550,B-260);p.lineTo(550,B-215);p.closePath();p.fill();
+  p.fillStyle='#3d5a8a';p.beginPath();p.arc(500,B-268,24,0,7);p.fill();p.strokeStyle='#e7dcc3';p.lineWidth=3;for(let k=0;k<8;k++){p.beginPath();p.moveTo(500,B-268);p.lineTo(500+Math.cos(k*0.785)*24,B-268+Math.sin(k*0.785)*24);p.stroke();}
+  // windows: two rows of pointed arches
+  for(let x=220;x<780;x+=46){if(x>440&&x<560)continue;p.fillStyle='#3d5a8a';[[B-190,70],[B-95,62]].forEach(([y,hh])=>{p.beginPath();p.moveTo(x,y+hh);p.lineTo(x,y+14);p.quadraticCurveTo(x+12,y-6,x+24,y+14);p.lineTo(x+24,y+hh);p.closePath();p.fill();});}
+  // flying buttresses
+  p.strokeStyle='#d4c6a6';p.lineWidth=12;for(let x=240;x<790;x+=92){if(x>440&&x<560)continue;p.beginPath();p.moveTo(x,B-200);p.quadraticCurveTo(x+30,B-120,x+46,B-60);p.stroke();p.fillStyle='#cdbf9e';p.fillRect(x+38,B-80,22,80);}
+  dotsOn(p,900,700,'rgba(90,75,55,.14)',9,1.5);}),5);
+// roof pieces (lead blue-grey), local x ranges
+function roofPiece(x0,x1,burnt){return sticker(off(x1-x0+4,80,(p,w,h)=>{p.fillStyle=burnt?'#2a2522':'#5c6a78';p.beginPath();p.moveTo(0,h);p.lineTo(6,14);p.lineTo(w-6,14);p.lineTo(w,h);p.closePath();p.fill();
+  p.strokeStyle=burnt?'rgba(255,120,40,.35)':'rgba(255,255,255,.18)';p.lineWidth=3;for(let x=10;x<w;x+=18){p.beginPath();p.moveTo(x,16);p.lineTo(x,h);p.stroke();}dotsOn(p,w,h,'rgba(0,0,0,.15)',8,1.4);}),4);}
+const RL=roofPiece(200,390),RM=roofPiece(390,610),RMB=roofPiece(390,610,true),RR=roofPiece(610,790),RA=roofPiece(790,860);
+const SPIRE=sticker(off(90,380,(p,w,h)=>{p.fillStyle='#4d5a66';p.beginPath();p.moveTo(45,0);p.lineTo(64,250);p.lineTo(70,380);p.lineTo(20,380);p.lineTo(26,250);p.closePath();p.fill();
+  p.fillStyle='#6d7c8a';p.fillRect(18,300,54,14);p.fillRect(22,250,46,10);for(let k=0;k<4;k++){p.fillStyle='#3a4550';p.fillRect(28+k*10,320,6,50);}
+  p.strokeStyle='#c9a24a';p.lineWidth=3;p.beginPath();p.moveTo(45,-2);p.lineTo(45,-28);p.moveTo(36,-18);p.lineTo(54,-18);p.stroke();dotsOn(p,w,h,'rgba(0,0,0,.15)',8,1.4);}),4);
+function flame(seed,t){const R=R0(seed);const c=off(120,220,(p,w,h)=>{const cols=['#ffd23a','#ff8a1e','#e8401c'];for(let k=0;k<3;k++){p.fillStyle=cols[2-k];const s=1-k*0.28;p.beginPath();p.moveTo(60-46*s,h);
+  for(let i=0;i<=8;i++){const u=i/8;const x=60-46*s+92*s*u, y=h-(h-20)*s*(Math.sin(u*Math.PI))*(0.75+0.25*Math.sin(t*14+seed+i*1.7));p.lineTo(x,y-(i==4?30*s:0));}p.closePath();p.fill();}});return c;}
+function smoke(t,a){if(a<=0)return;const R=R0(51);g.save();g.globalAlpha=a;for(let i=0;i<9;i++){const x=300+R()*500+Math.sin(t+i)*20-t*30*R(),y=1080-R()*330-t*60*R(),r=60+R()*90;
+  g.fillStyle=['#5a4f4a','#76695f','#3f3735'][i%3];g.beginPath();for(let k=0;k<6;k++){g.arc(x+Math.cos(k)*r*.6,y+Math.sin(k)*r*.3,r*.55,0,7);}g.fill();}g.restore();}
+function L2S(x,y){return [OX+x*K,BY-(690-y)*K];}
+function put(img,lx,ly){const [x,y]=L2S(lx,ly);g.drawImage(img,x-img.ox*K,y-img.oy*K,img.width*K,img.height*K);}
+const T=(lt,t0,t1,x,y,r,h,s,seed,side)=>{if(lt<t0||lt>t1+0.12)return;g.save();g.globalAlpha=lt>t1?1-CL((lt-t1)/0.12):1;paperTag(g,lt,t0,x,y,r,h,s,seed,side);g.restore();};
+function draw(lt){
+  const T1=1.9,T2=3.8;
+  const S=1+0.05*EIO((lt-0.2)/6); g.setTransform(1,0,0,1,0,0); g.globalAlpha=1;
+  const day=EIO((lt-2.0)/1.4); g.drawImage(SKYF,0,0); if(day>0){g.globalAlpha=day;g.drawImage(SKYB,0,0);g.globalAlpha=1;}
+  // title
+  {const j=jit(lt,5,1);g.fillStyle=day>.5?'#173a54':'#fff1dc';g.font="500 76px "+SERIF;g.fillText("How",74+j[0],300+j[1]);g.font="italic 500 132px "+SERIF;g.fillText("Notre-Dame",60,428);
+   const a=EBK((lt-0.15)/0.5);if(a>0){g.save();g.translate(380+j[0],548+j[1]);g.rotate(-0.03+(1-a)*.2);g.scale(a,a);tornPath(g,-300,-54,610,104,19,8);g.fillStyle='#e8501f';g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';g.fillStyle='#fff7ea';g.font="500 70px "+SERIF;g.fillText("rose from the fire",-272,24);g.restore();}}
+  g.save(); g.translate(540,1300); g.scale(S,S); g.translate(-540,-1300);
+  smoke(lt,0.85*(1-CL((lt-2.2)/0.8)));
+  // old spire: falls 0.9..1.6 (pivot at its base, tips and drops behind the roof)
+  const fall=CL((lt-0.9)/0.7);
+  if(fall<1){const [bx,by]=L2S(500,690-280);g.save();g.translate(bx,by+fall*fall*260);g.rotate(fall*fall*0.9);g.drawImage(SPIRE,-SPIRE.ox*K-45*K,-SPIRE.oy*K-380*K,SPIRE.width*K,SPIRE.height*K);g.restore();}
+  // new spire rises 3.8..4.5
+  const rise=EBK((lt-T2)/0.6);
+  if(rise>0){const [bx,by]=L2S(500,690-280);g.save();g.beginPath();g.rect(0,0,1080,by);g.clip();g.translate(bx,by+(1-rise)*420*K);g.drawImage(SPIRE,-SPIRE.ox*K-45*K,-SPIRE.oy*K-380*K,SPIRE.width*K,SPIRE.height*K);g.restore();
+    if(lt>T2+0.5){const sp=CL((lt-T2-0.5)/0.5);g.save();g.globalAlpha=1-sp;g.strokeStyle='#ffd23a';g.lineWidth=6;for(let k=0;k<8;k++){const a=k*0.785;const [sx,sy]=L2S(500,690-640);g.beginPath();g.moveTo(sx+Math.cos(a)*(30+sp*40),sy+Math.sin(a)*(30+sp*40));g.lineTo(sx+Math.cos(a)*(50+sp*70),sy+Math.sin(a)*(50+sp*70));g.stroke();}g.restore();}}
+  {const j=jit(lt,2,1);g.save();g.translate(j[0],j[1]);put(BODY,0,0);g.restore();}
+  // roof: burnt middle in the fire, gone during rebuild, new lead at 3.55
+  put(RL,200,690-215-80+14); put(RR,610,690-215-80+14); put(RA,790,690-215-80+14);
+  if(lt<T1) put(RMB,390,690-215-80+14);
+  else if(lt>3.45){const a=EBK((lt-3.45)/0.4);const [x,y]=L2S(390,690-215-80+14);g.save();g.translate(0,(1-a)*-120);g.globalAlpha=CL((lt-3.45)/0.15);g.drawImage(RM,x-RM.ox*K,y-RM.oy*K,RM.width*K,RM.height*K);g.restore();}
+  // oak frame: beams fly in and lock into trusses over the gap (1.95..3.5)
+  if(lt>T1&&lt<3.75){const R=R0(23);for(let k=0;k<7;k++){const u=EBK((lt-2.0-k*0.12)/0.45);if(u<=0)continue;const bx0=405+k*30;const [x1,y1]=L2S(bx0,690-215),[x2,y2]=L2S(bx0+15,690-280);
+      g.save();g.globalAlpha=CL(u*3)*(1-CL((lt-3.55)/0.2));g.translate((1-u)*(R()-.5)*600,(1-u)*-500);g.strokeStyle='#a86a32';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x1+30*K,y1);g.stroke();g.strokeStyle='#7a4a22';g.lineWidth=4;g.beginPath();g.moveTo(x1,y1-6);g.lineTo(x1+30*K,y1-6);g.stroke();g.restore();}
+    // scaffold (marker grid) around the crossing
+    const sf=CL((lt-1.95)/0.8)*(1-CL((lt-3.6)/0.25));if(sf>0){g.save();g.globalAlpha=sf;for(let k=0;k<6;k++){const [ax,ay]=L2S(380+k*46,690);const [,ty]=L2S(0,690-330);marker(g,[[ax,ay],[ax,ty]],sf*1.3-k*0.05,5,'#5a4a3a');}
+      for(let r=0;r<5;r++){const [ax,ay]=L2S(380,690-r*70),[bx]=L2S(610,0);marker(g,[[ax,ay],[bx,ay]],sf*1.4-r*0.1,4,'#5a4a3a');}g.restore();}}
+  // flames on the burning roof
+  if(lt<T1+0.2){const a=CL(lt/0.25)*(1-CL((lt-T1)/0.2));g.save();g.globalAlpha=a;[[400,0],[450,1],[505,2],[560,3],[600,4]].forEach(([x,s],i)=>{const f=flame(10+s,lt);const [sx,sy]=L2S(x,690-260);const sc=0.9+0.25*Math.sin(lt*6+i);g.drawImage(f,sx-60*sc,sy-200*sc,120*sc,220*sc);});g.restore();}
+  // river + trees
+  {const [,ry]=L2S(0,690);g.fillStyle='#3f6f9c';g.fillRect(-60,ry,1200,150);const Rw=R0(4);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=4;for(let i=0;i<14;i++){const x=Rw()*1080+Math.sin(lt*2+i)*10,y=ry+20+Rw()*110;g.beginPath();g.moveTo(x,y);g.lineTo(x+50,y);g.stroke();}
+   g.fillStyle='#d9ccb0';g.fillRect(-60,ry-12,1200,14);g.fillStyle='#c9b994';g.fillRect(-60,ry+150,1200,600);g.fillStyle='#a8996f';g.fillRect(-60,ry+150,1200,10);}
+  g.restore();
+  // tags (bottom, below the river)
+  T(lt,0.35,1.85,70,1680,-0.03,'April 15, 2019','a fire breaks out',31,0);
+  T(lt,1.2,1.85,560,1680,0.03,'7:53 p.m.','the spire falls',32,1);
+  T(lt,2.0,3.75,70,1680,-0.02,'~2,000 craftspeople','rebuild it',33,0);
+  T(lt,2.4,3.75,520,1745,0.03,'$900 million','from 340,000 donors',34,1);
+  T(lt,3.9,9,70,1680,0.02,'Dec 7, 2024','it opens again',35,1);
+  T(lt,4.15,9,600,1745,-0.03,'5 years','after the fire',37,0);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'"),document.fonts.load("30px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

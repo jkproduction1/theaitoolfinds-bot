@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles105 r0: /painted-story the bridge that twisted itself apart (Tacoma Narrows, 1940). Painting approach of styles102
+// painted_molasses; own painting, no photo copied. Facts: WSDOT TNBHistory "Collapse" (wsdot.wa.gov/TNBHistory/Collapse.htm):
+// "Galloping Gertie"; wind 38 mph at 7:30 a.m., 42 mph near the east end ~9:30; at 10:07 "the roadway tilted up to 28 feet on one
+// side then the other at an angle up to 45 degrees"; the center span fell Nov 7, 1940 (last section 11:10 a.m.); no people died
+// (Coatsworth's car and his dog Tubby fell with the roadway). WSDOT "Lessons from failure": torsional flutter. Opened July 1, 1940.
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const WY=1430; // water line
+const BG=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,WY);s.addColorStop(0,'#3e4c58');s.addColorStop(.55,'#7d8a8e');s.addColorStop(1,'#c2c0b0');p.fillStyle=s;p.fillRect(0,0,w,WY+10);
+  strokes(p,1800,R,-40,0,w+80,760,['#3a4855','#52616c','#6b7880','#46545f'],220,40,0.12,0.08,0.22);
+  strokes(p,1300,R,-40,700,w+80,700,['#8e979a','#a9aca4','#7c878c','#c0bcac'],180,30,0.08,0.08,0.2);
+  // far hills of the Narrows (dark evergreen)
+  p.fillStyle='#2f3d36';p.beginPath();p.moveTo(0,WY);for(let x=0;x<=w;x+=30)p.lineTo(x,WY-150-Math.sin(x*0.006)*70-Math.sin(x*0.021)*20);p.lineTo(w,WY);p.closePath();p.fill();
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,900,R,0,WY-260,w,260,['#22302a','#3a4a40','#2a382f','#45574a'],60,12,0.05,0.12,0.25);p.restore();
+  // water
+  const wv=p.createLinearGradient(0,WY,0,h);wv.addColorStop(0,'#5d6c6c');wv.addColorStop(1,'#1f2a2c');p.fillStyle=wv;p.fillRect(0,WY,w,h-WY);
+  strokes(p,2200,R,-40,WY,w+80,h-WY,['#7d8c8a','#45555a','#2c393c','#9aa6a0'],120,10,0,0.1,0.3);});
+const GR2=off(1080,1920,(p)=>{const R=R0(17);strokes(p,420,R,-50,0,1180,1920,['#ffffff','#101010','#d0c0a0'],120,22,0.1,0.02,0.05);});
+// bridge geometry (side view, slight top-down)
+const TL=110, TR=970, TOPY=560, DY=1130; // towers x, tower top, deck centre line
+const SPAN=TR-TL;
+function towerDraw(x){g.save();g.fillStyle='#2b3a30';g.fillRect(x-26,TOPY,22,WY-TOPY);g.fillRect(x+8,TOPY+20,22,WY-TOPY-20);
+  g.fillStyle='#22302a';for(let y=TOPY+60;y<WY-40;y+=170){g.fillRect(x-26,y,56,14);}g.fillStyle='#4d5e52';g.fillRect(x-24,TOPY,6,WY-TOPY);g.restore();}
+// deck state for a point s (0..1 along span)
+function deckState(s,t,P){const gal=P.gal*Math.sin(Math.PI*2*s)*Math.sin(t*5.2)+P.gal*0.5*Math.sin(Math.PI*s)*Math.sin(t*3.1);
+  const tw=P.tw*Math.sin(Math.PI*2*s)*Math.sin(t*6.6); return [gal,tw];}
+function drawDeck(t,P,brk){ // brk: 0..1 fall progress of centre section, cut range s in [0.36,0.64]
+  const N=90, HW=105, TH=26, b=0.42; const pts=[];
+  for(let i=0;i<=N;i++){const s=i/N;const [v,tw]=deckState(s,t,P);const x=TL+s*SPAN, yc=DY+v;const a=tw+b;
+    pts.push({s,x,yc,up:yc-HW*Math.sin(a),dn:yc+HW*Math.sin(a),face:Math.sin(a)});}
+  const segs=[];
+  if(brk<=0) segs.push([0,N]); else {segs.push([0,Math.round(N*0.36)]);segs.push([Math.round(N*0.64),N]);}
+  // hangers + main cables (cable follows deck a bit)
+  const cab=(s,v)=>TOPY+40+ (DY-90-(TOPY+40))*Math.sin(Math.PI*s) + v*0.35;
+  g.save();g.strokeStyle='rgba(40,50,44,.85)';g.lineWidth=3;
+  for(let i=2;i<N;i+=3){const p=pts[i];const inGap=brk>0&&p.s>0.36&&p.s<0.64;const cy=cab(p.s,(p.yc-DY));
+    if(inGap){const sn=CL(brk*3);g.beginPath();g.moveTo(p.x,cy);g.lineTo(p.x+Math.sin(i)*20*sn,cy+(p.up-cy)*(1-0.8*sn));g.stroke();}
+    else{g.beginPath();g.moveTo(p.x,cy);g.lineTo(p.x,p.up);g.stroke();}}
+  g.lineWidth=8;g.strokeStyle='#26332b';g.beginPath();for(let i=0;i<=N;i++){const p=pts[i];const y=cab(p.s,p.yc-DY);i?g.lineTo(p.x,y):g.moveTo(p.x,y);}g.stroke();
+  g.beginPath();g.moveTo(TL,TOPY+40);g.lineTo(-40,WY-80);g.moveTo(TR,TOPY+40);g.lineTo(1120,WY-80);g.stroke();g.restore();
+  // deck ribbon
+  const ribbon=(a0,a1,dx,dy,rot)=>{for(let i=a0;i<a1;i++){const p=pts[i],q=pts[i+1];
+      const T=(x,y)=>{if(!rot)return[x,y];const cx=TL+0.5*SPAN,cy=DY;const c=Math.cos(rot),sn=Math.sin(rot);return[cx+(x-cx)*c-(y-cy)*sn+dx,cy+(x-cx)*sn+(y-cy)*c+dy];};
+      const top=(p.face+q.face)/2>0; const A=T(p.x,p.up),B=T(q.x+0.6,q.up),C=T(q.x+0.6,q.dn),D=T(p.x,p.dn);
+      g.fillStyle=top?'#8b8f86':'#3a3f3a'; g.beginPath();g.moveTo(...A);g.lineTo(...B);g.lineTo(...C);g.lineTo(...D);g.closePath();g.fill();
+      // girder side (green steel) under the near edge
+      const E=T(p.x,Math.max(p.up,p.dn)),F=T(q.x+0.6,Math.max(q.up,q.dn));g.fillStyle='#2f4636';g.beginPath();g.moveTo(...E);g.lineTo(...F);g.lineTo(F[0],F[1]+TH);g.lineTo(E[0],E[1]+TH);g.closePath();g.fill();
+      if(top&&i%4==0){g.strokeStyle='rgba(230,225,200,.55)';g.lineWidth=3;const m1=T(p.x,(p.up+p.dn)/2),m2=T(q.x,(q.up+q.dn)/2);g.beginPath();g.moveTo(...m1);g.lineTo(...m2);g.stroke();}}};
+  segs.forEach(([a0,a1])=>ribbon(a0,a1,0,0,0));
+  if(brk>0&&brk<1){const fall=brk*brk;ribbon(Math.round(N*0.36),Math.round(N*0.64),0,fall*(WY-DY+120),0.35*brk);}
+  // painted texture over the steel
+  return pts;}
+function car(pts,t,brk){ // abandoned car on the deck near s=0.44
+  const i=40, p=pts[i], q=pts[i+2]; let x=(p.x+q.x)/2, y=(p.up+p.dn)/2; let ang=Math.atan2(q.yc-p.yc,q.x-p.x);
+  if(brk>0){const f=brk*brk;y+=f*(WY-DY+120);ang+=0.5*brk;x+=f*20;} if(y>WY+30) return;
+  g.save();g.translate(x,y-14);g.rotate(ang);g.fillStyle='#1e1a16';g.beginPath();g.roundRect(-36,-20,72,24,8);g.fill();g.beginPath();g.roundRect(-20,-38,42,22,10);g.fill();
+  g.fillStyle='rgba(200,200,180,.45)';g.fillRect(-14,-33,12,12);g.fillRect(4,-33,12,12);g.fillStyle='#111';g.beginPath();g.arc(-20,5,8,0,7);g.arc(22,5,8,0,7);g.fill();g.restore();}
+function splash(t,t0){const u=CL((t-t0)/1.4);if(u<=0||u>=1)return;const R=R0(41);g.save();
+  for(let i=0;i<70;i++){const a=-Math.PI/2+(R()-.5)*2.2,v=200+R()*380;const x=540+(R()-.5)*360+Math.cos(a)*v*u*0.6,y=WY+10+Math.sin(a)*v*u+u*u*420;
+    g.fillStyle='rgba(225,232,228,'+(0.8*(1-u))+')';g.beginPath();g.arc(x,y,4+R()*12*(1-u),0,7);g.fill();}
+  g.fillStyle='rgba(235,240,235,'+(0.6*(1-u))+')';g.beginPath();g.ellipse(540,WY+20,180+u*260,22+u*12,0,0,7);g.fill();g.restore();}
+function strip(t,t0,txt,x,y,rot,size,red,seed,t1){if(t<t0)return;const a=EBK((t-t0)/0.34);const out=t1!=null?CL((t-t1)/0.14):0;g.save();g.font='italic 500 '+size+'px '+SERIF;const w=g.measureText(txt).width+64,hh=size+26;g.translate(x,y);g.rotate(rot+(1-a)*0.06);g.globalAlpha=CL((t-t0)/0.12)*(1-out);g.translate((1-a)*-60-out*40,0);
+  tornPath(g,0,0,w,hh,seed,6);g.fillStyle='#f3e6c8';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';g.strokeStyle='rgba(150,100,50,.35)';g.lineWidth=3;g.stroke();g.fillStyle=red?'#8a1c10':'#2c1c0e';g.fillText(txt,32,size-2);g.restore();}
+// wind streaks
+function wind(t,a){if(a<=0)return;const R=R0(61);g.save();g.lineCap='round';for(let i=0;i<26;i++){const y=640+R()*700,sp=500+R()*500,len=120+R()*200;const x=((R()*1400+t*sp)%1500)-250;
+  g.strokeStyle='rgba(235,235,225,'+(a*(.12+R()*.2))+')';g.lineWidth=2+R()*3;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+len*.5,y-8,x+len,y+4);g.stroke();}g.restore();}
+function inset(t,P,a){if(a<=0)return;const [v,tw]=deckState(0.25,t,P);g.save();g.translate(540,1650);const s=0.6+0.4*EBK(a);g.scale(s,s);g.globalAlpha=CL(a*3);
+  g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=24;g.shadowOffsetY=12;tornPath(g,-300,-170,600,330,91,8);g.fillStyle='#efe3c6';g.fill();g.shadowColor='transparent';
+  g.fillStyle='#5a4a36';g.font='italic 500 34px '+SERIF;g.fillText('the deck, seen end-on',-280,-125);
+  // protractor guides at +-45
+  g.strokeStyle='rgba(138,28,16,.55)';g.lineWidth=3;g.setLineDash([10,8]);[-Math.PI/4,0,Math.PI/4].forEach(r=>{g.beginPath();g.moveTo(-Math.cos(r)*230,-Math.sin(r)*230+40);g.lineTo(Math.cos(r)*230,Math.sin(r)*230+40);g.stroke();});g.setLineDash([]);
+  g.fillStyle='#8a1c10';g.font='italic 500 34px '+SERIF;g.fillText('45°',190,-120+40+12);
+  // cross-section: road plate + two side girders
+  g.save();g.translate(0,40);g.rotate(-tw*0.75/1.05);g.fillStyle='#2f4636';g.fillRect(-200,-44,26,88);g.fillRect(174,-44,26,88);g.fillStyle='#3a3f3a';g.fillRect(-180,-10,360,20);
+  g.fillStyle='#1e1a16';g.beginPath();g.roundRect(-70,-40,70,30,8);g.fill();g.restore();
+  g.fillStyle='#2c1c0e';g.beginPath();g.arc(0,40,9,0,7);g.fill();g.restore();}
+function draw(t){
+  const T1=1.9,T2=3.8;
+  const P={gal:46*E3(t/0.6)*(1-0.75*CL((t-T1)/0.5)), tw:1.05*EIO((t-T1+0.2)/0.7)};
+  const brk=CL((t-T2-0.15)/1.1);
+  const z=1.2+0.08*EIO(t/6.3); g.setTransform(1,0,0,1,0,0); g.save(); g.translate(540,1150); g.scale(z,z); g.translate(-540,-1150);
+  g.drawImage(BG,0,0);
+  wind(t,CL(t/0.4));
+  towerDraw(TL); towerDraw(TR);
+  const pts=drawDeck(t,P,brk); car(pts,t,brk);
+  splash(t,T2+0.95);
+  g.restore();
+  inset(t,P,CL((t-T1-0.05)/0.35)*(1-CL((t-T2+0.1)/0.2)));
+  if(t<T1+0.1){strip(t,0.05,'Tacoma, Washington. 1940.',70,250,-0.02,64,false,80,T1-0.1);strip(t,0.2,'A brand-new bridge starts to wave',70,352,0.012,56,false,81,T1-0.1);strip(t,0.34,'in a 42 mph (68 km/h) wind.',70,440,-0.008,62,true,82,T1-0.1);}
+  else if(t<T2+0.1){const u=t-T1;strip(u,0.04,'Then it starts to twist,',70,250,-0.02,64,false,83,T2-T1-0.1);strip(u,0.16,'tilting up to 45 degrees,',70,352,0.012,64,true,84,T2-T1-0.1);strip(u,0.28,'one side, then the other.',70,452,-0.01,60,false,85,T2-T1-0.1);}
+  else{const u=t-T2;strip(u,0.04,'November 7, 1940:',70,250,-0.02,66,false,86);strip(u,0.16,'the middle falls into the water.',70,354,0.012,58,true,87);
+    strip(u,0.7,'Just 4 months after it opened.',70,1520,-0.008,54,false,88);strip(u,0.85,'No people died.',70,1612,0.01,54,false,89);}
+  g.drawImage(GR2,0,0);g.drawImage(GRAIN,0,0);
+  const vg=g.createRadialGradient(540,1000,380,540,1000,1300);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(6,6,8,.5)');g.fillStyle=vg;g.fillRect(0,0,1080,1920);}
+window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
