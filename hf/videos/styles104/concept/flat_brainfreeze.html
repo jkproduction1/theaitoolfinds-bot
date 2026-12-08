@@ -1,0 +1,132 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// styles104 r1: /flat-science why ice cream gives you brain freeze. Look = styles96 flat_vaccine (glowing flat shapes on deep purple, bold sans captions).
+// Head in profile, cut away: mouth, palate, vessels, trigeminal nerve, forehead.
+// Facts: Johns Hopkins Medicine "How to Ease Brain Freeze": cold food/drink cools the palate, the blood vessels there constrict, then reopen
+//  quickly; this rebound dilation sends a pain signal through the trigeminal nerve; fix = press your tongue or thumb against the roof of the mouth
+//  (or sip warm water). Cleveland Clinic "Brain Freeze": brief intense pain in the front of the head; press tongue/thumb to the roof of the mouth
+//  to transfer warmth. No numbers used.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#090625'); gr.addColorStop(.5,'#1d0c45'); gr.addColorStop(1,'#120830'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(110px)'; [[180,900,300,'rgba(120,90,255,.30)'],[900,700,280,'rgba(255,80,160,.22)'],[820,1500,320,'rgba(80,170,255,.22)'],[200,1600,260,'rgba(255,90,140,.18)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none'; });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+const RR=R0(31); const DOTS=[]; for(let i=0;i<60;i++) DOTS.push([RR()*1080,450+RR()*1400,2+RR()*5,RR()*.3+.1,RR()<.5?'#9ad0ff':'#ff9ad0',RR()*6,10+RR()*30]);
+// ---------- head geometry (profile facing right)
+function headPath(p){ p.beginPath(); p.moveTo(250,640);
+  p.bezierCurveTo(330,470,640,420,760,560);       // skull to forehead
+  p.bezierCurveTo(820,630,845,700,842,770);        // forehead to brow
+  p.bezierCurveTo(838,800,850,815,870,850);        // brow to nose bridge
+  p.bezierCurveTo(905,905,955,945,948,972);        // nose
+  p.bezierCurveTo(940,990,905,992,885,996);        // nose base
+  p.bezierCurveTo(900,1010,912,1030,906,1052);     // upper lip
+  p.lineTo(868,1068);                               // mouth corner (open)
+  p.lineTo(902,1092);
+  p.bezierCurveTo(912,1110,900,1130,890,1150);     // lower lip
+  p.bezierCurveTo(905,1190,905,1230,870,1262);     // chin
+  p.bezierCurveTo(820,1300,740,1300,690,1300);     // under jaw
+  p.bezierCurveTo(670,1380,670,1560,690,1720);     // throat
+  p.lineTo(330,1720);
+  p.bezierCurveTo(340,1560,330,1400,300,1300);     // back of neck
+  p.bezierCurveTo(200,1200,150,1000,170,860);      // back of head
+  p.bezierCurveTo(185,760,210,700,250,640); p.closePath(); }
+function brainPath(p){ p.beginPath(); p.moveTo(250,760); p.bezierCurveTo(250,560,520,500,660,560); p.bezierCurveTo(780,610,800,720,770,820); p.bezierCurveTo(700,880,480,900,380,890); p.bezierCurveTo(280,880,250,840,250,760); p.closePath(); }
+function cavityPath(p,tg){ p.beginPath(); p.moveTo(872,1068); p.bezierCurveTo(820,1040,700,1030,600,1050); p.bezierCurveTo(560,1060,545,1100,560,1130); p.bezierCurveTo(640,1150,800,1120,872,1078); p.closePath(); }
+const PAL=[[600,1046],[660,1034],[730,1030],[800,1038],[860,1056]];   // palate line (roof of the mouth)
+function curve(p,pts){ p.beginPath(); p.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length-1;i++){ const mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2; p.quadraticCurveTo(pts[i][0],pts[i][1],mx,my); } const L=pts[pts.length-1]; p.lineTo(L[0],L[1]); }
+const NERVE=[[740,1022],[700,985],[690,925],[740,872],[805,815],[826,740],[812,660]];
+function nervePt(u){ const n=NERVE.length-1, k=Math.min(n-1,Math.floor(u*n)), f=u*n-k; return [NERVE[k][0]+(NERVE[k+1][0]-NERVE[k][0])*f, NERVE[k][1]+(NERVE[k+1][1]-NERVE[k][1])*f]; }
+const head=off(1080,1920,(p)=>{ p.save(); p.shadowColor='rgba(255,150,200,.9)'; p.shadowBlur=60; p.fillStyle='#3a1d6e'; headPath(p); p.fill(); p.restore();
+  p.save(); headPath(p); p.clip(); const gr=p.createLinearGradient(200,500,900,1500); gr.addColorStop(0,'#5a2f9a'); gr.addColorStop(1,'#7a3a9a'); p.fillStyle=gr; p.fillRect(0,0,1080,1920);
+  p.fillStyle='rgba(255,255,255,.05)'; for(let y=480;y<1720;y+=26) for(let x=(y/26%2)*13;x<1080;x+=26){ p.beginPath(); p.arc(x,y,2.4,0,7); p.fill(); }
+  p.restore(); p.strokeStyle='#ffb3d9'; p.lineWidth=8; headPath(p); p.stroke(); });
+// ---------- pieces
+function label(txt,x,y,tx,ty,col,a){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); g.font='800 44px '+SANS; const w=g.measureText(txt).width+56;
+  g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=4; g.beginPath(); g.moveTo(x+w/2,y); g.lineTo(tx,ty); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(tx,ty,10,0,7); g.fill();
+  g.translate(x+w/2,y); g.scale(s,s); g.translate(-w/2,0);
+  g.fillStyle='rgba(12,8,44,.94)'; g.beginPath(); g.roundRect(0,-40,w,80,40); g.fill(); g.strokeStyle=col; g.lineWidth=3.5; g.stroke(); g.fillStyle='#fff'; g.fillText(txt,28,16); g.restore(); }
+function iceCream(x,y,rot,a,melt){ if(a<=0) return; g.save(); g.translate(x,y); g.rotate(rot); g.scale(.72,.72); g.globalAlpha=a;
+  // cone (pointing back-right/out of the mouth), scoop at the origin
+  g.shadowColor='rgba(255,190,120,.7)'; g.shadowBlur=30; g.fillStyle='#e7a24c'; g.beginPath(); g.moveTo(40,-78); g.lineTo(330,-8); g.lineTo(40,72); g.closePath(); g.fill(); g.shadowBlur=0;
+  g.save(); g.clip(); g.strokeStyle='#b86f22'; g.lineWidth=7; for(let k=-8;k<10;k++){ g.beginPath(); g.moveTo(40+k*40,-90); g.lineTo(40+k*40+160,90); g.stroke(); g.beginPath(); g.moveTo(40+k*40,90); g.lineTo(40+k*40+160,-90); g.stroke(); } g.restore();
+  g.shadowColor='rgba(255,150,210,.95)'; g.shadowBlur=40; g.fillStyle='#ff7fbf'; g.beginPath(); g.arc(0,0,96,0,7); g.fill(); g.shadowBlur=0;
+  g.fillStyle='#ffb0dc'; g.beginPath(); g.arc(-14,-16,76,0,7); g.fill(); g.fillStyle='#ff7fbf';
+  for(let k=0;k<6;k++){ const an=1.3+k*.4; g.beginPath(); g.arc(Math.cos(an)*92,Math.sin(an)*92,22,0,7); g.fill(); }
+  [[-30,-40],[20,-10],[-50,20],[10,40],[40,-50]].forEach(([u,v],k)=>{ g.fillStyle=['#ffe14d','#6fe3ff','#fff','#7dff9a','#ffe14d'][k]; g.save(); g.translate(u,v); g.rotate(k); g.fillRect(-10,-3,20,6); g.restore(); });
+  g.fillStyle='rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(-40,-50,26,10,-.6,0,7); g.fill(); g.restore(); }
+function snowflake(x,y,r,rot,a){ g.save(); g.translate(x,y); g.rotate(rot); g.globalAlpha=a; g.strokeStyle='#cfefff'; g.lineWidth=r*.16; g.lineCap='round'; g.shadowColor='#7fd8ff'; g.shadowBlur=16;
+  for(let k=0;k<6;k++){ g.rotate(Math.PI/3); g.beginPath(); g.moveTo(0,0); g.lineTo(0,-r); g.moveTo(0,-r*.55); g.lineTo(-r*.25,-r*.78); g.moveTo(0,-r*.55); g.lineTo(r*.25,-r*.78); g.stroke(); } g.restore(); }
+function bolt(x,y,s,rot,a){ if(a<=0) return; g.save(); g.translate(x,y); g.rotate(rot); g.scale(s,s); g.globalAlpha=a; g.shadowColor='#ffd400'; g.shadowBlur=30; g.fillStyle='#ffe14d'; g.strokeStyle='#5a2400'; g.lineWidth=6;
+  g.beginPath(); g.moveTo(-10,-60); g.lineTo(26,-60); g.lineTo(6,-12); g.lineTo(30,-12); g.lineTo(-18,62); g.lineTo(-4,8); g.lineTo(-28,8); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+const FLK=[]; { const Q=R0(9); for(let i=0;i<16;i++) FLK.push({an:Q()*6.28,sp:.6+Q()*.8,r:14+Q()*16,ph:Q()}); }
+// ---------- timeline (raw seconds; sped up in the build)
+const T_IN=0.2, T_HIT=0.9, T_SQ=1.5, T_SW=2.35, T_SIG=2.55, T_PAIN=3.15, T_OUT=4.15, T_TNG=4.45;
+function draw(lt){
+  const k1=EIO((lt-2.7)/0.55), k2=EIO((lt-4.3)/0.6), L=(a,b,u)=>a+(b-a)*u;
+  const z=L(L(1.55+0.04*lt/2.4,1.04,k1),1.42,k2), cx=L(L(735,600,k1),705,k2), cy=L(L(1035,965,k1),1010,k2);
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(bg,0,0);
+  DOTS.forEach(([x,y,r,a,c,ph,sp])=>{ g.globalAlpha=a*(.6+.4*Math.sin(lt*2+ph)); g.fillStyle=c; g.beginPath(); g.arc(x,((y-lt*sp)%1500+1500)%1500+420,r,0,7); g.fill(); }); g.globalAlpha=1;
+  g.save(); g.translate(540,1010); g.scale(z,z); g.translate(-cx,-cy+Math.sin(lt*1.2)*4);
+  g.drawImage(head,0,0);
+  // brain (soft) + forehead pain zone
+  const pain=CL((lt-T_PAIN)/0.25)*(1-CL((lt-T_TNG-0.35)/0.7));
+  g.save(); g.globalAlpha=.9; g.fillStyle='#8f5fd6'; brainPath(g); g.fill(); g.strokeStyle='#d9c2ff'; g.lineWidth=5; g.stroke();
+  g.save(); brainPath(g); g.clip(); g.strokeStyle='rgba(60,20,120,.55)'; g.lineWidth=7; g.lineCap='round'; const BR=R0(4);
+  for(let i=0;i<16;i++){ const x=280+BR()*480, y=600+BR()*260; g.beginPath(); g.moveTo(x,y); g.bezierCurveTo(x+30,y-30,x+60,y+20,x+90,y-10); g.stroke(); } g.restore(); g.restore();
+  if(pain>0){ const pu=.75+.25*Math.sin(lt*16); const rg=g.createRadialGradient(800,690,10,800,690,240); rg.addColorStop(0,'rgba(255,70,60,'+(.95*pain*pu)+')'); rg.addColorStop(.5,'rgba(255,60,90,'+(.45*pain*pu)+')'); rg.addColorStop(1,'rgba(255,60,90,0)');
+    g.save(); headPath(g); g.clip(); g.fillStyle=rg; g.fillRect(400,380,700,640); g.restore();
+    [[890,560,-.4],[940,700,.3],[860,450,-.9]].forEach(([x,y,r],k)=>bolt(x+Math.sin(lt*30+k)*4,y,0.9+.15*Math.sin(lt*12+k),r,pain*CL((lt-T_PAIN-k*.08)/.15))); }
+  // mouth cavity + palate + tongue
+  g.save(); g.fillStyle='#2a0b22'; cavityPath(g); g.fill(); g.restore();
+  const tng=EIO((lt-T_TNG)/0.45);
+  g.save(); cavityPath(g); g.clip(); g.fillStyle='#ff5f86'; g.shadowColor='rgba(255,120,150,.8)'; g.shadowBlur=20;
+  g.beginPath(); g.moveTo(560,1140); g.bezierCurveTo(600,1090-tng*60,760,1080-tng*62,860,1092-tng*30); g.lineTo(870,1160); g.lineTo(560,1160); g.closePath(); g.fill(); g.shadowBlur=0;
+  g.strokeStyle='rgba(150,20,60,.5)'; g.lineWidth=4; g.beginPath(); g.moveTo(620,1128-tng*30); g.bezierCurveTo(680,1118-tng*50,760,1112-tng*50,820,1118-tng*30); g.stroke(); g.restore();
+  // teeth
+  if(0) for(let k=0;k<3;k++){ g.beginPath(); g.roundRect(842-k*26,1054+k*3,22,18,5); g.fill(); g.beginPath(); g.roundRect(842-k*26,1082-k*3,22,16,5); g.fill(); }
+  // palate band
+  const cold=CL((lt-T_HIT)/0.3)*(1-CL((lt-T_TNG-0.2)/0.6)), warm=CL((lt-T_TNG-0.25)/0.4);
+  g.save(); g.lineCap='round'; g.strokeStyle=cold>0?'rgb('+Math.round(255-140*cold)+','+Math.round(170+50*cold)+','+Math.round(200+55*cold)+')':'#ffaacb'; g.lineWidth=26; g.shadowColor=cold>.2?'#7fd8ff':'#ff9ac0'; g.shadowBlur=30+30*cold; curve(g,PAL); g.stroke(); g.restore();
+  // vessels in the palate: constrict, then swell fast (pulsing)
+  const sq=EIO((lt-T_SQ)/0.45), sw=E3((lt-T_SW)/0.2), calm=EIO((lt-T_TNG-0.3)/0.6);
+  let vw=14*(1-0.68*sq); vw=vw+(30-vw)*sw; vw=vw+(14-vw)*calm; const beat=sw>0&&calm<1?1+.16*Math.max(0,Math.sin(lt*14))*(1-calm):1;
+  [[0,-24],[1,-46]].forEach(([k,dy])=>{ const pts=PAL.map(([x,y],i)=>[x-10+k*12,y+dy+Math.sin(i*1.7+k)*8]); g.save(); g.lineCap='round'; g.strokeStyle='#6a0820'; g.lineWidth=vw*beat+8; curve(g,pts); g.stroke();
+    g.strokeStyle=sw>0&&calm<1?'#ff3355':'#ff5a6e'; g.shadowColor='#ff3355'; g.shadowBlur=sw>0?30:12; g.lineWidth=vw*beat; curve(g,pts); g.stroke();
+    g.strokeStyle='rgba(255,255,255,.4)'; g.lineWidth=Math.max(1.5,vw*beat*.2); g.shadowBlur=0; curve(g,pts.map(([x,y])=>[x,y-vw*beat*.2])); g.stroke(); g.restore(); });
+  // squeeze arrows
+  if(lt>T_SQ&&lt<T_SW){ const a=CL((lt-T_SQ)/0.15)*(1-CL((lt-T_SW+0.1)/0.12)); g.save(); g.globalAlpha=a; g.strokeStyle='#9be6ff'; g.lineWidth=8; g.lineCap='round';
+    [[650,960,1],[650,1080,-1],[760,955,1],[760,1075,-1]].forEach(([x,y,d])=>{ g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+d*30); g.moveTo(x-14,y+d*16); g.lineTo(x,y+d*30); g.lineTo(x+14,y+d*16); g.stroke(); }); g.restore(); }
+  // trigeminal nerve + signal
+  const nv=CL((lt-T_SIG+0.25)/0.3);
+  if(nv>0){ g.save(); g.globalAlpha=nv*(1-.5*calm); g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#5a4400'; g.lineWidth=16; curve(g,NERVE); g.stroke(); g.strokeStyle='#ffd84d'; g.shadowColor='#ffd400'; g.shadowBlur=26; g.lineWidth=8; curve(g,NERVE); g.stroke(); g.restore();
+    if(calm<1) for(let k=0;k<4;k++){ const u=((lt-T_SIG)*1.4+k*.25)%1; if(lt<T_SIG+k*.18) continue; const [x,y]=nervePt(u); g.save(); g.globalAlpha=1-calm; g.fillStyle='#fff6b0'; g.shadowColor='#ffd400'; g.shadowBlur=40; g.beginPath(); g.arc(x,y,16,0,7); g.fill(); g.restore(); } }
+  // frost burst at the contact point
+  if(cold>0){ const fx=790, fy=1036; const rg=g.createRadialGradient(fx,fy,5,fx,fy,240); rg.addColorStop(0,'rgba(140,220,255,'+(.75*cold)+')'); rg.addColorStop(1,'rgba(140,220,255,0)'); g.fillStyle=rg; g.fillRect(fx-260,fy-260,520,520);
+    FLK.forEach((f,i)=>{ const u=((lt-T_HIT)*f.sp*.7+f.ph)%1; const r=40+u*240; snowflake(fx+Math.cos(f.an)*r,fy+Math.sin(f.an)*r*.7,f.r*(1-.4*u),lt*f.sp+i,cold*(1-u)*.95); }); }
+  // warmth from the tongue
+  if(warm>0){ const rg=g.createRadialGradient(720,1040,5,720,1040,220); rg.addColorStop(0,'rgba(255,170,60,'+(.7*warm*(1-CL((lt-5.6)/0.7)*.4))+')'); rg.addColorStop(1,'rgba(255,140,40,0)'); g.fillStyle=rg; g.fillRect(480,800,480,480);
+    for(let k=0;k<3;k++){ const u=((lt-T_TNG)*0.9+k/3)%1; g.save(); g.globalAlpha=warm*(1-u)*.9; g.strokeStyle='#ffb347'; g.lineWidth=7; g.beginPath(); g.ellipse(720,1035,60+u*170,22+u*60,0,0,7); g.stroke(); g.restore(); } }
+  // ice cream: slides in, sits on the palate, leaves
+  { const inn=E3((lt-T_IN)/0.7), out=EIO((lt-T_OUT)/0.5); const x=1250+(800-1250)*inn+500*out, y=1240+(1030-1240)*inn+40*out+Math.sin(lt*3)*3;
+    g.save(); g.beginPath(); g.rect(0,0,1080,1920); g.restore(); iceCream(x+50,y+20,.06,1-out); }
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.12),t1?CL((t1-lt)/0.12):1); const T=(x)=>540+(x-cx)*z, TY=(y)=>1010+(y-cy)*z;
+  { const hg=g.createLinearGradient(0,0,0,470); hg.addColorStop(0,'rgba(9,6,37,.92)'); hg.addColorStop(.75,'rgba(9,6,37,.6)'); hg.addColorStop(1,'rgba(9,6,37,0)'); g.fillStyle=hg; g.fillRect(0,0,1080,470); }
+  label('Roof of your mouth',90,1360,T(640),TY(1046),'#7fd8ff',fo(0.95,2.3));
+  label('Blood vessels',90,1360,T(600),TY(1015),'#ff6a80',fo(2.3,3.1));
+  label('Trigeminal nerve',80,1400,T(694),TY(930),'#ffd84d',fo(3.1,4.4));
+  label('Tongue up = warm',260,1380,T(720),TY(1070),'#ffb347',fo(4.65));
+  // captions
+  const capf=(t0,t1)=>Math.min(E3((lt-t0)/0.3),t1?1-CL((lt-t1)/0.2):1);
+  const cap=(lines,t0,t1)=>{ const a=capf(t0,t1); if(a<=0) return; g.save(); g.globalAlpha=a; g.translate(0,(1-a)*30); g.textAlign='center'; g.font='800 62px '+SANS; g.shadowColor='rgba(0,0,0,.6)'; g.shadowBlur=22;
+    lines.forEach((L,i)=>{ let w=0; L.forEach(([s])=>w+=g.measureText(s).width); let x=540-w/2; g.textAlign='left'; L.forEach(([s,c])=>{ g.save(); if(c){ g.fillStyle=c; g.shadowColor=c; g.shadowBlur=30; } else g.fillStyle='#fff'; g.fillText(s,x,250+i*92); g.restore(); x+=g.measureText(s).width; }); }); g.restore(); };
+  cap([[['Cold hits the ',''],['roof of your mouth','#7fe0ff']]],0.1,2.1);
+  cap([[['Vessels ',''],['squeeze',"#7fe0ff"],[', then ',''],['swell','#ff5a74']],[['Your nerve fires: ',''],['brain freeze','#ffd84d']]],2.3,4.3);
+  cap([[['Fix: ',''],['tongue','#ffb347'],[' to the roof','']],[['of your mouth','']]],4.45,null);
+}
+window.DUR=6.3; window.draw=draw; document.fonts.load('800 40px Inter').then(()=>{ draw(3.5); document.title='ok'; });
+</script></body></html>

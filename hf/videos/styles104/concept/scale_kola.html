@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Burj Khalifa versus the deepest hole ever dug</title>
+<!-- styles104 r0: /scale the Burj Khalifa versus the deepest hole ever dug. Cut-away block of crust, true proportions (1 unit = 10 m).
+  Facts: Burj Khalifa 828 m (CTBUH / Britannica). Kola Superdeep Borehole (Murmansk region, Russia): 12,262 m true vertical depth, reached in 1989;
+  borehole diameter 23 cm / 9 in (Wikipedia "Kola Superdeep Borehole"; Scientific American "How deep is the deepest hole in the world?").
+  12,262 / 828 = 14.8 -> "about 15" Burj Khalifas; the 15th copy is clipped at the real bottom (14.8 shown).
+  Hole width drawn far wider than true (23 cm would be invisible at this scale) - said in the note line. Tower model is our own simplified Y-plan. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Burj Khalifa: <span class="hb">828 m</span> tall</div>
+    <div class="cap" id="c2">The deepest hole ever dug</div>
+    <div class="cap" id="c3"><span class="hb">12,262 m</span> deep<br>but only <span class="hb">23 cm</span> wide</div>
+    <div class="pill" id="pB">Burj Khalifa<small>828 m</small></div>
+    <div class="pill hot" id="pK">Kola Superdeep Borehole<small>Russia · 1989</small></div>
+    <div id="cnt"><b id="cn">×1</b><small>Burj Khalifas</small></div>
+    <div id="note">scale · true depth · hole width exaggerated</div>
+  </div>
+</div>
+<style>
+#cnt{position:absolute;left:0;top:0;opacity:0;transform:translate(-50%,-50%);text-align:center;color:#fff;font-family:Inter,Arial,sans-serif;white-space:nowrap}
+#cnt b{display:block;font-weight:900;font-size:150px;line-height:1;letter-spacing:-4px;color:#7fe0ff;text-shadow:0 0 40px rgba(80,200,255,.8),0 6px 30px rgba(0,0,0,.8)}
+#cnt small{display:block;font-weight:800;font-size:40px;margin-top:4px;text-shadow:0 4px 20px rgba(0,0,0,.9)}
+.cap{font-size:70px!important;top:200px!important}
+</style>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps, glowSprite, stars } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(30, [.012, .012, .035], [.16, .11, .2]);
+camera.far = 30000; camera.updateProjectionMatrix();
+scene.traverse(o => { if (o.isMesh && o.material.isShaderMaterial) o.scale.setScalar(12); });
+const rnd = mulberry32(104);
+const BH = 82.8, DEPTH = 1226.2, SW = 400, SD = 260, SH = 1420;   // tower height, hole depth, slab width/depth/height (units of 10 m)
+const FZ = SD / 2;                                                 // front face z
+// ---- lights: warm low sun + cool fill
+const sun = new THREE.DirectionalLight('#ffd9a8', 3.0); sun.position.set(-400, 500, 700); scene.add(sun);
+const fill = new THREE.DirectionalLight('#ffb27a', 2.2); fill.position.set(500, 120, 700); scene.add(fill);
+scene.add(new THREE.HemisphereLight('#bcd4ff', '#3a2a1a', .55));
+const ST = stars(scene, rnd, 2200, 9000, 2.0);
+// ---- crust block: strata texture on the cut faces
+function strata(w, h, seed, wide) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const R = mulberry32(seed);
+  const L = [[0, '#d9b27a'], [.012, '#b88a55'], [.05, '#9c6f45'], [.12, '#7e5a3e'], [.22, '#6b5446'], [.36, '#5a4a48'], [.52, '#4a3f48'], [.68, '#45343c'], [.8, '#4f2e2c'], [.9, '#5e2a20'], [1, '#7a2a14']];
+  const gr = g.createLinearGradient(0, 0, 0, h); L.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) { const y = R() * h, th = 2 + R() * 18; g.fillStyle = R() < .5 ? 'rgba(255,240,220,.06)' : 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= w; x += 20) g.lineTo(x, y + Math.sin(x * .01 + i) * 8 * (wide ? 1.5 : 1)); g.lineTo(w, y + th); for (let x = w; x >= 0; x -= 20) g.lineTo(x, y + th + Math.sin(x * .012 + i * 2) * 6); g.closePath(); g.fill(); }
+  for (let i = 0; i < 2600; i++) { const y = R() * h; g.fillStyle = `rgba(${R() < .5 ? '255,235,210' : '20,10,10'},${R() * .16})`; g.fillRect(R() * w, y, 1 + R() * 3, 1 + R() * 3); }
+  const hg = g.createLinearGradient(0, h * .78, 0, h); hg.addColorStop(0, 'rgba(255,90,20,0)'); hg.addColorStop(1, 'rgba(255,110,30,.45)'); g.fillStyle = hg; g.fillRect(0, h * .78, w, h * .22);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const sandTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#d7ad74'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(${rnd() < .5 ? '255,230,190' : '150,100,55'},.35)`; g.lineWidth = 3 + rnd() * 8; g.beginPath(); const y = rnd() * 512; g.moveTo(0, y); g.bezierCurveTo(170, y - 30 + rnd() * 60, 340, y - 30 + rnd() * 60, 512, y); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const fm = new THREE.MeshStandardMaterial({ map: strata(512, 2048, 7), roughness: .95, envMapIntensity: .2, emissive: '#ff5a1a', emissiveIntensity: 0 });
+const sm2 = new THREE.MeshStandardMaterial({ map: strata(256, 2048, 9, 1), roughness: .95, envMapIntensity: .2 });
+const top = new THREE.MeshStandardMaterial({ map: sandTex, roughness: .9, envMapIntensity: .3 });
+const dark = new THREE.MeshStandardMaterial({ color: '#1b1412', roughness: 1 });
+const slab = new THREE.Mesh(new THREE.BoxGeometry(SW, SH, SD), [sm2, sm2, top, dark, fm, sm2]);
+slab.position.set(0, -SH / 2, 0); scene.add(slab);
+// thin lip of grass/sand at the top edge
+const lip = new THREE.Mesh(new THREE.BoxGeometry(SW + 2, 2.5, SD + 2), new THREE.MeshStandardMaterial({ color: '#e7c088', roughness: .8 })); lip.position.y = -1; scene.add(lip);
+// ---- Burj Khalifa: Y-plan tiers that step back, then the spire
+function yShape(R) { const s = new THREE.Shape(); for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI * 2, r = R * (.36 + .64 * Math.pow((1 + Math.cos(3 * a)) / 2, 1.6)); const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? s.lineTo(x, y) : s.moveTo(x, y); } return s; }
+function burjGeo() { const parts = []; const tiers = [[0, 6.2, 9], [9, 5.6, 9], [18, 5.0, 9], [27, 4.4, 8], [35, 3.8, 8], [43, 3.2, 7], [50, 2.6, 6], [56, 2.0, 5], [61, 1.45, 4]];
+  tiers.forEach(([y0, R, h], k) => { const g = new THREE.ExtrudeGeometry(yShape(R), { depth: h, bevelEnabled: false, curveSegments: 4 }); g.rotateX(-Math.PI / 2); g.rotateY(k * .35); g.translate(0, y0, 0); parts.push(g); });
+  const sp = new THREE.CylinderGeometry(.08, .9, BH - 65, 12); sp.translate(0, 65 + (BH - 65) / 2, 0); parts.push(sp);
+  return parts; }
+const glassTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#8ea6bd'; g.fillRect(0, 0, 64, 256);
+  for (let y = 0; y < 256; y += 8) { g.fillStyle = 'rgba(30,40,60,.55)'; g.fillRect(0, y, 64, 2); } for (let x = 0; x < 64; x += 8) { g.fillStyle = 'rgba(230,240,255,.35)'; g.fillRect(x, 0, 2, 256); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.25, .12); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const glass = new THREE.MeshStandardMaterial({ map: glassTex, color: '#e6f0fa', metalness: .6, roughness: .22, envMapIntensity: 2.2, emissive: '#2a3a55', emissiveIntensity: .35 });
+const burj = new THREE.Group(); burjGeo().forEach(g => burj.add(new THREE.Mesh(g, glass))); burj.position.set(0, 0, FZ - 12); scene.add(burj);
+const tipGlow = glowSprite(scene, 14, 'rgba(255,230,180,1)', .9);
+// ---- the hole (drawn on the cut face) + its glowing core
+const HW = 2.2;
+const holeMat = new THREE.MeshBasicMaterial({ color: '#0a0505' });
+const hole = new THREE.Mesh(new THREE.BoxGeometry(HW, DEPTH, 1), holeMat); hole.position.set(0, -DEPTH / 2, FZ + .3); scene.add(hole);
+const coreMat = new THREE.MeshBasicMaterial({ color: '#ffb347', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const core = new THREE.Mesh(new THREE.PlaneGeometry(HW * 3.2, DEPTH), coreMat); core.position.set(0, -DEPTH / 2, FZ + .9); scene.add(core);
+const pulse = glowSprite(scene, 60, 'rgba(255,200,120,1)', 0);
+const bottomGlow = glowSprite(scene, 220, 'rgba(255,120,40,1)', 0); bottomGlow.position.set(0, -DEPTH, FZ + 2);
+// ---- 15 ghost Burj Khalifas stacked down the hole (the 15th clipped at the real bottom: 14.8)
+const clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), DEPTH);
+const ghosts = []; const gGeo = burjGeo();
+for (let k = 0; k < 15; k++) { const m = new THREE.MeshBasicMaterial({ color: k % 2 ? '#56c8ff' : '#9ae6ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, clippingPlanes: [clip] });
+  const gr = new THREE.Group(); gGeo.forEach(g => gr.add(new THREE.Mesh(g, m))); gr.position.set(0, -(k + 1) * BH, FZ + 6); gr.scale.set(1.25, 1, .3); gr.userData.m = m; scene.add(gr); ghosts.push(gr);
+  const j = new THREE.Mesh(new THREE.BoxGeometry(26, 1.8, .5), new THREE.MeshBasicMaterial({ color: '#dff6ff', transparent: true, opacity: 0, clippingPlanes: [clip] })); j.position.set(0, -k * BH, FZ + 7); scene.add(j); gr.userData.j = j;
+  const gs = glowSprite(scene, 70, 'rgba(90,200,255,1)', 0); gs.position.set(0, -(k + .45) * BH, FZ + 8); gr.userData.gs = gs; }
+// tick marks every 1,000 m on the left edge of the face
+const ticks = new THREE.Group(); for (let km = 1; km <= 12; km++) { const m = new THREE.Mesh(new THREE.BoxGeometry(km % 5 ? 14 : 26, 1.6, .5), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55 })); m.position.set(-SW / 2 + 10, -km * 100, FZ + .5); ticks.add(m); } scene.add(ticks);
+// dust motes for depth
+const PG = new THREE.BufferGeometry(), pp = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) pp.set([-700 + rnd() * 1400, -1500 + rnd() * 1800, -300 + rnd() * 900], i * 3);
+PG.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const motes = new THREE.Points(PG, new THREE.PointsMaterial({ color: '#ffd9a8', size: 2.4, sizeAttenuation: false, transparent: true, opacity: .35 })); scene.add(motes);
+const E = id => document.getElementById(id);
+const NDROP = (k) => 2.0 + k * 0.125;   // copy k lands at this time
+let nShown = 0;
+const lab = labels(camera, [
+  { el: E('pB'), t0: .45, t1: 1.9, at: () => [0, BH * .62, FZ - 12], pos: (x, y) => [cl(x + 270, 300, 800), cl(y + 60, 420, 1500)], col: '#9fd4ff' },
+  { el: E('pK'), t0: 4.35, at: () => [0, -DEPTH, FZ + 1], pos: (x, y) => [540, cl(y + 120, 600, 1490)], col: '#ffb547' },
+]);
+const proj = (x, y, z) => { const v = V(x, y, z).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+function render(t) { t = cl(t, 0, DUR);
+  // tower grows up out of the sand
+  const gu = eout(ramp(t, 0, .9)); burj.scale.set(1, Math.max(.001, gu), 1);
+  tipGlow.position.set(0, BH * gu + 1, FZ - 12); tipGlow.material.opacity = .9 * gu * (.75 + .25 * Math.sin(t * 9));
+  // stacking
+  nShown = 0; ghosts.forEach((gr, k) => { const u = ramp(t, NDROP(k) - .16, NDROP(k)); if (u > 0) nShown = k + 1; gr.userData.j.material.opacity = .9 * sm(u); gr.userData.gs.material.opacity = (k === 14 ? .25 : .35) * sm(u); gr.userData.m.opacity = .8 * sm(u) + .25 * Math.max(0, 1 - (t - NDROP(k)) / .3) * (u >= 1 ? 1 : 0);
+    gr.position.y = -(k + 1) * BH + 40 * (1 - eout(u)); });
+  // hole: dug as the stack goes down, then glows
+  const dug = Math.max(.001, Math.min(1, ((nShown ? (t - NDROP(0) + .16) / (NDROP(14) - NDROP(0) + .16) : 0)))); hole.scale.y = dug; hole.position.y = -DEPTH * dug / 2;
+  coreMat.opacity = .55 * sm(ramp(t, 3.6, 4.4)); const pu = ((t - 4.2) % 1.1) / 1.1; pulse.position.set(0, -DEPTH * pu, FZ + 2); pulse.material.opacity = t > 4.2 ? .9 * Math.sin(Math.PI * pu) : 0;
+  bottomGlow.material.opacity = .55 * sm(ramp(t, 3.7, 4.5)) * (.85 + .15 * Math.sin(t * 5)); fm.emissiveIntensity = 0;
+  ticks.children.forEach((m, i) => m.material.opacity = .55 * sm(ramp(t, 2.0 + i * .14, 2.3 + i * .14)));
+  // camera: low hero shot of the tower, then a big pull-back and drop that follows the stack to the bottom
+  const pb = eio(ramp(t, 1.55, 4.15)), dr = t * .05;
+  const ty = THREE.MathUtils.lerp(44, -580, pb), dist = THREE.MathUtils.lerp(210, 2450, Math.pow(pb, .9)), tz = THREE.MathUtils.lerp(FZ - 12, FZ * .6, pb), tx = THREE.MathUtils.lerp(0, 30, pb);
+  const yaw = .62 - .22 * pb + dr * .6, pitch = THREE.MathUtils.lerp(-.2, .1, pb);
+  camera.position.set(tx + Math.sin(yaw) * Math.cos(pitch) * dist, ty + Math.sin(pitch) * dist, tz + Math.cos(yaw) * Math.cos(pitch) * dist);
+  camera.lookAt(V(tx, ty, tz)); camera.updateMatrixWorld();
+  motes.rotation.y = t * .03;
+  renderer.render(scene, camera); lab(t);
+  // counter rides next to the newest copy
+  const c = E('cnt'); if (nShown) { const k = nShown - 1, [x, y] = proj(SW * .02, -(k + .5) * BH, FZ); const fin = t > NDROP(14);
+    c.style.left = cl(x + 250, 300, 860) + 'px'; c.style.top = cl(fin ? 1060 : y, 520, 1440) + 'px';
+    c.style.opacity = sm(ramp(t, 1.9, 2.1)) * (1 - sm(ramp(t, 5.9, 6.2)) * 0);
+    E('cn').textContent = (fin ? '≈15' : '×' + nShown); const pop = 1 + .18 * Math.max(0, 1 - (t - NDROP(k)) / .12); c.style.transform = `translate(-50%,-50%) scale(${pop})`; } else c.style.opacity = 0;
+  caps(t, ['c1', 'c2', 'c3'], [[.15, 1.75], [1.95, 4.05], [4.25, null]]);
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
