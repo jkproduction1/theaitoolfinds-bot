@@ -83,12 +83,11 @@ function draw(lt){
    g.fillStyle='#d9ccb0';g.fillRect(-60,ry-12,1200,14);g.fillStyle='#c9b994';g.fillRect(-60,ry+150,1200,600);g.fillStyle='#a8996f';g.fillRect(-60,ry+150,1200,10);}
   g.restore();
   // tags (bottom, below the river)
-  T(lt,0.35,1.85,70,1680,-0.03,'April 15, 2019','a fire breaks out',31,0);
-  T(lt,1.2,1.85,560,1680,0.03,'7:53 p.m.','the spire falls',32,1);
-  T(lt,2.0,3.75,70,1680,-0.02,'~2,000 craftspeople','rebuild it',33,0);
-  T(lt,2.4,3.75,520,1745,0.03,'$900 million','from 340,000 donors',34,1);
-  T(lt,3.9,9,70,1680,0.02,'Dec 7, 2024','it opens again',35,1);
-  T(lt,4.15,9,600,1745,-0.03,'5 years','after the fire',37,0);
+  T(lt,0.3,1.85,60,660,-0.03,'April 15, 2019','fire, then the spire falls',31,0);
+  T(lt,2.0,3.75,60,660,-0.02,'~2,000 craftspeople','rebuild it',33,0);
+  T(lt,2.3,3.75,60,830,0.03,'$900 million','from 340,000 donors',34,1);
+  T(lt,3.9,9,60,660,0.02,'Dec 7, 2024','it opens again',35,1);
+  T(lt,4.15,9,60,830,-0.03,'5 years','after the fire',37,0);
   g.drawImage(GRAIN,0,0);}
 window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
 </script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'"),document.fonts.load("30px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

@@ -8013,5 +8013,90 @@
    "visuals": 16,
    "ending": 4
   }
+ },
+ {
+  "name": "styles105",
+  "date": "2026-12-08",
+  "score": 48,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 14,
+   "hook_end_s": 5.38,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 27.1,
+   "words": 48,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 0.15,
+   "hot_words": 0,
+   "soft_words": 1
+  },
+  "flags": [
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "1× měkké/roztomilé téma (popcorn, včely, kočky…): na IG slabé",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
+ },
+ {
+  "name": "styles105",
+  "date": "2026-12-08",
+  "score": 49,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 14,
+   "hook_end_s": 4.61,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.57,
+   "dur_s": 32.2,
+   "words": 48,
+   "pace": 0.0,
+   "length": 0.75,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 1.75,
+   "visual_changes": 75,
+   "visuals": 1.0,
+   "ending": 0.88,
+   "angle": "app-demo",
+   "topic": 0.15,
+   "hot_words": 0,
+   "soft_words": 1
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "1× měkké/roztomilé téma (popcorn, včely, kočky…): na IG slabé",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
  }
 ]
