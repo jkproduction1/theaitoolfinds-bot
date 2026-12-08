@@ -87,7 +87,7 @@ if (stills) {
 const ff = ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-'];
 const audio = opt('--audio', null);
 const fade = `afade=t=out:st=${Math.max(0, dur - 0.6)}:d=0.6`;
-if (audio && music) ff.push('-i', audio, '-i', music, '-filter_complex', `[1:a]apad[v];[2:a]volume=0.05[m];[v][m]amix=inputs=2:duration=longest:normalize=0,${fade}[a]`, '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k');
+if (audio && music) ff.push('-i', audio, '-i', music, '-filter_complex', `[1:a]apad[v];[2:a]volume=0.03[m];[v][m]amix=inputs=2:duration=longest:normalize=0,${fade}[a]`, '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k');
 else if (audio) ff.push('-i', audio, '-af', `apad,${fade}`, '-c:a', 'aac', '-b:a', '192k');
 else if (music) ff.push('-i', music, '-af', fade, '-c:a', 'aac', '-b:a', '192k');
 ff.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p',
