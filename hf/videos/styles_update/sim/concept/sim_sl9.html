@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simulate showcase: Shoemaker-Levy 9</title>
+<!-- /simulate look test (2026-12-08). Everything computed, not keyframed:
+  A) tidal break-up: 1,521 particles of a ~2 km rubble-pile comet on its real July 1992 path (perijove ~40,000 km above the clouds,
+     r = 111,500 km), integrated with Jupiter's real gravity (GM = 1.26687e17 m^3/s^2, leapfrog, dt 10 s). The chain forms by itself.
+  B) July 1994: fragments on a collision orbit (speed at the cloud tops = escape speed sqrt(2GM/R) ~ 59.5 km/s), spaced by their real
+     impact times (A 16 Jul 20:13 UTC, B 17 Jul 02:50, C 17 Jul 07:12, D 17 Jul 11:54, E 17 Jul 15:11 ...).
+  C) the impact plume of fragment G: ballistic ejecta under Jupiter's surface gravity 24.79 m/s^2 (plumes rose ~3,000 km, HST);
+     energy ~6 million megatons TNT (NASA/JPL estimate for fragment G); Earth drawn to scale (diameter 12,742 km).
+  Particle sizes are exaggerated so they can be seen; positions, speeds and times are computed. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(inter-latin-600-normal.woff2)}@font-face{font-family:Inter;font-weight:400;src:url(inter-latin-400-normal.woff2)}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(jetbrains-mono-latin-400-normal.woff2)}@font-face{font-family:'JetBrains Mono';font-weight:700;src:url(jetbrains-mono-latin-700-normal.woff2)}
+html,body{margin:0;background:#000}#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Inter,Arial,sans-serif}
+#stage canvas{position:absolute;inset:0}#ov{position:absolute;inset:0;pointer-events:none}
+.cap{position:absolute;left:70px;right:70px;top:210px;text-align:center;color:#fff;font-weight:800;font-size:66px;line-height:1.15;letter-spacing:-1.5px;text-shadow:0 4px 30px rgba(0,0,0,.9)}
+.cap b{color:#ffb14a;font-weight:800}
+.badge{position:absolute;left:56px;top:70px;font-family:'JetBrains Mono',monospace;font-size:22px;letter-spacing:3px;color:#e9eef5;display:flex;gap:14px;align-items:center}
+.badge i{width:14px;height:14px;border-radius:50%;background:#ff3b30;box-shadow:0 0 12px #ff3b30}
+.phys{position:absolute;right:56px;top:72px;font-family:'JetBrains Mono',monospace;font-size:19px;letter-spacing:2px;color:rgba(220,228,240,.6);text-align:right;line-height:1.5}
+.hud{position:absolute;left:56px;bottom:150px;font-family:'JetBrains Mono',monospace;font-size:26px;letter-spacing:1px;color:#e9eef5;line-height:1.55}
+.hud span{color:rgba(220,228,240,.55);display:inline-block;width:150px}
+.hud em{font-style:normal;color:#ffb14a}
+.note{position:absolute;left:56px;bottom:70px;font-family:'JetBrains Mono',monospace;font-size:18px;letter-spacing:2px;color:rgba(220,228,240,.42)}
+.bar{position:absolute;height:3px;overflow:visible;background:#e9eef5}.bar::before,.bar::after{content:'';position:absolute;top:-9px;width:3px;height:21px;background:#e9eef5}.bar::before{left:0}.bar::after{right:0}
+.barl{position:absolute;font-family:'JetBrains Mono',monospace;font-size:22px;color:#e9eef5;transform:translateX(-50%);white-space:nowrap}
+.lab{position:absolute;font-family:'JetBrains Mono',monospace;font-size:21px;letter-spacing:2px;color:#e9eef5;white-space:nowrap;transform:translate(-50%,-50%)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="ov">
+  <div class="cap" id="cap"></div>
+  <div class="badge"><i></i>SIMULATION</div>
+  <div class="phys" id="phys"></div>
+  <div class="hud" id="hud"></div>
+  <div class="note" id="note"></div>
+  <div class="bar" id="bar"></div><div class="barl" id="barl"></div>
+  <div class="lab" id="lab1"></div><div class="lab" id="lab2"></div>
+</div></div>
+<script type="module">
+import * as THREE from 'three';
+import { jupiterCanvas } from './jup.js';
+const W = 1080, H = 1920;
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (t, a, b) => cl((t - a) / (b - a)), sm = x => x * x * (3 - 2 * x);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(R) { return Math.sqrt(-2 * Math.log(R() + 1e-9)) * Math.cos(6.2832 * R()); }
+const $ = id => document.getElementById(id);
+// ================= physics constants (SI) =================
+const GM = 1.26687e17, RJm = 7.1492e7, gJ = 24.79;
+const SUN = V(.8, .25, .55).normalize();
+// ================= renderer + film-lite post (bloom, halation, grain, vignette) =================
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+document.getElementById('stage').prepend(renderer.domElement);
+const RT = new THREE.WebGLRenderTarget(W, H, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, type: THREE.HalfFloatType });
+const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tD: { value: RT.texture }, uT: { value: 0 }, uFlash: { value: 0 }, uFade: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `uniform sampler2D tD; uniform float uT,uFlash,uFade; varying vec2 vUv; float h2(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+  void main(){ vec2 dc=vUv-.5; float e=dot(dc,dc); vec2 ca=dc*e*.012;
+    vec3 c=vec3(texture(tD,vUv+ca).r,texture(tD,vUv).g,texture(tD,vUv-ca).b);
+    vec3 b=vec3(0.); for(int i=0;i<8;i++){ float an=float(i)*.785; vec2 o=vec2(cos(an),sin(an)*.5625); b+=textureLod(tD,vUv+o*.006,3.).rgb*.06+textureLod(tD,vUv+o*.018,4.5).rgb*.05+textureLod(tD,vUv+o*.04,5.5).rgb*.04; } c+=max(b-.35,0.)*vec3(1.,.82,.62)*.9;
+    c=c/(1.+c*.35); c=pow(c,vec3(.95));
+    c=mix(c,vec3(1.,.95,.88),uFlash);
+    float v=length(dc*vec2(1.,1.2)); c*=1.-smoothstep(.4,1.,v)*.6;
+    float fr=floor(uT*24.); c+=(h2(gl_FragCoord.xy*.71+fr*13.)-.5)*.045;
+    gl_FragColor=vec4(clamp(c*(1.-uFade),0.,1.),1.); }` }));
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); postScene.add(post);
+// ================= shared pieces =================
+const jupTex = new THREE.CanvasTexture(jupiterCanvas()); jupTex.anisotropy = 8;
+function jupiter(R) { const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.SphereGeometry(R, 192, 128), new THREE.ShaderMaterial({ uniforms: { map: { value: jupTex }, uSun: { value: SUN } },
+    vertexShader: `#include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-wp.xyz); gl_Position=projectionMatrix*viewMatrix*wp;
+    #include <logdepthbuf_vertex>
+    }`,
+    fragmentShader: `#include <common>
+    #include <logdepthbuf_pars_fragment>
+    uniform sampler2D map; uniform vec3 uSun; varying vec2 vUv; varying vec3 vN, vV;
+    float hs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float ns(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
+    void main(){
+    #include <logdepthbuf_fragment>
+   
+      vec3 a=pow(texture2D(map,vUv).rgb,vec3(2.2)); float d=ns(vUv*vec2(900.,500.))*.5+ns(vUv*vec2(2400.,1400.))*.3+ns(vUv*vec2(6000.,3500.))*.2; a*=.9+.2*d;
+      float ndl=dot(normalize(vN),uSun); float lit=smoothstep(-.08,.35,ndl)*(.25+.75*clamp(ndl,0.,1.)); float mu=max(dot(normalize(vN),normalize(vV)),0.);
+      vec3 c=a*lit*pow(mu,.28)*1.25; c+=vec3(.9,.7,.45)*pow(1.-mu,4.)*smoothstep(-.1,.4,ndl)*.25; gl_FragColor=vec4(c,1.); }` }));
+  g.add(m);
+  const atm = new THREE.Mesh(new THREE.SphereGeometry(R * 1.018, 96, 64), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false, uniforms: { uSun: { value: SUN } },
+    vertexShader: `#include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec3 vN, vV; void main(){ vec4 wp=modelMatrix*vec4(position,1.); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-wp.xyz); gl_Position=projectionMatrix*viewMatrix*wp;
+    #include <logdepthbuf_vertex>
+    }`,
+    fragmentShader: `#include <common>
+    #include <logdepthbuf_pars_fragment>
+    uniform vec3 uSun; varying vec3 vN, vV; void main(){
+    #include <logdepthbuf_fragment>
+   
+      float f=pow(1.-abs(dot(vN,vV)),3.); float l=smoothstep(-.2,.5,dot(vN,uSun)); gl_FragColor=vec4(vec3(1.,.82,.6)*f*l*.9,1.); }` }));
+  g.add(atm); return g; }
+function starfield(scene, R, n, seed) { const rnd = mulberry32(seed), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const v = V(gauss(rnd), gauss(rnd), gauss(rnd)).normalize().multiplyScalar(R); pos.set([v.x, v.y, v.z], i * 3); const b = .25 + Math.pow(rnd(), 3) * .9, w = rnd(); col.set([b * (w < .3 ? .8 : 1), b, b * (w > .7 ? .8 : 1)], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false }))); }
+// glowing particles: per-particle size (px at 1000 units) + colour, additive
+const PV = `#include <common>
+  #include <logdepthbuf_pars_vertex>
+  attribute float size; attribute vec3 color; varying vec3 vC; uniform float uScale, uMax; void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=clamp(size*uScale/-mv.z,1.5,uMax); gl_Position=projectionMatrix*mv;
+  #include <logdepthbuf_vertex>
+  }`;
+const PF = `#include <common>
+  #include <logdepthbuf_pars_fragment>
+  uniform float uNorm; varying vec3 vC; void main(){
+    #include <logdepthbuf_fragment>
+   
+  vec2 q=gl_PointCoord-.5; float d=length(q)*2.; float a=exp(-d*d*4.)+exp(-d*14.)*1.5; if(d>1.) discard; gl_FragColor = uNorm>.5 ? vec4(vC, clamp(a*.6,0.,1.)) : vec4(vC*a,1.); }`;
+function particles(scene, n, scale, norm = 0, mx = 180) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('size', new THREE.BufferAttribute(new Float32Array(n), 1)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const p = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uScale: { value: scale }, uNorm: { value: norm }, uMax: { value: mx } }, vertexShader: PV, fragmentShader: PF, transparent: true, depthWrite: false, blending: norm ? THREE.NormalBlending : THREE.AdditiveBlending })); p.frustumCulled = false; scene.add(p); return p; }
+// ================= A) tidal break-up, 7-8 July 1992 =================
+const SA = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(36, W / H, .1, 5e7) }; starfield(SA.scene, 4e7, 5000, 3);
+const NA = 1521, NF = 21; const simA = (() => { // integrate once: snapshots every 10 sim-minutes from -2 h to +26 h around perijove
+  const rp = RJm + 4.0e7, vp = Math.sqrt(2 * GM / rp), R = mulberry32(19);
+  let c = [rp, 0, 0], cv = [0, vp, 0]; const acc = p => { const r = Math.hypot(p[0], p[1], p[2]), k = -GM / (r * r * r); return [p[0] * k, p[1] * k, p[2] * k]; };
+  const step = (p, v, dt) => { let a = acc(p); for (let i = 0; i < 3; i++) v[i] += a[i] * dt / 2; for (let i = 0; i < 3; i++) p[i] += v[i] * dt; a = acc(p); for (let i = 0; i < 3; i++) v[i] += a[i] * dt / 2; };
+  for (let s = 0; s < 2 * 3600 / 10; s++) step(c, cv, -10);
+  const P = [], Vv = []; for (let i = 0; i < NA; i++) { let o = [gauss(R), gauss(R), gauss(R)], l = Math.hypot(...o), r = (i < NF ? .55 + .45 * R() : Math.pow(R(), .5)) * 1000; o = o.map(x => x / l * r * [1.25, .9, .8][o.indexOf(x)] );
+    P.push([c[0] + o[0], c[1] + o[1], c[2] + o[2]]); Vv.push([cv[0] + gauss(R) * .15, cv[1] + gauss(R) * .15, cv[2] + gauss(R) * .15]); }
+  const snaps = [], dt = 10, per = 60; // 10 min
+  for (let s = 0; s <= 28 * 3600 / dt; s++) { if (s % per === 0) { const rel = new Float32Array(NA * 3); for (let i = 0; i < NA; i++) for (let k = 0; k < 3; k++) rel[i * 3 + k] = (P[i][k] - c[k]) / 1000;
+      snaps.push({ rel, c: c.slice(), v: cv.slice() }); }
+    step(c, cv, dt); for (let i = 0; i < NA; i++) step(P[i], Vv[i], dt); }
+  return snaps; })();
+{ const p = particles(SA.scene, NA, 2400, 0, 34); SA.pts = p; const R = mulberry32(5), s = p.geometry.attributes.size.array, co = p.geometry.attributes.color.array;
+  for (let i = 0; i < NA; i++) { const fr = i < NF; s[i] = fr ? 9 + R() * 6 : 2 + R() * 2.5; const b = fr ? 1.1 : .12 + R() * .14; co.set([b, b * .96, b * .9], i * 3); }
+  SA.jup = jupiter(RJm / 1000); SA.scene.add(SA.jup); SA.tails = particles(SA.scene, NF * 40, 2400);
+  const ts = SA.tails.geometry.attributes.size.array, tc = SA.tails.geometry.attributes.color.array; for (let i = 0; i < NF * 40; i++) { const k = (i % 40) / 40; ts[i] = 7 * (1 - k) + 2; const b = .05 * (1 - k); tc.set([b * .8, b * .9, b], i * 3); } }
+// ================= B) July 1994: the string of pearls falls in =================
+const SB = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(34, W / H, 1, 5e6) }; starfield(SB.scene, 3e6, 5000, 7);
+const RJ = RJm / 1e6; // scene B/C unit = 1000 km
+SB.jup = jupiter(RJm / 1e6 * 1000 / 1000 * 1000 / 1000 * 1) ; // placeholder replaced below
+SB.scene.remove(SB.jup); SB.jup = jupiter(71.492); SB.scene.add(SB.jup);
+const HITS = [['A', 16, 20, 13], ['B', 17, 2, 50], ['C', 17, 7, 12], ['D', 17, 11, 54], ['E', 17, 15, 11], ['F', 18, 0, 33], ['G', 18, 7, 33], ['H', 18, 19, 31], ['K', 19, 10, 21], ['L', 19, 22, 16], ['N', 20, 10, 29], ['P2', 20, 15, 23], ['Q2', 20, 19, 44], ['Q1', 20, 20, 12], ['R', 21, 5, 33], ['S', 21, 15, 15], ['T', 21, 18, 10], ['U', 21, 21, 55], ['V', 22, 4, 22], ['W', 22, 8, 5]]; // UTC (NASA)
+const hitT = HITS.map(([, d, h, m]) => (d - 16) * 86400 + h * 3600 + m * 60 - (20 * 3600 + 13 * 60)); // s after fragment A
+const orbitB = (() => { // impact point: 44 deg S, on the far side just behind the limb; entry 45 deg from vertical; speed = escape speed at the cloud tops
+  const lat = -44 * Math.PI / 180, lon = 1.95; const n = V(Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon));
+  const east = V(Math.cos(lon), 0, -Math.sin(lon)), north = n.clone().cross(east).normalize(); const vin = n.clone().multiplyScalar(-Math.cos(Math.PI / 4)).add(north.clone().multiplyScalar(Math.sin(Math.PI / 4)).multiplyScalar(-1)).normalize();
+  let p = n.clone().multiplyScalar(RJm), v = vin.multiplyScalar(Math.sqrt(2 * GM / RJm)); const path = []; const dt = -20;
+  for (let s = 0; s <= 160 * 3600 / 20; s++) { if (s % 15 === 0) path.push({ p: p.clone(), v: v.length() }); const a = p.clone().multiplyScalar(-GM / Math.pow(p.length(), 3)); v.addScaledVector(a, dt / 2); p.addScaledVector(v, dt); const a2 = p.clone().multiplyScalar(-GM / Math.pow(p.length(), 3)); v.addScaledVector(a2, dt / 2); }
+  return { path, n }; })(); // path[k] = position k*300 s BEFORE impact
+function posBefore(sec) { const k = sec / 300; if (k <= 0) return null; const i = Math.floor(k), f = k - i; const a = orbitB.path[Math.min(i, orbitB.path.length - 1)], b = orbitB.path[Math.min(i + 1, orbitB.path.length - 1)]; return { p: a.p.clone().lerp(b.p, f).multiplyScalar(1e-6), v: a.v + (b.v - a.v) * f }; }
+{ const line = []; for (let k = 0; k < orbitB.path.length; k += 1) line.push(orbitB.path[k].p.clone().multiplyScalar(1e-6)); const g = new THREE.BufferGeometry().setFromPoints(line);
+  SB.path = new THREE.Line(g, new THREE.LineDashedMaterial({ color: '#9fb4d0', dashSize: 6, gapSize: 6, transparent: true, opacity: .55 })); SB.path.computeLineDistances(); SB.scene.add(SB.path);
+  SB.frag = particles(SB.scene, HITS.length * 60, 9000); const s = SB.frag.geometry.attributes.size.array, co = SB.frag.geometry.attributes.color.array, R = mulberry32(9);
+  for (let i = 0; i < HITS.length * 60; i++) { const k = i % 60; s[i] = k === 0 ? 26 : 9 * (1 - k / 60) + 2; const b = k === 0 ? .9 : .08 * (1 - k / 60); co.set([b, b * .95, b * .88], i * 3); }
+  SB.flash = particles(SB.scene, 1, 9000); SB.flash.material.depthTest = false; }
+// ================= C) the plume of fragment G =================
+const SC = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, W / H, 1, 5e6) }; starfield(SC.scene, 3e6, 4000, 11);
+SC.jup = jupiter(71.492); SC.scene.add(SC.jup);
+const NP = 6000; const plume = (() => { const R = mulberry32(77), n = orbitB.n.clone(); const tilt = V(.35, 0, 0); const P = [];
+  for (let i = 0; i < NP; i++) { const vmax = 12.2e3, v = vmax * Math.pow(R(), .55); const th = Math.acos(1 - R() * (1 - Math.cos(.55))), ph = R() * 6.2832;
+    const up = n.clone(), t1 = V(0, 1, 0).cross(up).normalize(), t2 = up.clone().cross(t1); const dir = up.clone().multiplyScalar(Math.cos(th)).add(t1.clone().multiplyScalar(Math.sin(th) * Math.cos(ph))).add(t2.clone().multiplyScalar(Math.sin(th) * Math.sin(ph))).add(t1.clone().multiplyScalar(.35)).normalize();
+    P.push({ dir, v, t0: R() * 40, hot: R() }); } return { P, n }; })();
+SC.pl = particles(SC.scene, NP, 260, 1, 26); SC.hot = particles(SC.scene, NP, 260, 0, 26); SC.fire = particles(SC.scene, 1, 9000); SC.fire.material.depthTest = false;
+{ const ec = document.createElement('canvas'); ec.width = ec.height = 512; const g = ec.getContext('2d'); g.strokeStyle = 'rgba(200,225,255,.9)'; g.lineWidth = 5; g.setLineDash([16, 12]); g.beginPath(); g.arc(256, 256, 240, 0, 7); g.stroke();
+  const gr = g.createRadialGradient(200, 200, 20, 256, 256, 240); gr.addColorStop(0, 'rgba(70,120,200,.35)'); gr.addColorStop(1, 'rgba(20,40,80,.15)'); g.fillStyle = gr; g.beginPath(); g.arc(256, 256, 238, 0, 7); g.fill();
+  SC.earth = new THREE.Mesh(new THREE.PlaneGeometry(12.742, 12.742), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ec), transparent: true, depthWrite: false, depthTest: false, opacity: 0 })); SC.scene.add(SC.earth); }
+// ================= H) hero Jupiter with the 1994 scars appearing one by one =================
+const SH_ = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, W / H, 1, 5e6) }; starfield(SH_.scene, 3e6, 5000, 21);
+SH_.jup = jupiter(71.492); SH_.scene.add(SH_.jup);
+const SCAR_U = HITS.map((h, i) => .14 + i * .0128 + Math.sin(i * 2.3) * .003), SCAR_R = HITS.map((h, i) => ['G', 'L', 'K', 'H'].includes(h[0]) ? 34 : ['A', 'Q1', 'W', 'B', 'N'].includes(h[0]) ? 13 : 20);
+{ const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  SCAR_U.forEach((u, i) => { const x = 2048 * u, y = 1024 * .745, r = SCAR_R[i]; const s = g.createRadialGradient(0, 0, 1, 0, 0, r); s.addColorStop(0, 'rgba(26,16,10,.95)'); s.addColorStop(.45, 'rgba(40,25,16,.85)'); s.addColorStop(.62, 'rgba(70,45,30,.35)'); s.addColorStop(.78, 'rgba(36,22,14,.75)'); s.addColorStop(1, 'rgba(36,22,14,0)');
+    g.save(); g.translate(x, y); g.scale(1.5, 1); g.fillStyle = s; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); });
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
+  SH_.scars = new THREE.Mesh(new THREE.SphereGeometry(71.6, 192, 128), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: tex }, uRev: { value: 0 }, uSun: { value: SUN } },
+    vertexShader: `#include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec2 vUv; varying vec3 vN; void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    #include <logdepthbuf_vertex>
+    }`,
+    fragmentShader: `#include <common>
+    #include <logdepthbuf_pars_fragment>
+    uniform sampler2D map; uniform float uRev; uniform vec3 uSun; varying vec2 vUv; varying vec3 vN; void main(){
+    #include <logdepthbuf_fragment>
+    vec4 c=texture2D(map,vUv); float lit=smoothstep(-.08,.35,dot(vN,uSun)); gl_FragColor=vec4(c.rgb*.6*lit,c.a*(1.-smoothstep(uRev-.004,uRev,vUv.x))); }` })); SH_.scene.add(SH_.scars);
+  SH_.flash = particles(SH_.scene, HITS.length, 9000); SH_.flash.material.depthTest = false; }
+const uvPos = (u, v, R) => { const ph = u * Math.PI * 2, th = v * Math.PI; return V(-R * Math.cos(ph) * Math.sin(th), R * Math.cos(th), R * Math.sin(ph) * Math.sin(th)); };
+// ================= words, captions, shots =================
+const WORDS = /*WORDS*/[];
+const SCRIPT = /*SCRIPT*/'';
+const words = SCRIPT.split(/\s+/), wt = i => WORDS[i] ? WORDS[i].start : i * .38;
+const KEY = new Set(['twenty-one', 'six', 'forty', 'thousand', 'kilometres', 'sixty', 'million', 'megatons.', 'three', 'Earth.', 'first', 'G,', 'pearls,', 'apart.', 'days.', 'second.', 'thousand', 'kilometres.']);
+const PH = []; { let cur = []; words.forEach((w, i) => { cur.push(i); if (/[.,?!]$/.test(w) && cur.length >= 2 || cur.length >= 6) { PH.push(cur); cur = []; } }); if (cur.length) PH.push(cur); }
+function caption(t) { let ph = null; for (const p of PH) if (t >= wt(p[0]) - .05) ph = p; if (!ph) { $('cap').innerHTML = ''; return; }
+  $('cap').innerHTML = ph.map(i => { const a = sm(cl((t - wt(i) + .05) / .2)); const w = words[i]; return `<span style="display:inline-block;margin:0 .12em;opacity:${a};transform:translateY(${(1 - a) * 16}px)">${KEY.has(w) ? '<b>' + w + '</b>' : w}</span>`; }).join(''); }
+const DURATION = WORDS.length ? WORDS[WORDS.length - 1].end + 1.4 : 32;
+// shot list: [scene, first word]
+const SHOTS = [['H1', 0], ['H2', 5], ['A1', 11], ['A1b', 19], ['A2', 25], ['P', 30], ['B', 39], ['C1', 49], ['C2', 57], ['C3', 63], ['E', 73], ['E2', 77]];
+const T0 = SHOTS.map(([, w], i) => i ? wt(w) - .1 : 0);
+const proj = (v, cam) => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z]; };
+const fmt = n => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+const clock = s => { const a = Math.abs(s); return `${s < 0 ? '−' : '+'}${String(Math.floor(a / 3600)).padStart(2, '0')}h ${String(Math.floor(a / 60 % 60)).padStart(2, '0')}m`; };
+function sceneH(t, p, close, end) { // hero Jupiter, scars appear in order (impact times mapped into the shot)
+  const rev = end ? 1 : close ? ramp(t, wt(5), wt(10)) : .0; SH_.scars.material.uniforms.uRev.value = end ? .5 : .13 + rev * .27;
+  const fa = SH_.flash.geometry.attributes; HITS.forEach((h, i) => { const ti = (SCAR_U[i] - .13) / .27, since = (rev - ti) * 4; const q = uvPos(SCAR_U[i], .745, 72.2); fa.position.array.set([q.x, q.y, q.z], i * 3); fa.size.array[i] = close && since > 0 ? 80 * Math.exp(-since * 9) : 0; fa.color.array.set([1.6, 1.3, 1], i * 3); });
+  fa.position.needsUpdate = fa.size.needsUpdate = fa.color.needsUpdate = true;
+  const c = SH_.cam; if (end === 2) { c.position.set(-120 + 40 * p, -90 + 20 * p, 900 + 300 * p); c.lookAt(V(0, -20, 0)); } else if (end) { c.position.set(30 - 25 * p, -40 + 10 * p, 560 + 160 * p); c.lookAt(V(0, -6, 0)); }
+  else if (!close) { c.position.set(-20 + 30 * p, 25 - 10 * p, 720 - 120 * p); c.lookAt(V(0, -4, 0)); }
+  else { const target = uvPos(.26, .745, 71.5); c.position.copy(target.clone().multiplyScalar(3.0).add(V(-40 + 30 * p, 90, 0))); c.lookAt(target.clone().multiplyScalar(.9)); }
+  c.updateMatrixWorld();
+  $('phys').innerHTML = 'REAL IMPACT TIMES (NASA)<br>16–22 JULY 1994';
+  const shown = close ? Math.round(rev * 21) : end ? 21 : 0;
+  $('hud').innerHTML = end ? `<span>FIRST</span>collision between worlds<br><span></span>ever observed` : (close ? `<span>IMPACTS</span><em>${String(shown).padStart(2, '0')}</em> of 21<br>` : '') + `<span>WINDOW</span>16 – 22 July 1994`;
+  $('note').textContent = end ? 'SCARS AT 44° SOUTH · SIZES APPROXIMATE' : 'JUPITER · 142,984 KM ACROSS';
+  return [SH_.scene, c]; }
+function sceneA(t, p, ts0, ts1) { const ts = (ts0 + (ts1 - ts0) * p) * 3600, fi = cl((ts + 2 * 3600) / 600, 0, simA.length - 1.001), i0 = Math.floor(fi), f = fi - i0, A0 = simA[i0], A1 = simA[i0 + 1];
+  const pos = SA.pts.geometry.attributes.position.array; for (let i = 0; i < NA * 3; i++) pos[i] = A0.rel[i] + (A1.rel[i] - A0.rel[i]) * f; SA.pts.geometry.attributes.position.needsUpdate = true;
+  const c = V(...A0.c).lerp(V(...A1.c), f).multiplyScalar(1e-3), vel = V(...A0.v).lerp(V(...A1.v), f); SA.jup.position.copy(c.clone().negate());
+  const tp = SA.tails.geometry.attributes.position.array; for (let i = 0; i < NF; i++) for (let k = 0; k < 40; k++) { const j = (i * 40 + k) * 3; tp[j] = pos[i * 3] - SUN.x * k * 1.8; tp[j + 1] = pos[i * 3 + 1] - SUN.y * k * 1.8; tp[j + 2] = pos[i * 3 + 2] - SUN.z * k * 1.8; } SA.tails.geometry.attributes.position.needsUpdate = true;
+  let ext = 0; for (let i = 0; i < NF; i++) for (let j = i + 1; j < NF; j++) ext = Math.max(ext, Math.hypot(pos[i * 3] - pos[j * 3], pos[i * 3 + 1] - pos[j * 3 + 1], pos[i * 3 + 2] - pos[j * 3 + 2]));
+  const away = c.clone().normalize(), side = away.clone().cross(V(0, 0, 1)).normalize(); const dist = 220 + ext * 2.0;
+  SA.cam.position.copy(away.clone().multiplyScalar(dist).add(side.clone().multiplyScalar(dist * (.12 + .06 * p))).add(V(0, 0, dist * .1))); SA.cam.up.set(0, 0, 1); if (ts0 < 0) { SA.cam.position.copy(away.clone().multiplyScalar(dist * .7).add(side.clone().multiplyScalar(dist * (.2 + .1 * p))).add(V(0, 0, dist * .75))); SA.cam.lookAt(V(0, 0, -dist * .15)); } else SA.cam.lookAt(away.clone().multiplyScalar(-dist * .6).add(V(0, 0, -dist * .25))); SA.cam.updateMatrixWorld();
+  $('phys').innerHTML = 'REAL GRAVITY · N-BODY<br>1,521 PARTICLES · DT 10 S'; $('note').textContent = 'JULY 1992 · PARTICLE SIZE EXAGGERATED';
+  $('hud').innerHTML = `<span>T</span>${clock(ts)} from closest pass<br><span>ALTITUDE</span>${fmt(Math.round((c.length() - 71492) / 100) * 100)} km above clouds<br><span>SPEED</span><em>${(vel.length() / 1000).toFixed(1)} km/s</em><br><span>CHAIN</span>${ext < 3 ? '~2 km comet' : fmt(ext) + ' km long'}`;
+  const b0 = proj(side.clone().multiplyScalar(-50), SA.cam), b1 = proj(side.clone().multiplyScalar(50), SA.cam); const bw = Math.abs(b1[0] - b0[0]); $('bar').style.display = ext > 20 ? 'block' : 'none'; $('barl').style.visibility = ext > 20 ? 'visible' : 'hidden'; $('bar').style.left = (540 - bw / 2) + 'px'; $('bar').style.top = '1560px'; $('bar').style.width = bw + 'px'; $('barl').style.left = '540px'; $('barl').style.top = '1578px'; $('barl').textContent = '100 km';
+  return [SA.scene, SA.cam]; }
+function sceneB(t, p, wide) { const tA = wide ? -60 * 3600 + p * 30 * 3600 : (t < wt(45) ? -2.2 * 3600 * Math.pow(1 - ramp(t, T0[6], wt(45)), 1.6) : (t - wt(45)) * 600);
+  const pos = SB.frag.geometry.attributes.position.array; let near = null;
+  HITS.forEach((h, i) => { const before = hitT[i] - tA; for (let k = 0; k < 60; k++) { const q = posBefore(before + k * (wide ? 900 : 140)), j = (i * 60 + k) * 3; if (q) { pos[j] = q.p.x; pos[j + 1] = q.p.y; pos[j + 2] = q.p.z; } else { pos[j] = pos[j + 1] = pos[j + 2] = 1e7; } }
+    const q = posBefore(before); if (q && (!near || before < near.before)) near = { name: h[0], before, v: q.v }; });
+  const sz = SB.frag.geometry.attributes.size.array; for (let i = 0; i < HITS.length * 60; i++) sz[i] = (i % 60 === 0 ? (wide ? 22 : 26) : (wide ? 5 : 9) * (1 - (i % 60) / 60) + 2);
+  SB.frag.geometry.attributes.position.needsUpdate = true; SB.frag.geometry.attributes.size.needsUpdate = true;
+  const fl = SB.flash.geometry.attributes, last = hitT.map(h => tA - h).filter(x => x >= 0); const since = last.length ? Math.min(...last) : 1e9;
+  const ip = orbitB.n.clone().multiplyScalar(72.5); fl.position.array.set([ip.x, ip.y, ip.z]); fl.size.array[0] = since < 900 ? 300 * Math.exp(-since / 300) : 0; fl.color.array.set([1.6, 1.3, 1], 0); fl.position.needsUpdate = fl.size.needsUpdate = fl.color.needsUpdate = true;
+  { const P1 = posBefore(5 * 3600).p, P2 = wide ? (posBefore(hitT[2] - tA) || posBefore(58 * 3600)).p : posBefore(9 * 3600).p, nrm = P1.clone().cross(P2).normalize(); if (nrm.z < 0) nrm.negate(); const along = P2.clone().normalize();
+    const mid = P2.clone().multiplyScalar(wide ? .5 : .22), d = P2.length() * (wide ? 2.4 : 1.9) * (1 - .1 * p);
+    if (wide) { const L = P2.length(), wv = V(0, 1, 0).sub(along.clone().multiplyScalar(along.y)).normalize(); SB.cam.position.copy(along.clone().multiplyScalar(-520 + 80 * p).addScaledVector(wv, 95).addScaledVector(nrm, 330)); SB.cam.up.copy(wv); SB.cam.lookAt(along.clone().multiplyScalar(L * .45).addScaledVector(wv, 40)); }
+    else { SB.cam.position.copy(mid.clone().addScaledVector(nrm, d).addScaledVector(along, -d * .08)); SB.cam.up.set(0, 1, 0); SB.cam.lookAt(mid); } }
+  SB.cam.updateProjectionMatrix(); SB.cam.updateMatrixWorld();
+  const date = new Date(Date.UTC(1994, 6, 16, 20, 13) + tA * 1000);
+  $('phys').innerHTML = 'REAL GRAVITY · REAL ORBIT<br>REAL IMPACT TIMES (NASA)'; $('note').textContent = wide ? '20 FRAGMENTS ON ONE ORBIT · SPACING TO SCALE' : 'IMPACT SITES JUST BEHIND THE LIMB, AS SEEN FROM EARTH';
+  $('hud').innerHTML = `<span>UTC</span>${date.toISOString().slice(0, 16).replace('T', ' ')}<br>` + (near ? `<span>NEXT</span>fragment ${near.name} in ${Math.floor(near.before / 3600)}h ${String(Math.floor(near.before / 60 % 60)).padStart(2, '0')}m<br><span>SPEED</span><em>${(near.v / 1000).toFixed(1)} km/s</em>` : '') + (!wide && since < 3600 ? `<br><span>IMPACT</span><em>59.5 km/s</em>` : '');
+  if (!wide) { const lp = proj(orbitB.n.clone().multiplyScalar(80), SB.cam); $('lab1').style.left = lp[0] + 'px'; $('lab1').style.top = (lp[1] + 70) + 'px'; $('lab1').textContent = since < 1800 ? 'IMPACT' : ''; }
+  return [SB.scene, SB.cam]; }
+function sceneC(t, u, mode) { const ts = mode === 1 ? u * 60 : mode === 2 ? 60 + u * 9 * 60 : 9 * 60 + u * 14 * 60;
+  const hs = SC.hot.geometry.attributes.size.array, hc = SC.hot.geometry.attributes.color.array; const n = plume.n, base = n.clone().multiplyScalar(71.492), pos = SC.pl.geometry.attributes.position.array, sz = SC.pl.geometry.attributes.size.array, co = SC.pl.geometry.attributes.color.array; let hmax = 0;
+  plume.P.forEach((q, i) => { const tt = ts - q.t0; let p; if (tt < 0) { p = base; sz[i] = 0; hs[i] = 0; } else { const vr = q.dir.dot(n) * q.v, vt = q.dir.clone().sub(n.clone().multiplyScalar(q.dir.dot(n))).multiplyScalar(q.v);
+      const ta = Math.min(tt, vr / gJ); hmax = Math.max(hmax, vr * ta - .5 * gJ * ta * ta); let h = vr * tt - .5 * gJ * tt * tt; const land = h < 0; const tl = 2 * vr / gJ; const T = land ? tl : tt; h = Math.max(0, vr * T - .5 * gJ * T * T); const dx = vt.clone().multiplyScalar(T / 1e6);
+      p = base.clone().add(dx).add(n.clone().multiplyScalar(h / 1e6)); p.setLength(Math.max(p.length(), 71.492 + h / 1e6));
+      const heat = Math.exp(-tt / 70); sz[i] = land ? 16 : 6 + 4 * heat; const b = land ? .16 : .55 + .35 * heat; co.set(land ? [b * .8, b * .55, b * .4] : [b * 1.0, b * .62, b * .4], i * 3); hs[i] = land ? 0 : 5 * heat; hc.set([.5 * heat, .32 * heat, .16 * heat], i * 3); }
+    pos.set([p.x, p.y, p.z], i * 3); });
+  SC.hot.geometry.attributes.position.array.set(pos); ['position', 'size', 'color'].forEach(k => { SC.pl.geometry.attributes[k].needsUpdate = true; SC.hot.geometry.attributes[k].needsUpdate = true; });
+  const fa = SC.fire.geometry.attributes; fa.position.array.set([base.x, base.y, base.z]); fa.size.array[0] = 260 * Math.exp(-ts / 40) + 20 * Math.exp(-ts / 300); fa.color.array.set([1.7, 1.4, 1.1]); fa.position.needsUpdate = fa.size.needsUpdate = fa.color.needsUpdate = true;
+  post.material.uniforms.uFlash.value = .6 * Math.exp(-ts / 12);
+  const tang = V(0, 1, 0).cross(n).normalize(), back = mode === 3 ? sm(ramp(u, 0, .7)) : 0, push = mode === 1 ? u : mode === 2 ? 1 + u * .4 : 1.4;
+  SC.cam.position.copy(base.clone().add(tang.clone().multiplyScalar(-26 + 3 * push - 6 * back)).add(n.clone().multiplyScalar(4 + 1.2 * push + 30 * back)).add(n.clone().cross(tang).multiplyScalar(-12 - 6 * back)));
+  SC.cam.up.copy(n); SC.cam.lookAt(base.clone().add(n.clone().multiplyScalar((mode === 2 ? 1.6 : 1.2) - 1.2 * back)).add(tang.clone().multiplyScalar(1.5))); SC.cam.updateMatrixWorld();
+  SC.earth.position.copy(base.clone().add(n.clone().multiplyScalar(.3))); SC.earth.lookAt(base.clone().add(n.clone().multiplyScalar(10))); SC.earth.material.opacity = mode === 3 ? sm(ramp(u, .45, .75)) : 0;
+  $('phys').innerHTML = 'BALLISTIC EJECTA · g = 24.79 m/s²<br>6,000 PARTICLES'; $('note').textContent = '18 JULY 1994 · ENERGY: NASA/JPL ESTIMATE';
+  $('hud').innerHTML = `<span>T</span>+${Math.floor(ts / 60)} min ${String(Math.floor(ts % 60)).padStart(2, '0')} s after impact<br><span>PLUME</span><em>${fmt(hmax / 1000)} km max height</em><br><span>ENTRY</span>${(Math.sqrt(2 * GM / RJm) / 1000).toFixed(1)} km/s`;
+  if (mode === 3 && u > .55) { const ep = proj(SC.earth.position, SC.cam); $('lab2').style.left = ep[0] + 'px'; $('lab2').style.top = (ep[1] + 330) + 'px'; $('lab2').textContent = 'DASHED CIRCLE = SIZE OF EARTH'; }
+  return [SC.scene, SC.cam]; }
+function render(t) { t = cl(t, 0, DURATION); caption(t); $('lab1').textContent = ''; $('lab2').textContent = ''; $('bar').style.display = 'none'; $('barl').textContent = ''; post.material.uniforms.uFlash.value = 0;
+  let k = 0; for (let i = 0; i < SHOTS.length; i++) if (t >= T0[i]) k = i; const t1 = k < SHOTS.length - 1 ? T0[k + 1] : DURATION, p = (t - T0[k]) / (t1 - T0[k]), id = SHOTS[k][0];
+  const [scene, cam] = id === 'H1' ? sceneH(t, p, false) : id === 'H2' ? sceneH(t, p, true) : id === 'E' ? sceneH(t, p, false, true) : id === 'A1' ? sceneA(t, p, -2, -1.1) : id === 'A1b' ? sceneA(t, t < wt(21) ? ramp(t, T0[k], wt(21)) : 1 + (t - wt(21)) * .05, -1.1, 0) : id === 'E2' ? sceneH(t, p, false, 2) : id === 'A2' ? sceneA(t, p, 0, 24)
+    : id === 'P' ? sceneB(t, p, true) : id === 'B' ? sceneB(t, p, false) : id === 'C1' ? sceneC(t, p, 1) : id === 'C2' ? sceneC(t, p, 2) : sceneC(t, p, 3);
+  const dk = t - T0[k]; if (k > 0 && dk < .12) post.material.uniforms.uFlash.value = Math.max(post.material.uniforms.uFlash.value, .35 * (1 - dk / .12)); // data-cut blink
+  post.material.uniforms.uT.value = t; post.material.uniforms.uFade.value = sm(ramp(t, DURATION - .6, DURATION));
+  renderer.setRenderTarget(RT); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(postScene, postCam); }
+window.DURATION = DURATION; window.renderAt = t => render(t);
+await Promise.race([document.fonts.load('800 60px Inter'), document.fonts.load('400 20px "JetBrains Mono"'), new Promise(r => setTimeout(r, 1500))]);
+render(1); window.READY = true; requestAnimationFrame(() => document.title = 'ok');
+</script>
+</body>
+</html>
