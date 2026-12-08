@@ -52,7 +52,8 @@ their computer, way 1 in a chat) until a voice plays in the test video. If they 
 ## 6. Finish
 Say in five lines or fewer:
 - "You're set up." and the test video.
-- What to type next: `/story` plus any topic, for example `/story why cats purr`.
+- What to type next: `/story` plus any topic, for example `/story why cats purr`, or with a style: `/story the Mona Lisa theft | documentary`.
+- "show me the styles" lists all 15 styles with examples.
 - `/launchpad` plans their account (name, bio, 30 topics, a daily automatic video).
 - They can change anything by saying it in plain words ("bigger text", "slower").
 

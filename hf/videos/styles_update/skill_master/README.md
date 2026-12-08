@@ -8,11 +8,13 @@ Type a topic. Claude builds the video: script, animated scenes, captions, option
 | `/launchpad` | The account plan: niche, bio, 30 topics, first week, daily auto-build task |
 | `/story <topic> \| <style>` | A finished video: script, scenes, word-synced captions, optional voice, MP4 |
 | `/export-mp4 <file.html>` | A frame-perfect 1080×1920 MP4 from any animation of this pack |
-| `/paper-collage` `/flat-science` `/painted-story` | Single animations in the three documentary styles |
+| `/documentary` `/simulate` `/how-it-works` | New cinematic styles: true-story documentary, real-physics simulation, premium 3D "how it works" |
+| `/paper-collage` `/flat-science` `/painted-story` | Single animations in the three illustrated story styles |
 | `/explain-3d` `/x-ray` `/scale` `/what-if` `/deep-dive` `/zoom-in` `/explode` | Single 3D animations |
 | `/neon-intro` `/kinetic-type` | Intros and promos |
 
-Styles for `/story`: paper-collage, flat-science, painted-story, explain-3d, x-ray, scale, what-if, deep-dive, zoom-in.
+Styles for `/story`: documentary, simulate, how-it-works, paper-collage, flat-science, painted-story, explain-3d, x-ray, scale, what-if,
+deep-dive, zoom-in. The user's guide to all 15 styles and to `/story` is `GUIDE.md`.
 
 ## Feedback
 One to three rounds of feedback are normal. The user says what to change in plain words ("map bigger", "slower", "warmer

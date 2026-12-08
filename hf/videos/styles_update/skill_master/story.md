@@ -3,6 +3,9 @@
 Turn the topic the user gave (text after `/story`) into a finished vertical video: script → voice (optional) → scenes with captions → MP4.
 Work in a new folder `stories/<short-kebab-name>/`. Do the steps in order and don't stop for approval between them unless something
 is truly unclear; the user wants a finished video, then gives feedback.
+The style is the name after `|` (e.g. `/story why the Titanic sank | documentary`); without one, pick the best fit (Step 2 lists them).
+Anything else the user wrote (length, mood, language, what to show first or end on, "use my voice") is a wish: follow it as far as the
+style allows, and say in one line if something can't be done.
 
 ## Step 1 — Script (save as `script.txt`)
 - 35–55 words, plain spoken English (or the user's language), short sentences, contractions. **Exception, `| how-it-works`:** 70–140 words
