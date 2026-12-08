@@ -47,9 +47,14 @@ rep('You get 12 styles, a daily video,', 'You get 15 styles, a daily video,')
 assert s.replace('12 styles for full stories', '').count('12 styles') == 0 and '12 visual' not in s, 'a "12 styles" left'
 
 # ---- hero: second "new" pill
-rep('<p class="pill new"><span><b>New:</b> set it up from your phone · iPhone &amp; Android</span></p>',
-    '<p class="pill new"><span><b>New:</b> 3 cinematic styles</span></p>'
-    '<p class="pill new"><span><b>New:</b> set it up from your phone · iPhone &amp; Android</span></p>')
+PILL_B = '--pillA' not in sys.argv   # B (default): one stand-out pill instead of the two orange-bordered "New:" pills
+if PILL_B:
+    rep('<p class="pill new"><span><b>New:</b> set it up from your phone · iPhone &amp; Android</span></p>',
+        '<p class="pill nw"><span class="nwt">NEW</span><span>3 cinematic styles · set up on your phone</span></p>')
+else:
+    rep('<p class="pill new"><span><b>New:</b> set it up from your phone · iPhone &amp; Android</span></p>',
+        '<p class="pill new"><span><b>New:</b> 3 cinematic styles</span></p>'
+        '<p class="pill new"><span><b>New:</b> set it up from your phone · iPhone &amp; Android</span></p>')
 
 # ---- new section "3 new styles" right after the stats
 NEW = [
@@ -69,11 +74,15 @@ cards = "".join(
 SECTION = ('<section class="sec" aria-labelledby="h-new">\n  <div class="wrap">\n    <div class="hd rv">\n'
            '      <p class="kick"><span class="spark" aria-hidden="true"></span>New in the system</p>\n'
            '      <h2 id="h-new">3 new styles. <span class="g">Cinematic.</span></h2>\n'
-           '      <p>Added for everyone who has the system, at no extra cost. Each video below is one full story made with it.</p>\n'
+           '      <p>Now 15 styles in total. Added for everyone who has the system, at no extra cost. Each video below is one full story made with it.</p>\n'
            f'    </div>\n    <div class="nwg">{cards}</div>\n  </div>\n</section>\n\n')
 rep('<section class="sec" aria-labelledby="h-proof">', SECTION + '<section class="sec" aria-labelledby="h-proof">')
 
-CSS = ('.nwg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:980px;margin:0 auto}'
+CSS = ('.pill.nw{display:flex;width:max-content;max-width:100%;margin:10px auto 0;gap:10px;padding:5px 16px 5px 6px;color:#fff;font-weight:600;border:1.5px solid transparent;'
+       'background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,#7c3aed,#c084fc) border-box;box-shadow:0 0 26px -8px rgba(168,85,247,.7)}'
+       '@media (max-width:420px){.pill.nw{font-size:13px;gap:8px}}.pill.nw span:last-child{white-space:nowrap}'
+       '.nwt{background:#ff4b1f;color:#fff;font-weight:800;font-size:11.5px;letter-spacing:.1em;padding:4px 9px;border-radius:999px}'
+       '.nwg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:980px;margin:0 auto}'
        '@media (max-width:760px){.nwg{grid-template-columns:1fr;max-width:360px}}'
        '.nwc{margin:0;text-align:left}'
        '.nwv{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line2);background:#0a0610;box-shadow:0 0 50px -16px var(--glow),0 26px 60px -24px rgba(0,0,0,.7);cursor:pointer}'
@@ -97,6 +106,6 @@ GRID = "".join(
     for i, (k, name, _, _) in enumerate(NEW))
 rep('<div class="sgrid">\n      ', '<div class="sgrid">\n      ' + GRID)
 
-out = H / ("landing-v2.PREVIEW.html" if preview else "landing-v2.html")
+out = H / (("landing-v2.PREVIEW" + ("" if PILL_B else "-A") + ".html") if preview else "landing-v2.html")
 out.write_text(s, encoding="utf-8")
 print("wrote", out.name, "(preview: videos not uploaded yet)" if preview else "")
