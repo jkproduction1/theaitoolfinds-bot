@@ -86,7 +86,7 @@ function jupiter(R) { const g = new THREE.Group();
     void main(){
     #include <logdepthbuf_fragment>
    
-      vec3 a=pow(texture2D(map,vUv).rgb,vec3(2.2)); float d=ns(vUv*vec2(900.,500.))*.5+ns(vUv*vec2(2400.,1400.))*.3+ns(vUv*vec2(6000.,3500.))*.2; a*=.9+.2*d;
+      vec2 q=vUv*vec2(700.,380.); vec2 w=vec2(ns(q)+ns(q*2.1+3.)*.5, ns(q+7.)+ns(q*2.3+11.)*.5)-.75; vec2 q2=vUv*vec2(2600.,1500.)+w*3.; vec2 w2=vec2(ns(q2),ns(q2+5.))-.5; vec2 uv2=vUv+w*vec2(.0016,.0009)+w2*vec2(.00035,.0002); vec3 a=pow(texture2D(map,uv2).rgb,vec3(2.2)); float d=ns(q2*1.3+w2*2.)*.5+ns(vUv*vec2(7000.,4000.)+w*6.)*.3+ns(vUv*vec2(16000.,9000.))*.2; float streak=ns(vec2(vUv.x*3000.,vUv.y*24000.)+w*8.); a*=.84+.26*d+.12*(streak-.5);
       float ndl=dot(normalize(vN),uSun); float lit=smoothstep(-.08,.35,ndl)*(.25+.75*clamp(ndl,0.,1.)); float mu=max(dot(normalize(vN),normalize(vV)),0.);
       vec3 c=a*lit*pow(mu,.28)*1.25; c+=vec3(.9,.7,.45)*pow(1.-mu,4.)*smoothstep(-.1,.4,ndl)*.25; gl_FragColor=vec4(c,1.); }` }));
   g.add(m);
@@ -118,7 +118,7 @@ const PF = `#include <common>
   uniform float uNorm; varying vec3 vC; void main(){
     #include <logdepthbuf_fragment>
    
-  vec2 q=gl_PointCoord-.5; float d=length(q)*2.; float a=exp(-d*d*4.)+exp(-d*14.)*1.5; if(d>1.) discard; gl_FragColor = uNorm>.5 ? vec4(vC, clamp(a*.6,0.,1.)) : vec4(vC*a,1.); }`;
+  vec2 q=gl_PointCoord-.5; float d=length(q)*2.; float a=exp(-d*d*4.)+exp(-d*14.)*1.5; if(d>1.) discard; gl_FragColor = uNorm>.5 ? vec4(vC, clamp(a*.38,0.,1.)) : vec4(vC*a,1.); }`;
 function particles(scene, n, scale, norm = 0, mx = 180) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('size', new THREE.BufferAttribute(new Float32Array(n), 1)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   const p = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uScale: { value: scale }, uNorm: { value: norm }, uMax: { value: mx } }, vertexShader: PV, fragmentShader: PF, transparent: true, depthWrite: false, blending: norm ? THREE.NormalBlending : THREE.AdditiveBlending })); p.frustumCulled = false; scene.add(p); return p; }
 // ================= A) tidal break-up, 7-8 July 1992 =================
@@ -233,13 +233,13 @@ function sceneB(t, p, wide) { const tA = wide ? -60 * 3600 + p * 30 * 3600 : (t 
   const pos = SB.frag.geometry.attributes.position.array; let near = null;
   HITS.forEach((h, i) => { const before = hitT[i] - tA; for (let k = 0; k < 60; k++) { const q = posBefore(before + k * (wide ? 900 : 140)), j = (i * 60 + k) * 3; if (q) { pos[j] = q.p.x; pos[j + 1] = q.p.y; pos[j + 2] = q.p.z; } else { pos[j] = pos[j + 1] = pos[j + 2] = 1e7; } }
     const q = posBefore(before); if (q && (!near || before < near.before)) near = { name: h[0], before, v: q.v }; });
-  const sz = SB.frag.geometry.attributes.size.array; for (let i = 0; i < HITS.length * 60; i++) sz[i] = (i % 60 === 0 ? (wide ? 22 : 26) : (wide ? 5 : 9) * (1 - (i % 60) / 60) + 2);
+  const sz = SB.frag.geometry.attributes.size.array; for (let i = 0; i < HITS.length * 60; i++) sz[i] = (i % 60 === 0 ? (wide ? 12 : 26) : (wide ? 5 : 9) * (1 - (i % 60) / 60) + 2);
   SB.frag.geometry.attributes.position.needsUpdate = true; SB.frag.geometry.attributes.size.needsUpdate = true;
   const fl = SB.flash.geometry.attributes, last = hitT.map(h => tA - h).filter(x => x >= 0); const since = last.length ? Math.min(...last) : 1e9;
   const ip = orbitB.n.clone().multiplyScalar(72.5); fl.position.array.set([ip.x, ip.y, ip.z]); fl.size.array[0] = since < 900 ? 300 * Math.exp(-since / 300) : 0; fl.color.array.set([1.6, 1.3, 1], 0); fl.position.needsUpdate = fl.size.needsUpdate = fl.color.needsUpdate = true;
   { const P1 = posBefore(5 * 3600).p, P2 = wide ? (posBefore(hitT[2] - tA) || posBefore(58 * 3600)).p : posBefore(9 * 3600).p, nrm = P1.clone().cross(P2).normalize(); if (nrm.z < 0) nrm.negate(); const along = P2.clone().normalize();
     const mid = P2.clone().multiplyScalar(wide ? .5 : .22), d = P2.length() * (wide ? 2.4 : 1.9) * (1 - .1 * p);
-    if (wide) { const L = P2.length(), wv = V(0, 1, 0).sub(along.clone().multiplyScalar(along.y)).normalize(); SB.cam.position.copy(along.clone().multiplyScalar(-520 + 80 * p).addScaledVector(wv, 95).addScaledVector(nrm, 330)); SB.cam.up.copy(wv); SB.cam.lookAt(along.clone().multiplyScalar(L * .45).addScaledVector(wv, 40)); }
+    if (wide) { const L = P2.length(), wv = V(0, 1, 0).sub(along.clone().multiplyScalar(along.y)).normalize(); SB.cam.position.copy(along.clone().multiplyScalar(L * (1.75 - .1 * p)).addScaledVector(nrm, L * .2).addScaledVector(wv, -L * .05)); SB.cam.up.copy(wv); SB.cam.lookAt(along.clone().multiplyScalar(L * .55).addScaledVector(wv, L * .08)); }
     else { SB.cam.position.copy(mid.clone().addScaledVector(nrm, d).addScaledVector(along, -d * .08)); SB.cam.up.set(0, 1, 0); SB.cam.lookAt(mid); } }
   SB.cam.updateProjectionMatrix(); SB.cam.updateMatrixWorld();
   const date = new Date(Date.UTC(1994, 6, 16, 20, 13) + tA * 1000);
@@ -252,10 +252,10 @@ function sceneC(t, u, mode) { const ts = mode === 1 ? u * 60 : mode === 2 ? 60 +
   plume.P.forEach((q, i) => { const tt = ts - q.t0; let p; if (tt < 0) { p = base; sz[i] = 0; hs[i] = 0; } else { const vr = q.dir.dot(n) * q.v, vt = q.dir.clone().sub(n.clone().multiplyScalar(q.dir.dot(n))).multiplyScalar(q.v);
       const ta = Math.min(tt, vr / gJ); hmax = Math.max(hmax, vr * ta - .5 * gJ * ta * ta); let h = vr * tt - .5 * gJ * tt * tt; const land = h < 0; const tl = 2 * vr / gJ; const T = land ? tl : tt; h = Math.max(0, vr * T - .5 * gJ * T * T); const dx = vt.clone().multiplyScalar(T / 1e6);
       p = base.clone().add(dx).add(n.clone().multiplyScalar(h / 1e6)); p.setLength(Math.max(p.length(), 71.492 + h / 1e6));
-      const heat = Math.exp(-tt / 70); sz[i] = land ? 16 : 6 + 4 * heat; const b = land ? .16 : .55 + .35 * heat; co.set(land ? [b * .8, b * .55, b * .4] : [b * 1.0, b * .62, b * .4], i * 3); hs[i] = land ? 0 : 5 * heat; hc.set([.5 * heat, .32 * heat, .16 * heat], i * 3); }
+      const heat = Math.exp(-tt / 70), lit = .55 + .45 * Math.max(0, p.clone().sub(base).normalize().dot(SUN)); sz[i] = land ? 16 : 9 + 5 * heat; const b = land ? .16 : (.6 + .35 * heat) * lit; co.set(land ? [b * .8, b * .55, b * .4] : [b * (1 + .3 * heat), b * (.6 + .35 * heat), b * (.38 + .5 * heat)], i * 3); hs[i] = land ? 0 : 7 * heat; hc.set([.7 * heat, .55 * heat, .35 * heat], i * 3); }
     pos.set([p.x, p.y, p.z], i * 3); });
   SC.hot.geometry.attributes.position.array.set(pos); ['position', 'size', 'color'].forEach(k => { SC.pl.geometry.attributes[k].needsUpdate = true; SC.hot.geometry.attributes[k].needsUpdate = true; });
-  const fa = SC.fire.geometry.attributes; fa.position.array.set([base.x, base.y, base.z]); fa.size.array[0] = 260 * Math.exp(-ts / 40) + 20 * Math.exp(-ts / 300); fa.color.array.set([1.7, 1.4, 1.1]); fa.position.needsUpdate = fa.size.needsUpdate = fa.color.needsUpdate = true;
+  const fa = SC.fire.geometry.attributes; fa.position.array.set([base.x, base.y, base.z]); fa.size.array[0] = 260 * Math.exp(-ts / 40) + .8 * Math.exp(-ts / 300); fa.color.array.set([1.7, 1.4, 1.1]); fa.position.needsUpdate = fa.size.needsUpdate = fa.color.needsUpdate = true;
   post.material.uniforms.uFlash.value = .6 * Math.exp(-ts / 12);
   const tang = V(0, 1, 0).cross(n).normalize(), back = mode === 3 ? sm(ramp(u, 0, .7)) : 0, push = mode === 1 ? u : mode === 2 ? 1 + u * .4 : 1.4;
   SC.cam.position.copy(base.clone().add(tang.clone().multiplyScalar(-26 + 3 * push - 6 * back)).add(n.clone().multiplyScalar(4 + 1.2 * push + 30 * back)).add(n.clone().cross(tang).multiplyScalar(-12 - 6 * back)));

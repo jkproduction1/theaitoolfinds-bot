@@ -26,7 +26,7 @@ is truly unclear; the user wants a finished video, then gives feedback.
 
 ## Step 3 — Scenes (ONE file: `story.html`)
 - Pick the style: the one the user named, else the best fit — `paper-collage` (history, geography, "why is…" documentaries),
-  `flat-science` (body, chemistry, how things work inside), `painted-story` (historical events, drama), `documentary` (true stories: history, mysteries, heists, escapes, disasters — cinematic, premium), `how-it-works` (how an everyday object or machine works: cards, gates, locks, appliances, cars), `explain-3d` / `x-ray` /
+  `flat-science` (body, chemistry, how things work inside), `painted-story` (historical events, drama), `documentary` (true stories: history, mysteries, heists, escapes, disasters — cinematic, premium), `simulate` (impacts, collisions, orbits, explosions, "what if X hit Y" — real physics, live numbers), `how-it-works` (how an everyday object or machine works: cards, gates, locks, appliances, cars), `explain-3d` / `x-ray` /
   `scale` / `what-if` / `deep-dive` / `zoom-in` (machines, space, size, hypotheticals). Read `styles/<name>.md` in this skill folder and follow its look, tech and engine rules **exactly**
   (1080×1920 stage, pure `render(t)`, `window.DURATION`, `renderAt`, `READY`, `?export=1`, `?t=`, font loading, safe areas).
 - **The story skill overrides the style skill** wherever they differ: ignore the style's own duration, beat times, "plan in 5
@@ -42,6 +42,9 @@ is truly unclear; the user wants a finished video, then gives feedback.
   - **Fill the frame.** The picture is full-bleed (0–1920): the main subject sits big in y 180–1160 (at least 80 % of the width),
     and the world continues behind and below the captions (ground, water, foreground objects, texture with detail) — never a flat
     empty band in the lower third.
+  - **`simulate` keeps its own captions, HUD and shot grammar** (the kit's `captions()` with amber key words, `hud.*`, a data blink at each cut):
+    75–100 words, and every number the voice says must appear in the HUD on that word (see `styles/simulate.md`); skip the caption,
+    transition and frame-fill rules below.
   - **`documentary` keeps its own script shape, captions, typography and camera**: its structure (year → place → people → key detail →
     method → turning point → ending, 10–16 shots) replaces the hook/3 beats/payoff and 3–5 scenes; the kit's `captions()` replaces the
     caption rules (write the script so no phrase is a single word); its stamp + note + one tag/band may share the screen (overrides the
