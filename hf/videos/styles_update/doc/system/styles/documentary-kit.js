@@ -29,9 +29,9 @@ html,body{margin:0;background:#000;overflow:hidden}
 .dk-band span{font-family:'EB Garamond',serif;font-style:italic;font-size:44px;color:#2a2a2a}
 .dk-big{position:absolute;left:0;right:0;top:1150px;text-align:center;opacity:0;color:#f3e9dc}.dk-big b{display:block;font-family:'DM Serif Display',serif;font-size:230px;line-height:1;font-weight:400;text-shadow:0 10px 50px rgba(0,0,0,.8)}
 .dk-big span{display:block;font-family:'EB Garamond',serif;font-style:italic;font-size:64px;text-shadow:0 4px 20px rgba(0,0,0,.9)}
-.dk-stamp{position:absolute;left:0;right:0;top:1590px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:27px;letter-spacing:4px;color:rgba(240,232,215,.9);text-shadow:0 2px 12px rgba(0,0,0,.9)}
-.dk-note{position:absolute;left:0;right:0;top:1650px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:19px;letter-spacing:2px;color:rgba(220,220,220,.5)}
-.dk-lens{position:absolute;left:56px;bottom:52px;font-family:"JetBrains Mono",monospace;font-size:19px;letter-spacing:2px;color:rgba(240,232,215,.38)}`;
+.dk-stamp{position:absolute;left:0;right:0;top:1590px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:38px;letter-spacing:4px;color:rgba(244,236,220,.95);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.dk-note{position:absolute;left:0;right:0;top:1650px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:26px;letter-spacing:3px;color:rgba(230,226,215,.72)}
+.dk-lens{display:none;position:absolute;left:56px;bottom:52px;font-family:"JetBrains Mono",monospace;font-size:19px;letter-spacing:2px;color:rgba(240,232,215,.38)}`;
 function page() {
   document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;700&family=Inter:wght@900&display=swap"><style>${CSS}</style>`);
   document.body.insertAdjacentHTML('afterbegin', `<div id="stage"><div id="ov"><div class="dk-words" id="dk-words"></div><div class="dk-yr" id="dk-yr"><span></span><i></i></div><div class="dk-tag" id="dk-tag"></div>
@@ -152,7 +152,7 @@ function docStudio({ fov = 38 } = {}) {
   const VIS_H = d => 2 * d * Math.tan(THREE.MathUtils.degToRad(fov / 2)), VIS_W = d => VIS_H(d) * W / H;
   const smokeC = (tint, seed) => blurCopy(fbmCanvas(512, 512, 50, 5, seed, (v, x) => { const e = sm(cl(1 - Math.abs(x - 256) / 256 * 1.15)); const a = cl(e * 1.6 * (.55 + v * .8)); return [tint[0] * (.7 + v * .6), tint[1] * (.7 + v * .6), tint[2] * (.7 + v * .6), a * 255]; }), 6);
   const WIPES = { smoke: [], smokeN: [], bars: [] };
-  [[1.2, 1.5], [2.6, 1.15], [5, .85]].forEach(([d, sp], i) => { for (const [key, tint] of [['smoke', [26, 21, 17]], ['smokeN', [16, 24, 34]]]) { const m = layer(camera, smokeC(tint, 500 + i + (key === 'smoke' ? 0 : 10)), VIS_W(d) * 3.2, 0, 0, -d, { order: 40 - i, depthTest: false, noDof: true }); m.scale.y = VIS_H(d) * 1.3 / (VIS_W(d) * 3.2); m.visible = false; m.userData.sp = sp; m.userData.d = d; WIPES[key].push(m); } });
+  [[1.2, 1.5], [2.6, 1.15], [5, .85]].forEach(([d, sp], i) => { for (const [key, tint] of [['smoke', [92, 74, 56]], ['smokeN', [42, 56, 72]]]) { const m = layer(camera, smokeC(tint, 500 + i + (key === 'smoke' ? 0 : 10)), VIS_W(d) * 3.2, 0, 0, -d, { order: 40 - i, depthTest: false, noDof: true }); m.scale.y = VIS_H(d) * 1.3 / (VIS_W(d) * 3.2); m.visible = false; m.userData.sp = sp; m.userData.d = d; WIPES[key].push(m); } });
   [[.6, 1.7, 1.3], [1.4, 1.25, .5], [2.6, .95, .35], [4.5, .7, .3]].forEach(([d, sp, wf], i) => { const [bc, bg] = cv(256, 1024); const gb = bg.createLinearGradient(0, 0, 256, 0); gb.addColorStop(0, 'rgba(4,5,6,0)'); gb.addColorStop(.12, '#050607'); gb.addColorStop(.45, '#2a2f33'); gb.addColorStop(.6, '#15181a'); gb.addColorStop(.88, '#050607'); gb.addColorStop(1, 'rgba(4,5,6,0)'); bg.fillStyle = gb; bg.fillRect(0, 0, 256, 1024);
     const m = layer(camera, blurCopy(bc, 10 - i * 2), VIS_W(d) * wf, 0, 0, -d, { order: 45 - i, depthTest: false, noDof: true }); m.scale.y = VIS_H(d) * 1.4 / (VIS_W(d) * wf * 4); m.visible = false; m.userData.sp = sp; m.userData.d = d; WIPES.bars.push(m); });
   const sets = {};
@@ -188,8 +188,8 @@ function filmCamera(D, SHOTS, DUR) {
       LENS.N = S.N || 2.8; const fk = S.focus || [[0, 1]]; LENS.focus = S.auto ? pos.distanceTo(look) * keyAt(fk, t) : keyAt(fk, t);
       const mm = Math.round(LENS.f * 1000 * 24 / 36); lensEl.textContent = `${mm}MM  T${LENS.N.toFixed(1)}  ⦿ ${LENS.focus >= 100 ? '∞' : LENS.focus < 1 ? (LENS.focus * 100).toFixed(0) + 'CM' : LENS.focus.toFixed(1) + 'M'}`;
       for (const key in D.WIPES) D.WIPES[key].forEach(m => m.visible = false); let flash = 0, cutBlur = 0;
-      for (let i = 1; i < SHOTS.length; i++) { const d = t - T0[i]; if (Math.abs(d) < .32) { const f = (d + .32) / .64, wipe = SHOTS[i].wipe || 'smoke'; if (wipe === 'none') continue; cutBlur = Math.max(cutBlur, 1 - Math.abs(d) / .32);
-        if (wipe === 'light') flash = Math.max(flash, Math.pow(1 - Math.abs(d) / .32, 1.6));
+      for (let i = 1; i < SHOTS.length; i++) { const d = t - T0[i]; if (Math.abs(d) < .24) { const f = (d + .24) / .48, wipe = SHOTS[i].wipe || 'smoke'; if (wipe === 'none') continue; cutBlur = Math.max(cutBlur, 1 - Math.abs(d) / .24);
+        if (wipe === 'light') flash = Math.max(flash, Math.pow(1 - Math.abs(d) / .24, 1.6));
         else D.WIPES[wipe].forEach(m => { m.visible = true; m.position.x = (1 - 2 * sm(f)) * D.VIS_W(m.userData.d) * 2.3 * m.userData.sp; m.position.y = Math.sin(f * 3 + m.userData.sp) * D.VIS_H(m.userData.d) * .03; }); } }
       U.uFlash.value = flash * .92; U.uFade.value = sm(ramp(t, DUR - .5, DUR)); U.uExpo.value = S.ex || 1; U.uT.value = t;
       U.uHi.value.setRGB(S.warm ? .12 : .1, S.warm ? .08 : .06, S.warm ? .03 : 0); U.uSh.value.setRGB(S.warm ? .02 : .015, S.warm ? .03 : .045, S.warm ? .04 : .075);

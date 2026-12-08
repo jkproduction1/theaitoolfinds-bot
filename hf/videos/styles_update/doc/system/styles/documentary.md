@@ -59,7 +59,8 @@ one entry in `SHOTS` (see the comment in the kit):
 - **Cuts are hidden in parallax wipes**, chosen per arrival: `'smoke'` (warm interiors, evidence), `'smokeN'` (night exteriors),
   `'bars'` (prisons, cells, pillars, doorways), `'light'` (a searchlight or flash sweeping the lens), or `'none'` (a straight cut while
   the camera keeps moving: use it for about a third of the cuts, especially between shots of the same set, so the film breathes).
-  Never the same wipe 3 times in a row. A phrase shorter than 1.5 s joins the neighbouring shot (shots of up to 3.5 s are fine then).
+  Never the same wipe 3 times in a row. A wipe lasts about half a second and never leaves the screen dark: no frame may be mostly
+  black (a dark gap is where viewers scroll away), so prefer `'none'` or `'light'` between two dark shots. A phrase shorter than 1.5 s joins the neighbouring shot (shots of up to 3.5 s are fine then).
 - **The lens tells the story:** `N` = f-stop (1.8 for faces/objects, 2.8 for rooms, 4–5.6 for landscapes); `focus` keys pull focus
   during the shot (from the bars to the bed, from the guard to the cell). With `auto: 1` the values are multipliers of the distance to
   what the camera looks at (1 = sharp on the subject; 0.4 → 1 = a rack focus from the foreground to the subject).
@@ -86,4 +87,4 @@ numbers in the script as the voice says them ("more than fifty") and show the fi
 ## Check before you export
 Render stills at the middle of every shot and at 3 cut moments (`?t=`). Every shot: the subject readable at phone size, no object
 floating, nothing cut off under the captions, people with shoulders/neck/hair (not pills), the light comes from a visible source, the
-wipe fully covers the cut. Then, if your tools allow it, ask a reviewer (sub-agent) to score the stills against this file; otherwise check them yourself, strictly.
+wipe fully covers the cut, and no frame anywhere is mostly black. Then, if your tools allow it, ask a reviewer (sub-agent) to score the stills against this file; otherwise check them yourself, strictly.
