@@ -15,7 +15,7 @@ const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop'
 function skyCanvas(top,mid,bot,dot){return off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,1500);sk.addColorStop(0,top);sk.addColorStop(.6,mid);sk.addColorStop(1,bot);p.fillStyle=sk;p.fillRect(0,0,w,h);
   for(let y=0;y<1500;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle=dot;p.beginPath();p.arc(x,y,0.4+3.0*(1-y/1500),0,7);p.fill();}});}
 const SKYF=skyCanvas('#2a1630','#a8432a','#f0a050','rgba(60,10,20,.16)'), SKYB=skyCanvas('#2f78b4','#7fb6d6','#d8ead8','rgba(20,60,95,.12)');
-const K=1.15, OX=70, BY=1480; // cathedral local px -> screen
+const K=1.2, OX=10, BY=1480; // cathedral local px -> screen
 const STONE=['#e9dfc8','#d9ccb0','#c7b99a'];
 const BODY=sticker(off(900,700,(p)=>{const B=690;
   // west towers block

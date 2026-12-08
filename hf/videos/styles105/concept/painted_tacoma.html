@@ -76,14 +76,14 @@ function inset(t,P,a){if(a<=0)return;const [v,tw]=deckState(0.25,t,P);g.save();g
   g.strokeStyle='rgba(138,28,16,.55)';g.lineWidth=3;g.setLineDash([10,8]);[-Math.PI/4,0,Math.PI/4].forEach(r=>{g.beginPath();g.moveTo(-Math.cos(r)*230,-Math.sin(r)*230+40);g.lineTo(Math.cos(r)*230,Math.sin(r)*230+40);g.stroke();});g.setLineDash([]);
   g.fillStyle='#8a1c10';g.font='italic 500 34px '+SERIF;g.fillText('45°',190,-120+40+12);
   // cross-section: road plate + two side girders
-  g.save();g.translate(0,40);g.rotate(-tw*0.75/1.05);g.fillStyle='#2f4636';g.fillRect(-200,-44,26,88);g.fillRect(174,-44,26,88);g.fillStyle='#3a3f3a';g.fillRect(-180,-10,360,20);
+  g.save();g.translate(0,40);g.scale(.72,.72);g.rotate(-tw*0.75/1.05);g.fillStyle='#2f4636';g.fillRect(-200,-44,26,88);g.fillRect(174,-44,26,88);g.fillStyle='#3a3f3a';g.fillRect(-180,-10,360,20);
   g.fillStyle='#1e1a16';g.beginPath();g.roundRect(-70,-40,70,30,8);g.fill();g.restore();
   g.fillStyle='#2c1c0e';g.beginPath();g.arc(0,40,9,0,7);g.fill();g.restore();}
 function draw(t){
   const T1=1.9,T2=3.8;
   const P={gal:46*E3(t/0.6)*(1-0.75*CL((t-T1)/0.5)), tw:1.05*EIO((t-T1+0.2)/0.7)};
   const brk=CL((t-T2-0.15)/1.1);
-  const z=1.2+0.08*EIO(t/6.3); g.setTransform(1,0,0,1,0,0); g.save(); g.translate(540,1150); g.scale(z,z); g.translate(-540,-1150);
+  const z=1.42+0.1*EIO(t/6.3); g.setTransform(1,0,0,1,0,0); g.save(); g.translate(540,1120); g.scale(z,z); g.translate(-540,-1150);
   g.drawImage(BG,0,0);
   wind(t,CL(t/0.4));
   towerDraw(TL); towerDraw(TR);
