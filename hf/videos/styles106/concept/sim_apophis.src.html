@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title></title>
+<!-- styles106 r2: /simulate asteroid Apophis passing Earth in 2029 (simulate-kit.js, pasted in by build_sim.py).
+  Facts: NASA "Apophis facts" (science.nasa.gov/solar-system/asteroids/apophis-facts): mean diameter 340 m (1,115 ft); on April 13, 2029
+  it passes about 20,000 miles (32,000 km) above Earth's surface, closer than geosynchronous satellites (about 36,000 km / 22,236 mi);
+  visible from the Eastern Hemisphere without a telescope or binoculars; no impact risk for at least 100 years.
+  Planetary Society "Will Apophis hit Earth?": as close as 30,600 km, visible from Europe, Africa and western Asia; path inclined away
+  from the equator. Computed here: a hyperbolic flyby under Earth's real gravity (GM 3.986e14, leapfrog dt 10 s) with perigee 32,000 km
+  above the surface; approach speed far from Earth set to ~5.9 km/s (estimate). Asteroid size exaggerated (340 m is invisible at this scale). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(inter-latin-600-normal.woff2)}@font-face{font-family:Inter;font-weight:400;src:url(inter-latin-400-normal.woff2)}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(jetbrains-mono-latin-400-normal.woff2)}@font-face{font-family:'JetBrains Mono';font-weight:700;src:url(jetbrains-mono-latin-700-normal.woff2)}
+</style></head><body>
+<script type="module">
+/*KIT*/
+// ======================= Apophis, April 13, 2029 =======================
+page();
+const S = simStudio();
+const U = 1e6; // 1 unit = 1,000 km
+const RE = 6.371, RGEO = 42.164, RP = (6371e3 + 32000e3);
+// ---- physics: hyperbolic flyby, perigee at t = 0 (integrated both ways from perigee)
+const GM = PHYS.EARTH.GM, vinf = 5900, vp = Math.sqrt(vinf * vinf + 2 * GM / RP);
+const inc = 34 * Math.PI / 180; // path plane tilted away from the equator
+const nrm = V(0, Math.cos(inc), Math.sin(inc)); // plane normal
+const pdir = V(.62, 0, .78).normalize(); // perigee direction (toward camera side)
+pdir.sub(nrm.clone().multiplyScalar(pdir.dot(nrm))).normalize();
+const vdir = nrm.clone().cross(pdir).normalize();
+const DT = 10, STEPS = 3000; // +-8.3 h
+const fwd = [], back = [];
+{ const b = [{ p: pdir.clone().multiplyScalar(RP).toArray(), v: vdir.clone().multiplyScalar(vp).toArray() }]; leapfrog(b, GM, DT, STEPS, () => fwd.push(b[0].p.slice())); }
+{ const b = [{ p: pdir.clone().multiplyScalar(RP).toArray(), v: vdir.clone().multiplyScalar(-vp).toArray() }]; leapfrog(b, GM, DT, STEPS, () => back.push(b[0].p.slice())); }
+const posAt = (ts) => { // ts seconds from perigee
+  const k = Math.abs(ts) / DT, arr = ts >= 0 ? fwd : back; if (k < 1) { const a = pdir.clone().multiplyScalar(RP), b2 = V(...arr[0]); return a.lerp(b2, k).multiplyScalar(1 / U); }
+  const i = Math.min(arr.length - 2, Math.floor(k) - 1), u = k - 1 - i; return V(...arr[i]).lerp(V(...arr[i + 1]), u).multiplyScalar(1 / U); };
+// ---- scene
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, W / H, .05, 5e4); starfield(scene, 4000, 6000, 5);
+const LAND = topojson.feature(LAND_50M, LAND_50M.objects.land);
+const ecv = document.createElement('canvas'); ecv.width = 4096; ecv.height = 2048; { const g = ecv.getContext('2d');
+  const oc = g.createLinearGradient(0, 0, 0, 2048); oc.addColorStop(0, '#081d36'); oc.addColorStop(.5, '#08284d'); oc.addColorStop(1, '#081d36'); g.fillStyle = oc; g.fillRect(0, 0, 4096, 2048);
+  const path = d3.geoPath(d3.geoEquirectangular().scale(4096 / (2 * Math.PI)).translate([2048, 1024]), g);
+  g.save(); g.beginPath(); path(LAND); g.clip(); const lg = g.createLinearGradient(0, 0, 0, 2048); lg.addColorStop(0, '#c9d2d8'); lg.addColorStop(.1, '#3f5233'); lg.addColorStop(.33, '#455a31');
+  lg.addColorStop(.42, '#8a7445'); lg.addColorStop(.5, '#36502a'); lg.addColorStop(.6, '#7d6a42'); lg.addColorStop(.8, '#4a5a3a'); lg.addColorStop(.92, '#cfd8de'); g.fillStyle = lg; g.fillRect(0, 0, 4096, 2048);
+  const R = mulberry32(4); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${R() < .5 ? '40,50,25' : '200,180,130'},${R() * .12})`; g.fillRect(R() * 4096, R() * 2048, 4 + R() * 30, 3 + R() * 12); } g.restore();
+  { const cc = document.createElement('canvas'); cc.width = 4096; cc.height = 2048; const q = cc.getContext('2d'); const R2 = mulberry32(9); q.filter = 'blur(10px)';
+    for (let i = 0; i < 700; i++) { const x = R2() * 4096, y = 200 + R2() * 1650, w = 60 + R2() * 260; q.fillStyle = `rgba(230,236,242,${.05 + R2() * .08})`; q.beginPath(); q.ellipse(x, y, w, w * (.12 + R2() * .2), (R2() - .5) * .3, 0, 7); q.fill(); }
+    g.drawImage(cc, 0, 0); }
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(240,245,250,.9)'; g.fillRect(0, 0, 4096, 60); g.fillRect(0, 1990, 4096, 58); }
+const sun = V(-.35, .25, .9).normalize();
+const earth = planet(ecv, RE, { sun, atmo: [.45, .7, 1], detail: .4 }); scene.add(earth);
+earth.rotation.y = -1.85; earth.rotation.x = .25; // Europe / Africa toward the camera side
+// geostationary ring: dashed line + satellites
+const ringPts = []; for (let i = 0; i <= 360; i++) { const a = i / 360 * Math.PI * 2; ringPts.push(V(Math.cos(a) * RGEO, 0, Math.sin(a) * RGEO)); }
+const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineDashedMaterial({ color: 0x7fb4ff, dashSize: 1.2, gapSize: .9, transparent: true, opacity: .55, depthWrite: false }));
+ring.computeLineDistances(); scene.add(ring);
+const sats = particles(scene, 90, 900, { maxPx: 16 }); { const P = sats.geometry.attributes.position.array, Z = sats.geometry.attributes.size.array, C = sats.geometry.attributes.color.array, R = mulberry32(12);
+  for (let i = 0; i < 90; i++) { const a = R() * Math.PI * 2; P.set([Math.cos(a) * RGEO, 0, Math.sin(a) * RGEO], i * 3); Z[i] = .5; C.set([.6, .8, 1], i * 3); } sats.dirty(); }
+// predicted path (computed) drawn ahead as a thin dashed line
+const pathPts = []; for (let ts = -8 * 3600; ts <= 8 * 3600; ts += 120) pathPts.push(posAt(ts));
+const pathL = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pathPts), new THREE.LineDashedMaterial({ color: 0xffb14a, dashSize: .8, gapSize: .6, transparent: true, opacity: .75, depthWrite: false }));
+pathL.computeLineDistances(); scene.add(pathL);
+// the asteroid: a lumpy rock (size exaggerated) + hot glow + short trail
+const rockG = new THREE.SphereGeometry(1, 128, 96); { const p = rockG.attributes.position, R = mulberry32(3); const CR = []; for (let i = 0; i < 46; i++) { const c = V(gauss(R), gauss(R), gauss(R)).normalize(); CR.push([c, .12 + R() * .35, .05 + R() * .1]); }
+  const L = [V(gauss(R), gauss(R), gauss(R)).normalize(), V(gauss(R), gauss(R), gauss(R)).normalize(), V(gauss(R), gauss(R), gauss(R)).normalize()];
+  for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)).normalize(); let n = 1 + .16 * v.dot(L[0]) * v.dot(L[1]) + .1 * Math.sin(3 * v.dot(L[2]) + 1);
+    for (const [c, r, d] of CR) { const ang = Math.acos(Math.min(1, v.dot(c))); if (ang < r * 1.3) { const q = ang / r; n += q < 1 ? -d * (1 - q * q) : d * .35 * (1 - (q - 1) / .3); } }
+    n += .012 * Math.sin(v.x * 40 + v.y * 23) * Math.sin(v.z * 31); v.multiplyScalar(n); v.x *= 1.4; v.y *= .85; p.setXYZ(i, v.x, v.y, v.z); } rockG.computeVertexNormals(); }
+const rock = new THREE.Mesh(rockG, new THREE.MeshStandardMaterial({ color: 0x8a7a6a, roughness: 1, metalness: 0, flatShading: false })); scene.add(rock);
+scene.add(new THREE.AmbientLight(0x404858, .6)); const dl = new THREE.DirectionalLight(0xfff1dd, 2.4); dl.position.copy(sun).multiplyScalar(100); scene.add(dl);
+const glow = particles(scene, 1, 1, { maxPx: 60, onTop: true }); glow.geometry.attributes.size.array[0] = 1; glow.geometry.attributes.color.array.set([1, .78, .5]);
+const trail = particles(scene, 60, 2600, { maxPx: 22 });
+
+// ---- shot 3: the view from the ground (Europe, night): Apophis as a moving point of light among the stars
+const scene2 = new THREE.Scene(), cam2 = new THREE.PerspectiveCamera(50, W / H, .1, 5000); starfield(scene2, 1500, 7000, 21);
+const hor = document.createElement('canvas'); hor.width = 2048; hor.height = 512; { const g = hor.getContext('2d'); const R = mulberry32(31);
+  const sk = g.createLinearGradient(0, 0, 0, 512); sk.addColorStop(0, 'rgba(20,40,80,0)'); sk.addColorStop(.45, 'rgba(40,70,120,.6)'); sk.addColorStop(.75, 'rgba(90,110,150,.95)'); sk.addColorStop(1, 'rgba(120,110,120,1)'); g.fillStyle = sk; g.fillRect(0, 0, 2048, 512);
+  g.fillStyle = '#05070a'; g.beginPath(); g.moveTo(0, 512); let y = 360; for (let x = 0; x <= 2048; x += 16) { y += (R() - .5) * 14; y = Math.max(300, Math.min(420, y)); g.lineTo(x, y); } g.lineTo(2048, 512); g.closePath(); g.fill();
+  for (let i = 0; i < 40; i++) { const x = 300 + R() * 1400, h = 30 + R() * 90, w = 20 + R() * 60; g.fillRect(x, 420 - h, w, h + 100); if (R() < .6) { g.fillStyle = 'rgba(255,200,120,.75)'; for (let k = 0; k < 4; k++) g.fillRect(x + 4 + R() * (w - 10), 420 - h + 6 + R() * (h - 12), 4, 5); g.fillStyle = '#05070a'; } }
+  }
+const horT = new THREE.CanvasTexture(hor); const horM = new THREE.Mesh(new THREE.PlaneGeometry(180, 45), new THREE.MeshBasicMaterial({ map: horT, transparent: true, depthWrite: false })); horM.position.set(0, -8, -52); horM.scale.setScalar(.62); scene2.add(horM);
+const dot = particles(scene2, 1, 1, { maxPx: 70, onTop: true }); dot.geometry.attributes.size.array[0] = 1; dot.geometry.attributes.color.array.set([1, .9, .75]); dot.material.uniforms.uScale.value = 4200;
+const dtrail = particles(scene2, 40, 400, { maxPx: 14 });
+// ---- words (single animation: own times)
+const SCRIPT = "April 13, 2029. Asteroid Apophis passes closer than our TV satellites. And you'll see it with your own eyes.";
+const WORDS = []; { let t = .15; SCRIPT.split(/\s+/).forEach(w => { WORDS.push({ word: w, start: t, end: t + .28 }); t += .3 + (/[.]$/.test(w) ? .32 : 0); }); }
+const cap = captions(WORDS, SCRIPT, ['13,', '2029.', 'closer', 'own', 'eyes.']);
+const ws = i => WORDS[i].start;
+const DURATION = 6.33;
+const C1 = ws(3) - .1, C2 = ws(11) - .1; // cuts: "Asteroid", "And"
+const PER = ws(7); // perigee exactly on "closer"
+// sim clock: seconds from perigee as a function of film time (fast far away, slow near perigee)
+const simT = t => { const x = t - PER; return Math.sign(x) * (Math.pow(Math.abs(x), 1.3) * 3000); };
+function render(t) {
+  cap(t); hud.clear(); const ts = Math.max(-8 * 3600 + 60, Math.min(8 * 3600 - 60, simT(t)));
+  const a = posAt(ts); const r = a.length(); const altKm = r * 1000 - 6371;
+  rock.position.copy(a); rock.rotation.set(t * .7, t * 1.1, t * .4);
+  const sh = t < C1 ? 0 : t < C2 ? 1 : 2; const sc = [ 1.1, .9, 2.6 ][sh]; rock.scale.setScalar(sc);
+  glow.visible = false; glow.geometry.attributes.position.array.set(a.toArray()); glow.geometry.attributes.size.array[0] = 1; glow.dirty(); glow.material.uniforms.uScale.value = sh === 1 ? 900 : 5200;
+  { const P = trail.geometry.attributes.position.array, Z = trail.geometry.attributes.size.array, Cc = trail.geometry.attributes.color.array; for (let i = 0; i < 60; i++) { const p = posAt(Math.max(-8 * 3600 + 60, ts - i * 140)); P.set(p.toArray(), i * 3); Z[i] = (1 - i / 60) * .9; Cc.set([1 * (1 - i / 80), .7 * (1 - i / 70), .45 * (1 - i / 60)], i * 3); } trail.dirty(); }
+  earth.rotation.y = -1.85 + t * .02; sats.rotation.y = t * .01;
+  pathL.material.opacity = sh === 2 ? .5 : .75;
+  // cameras (always moving)
+  let pos, look;
+  const pp = posAt(0);
+  const frameBoth = (side, u) => { const d = a.clone(), L = d.length(); const up = d.clone().normalize(); const side0 = up.clone().cross(V(0, 1, 0)).normalize().multiplyScalar(side);
+    const view = side0.clone().add(V(0, .35, 0)).add(up.clone().cross(side0).multiplyScalar(.25 * u)).normalize(); look = d.clone().multiplyScalar(.5); pos = look.clone().add(view.multiplyScalar(L * 2.7 + 30)); cam.up.copy(up); };
+  if (sh === 0) { cam.up.set(0, 1, 0); const u = t / C1; const dir = a.clone().normalize(); const sd = dir.clone().cross(V(0, 1, 0)).normalize(); pos = a.clone().add(dir.multiplyScalar(16 - 3 * u)).add(V(0, 2.2, 0)).add(sd.multiplyScalar(2.5)); look = a.clone().multiplyScalar(.55).add(V(0, -1.5, 0)); }
+  else if (sh === 1) { cam.up.set(0, 1, 0); const u = (t - C1) / (C2 - C1); look = pp.clone().multiplyScalar(.62).add(V(0, -3, 0)); pos = pp.clone().multiplyScalar(1.95).add(V(0, 16 + 4 * u, 0)).add(vdir.clone().multiplyScalar(-10 + 20 * u)); }
+  else { frameBoth(1, -(t - C2) / (DURATION - C2)); }
+  cam.position.copy(pos); cam.lookAt(look); cam.updateMatrixWorld();
+  // HUD
+  hud.phys('REAL GRAVITY · EARTH GM', 'FLYBY COMPUTED · DT 10 S');
+  const near = Math.abs(t - PER) < .9 || t > PER;
+  const altShow = t >= PER ? '32,000 km' : '≈' + fmt(Math.round(altKm / 1000) * 1000) + ' km';
+  hud.rows([['ALTITUDE', altShow, near], ['MILES', t >= PER ? '20,000' : fmt(Math.round(altKm * .621371 / 1000) * 1000), false], ['GEO SATS', '35,786 km', false], ['SIZE', '340 m · 1,115 ft', false]].slice(0, sh === 0 ? 2 : 4));
+  hud.note(sh === 2 ? 'APR 13, 2029 · VISIBLE FROM EUROPE & AFRICA · SIZE EXAGGERATED' : 'APR 13, 2029 · NASA · ASTEROID SIZE EXAGGERATED');
+  const rs = toScreen(rock.position, cam); if (rs[2] < 1 && rs[1] > 470 && rs[1] < 1450) hud.label(1, [Math.min(930, Math.max(150, rs[0])), rs[1] - 70], 'APOPHIS');
+  const gp = toScreen(V(RGEO * Math.cos(2.4), 0, RGEO * Math.sin(2.4)), cam); if (sh > 0 && gp[2] < 1 && gp[0] > 140 && gp[0] < 940 && gp[1] > 520 && gp[1] < 1500) hud.label(2, [gp[0], gp[1] + 36], 'TV SATELLITES · 35,786 km');
+  if (sh === 2) { const ep = toScreen(V(0, 0, 0), cam); if (ep[2] < 1) hud.label(2, [ep[0], ep[1] + 150], 'NO IMPACT · 100+ YEARS'); }
+  let flash = 0; for (const c of [C1, C2]) flash = Math.max(flash, 1 - Math.abs(t - c) / .06 > 0 ? (1 - Math.abs(t - c) / .06) * .9 : 0);
+  if (sh === 2) { const u = (t - C2) / (DURATION - C2); hud.clear(); hud.phys('POSITION FROM THE SAME FLYBY', 'VIEW: EUROPE, NIGHT OF APR 13');
+    hud.rows([['MAG', '3.1 · naked eye', true], ['SEEN IN', 'Europe · Africa', false], ['RISK', 'none · 100+ yrs', false]]); hud.note('APR 13, 2029 · NASA · PLANETARY SOCIETY · ILLUSTRATION OF THE SKY');
+    cam2.position.set(0, 0, 0); cam2.lookAt(-4 + 8 * u, 9 + 1.5 * u, -60);
+    const px = -26 + 46 * u, py = 17 - 5 * u, pz = -60; dot.geometry.attributes.position.array.set([px, py, pz]); dot.dirty();
+    { const P = dtrail.geometry.attributes.position.array, Z = dtrail.geometry.attributes.size.array, Cc = dtrail.geometry.attributes.color.array; for (let i = 0; i < 40; i++) { const k = u - i * .006; P.set([-26 + 46 * k, 17 - 5 * k, pz], i * 3); Z[i] = (1 - i / 40) * .6; Cc.set([.9 * (1 - i / 45), .8 * (1 - i / 45), .7 * (1 - i / 45)], i * 3); } dtrail.dirty(); }
+    cam2.updateMatrixWorld(); const ds = toScreen(V(px, py, pz), cam2); hud.label(1, [Math.min(900, Math.max(180, ds[0])), ds[1] - 60], 'APOPHIS');
+    S.draw(scene2, cam2, t, { flash, fade: 0 }); return; }
+  S.draw(scene, cam, t, { flash, fade: 0 }); }
+document.title = 'ok';
+start(render, DURATION);
+</script></body></html>
