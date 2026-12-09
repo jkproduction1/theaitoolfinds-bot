@@ -95,7 +95,7 @@ function render(t) { t = cl(t * SPEED, 0, DUR);
   FG.attributes.position.needsUpdate = true; flow.material.opacity = .75 * fo;
   // camera: low over the ice rim, looking across the disc to the North Pole; slow push-in and rise as the water piles up
   const p = eio(ramp(t, 0, DUR));
-  camera.position.set(1.5 - 3 * p, 24 - 3 * p + 1.5 * dr, 43 - 7 * p); camera.lookAt(0, -1.2 + .8 * dr, 0); camera.updateMatrixWorld();
+  camera.position.set(1.5 - 3 * p, 27 - 3 * p + 1.5 * dr, 49 - 7 * p); camera.lookAt(0, -1.2 + .8 * dr, 0); camera.updateMatrixWorld();
   renderer.render(scene, camera);
   const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));
   E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;

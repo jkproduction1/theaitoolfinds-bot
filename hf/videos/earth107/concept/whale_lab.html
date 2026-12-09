@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>whale lab</title>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head>
+<body><div id="stage"><div id="ov"><svg id="lines" width="1080" height="1920"></svg></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { setup, injectCSS, ready } from './studio.js';
+import { makeWhale } from './whales.js';
+injectCSS();
+const { renderer, scene, camera } = setup(30, [.06, .2, .3], [.16, .4, .52]);
+scene.add(new THREE.HemisphereLight('#cfeaff', '#0a1a22', 1.3)); const k = new THREE.DirectionalLight('#fff', 1.6); k.position.set(2, 6, 5); scene.add(k);
+const q = new URLSearchParams(location.search), view = q.get('v') || 'side';
+const s = makeWhale('sperm', 4), b = makeWhale('beaked', 3.2);
+s.position.set(0, 2.4, 0); b.position.set(0, -2.4, 0); scene.add(s, b);
+async function r(t) { s.userData.swim(t); b.userData.swim(t + 1);
+  if (view === 'side') camera.position.set(0, 0, 22); else if (view === 'top') camera.position.set(0, 22, .01); else camera.position.set(9, 6, 18);
+  camera.lookAt(0, 0, 0); camera.updateMatrixWorld(); renderer.render(scene, camera); }
+await ready(r);
+</script></body></html>

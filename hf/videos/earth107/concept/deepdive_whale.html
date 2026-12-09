@@ -25,6 +25,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+import { makeWhale } from './whales.js';
 injectCSS();
 document.head.insertAdjacentHTML('beforeend', `<style>
 .pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
@@ -37,26 +38,9 @@ const glow = softTex();
 const U = d => -d / 100;
 const K = [[0, 0], [.25, 0], [1.25, 600], [1.95, 640], [2.55, 1000], [2.9, 1030], [4.35, 2992], [6.4, 2992]];
 function depthAt(t) { for (let i = 0; i < K.length - 1; i++) { const [t0, d0] = K[i], [t1, d1] = K[i + 1]; if (t <= t1) return d0 + (d1 - d0) * eio(ramp(t, t0, t1)); } return K[K.length - 1][1]; }
-// generic whale body from a radius profile r(u), u: 0 = tail stock, 1 = snout; lies along +x (head at +x)
-function whale(L, rf, mat, fl) { const g = new THREE.Group();
-  const prof = []; for (let k = 0; k <= 60; k++) { const u = k / 60; prof.push(new THREE.Vector2(Math.max(rf(u), .001), -L / 2 + L * u)); }
-  const b = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), mat); b.rotation.z = -Math.PI / 2; b.scale.set(1, 1, .82); g.add(b);
-  const flukes = new THREE.Group(); flukes.position.x = -L / 2; g.add(flukes);
-  for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), mat); f.scale.set(L * .07, L * .012, L * .11); f.position.set(-L * .05, 0, s * L * .085); f.rotation.y = s * .55; flukes.add(f);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), mat); p.scale.set(L * .07 * fl, L * .01, L * .025); p.position.set(L * .22, -L * .05, s * L * .07); p.rotation.y = -s * .6; g.add(p); }
-  return [g, flukes]; }
-// sperm whale: huge blunt box-like head (1/3 of the body), narrow tail; ~16 m -> 1.6 units * 1.6 for readability
-const spM = new THREE.MeshStandardMaterial({ color: '#5b5f66', roughness: .55, metalness: .05 });
-const box = (u, a, b, r) => u < a ? r * Math.pow(u / a, .8) : u < b ? r : r * Math.pow(Math.max(0, 1 - Math.pow((u - b) / (1 - b), 3)), 1 / 3);
-const [sperm, spF] = whale(3.6, u => .04 + box(u, .5, .86, .5) + .06 * Math.exp(-Math.pow((u - .62) / .05, 2)), spM, .7);
-const spJaw = new THREE.Mesh(new THREE.CapsuleGeometry(.07, 1.0, 4, 10), new THREE.MeshStandardMaterial({ color: '#e8e4dc', roughness: .5 })); spJaw.rotation.z = Math.PI / 2; spJaw.position.set(1.05, -.44, 0); sperm.add(spJaw);
-const spEye = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshBasicMaterial({ color: '#111' })); spEye.position.set(.75, -.25, .4); sperm.add(spEye);
-sperm.position.set(-.2, U(615), -1.2); sperm.rotation.set(0, -.55, -.32); scene.add(sperm);
-// Cuvier's beaked whale: slim, small head and short beak, pale scarred head
-const bkM = new THREE.MeshStandardMaterial({ color: '#8a6f62', roughness: .5, emissive: '#2a1a14', emissiveIntensity: .3 });
-const [beak, bkF] = whale(3.4, u => u < .7 ? .06 + .5 * Math.sin(Math.min(1, u / .6) * Math.PI / 2) : u < .9 ? .56 - 1.3 * Math.pow(u - .7, 1.2) : Math.max(.05, .3 * (1 - (u - .9) / .1 * .75)), bkM, .5);
-const head = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 16), new THREE.MeshStandardMaterial({ color: '#cfc5b6', roughness: .5 })); head.scale.set(.75, .8, .78); head.position.set(1.12, .02, 0); beak.add(head);
-beak.position.set(-.3, U(2992) - .3, -.6); beak.rotation.set(0, -.6, -.1); beak.scale.setScalar(.78); scene.add(beak);
+// whales: swept bodies from whales.js (sperm ~16 m, Cuvier's ~6 m; shown larger than true scale for readability)
+const sperm = makeWhale('sperm', 4.2); sperm.position.set(-.2, U(615), -1.2); sperm.rotation.set(0, -.5, -.3); scene.add(sperm);
+const beak = makeWhale('beaked', 3.4); beak.position.set(-.3, U(2992) - .3, -.6); beak.rotation.set(0, -.55, -.08); scene.add(beak);
 // sea floor far below, faint (beyond 3,000 m)
 // ---- marine snow + bioluminescent specks below 1,000 m
 const NS = 900, SP = new Float32Array(NS * 3), SB = []; for (let i = 0; i < NS; i++) SB.push([(rnd() - .5) * 18, rnd() * 30, (rnd() - .5) * 10 - 2]);
@@ -89,8 +73,8 @@ function render(t) { t = cl(t * 1.32, 0, DUR); const d = depthAt(t), y = U(d);
   for (let i = 0; i < NS; i++) { const b = SB[i]; let yy = ((b[1] + t * .6 - y) % 30 + 30) % 30; SP.set([b[0] + camera.position.x * .3, camera.position.y + 15 - yy, b[2]], i * 3); }
   SG.attributes.position.needsUpdate = true;
   // swimming: fluke beats, slow forward glide
-  spF.rotation.z = .35 * Math.sin(t * 4); sperm.position.x = -.6 + t * .18; sperm.position.y = U(Math.min(d, 640)) - .4;
-  bkF.rotation.z = .35 * Math.sin(t * 5 + 1); beak.position.x = -1.1 + t * .1;
+  sperm.userData.swim(t); sperm.position.x = -.4 + t * .18; sperm.position.y = U(Math.min(d, 640)) - .4;
+  beak.userData.swim(t * 1.2 + 1); beak.position.x = -1.1 + t * .1;
   renderer.render(scene, camera); lab(t);
   const m = d > 2985 ? 2992 : Math.round(d / 5) * 5; E('dm').textContent = m.toLocaleString('en-US'); E('df').textContent = Math.round(m * 3.28084).toLocaleString('en-US') + ' ft';
   E('ctr').style.opacity = sm(ramp(t, .15, .45));
