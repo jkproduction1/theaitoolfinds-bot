@@ -16,6 +16,9 @@ const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.a
   p.save(); p.globalCompositeOperation='lighter'; p.filter='blur(30px)'; for(const [x0,wd,al] of [[-80,140,.07],[120,90,.05],[260,160,.045]]){ const lg=p.createLinearGradient(0,0,700,1500); lg.addColorStop(0,`rgba(255,240,190,${al})`); lg.addColorStop(1,'rgba(255,240,190,0)'); p.fillStyle=lg; p.beginPath(); p.moveTo(x0,0); p.lineTo(x0+wd,0); p.lineTo(x0+wd+760,1700); p.lineTo(x0+620,1700); p.closePath(); p.fill(); } p.restore();
   // out-of-focus leaves / bokeh
   const R=R0(13); p.save(); p.filter='blur(14px)'; for(let i=0;i<26;i++){ const x=R()*w, y=R()*h, r=14+R()*46; p.fillStyle=R()<.7?`rgba(120,220,130,${.05+R()*.10})`:`rgba(255,220,140,${.05+R()*.08})`; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); } p.restore();
+  const leaf=(x,y,L,W,rot,c,bl)=>{ p.save(); p.filter='blur('+bl+'px)'; p.translate(x,y); p.rotate(rot); p.fillStyle=c; p.beginPath(); p.moveTo(0,0); p.quadraticCurveTo(W,-L*.5,0,-L); p.quadraticCurveTo(-W,-L*.5,0,0); p.fill(); p.restore(); };
+  leaf(80,1900,520,190,-.5,'rgba(40,140,70,.55)',16); leaf(1040,1950,600,210,.45,'rgba(30,120,60,.55)',18); leaf(980,620,360,130,.9,'rgba(60,160,80,.28)',22); leaf(90,560,300,110,-.9,'rgba(60,160,80,.25)',22);
+  leaf(260,1880,380,150,.15,'rgba(200,60,90,.35)',20);
   for(let i=0;i<90;i++){ p.fillStyle='rgba(230,255,220,'+(.05+R()*.2)+')'; p.beginPath(); p.arc(R()*w,R()*h,1+R()*1.8,0,7); p.fill(); } });
 const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<80000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.05)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
 function pillLabel(txt,x,y,col,a,size){ if(a<=0) return; size=size||44; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); g.font='800 '+size+'px '+SANS; const w=g.measureText(txt).width+60, hh=size*1.75;
@@ -24,54 +27,50 @@ const HX=540, HY=1180;        // hinge (midrib) of the trap
 const LOBE=330;               // lobe length
 const TOUCH=[1.05,1.85,2.85,3.25,3.65];   // touch times (1st..5th)
 // one lobe drawn in local space: hinge at (0,0), lobe extends along -y; side = -1 left, +1 right (mirror)
+const OUT='#0b2e1a', OUTR='#3d0818';
 function lobe(side,openA,glands,flash){ g.save(); g.translate(HX,HY); g.rotate(side*openA); g.scale(side,1);
   const P=(u,o)=>{ const y=-LOBE*u, x=o*Math.sin(Math.PI*Math.min(1,u*1.02))*150; return [x,y]; };
-  const path=(o0,o1)=>{ g.beginPath(); g.moveTo(0,0); for(let i=0;i<=48;i++){ const [x,y]=P(i/48,o1); g.lineTo(x,y); } for(let i=48;i>=0;i--){ const [x,y]=P(i/48,o0); g.lineTo(x,y); } g.closePath(); };
-  // teeth (cilia) first, behind the shell: curved, tapered, green -> pale tips
-  for(let i=2;i<=46;i+=2){ const u=i/48, [x,y]=P(u,1), L=38+14*Math.sin(u*Math.PI)+6*Math.sin(i*2.3); const tg=g.createLinearGradient(x,y,x+L,y-18); tg.addColorStop(0,'#5fbf4c'); tg.addColorStop(1,'#e9ffb0');
-    g.strokeStyle=tg; g.lineCap='round'; g.lineWidth=6; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+L*.6,y-2,x+L,y-18-6*u); g.stroke(); }
-  // outer shell: emerald -> lime toward the rim, soft drop shadow
-  path(.18,1); const og=g.createLinearGradient(0,0,150,-LOBE); og.addColorStop(0,'#1d6b35'); og.addColorStop(.55,'#43a849'); og.addColorStop(1,'#a7e35a');
-  g.save(); g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=40; g.shadowOffsetY=24; g.fillStyle=og; g.fill(); g.restore();
-  // key light highlight (top-left) + darker belly toward the hinge
-  g.save(); path(.18,1); g.clip(); const hl=g.createRadialGradient(70,-LOBE*.62,10,70,-LOBE*.62,170); hl.addColorStop(0,'rgba(240,255,190,.55)'); hl.addColorStop(1,'rgba(240,255,190,0)'); g.fillStyle=hl; g.fillRect(-50,-LOBE-40,260,LOBE+60);
-  const sh=g.createLinearGradient(0,0,0,-LOBE*.5); sh.addColorStop(0,'rgba(0,30,10,.45)'); sh.addColorStop(1,'rgba(0,30,10,0)'); g.fillStyle=sh; g.fillRect(-50,-LOBE*.5,260,LOBE*.5+10);
-  // fine veins on the shell
-  g.strokeStyle='rgba(20,80,30,.35)'; g.lineWidth=2.5; for(let k=0;k<9;k++){ const u=.15+k*.09; const [x0,y0]=P(u*.6,.2), [x1,y1]=P(u,.98); g.beginPath(); g.moveTo(x0,y0); g.quadraticCurveTo((x0+x1)/2+10,(y0+y1)/2+8,x1,y1); g.stroke(); } g.restore();
-  // rim light along the outer edge
-  g.save(); g.strokeStyle='rgba(225,255,170,.75)'; g.lineWidth=3; g.beginPath(); for(let i=4;i<=46;i++){ const [x,y]=P(i/48,1); i>4?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); g.restore();
-  // inner face: deep crimson at the hinge -> warm coral at the rim, with radiating veins and an inner shadow
-  path(-.06,.2); const rg=g.createLinearGradient(0,0,60,-LOBE); rg.addColorStop(0,'#5e0a22'); rg.addColorStop(.45,'#b81d3c'); rg.addColorStop(1,'#ff7a5c'); g.fillStyle=rg; g.fill();
-  g.save(); path(-.06,.2); g.clip();
-  g.strokeStyle='rgba(120,0,30,.5)'; g.lineWidth=2.5; for(let k=0;k<12;k++){ const u=.1+k*.075; const [x1,y1]=P(u,.18); g.beginPath(); g.moveTo(0,-4); g.quadraticCurveTo(x1*.3,y1*.6,x1,y1); g.stroke(); }
-  const ish=g.createLinearGradient(-20,0,30,0); ish.addColorStop(0,'rgba(40,0,10,.55)'); ish.addColorStop(1,'rgba(40,0,10,0)'); g.fillStyle=ish; g.fillRect(-30,-LOBE,60,LOBE);
-  const sheen=g.createRadialGradient(18,-LOBE*.7,4,18,-LOBE*.7,70); sheen.addColorStop(0,'rgba(255,220,200,.45)'); sheen.addColorStop(1,'rgba(255,220,200,0)'); g.fillStyle=sheen; g.fillRect(-30,-LOBE,90,LOBE*.6);
-  // digestive glands: tiny raised dots (dark ring + highlight), glow warm yellow when switched on
-  const R=R0(side>0?5:9); for(let i=0;i<46;i++){ const u=.1+R()*.84, o=-.02+R()*.2; const [x,y]=P(u,o), r=4+R()*2.5;
-    if(glands>0){ g.save(); g.globalCompositeOperation='lighter'; g.fillStyle=`rgba(255,220,90,${.55*glands})`; g.shadowColor='rgba(255,230,110,1)'; g.shadowBlur=22*glands; g.beginPath(); g.arc(x,y,r+4*glands,0,7); g.fill(); g.restore(); }
-    g.fillStyle='rgba(90,0,25,.6)'; g.beginPath(); g.arc(x+1,y+1.5,r,0,7); g.fill();
-    g.fillStyle=glands>0?`rgb(255,${170+70*glands},${120-40*glands})`:'#ff8f8a'; g.beginPath(); g.arc(x,y,r*.8,0,7); g.fill();
-    g.fillStyle='rgba(255,255,255,.7)'; g.beginPath(); g.arc(x-r*.3,y-r*.3,r*.28,0,7); g.fill(); }
-  g.restore();
-  // trigger hairs (3 per lobe): tapered, flash white when touched
-  [[.32,.03],[.52,.06],[.72,.04]].forEach(([u,o],k)=>{ const [x,y]=P(u,o); const f=flash[k]||0;
-    g.save(); if(f>0){ g.shadowColor='rgba(255,255,230,1)'; g.shadowBlur=30*f; } const hg=g.createLinearGradient(x,y,x-38,y-10); hg.addColorStop(0,'#ffd9d0'); hg.addColorStop(1,f>0?'#ffffff':'#fff3ec');
-    g.fillStyle=hg; g.beginPath(); g.moveTo(x,y-3.5); g.lineTo(x-38,y-10); g.lineTo(x,y+3.5); g.closePath(); g.fill(); g.restore(); });
+  const path=(o0,o1,u0,u1)=>{ u0=u0||0; u1=u1||1; g.beginPath(); for(let i=0;i<=48;i++){ const u=u0+(u1-u0)*i/48, [x,y]=P(u,o1); i?g.lineTo(x,y):g.moveTo(x,y); } for(let i=48;i>=0;i--){ const u=u0+(u1-u0)*i/48, [x,y]=P(u,o0); g.lineTo(x,y); } g.closePath(); };
+  // teeth: cartoon spikes with a dark outline and a light core
+  for(let i=3;i<=45;i+=3){ const u=i/48, [x,y]=P(u,1), L=44+16*Math.sin(u*Math.PI); const ex=x+L, ey=y-16-8*u, cx=x+L*.55, cy=y-2;
+    g.lineCap='round'; g.strokeStyle=OUT; g.lineWidth=15; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(cx,cy,ex,ey); g.stroke();
+    g.strokeStyle='#7ed957'; g.lineWidth=7; g.stroke(); g.strokeStyle='#d9ff9a'; g.lineWidth=3; g.beginPath(); g.moveTo(x+L*.45,y-4); g.quadraticCurveTo(cx+6,cy-2,ex,ey); g.stroke(); }
+  // outer shell: thick outline, base green, lighter inset layer, gloss highlight
+  g.save(); g.shadowColor='rgba(120,255,140,.35)'; g.shadowBlur=40; path(.15,1); g.lineJoin='round'; g.strokeStyle=OUT; g.lineWidth=16; g.stroke(); g.fillStyle='#2fa84a'; g.fill(); g.restore();
+  path(.3,.86,.12,.93); g.fillStyle='#5fd35a'; g.fill();
+  path(.5,.78,.3,.86); g.fillStyle='#86e86a'; g.fill();
+  g.fillStyle='rgba(255,255,255,.55)'; g.save(); g.translate(...P(.6,.72)); g.rotate(-.35); g.beginPath(); g.ellipse(0,0,14,46,0,0,7); g.fill(); g.restore();
+  g.fillStyle='rgba(255,255,255,.4)'; g.beginPath(); g.arc(...P(.82,.6),7,0,7); g.fill();
+  // inner face: outline, crimson base, lighter coral inset, glands
+  path(-.06,.2); g.strokeStyle=OUTR; g.lineWidth=12; g.stroke(); g.fillStyle='#d42f52'; g.fill();
+  path(.02,.17,.1,.94); g.fillStyle='#ff5d76'; g.fill();
+  g.fillStyle='rgba(255,255,255,.45)'; g.save(); g.translate(...P(.7,.12)); g.rotate(-.15); g.beginPath(); g.ellipse(0,0,6,30,0,0,7); g.fill(); g.restore();
+  const R=R0(side>0?5:9); for(let i=0;i<30;i++){ const u=.12+R()*.8, o=.0+R()*.16; const [x,y]=P(u,o), r=5+R()*2.5;
+    if(glands>0){ g.save(); g.shadowColor='rgba(255,230,110,1)'; g.shadowBlur=26*glands; g.fillStyle=`rgba(255,226,107,${glands})`; g.beginPath(); g.arc(x,y,r+5*glands,0,7); g.fill(); g.restore(); }
+    g.fillStyle=OUTR; g.beginPath(); g.arc(x,y,r+3,0,7); g.fill(); g.fillStyle=glands>0?`rgb(255,${150+80*glands},${130-60*glands})`:'#ff9aa8'; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    g.fillStyle='rgba(255,255,255,.75)'; g.beginPath(); g.arc(x-r*.35,y-r*.35,r*.3,0,7); g.fill(); }
+  // trigger hairs: white with outline, glow when touched
+  [[.32,.03],[.52,.07],[.72,.04]].forEach(([u,o],k)=>{ const [x,y]=P(u,o); const f=flash[k]||0; g.save(); if(f>0){ g.shadowColor='rgba(255,255,220,1)'; g.shadowBlur=34*f; }
+    g.lineCap='round'; g.strokeStyle=OUTR; g.lineWidth=11; g.beginPath(); g.moveTo(x,y); g.lineTo(x-36,y-10); g.stroke(); g.strokeStyle=f>0?'#ffffff':'#ffe3e8'; g.lineWidth=5; g.stroke(); g.restore(); });
   g.restore(); }
-function fly(x,y,s,lt,a){ if(a<=0) return; g.save(); g.globalAlpha=a; g.translate(x,y); g.scale(s,s);
-  g.strokeStyle='#14181c'; g.lineWidth=3; g.lineCap='round'; for(const sd of [-1,1]) for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(sd*12,-8+k*12); g.quadraticCurveTo(sd*30,-4+k*14,sd*34,10+k*14); g.stroke(); }
-  const fl=Math.sin(lt*90)*.35; for(const sd of [-1,1]){ g.save(); g.rotate(sd*(.5-fl*sd)); const wg=g.createLinearGradient(sd*-4,-60,sd*30,0); wg.addColorStop(0,'rgba(190,230,255,.75)'); wg.addColorStop(.6,'rgba(200,170,255,.35)'); wg.addColorStop(1,'rgba(160,255,220,.25)');
-    g.fillStyle=wg; g.beginPath(); g.ellipse(sd*18,-30,16,36,sd*.3,0,7); g.fill(); g.strokeStyle='rgba(230,245,255,.5)'; g.lineWidth=1.5; g.stroke(); g.restore(); }
-  const bgd=g.createRadialGradient(-6,-8,2,0,0,34); bgd.addColorStop(0,'#4a5560'); bgd.addColorStop(1,'#0f1216'); g.fillStyle=bgd; g.beginPath(); g.ellipse(0,0,20,30,0,0,7); g.fill();
-  g.fillStyle='#161a1f'; g.beginPath(); g.arc(0,-34,15,0,7); g.fill(); g.fillStyle='#c9303a'; g.beginPath(); g.arc(-8,-38,6.5,0,7); g.arc(8,-38,6.5,0,7); g.fill();
-  g.fillStyle='rgba(255,255,255,.7)'; g.beginPath(); g.arc(-10,-40,2,0,7); g.arc(6,-40,2,0,7); g.fill(); g.restore(); }
+function fly(x,y,s,lt,a){ if(a<=0) return; g.save(); g.globalAlpha=a; g.translate(x,y); g.scale(s,s); g.lineJoin='round'; g.lineCap='round';
+  g.strokeStyle='#0c0f14'; g.lineWidth=4; for(const sd of [-1,1]) for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(sd*12,-6+k*11); g.quadraticCurveTo(sd*30,-2+k*13,sd*32,12+k*13); g.stroke(); }
+  const fl=Math.sin(lt*90)*.35; for(const sd of [-1,1]){ g.save(); g.rotate(sd*(.5-fl*sd)); g.beginPath(); g.ellipse(sd*18,-30,16,36,sd*.3,0,7); g.fillStyle='rgba(190,235,255,.8)'; g.fill(); g.strokeStyle='#1d3550'; g.lineWidth=3.5; g.stroke();
+    g.fillStyle='rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(sd*14,-40,4,12,sd*.3,0,7); g.fill(); g.restore(); }
+  g.fillStyle='#0c0f14'; g.beginPath(); g.ellipse(0,0,24,34,0,0,7); g.fill(); g.fillStyle='#3a4250'; g.beginPath(); g.ellipse(0,0,19,29,0,0,7); g.fill(); g.fillStyle='#55606f'; g.beginPath(); g.ellipse(-4,-6,11,18,0,0,7); g.fill();
+  g.fillStyle='#0c0f14'; g.beginPath(); g.arc(0,-34,19,0,7); g.fill(); g.fillStyle='#3a4250'; g.beginPath(); g.arc(0,-34,15,0,7); g.fill();
+  for(const sd of [-1,1]){ g.fillStyle='#0c0f14'; g.beginPath(); g.arc(sd*9,-39,10,0,7); g.fill(); g.fillStyle='#e8394a'; g.beginPath(); g.arc(sd*9,-39,7.5,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(sd*9-2.5,-41.5,2.6,0,7); g.fill(); }
+  g.fillStyle='rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-8,-10,3.5,9,-.3,0,7); g.fill(); g.restore(); }
 function draw(lt){
   g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
   const z=(1.04-0.04*EIO(lt/1.2))*1.5; g.save(); g.translate(HX,1020); g.scale(z,z); g.translate(-HX,-(HY-150));
   // stem + petiole leaf
-  { const sg=g.createLinearGradient(HX-14,0,HX+14,0); sg.addColorStop(0,'#1f6a33'); sg.addColorStop(.4,'#58b853'); sg.addColorStop(1,'#1a5a2c'); g.strokeStyle=sg; g.lineWidth=26; g.lineCap='round'; g.beginPath(); g.moveTo(HX,HY); g.quadraticCurveTo(HX+20,HY+200,HX-10,1560); g.stroke();
-    const lg=g.createLinearGradient(HX-150,HY+100,HX,HY+200); lg.addColorStop(0,'#9fdc5a'); lg.addColorStop(1,'#2a7c3a'); g.save(); g.shadowColor='rgba(0,0,0,.35)'; g.shadowBlur=24; g.shadowOffsetY=14; g.fillStyle=lg; g.beginPath(); g.moveTo(HX,HY+30); g.quadraticCurveTo(HX-150,HY+140,HX-20,HY+300); g.quadraticCurveTo(HX+20,HY+150,HX,HY+30); g.fill(); g.restore();
-    g.strokeStyle='rgba(220,255,170,.5)'; g.lineWidth=3; g.beginPath(); g.moveTo(HX-2,HY+40); g.quadraticCurveTo(HX-60,HY+160,HX-20,HY+290); g.stroke(); }
+  { g.lineCap='round'; g.lineJoin='round';
+    const lf=()=>{ g.beginPath(); g.moveTo(HX,HY+30); g.quadraticCurveTo(HX-160,HY+140,HX-24,HY+300); g.quadraticCurveTo(HX+20,HY+150,HX,HY+30); };
+    lf(); g.strokeStyle=OUT; g.lineWidth=14; g.stroke(); g.fillStyle='#2fa84a'; g.fill(); g.save(); lf(); g.clip(); g.fillStyle='#5fd35a'; g.beginPath(); g.ellipse(HX-70,HY+150,40,95,.35,0,7); g.fill(); g.restore();
+    g.strokeStyle='#1f7a38'; g.lineWidth=4; g.beginPath(); g.moveTo(HX-4,HY+44); g.quadraticCurveTo(HX-62,HY+160,HX-24,HY+288); g.stroke();
+    const st=()=>{ g.beginPath(); g.moveTo(HX,HY); g.quadraticCurveTo(HX+20,HY+200,HX-10,1560); };
+    st(); g.strokeStyle=OUT; g.lineWidth=36; g.stroke(); g.strokeStyle='#2fa84a'; g.lineWidth=22; g.stroke(); g.strokeStyle='#86e86a'; g.lineWidth=6; g.beginPath(); g.moveTo(HX-5,HY+30); g.quadraticCurveTo(HX+12,HY+200,HX-16,1540); g.stroke(); }
   // touches: which hair flashes; snap happens on the 2nd touch
   const fl=TOUCH.map(t=>CL(1-Math.abs(lt-t)/.18));
   const snap=E3((lt-1.9)/.14);
