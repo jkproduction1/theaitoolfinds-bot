@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The biggest iceberg ever versus Jamaica</title>
+<!-- earth107 r2: /scale the biggest iceberg ever versus Jamaica. Scale look like earth73/earth8: true-proportion objects on a calm sea
+  with a faint km grid, name + size pills, a pull-back to the comparison.
+  Facts: Australian Antarctic Division, "An iceberg the size of Jamaica!" (Australian Antarctic Magazine, autumn 2001): B15 calved from the
+  Ross Ice Shelf in March 2000, ~295 km long x 37 km wide, ~10,600 km2, "the largest ever observed". Jamaica ~10,990 km2 (CIA World Factbook).
+  Jamaica outline = Natural Earth 50m coastline; iceberg outline stylised to 295 x 37 km; ice height exaggerated for visibility. 1 unit = 10 km. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Biggest iceberg ever: <span class="hb">295 km long</span></div>
+    <div class="cap" id="c2">About the size of <span class="hb">all of Jamaica</span></div>
+    <div class="pill" id="pB">Iceberg B-15<small>295 × 37 km · 2000</small></div>
+    <div class="pill hot" id="pJ">Jamaica<small>~11,000 km²</small></div>
+    <div id="note">scale · true proportions, ice height exaggerated</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(32, [.02, .05, .09], [.1, .22, .34]);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(10704);
+// ---- sea with a 10 km grid (1 unit = 10 km)
+const gC = document.createElement('canvas'); gC.width = gC.height = 1024; const gg = gC.getContext('2d'); gg.fillStyle = '#163a57'; gg.fillRect(0, 0, 1024, 1024);
+gg.strokeStyle = 'rgba(160,210,255,.14)'; gg.lineWidth = 3; for (let i = 0; i <= 1024; i += 64) { gg.beginPath(); gg.moveTo(i, 0); gg.lineTo(i, 1024); gg.stroke(); gg.beginPath(); gg.moveTo(0, i); gg.lineTo(1024, i); gg.stroke(); }
+const gT = new THREE.CanvasTexture(gC); gT.colorSpace = THREE.SRGBColorSpace; gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.repeat.set(30, 30);
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(480, 480), new THREE.MeshStandardMaterial({ map: gT, roughness: .5, metalness: .1 }));
+sea.rotation.x = -Math.PI / 2; sea.receiveShadow = true; scene.add(sea);
+// ---- Jamaica from the Natural Earth coastline (largest polygon inside its bounding box), local km projection
+const land = topojson.feature(LAND_50M, LAND_50M.objects.land);
+let jam = null, best = 0;
+const geoms = land.features ? land.features.map(f => f.geometry) : [land.geometry];
+const polys = geoms.flatMap(g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+for (const poly of polys) { const ring = poly[0]; const lon = d3.mean(ring, p => p[0]), lat = d3.mean(ring, p => p[1]);
+  if (lon > -78.6 && lon < -76.0 && lat > 17.5 && lat < 18.7 && ring.length > best) { best = ring.length; jam = ring; } }
+const LON0 = -77.3, LAT0 = 18.1, KX = 111.32 * Math.cos(LAT0 * Math.PI / 180), KY = 110.57;
+const jShape = new THREE.Shape(jam.map(([lon, lat]) => new THREE.Vector2((lon - LON0) * KX / 10, (lat - LAT0) * KY / 10)));
+const jG = new THREE.ExtrudeGeometry(jShape, { depth: .35, bevelEnabled: true, bevelThickness: .12, bevelSize: .12, bevelSegments: 2 });
+const jM = new THREE.Mesh(jG, [new THREE.MeshStandardMaterial({ color: '#7fbf6a', roughness: .8 }), new THREE.MeshStandardMaterial({ color: '#4f8a46', roughness: .9 })]);
+jM.rotation.x = -Math.PI / 2; jM.castShadow = jM.receiveShadow = true;
+const jam3 = new THREE.Group(); jam3.add(jM); jam3.position.set(4.6, 0, 0); jam3.rotation.y = Math.PI / 2 + .12; scene.add(jam3);
+// ---- iceberg B-15: 29.5 x 3.7 units, jagged tabular outline, white top, blue cliffs
+const ib = []; const Lh = 14.75, Wh = 1.85;
+const N = 46; for (let i = 0; i <= N; i++) { const u = i / N; ib.push([-Lh + 2 * Lh * u, Wh + (rnd() - .5) * .35 - .25 * Math.sin(u * 9)]); }
+for (let i = 0; i <= 8; i++) { const u = i / 8; ib.push([Lh + (rnd() - .5) * .4 + .3 * Math.sin(u * 3), Wh - 2 * Wh * u]); }
+for (let i = N; i >= 0; i--) { const u = i / N; ib.push([-Lh + 2 * Lh * u, -Wh + (rnd() - .5) * .35 + .2 * Math.sin(u * 7 + 1)]); }
+for (let i = 0; i <= 8; i++) { const u = i / 8; ib.push([-Lh + (rnd() - .5) * .4, -Wh + 2 * Wh * u]); }
+const iShape = new THREE.Shape(ib.map(([x, y]) => new THREE.Vector2(x, y)));
+const iG = new THREE.ExtrudeGeometry(iShape, { depth: .9, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 2, curveSegments: 4 });
+const iceTop = new THREE.MeshStandardMaterial({ color: '#f4f9ff', roughness: .35, envMapIntensity: 1 }), iceSide = new THREE.MeshStandardMaterial({ color: '#8fd0f0', roughness: .2, emissive: '#2a6f9a', emissiveIntensity: .25 });
+const ice = new THREE.Mesh(iG, [iceTop, iceSide]); ice.rotation.x = -Math.PI / 2; ice.castShadow = ice.receiveShadow = true;
+const berg = new THREE.Group(); berg.add(ice); scene.add(berg);
+// light
+const sunL = new THREE.DirectionalLight('#fff5e6', 2.8); sunL.position.set(-30, 40, 25); sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048);
+Object.assign(sunL.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 200 }); scene.add(sunL);
+scene.add(new THREE.HemisphereLight('#cfe6ff', '#0a1520', .6));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pB'), t0: .5, at: () => [berg.position.x, 1.1, berg.position.z - 4], pos: (x, y) => [cl(x - 60, 300, 780), cl(y - 300, 460, 1500)], col: '#7fd4ff' },
+  { el: E('pJ'), t0: 3.4, at: () => [jam3.position.x, .5, jam3.position.z + 3], pos: (x, y) => [cl(x + 60, 300, 780), cl(y + 330, 460, 1500)], col: '#ffb547' },
+]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  // iceberg drifts in, then turns to lie along Jamaica's long axis
+  const sl = eio(ramp(t, 2.6, 4.4));
+  berg.position.set(-3.4 - 4 * (1 - sl), 0, -2 * (1 - sl)); berg.rotation.y = Math.PI / 2 + .55 * (1 - sl) + .1;
+  // Jamaica rises from the sea at the comparison beat
+  const jp = sm(ramp(t, 2.9, 3.5)); jam3.scale.set(1, Math.max(.001, jp), 1); jam3.visible = jp > .002; jam3.position.y = -.4 * (1 - jp);
+  // camera: low along the ice cliff -> rises to a high 3/4 view over both
+  const c = eio(ramp(t, 1.6, 4.6));
+  camera.position.set(-13 + 14 * c, 5.5 + 62 * c, 8 + 17 * c); camera.lookAt(-7.4 + 8.2 * c, 0, -3 + 2.4 * c); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.8, 3.1))), c2 = sm(ramp(t, 3.2, 3.55));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
