@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if Earth was flat</title>
+<!-- earth107 r0: /zack-d-films what if Earth was flat. Same what-if look as earth8/earth73: stylised 3D, one strong light, low cinematic
+  camera, one bold caption with the key fact in a highlight box.
+  Physics: a flat disc's gravity points toward its centre of mass, so away from the centre "down" tilts toward the middle: water and air
+  slide inward and pile up over the centre (the North Pole on the usual flat map); near the rim the ground feels like a steep hill.
+  A body with Earth's mass can't stay a disc: its own gravity pulls it into a ball (hydrostatic equilibrium, the reason planets are round).
+  Map: real coastlines (Natural Earth 50m) in an azimuthal equidistant projection centred on the North Pole. Not to scale. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Gravity would pull <span class="hb">toward the middle</span></div>
+    <div class="cap" id="c2">Every ocean <span class="hb">floods the North Pole</span></div>
+    <div id="note">what-if · not to scale</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(40, [.01, .012, .03], [.07, .08, .16]);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(107);
+// ---- disc texture: the classic flat map (north-pole azimuthal), sea + land, and a "drained" version (bare sea floor)
+const land = topojson.feature(LAND_50M, LAND_50M.objects.land);
+function discTex(sea, landC, rim) { const S = 2048, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.fillStyle = rim; g.fillRect(0, 0, S, S);
+  const pr = d3.geoAzimuthalEquidistant().rotate([0, -90]).clipAngle(179.9).fitSize([S, S], { type: 'Sphere' }); const pth = d3.geoPath(pr, g);
+  g.beginPath(); pth({ type: 'Sphere' }); g.fillStyle = sea; g.fill();
+  const lc = document.createElement('canvas'); lc.width = lc.height = S; const lg = lc.getContext('2d'); const lp = d3.geoPath(pr, lg);
+  lg.beginPath(); lp(land); lg.fillStyle = landC; lg.fill();
+  lg.globalCompositeOperation = 'source-atop'; const rg = lg.createRadialGradient(S / 2, S / 2, S * .40, S / 2, S / 2, S * .5);
+  rg.addColorStop(0, 'rgba(240,248,255,0)'); rg.addColorStop(.25, 'rgba(240,248,255,.95)'); rg.addColorStop(1, 'rgba(240,248,255,1)'); lg.fillStyle = rg; lg.fillRect(0, 0, S, S);
+  g.drawImage(lc, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const RD = 10;
+const disc = new THREE.Group(); scene.add(disc);
+const topMat = new THREE.MeshStandardMaterial({ map: discTex('#2f6fb0', '#7fbf6a', '#e9f1f7'), roughness: .75, envMapIntensity: .55 });
+const dryMat = new THREE.MeshStandardMaterial({ map: discTex('#b89a72', '#8fae6a', '#e9f1f7'), roughness: .95, transparent: true, opacity: 0, envMapIntensity: .4 });
+const topG = new THREE.CircleGeometry(RD, 160); topG.rotateX(-Math.PI / 2);
+const top = new THREE.Mesh(topG, topMat); top.receiveShadow = true; disc.add(top);
+const dry = new THREE.Mesh(topG, dryMat); dry.position.y = .004; disc.add(dry);
+// rock edge: layered crust (brown) under a thin ice rim
+const side = new THREE.Mesh(new THREE.CylinderGeometry(RD, RD * .97, 1.4, 160, 1, true), new THREE.MeshStandardMaterial({ color: '#6b4a34', roughness: 1, side: THREE.DoubleSide }));
+side.position.y = -.7; disc.add(side);
+const bot = new THREE.Mesh(new THREE.CircleGeometry(RD * .97, 120), new THREE.MeshStandardMaterial({ color: '#3d2a1e', roughness: 1 })); bot.rotation.x = Math.PI / 2; bot.position.y = -1.4; disc.add(bot);
+const rimIce = new THREE.Mesh(new THREE.TorusGeometry(RD - .05, .16, 12, 200), new THREE.MeshStandardMaterial({ color: '#f4f9ff', roughness: .3 })); rimIce.rotation.x = Math.PI / 2; rimIce.position.y = .08; disc.add(rimIce);
+// ---- ocean mound over the centre: lathe profile h(r) that grows as the seas drain inward
+const NR = 80, moundG = new THREE.LatheGeometry(Array.from({ length: NR + 1 }, (_, k) => new THREE.Vector2(Math.max(.001, k / NR * 6.4), 0)).reverse(), 128);
+const moundM = new THREE.MeshStandardMaterial({ color: '#2a78c8', roughness: .12, metalness: .05, transparent: true, opacity: .92, envMapIntensity: 1.2 });
+const mound = new THREE.Mesh(moundG, moundM); mound.castShadow = true; disc.add(mound);
+const mp = moundG.attributes.position;
+function setMound(A) { for (let i = 0; i < mp.count; i++) { const x = mp.getX(i), z = mp.getZ(i), r = Math.hypot(x, z);
+    mp.setY(i, .02 + A * Math.exp(-Math.pow(r / 2.6, 2)) * (1 - Math.pow(cl(r / 6.4), 6))); } mp.needsUpdate = true; moundG.computeVertexNormals(); }
+// ---- inward flow streaks on the surface (white foam lines sliding to the centre)
+const NF = 260, FP = new Float32Array(NF * 6), FB = [];
+for (let i = 0; i < NF; i++) FB.push([rnd() * Math.PI * 2, 4 + rnd() * 5.6, rnd()]);
+const FG = new THREE.BufferGeometry(); FG.setAttribute('position', new THREE.BufferAttribute(FP, 3));
+const flow = new THREE.LineSegments(FG, new THREE.LineBasicMaterial({ color: '#e6f4ff', transparent: true, opacity: 0 })); disc.add(flow);
+// ---- inward arrows (gravity) shown in beat 1
+const glow = softTex();
+const arrows = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + .2;
+  const ar = new THREE.ArrowHelper(V(-Math.cos(a), 0, -Math.sin(a)), V(Math.cos(a) * 8.6, .35, Math.sin(a) * 8.6), 3.4, 0xffd23f, 1.2, .9);
+  ar.line.material.transparent = ar.cone.material.transparent = true; ar.line.material.linewidth = 3; disc.add(ar); arrows.push(ar); }
+// light + stars
+const sunL = new THREE.DirectionalLight('#fff1d6', 3.2); sunL.position.set(-14, 16, 8); sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048);
+Object.assign(sunL.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); scene.add(sunL);
+scene.add(new THREE.HemisphereLight('#9fb8ff', '#05060c', .35));
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(2400 * 3); for (let i = 0; i < 2400; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(1200); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2.2, sizeAttenuation: false })));
+const SPEED = 1.32, E = id => document.getElementById(id);
+function render(t) { t = cl(t * SPEED, 0, DUR);
+  disc.rotation.y = -.35 + t * .05;
+  // beat 1 (0-2.9): gravity arrows point inward; beat 2 (2.9-): seas slide in, centre mound rises, sea floor dries out
+  const ga = sm(ramp(t, .5, 1.0)) * (1 - sm(ramp(t, 2.8, 3.2)));
+  arrows.forEach((ar, i) => { const a = i / 8 * Math.PI * 2 + .2, k = (t * .6 + i * .13) % 1 * .9 * ga;
+    ar.position.set(Math.cos(a) * (8.6 - k * 1.6), .35, Math.sin(a) * (8.6 - k * 1.6)); ar.line.material.opacity = ar.cone.material.opacity = ga; ar.visible = ga > .01; });
+  const dr = eio(ramp(t, 2.5, 5.6));
+  setMound(1.9 * dr); const ms = .35 + .65 * dr; mound.scale.set(ms, 1, ms); moundM.opacity = .92 * sm(ramp(t, 2.6, 3.2)); mound.visible = t > 2.6; dryMat.opacity = sm(ramp(t, 2.7, 4.6)) * .95;
+  // foam streaks: move inward, fade out as the outer sea is gone
+  const fo = sm(ramp(t, 2.2, 2.8)) * (1 - sm(ramp(t, 5.0, 5.8)));
+  for (let i = 0; i < NF; i++) { const [a, r0, ph] = FB[i]; const r = r0 - ((t * 2.2 + ph * 6) % 6) * (r0 / 9.6) ; const rr = Math.max(r, 2.8), y = .06;
+    FP.set([Math.cos(a) * rr, y, Math.sin(a) * rr, Math.cos(a) * (rr + .55), y, Math.sin(a) * (rr + .55)], i * 6); }
+  FG.attributes.position.needsUpdate = true; flow.material.opacity = .75 * fo;
+  // camera: low over the ice rim, looking across the disc to the North Pole; slow push-in and rise as the water piles up
+  const p = eio(ramp(t, 0, DUR));
+  camera.position.set(1.5 - 3 * p, 24 - 3 * p + 1.5 * dr, 43 - 7 * p); camera.lookAt(0, -1.2 + .8 * dr, 0); camera.updateMatrixWorld();
+  renderer.render(scene, camera);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.6, 2.9))), c2 = sm(ramp(t, 2.95, 3.3));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
