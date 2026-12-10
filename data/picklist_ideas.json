@@ -1,50 +1,50 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "app_demo": [
     {
       "title": "Earth what-ifs (08:00 PROMPTS)",
       "commands": [
-        "/zack-d-films what if all of Antarctica's ice melted overnight",
-        "/deep-dive the Danakil Depression, the hottest place on Earth",
-        "/scale the largest iceberg ever recorded versus Jamaica"
+        "/zack-d-films what if the Amazon rainforest vanished overnight",
+        "/simulate a lava lake boiling inside Nyiragongo volcano",
+        "/scale the largest hailstone ever recorded versus a baseball"
       ],
-      "why": "Earth what-if ve stylu Zack D. Films je náš největší hit (earth73 237k), doplněný jedním obřím obrazem ve scale."
+      "why": "Earth what-if ve stylu Zack D. Films je náš největší hit (earth73 237k), plus nebezpečná příroda a jeden obří obraz ve scale."
     },
     {
-      "title": "Space at true scale (PROMPTS)",
+      "title": "Space at its biggest (PROMPTS)",
       "commands": [
-        "/simulate Saturn's moon Enceladus firing ice geysers into space",
-        "/scale the star UY Scuti versus our Sun",
-        "/x-ray the James Webb Space Telescope"
+        "/simulate the Milky Way colliding with Andromeda",
+        "/what-if a total solar eclipse lasted a whole day",
+        "/x-ray SpaceX's Starship rocket"
       ],
-      "why": "Vesmír + silný jediný obraz drží nejvyšší dosahy (jupiter103 ve stylu earth73)."
+      "why": "Vesmír se silným jediným obrazem drží nejvyšší dosahy (earth73, jupiter103), x-ray obří rakety vyhrálo u earth107."
     },
     {
-      "title": "Nature at its most dangerous (PROMPTS)",
+      "title": "Famous disasters in explainer styles (PROMPTS)",
       "commands": [
-        "/x-ray a box jellyfish sting",
-        "/simulate a 30-meter rogue wave hitting a cargo ship",
-        "/explain-3d how quicksand traps your legs"
+        "/painted-story the Great Fire of London in 1666",
+        "/flat-science what a rattlesnake bite does to your blood",
+        "/paper-collage how the Dust Bowl swallowed America's farms"
       ],
-      "why": "Nebezpečná příroda + „co je uvnitř“ 3D vyhrávají (storm45 120k), žádné měkké otázky."
+      "why": "Vzorec styles92 (katastrofa + tělo + slavné místo v explainer stylech) je druhý nejlepší post (18k) s nejvyšším save rate."
     },
     {
-      "title": "Money with huge visuals (21:00 SYSTEM buyer)",
+      "title": "Money stories with big pictures (21:00 SYSTEM buyer)",
       "commands": [
-        "/painted-story the South Sea Bubble that cost Isaac Newton a fortune",
-        "/explain-3d how Visa approves your card in two seconds",
-        "/x-ray a euro banknote's hidden security features"
+        "/painted-story the 10,000-bitcoin pizza ordered in 2010",
+        "/x-ray a lottery drawing machine on draw night",
+        "/explain-3d how a Tesla Gigafactory builds a car every 40 seconds"
       ],
-      "why": "Buyer témata potřebují silný obraz místo grafů (money83 jen 4k), slavný příběh + věc z peněženky pro US/EU dospělé."
+      "why": "Buyer témata potřebují silný obraz místo grafů (money83 jen 4k): slavný příběh, obří stroj a věc, kterou zná každý dospělý v USA/EU."
     },
     {
       "title": "How famous machines work (21:00 SYSTEM buyer)",
       "commands": [
-        "/explain-3d how the Suez Canal squeezes through a 400-meter ship",
-        "/x-ray a Boeing 787 Dreamliner in flight",
-        "/flat-science how face unlock recognizes you in the dark"
+        "/x-ray an aircraft carrier launching a fighter jet",
+        "/explain-3d how Japan's bullet train stops in an earthquake",
+        "/flat-science how an MRI scanner sees inside your body"
       ],
-      "why": "Obří stroje a slavná místa držely SYSTEM nejlépe (styles60 18k), tech z běžného dne pro kupující."
+      "why": "Obří stroje a slavné technologie držely SYSTEM nejlépe (styles60 18k, tech95), nic abstraktního."
     }
   ],
   "tutorials": [],
