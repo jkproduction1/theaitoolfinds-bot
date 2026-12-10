@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// tech109 r2: /flat-science how face unlock sees you in the dark. Our own flat vector look (generic phone, no brand, no logo).
+// Facts: Apple Support "About Face ID advanced technology" (support.apple.com/en-us/102381): the TrueDepth camera captures face data by
+// projecting and analyzing thousands of invisible dots to create a depth map of the face and also captures an infrared image; works in the dark.
+// Schematic, not to scale; dot count drawn is illustrative ("thousands" on screen, no exact number).
+const g=document.getElementById('c').getContext('2d');const PI=Math.PI,LERP=(a,b,t)=>a+(b-a)*t;
+const FX=540,FY=800,RX=215,RY=275, PX=540,PY=1440,PW=210,PH=370, SY=PY-PH/2+26; // face centre, phone centre, sensor row y
+const bg=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#03061a');gr.addColorStop(.55,'#081236');gr.addColorStop(1,'#0c1a48');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  p.filter='blur(100px)';[[180,900,280,'rgba(90,120,255,.10)'],[900,1200,300,'rgba(150,90,255,.10)']].forEach(([x,y,r,c])=>{p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,7);p.fill();});p.filter='none';
+  // dark window with a moon = "night, lights off"
+  p.fillStyle='#0a1640';p.strokeStyle='rgba(140,170,255,.25)';p.lineWidth=6;p.beginPath();p.roundRect(790,520,200,260,10);p.fill();p.stroke();
+  p.beginPath();p.moveTo(890,520);p.lineTo(890,780);p.moveTo(790,650);p.lineTo(990,650);p.stroke();
+  p.fillStyle='rgba(230,236,255,.55)';p.beginPath();p.arc(940,575,26,0,7);p.fill();p.fillStyle='#0a1640';p.beginPath();p.arc(952,566,24,0,7);p.fill();});
+// face dots: grid on the face ellipse, depth z from a dome + nose bump
+const DOTS=(()=>{const a=[],R=R0(5);for(let y=-1;y<=1.001;y+=.075)for(let x=-1;x<=1.001;x+=.075){const xx=x+(R()-.5)*.03,yy=y+(R()-.5)*.03;if(xx*xx+yy*yy>.96)continue;
+  let z=Math.sqrt(Math.max(0,1-xx*xx-yy*yy));z+=.55*Math.exp(-((xx)**2/.02+(yy-.08)**2/.06));z+=.18*Math.exp(-((xx)**2/.08+(yy-.55)**2/.02));
+  a.push({u:xx,v:yy,z,d:R()*.5});}return a;})();
+const ZMAX=Math.max(...DOTS.map(d=>d.z));
+function dcol(z,a){const k=z/ZMAX;const c=[[40,70,200],[60,190,255],[120,255,170],[255,214,90],[255,120,70]];const f=k*(c.length-1),i=Math.min(c.length-2,Math.floor(f)),u=f-i;
+  const r=LERP(c[i][0],c[i+1][0],u)|0,gg=LERP(c[i][1],c[i+1][1],u)|0,b=LERP(c[i][2],c[i+1][2],u)|0;return `rgba(${r},${gg},${b},${a})`;}
+function pop(t,x,y,fn,out){if(t<=0)return;g.save();const s=EBK(t/.45)*(out==null?1:1-.3*out);g.globalAlpha*=CL(t/.15)*(out==null?1:1-out);if(g.globalAlpha<=0.001){g.restore();return;}g.translate(x,y);g.scale(s,s);g.translate(-x,-y);fn();g.restore();}
+const glow=(c,b)=>{g.shadowColor=c;g.shadowBlur=b;};
+function label(txt,y,col,fs){g.save();fs=fs||56;g.font='800 '+fs+'px '+SANS;const w=Math.min(940,g.measureText(txt).width+60),hh=fs*.9+40,x=540-w/2;
+  g.fillStyle='rgba(8,12,44,.94)';g.beginPath();g.roundRect(x,y-hh/2,w,hh,hh/2);g.fill();g.strokeStyle=col;g.lineWidth=4;glow(col,16);g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.textAlign='center';g.fillText(txt,540,y+fs*.35);g.restore();}
+function face(lit,ir,depth){g.save();
+  const base=`rgb(${LERP(18,236,lit)|0},${LERP(24,178,lit)|0},${LERP(60,140,lit)|0})`;
+  // neck + shoulders
+  g.fillStyle=lit>0?`rgba(${LERP(20,60,lit)|0},${LERP(28,90,lit)|0},${LERP(70,170,lit)|0},1)`:'#141c48';g.beginPath();g.roundRect(FX-330,FY+RY+40,660,320,[150,150,0,0]);g.fill();
+  g.fillStyle=base;g.fillRect(FX-70,FY+RY-40,140,110);
+  // ears
+  g.beginPath();g.ellipse(FX-RX,FY+20,38,62,0,0,7);g.ellipse(FX+RX,FY+20,38,62,0,0,7);g.fill();
+  // head
+  g.beginPath();g.ellipse(FX,FY,RX,RY,0,0,7);g.fill();
+  if(ir>0){g.save();g.globalAlpha=ir*(1-depth*.7);const rg=g.createRadialGradient(FX,FY+60,40,FX,FY,RY*1.1);rg.addColorStop(0,'rgba(255,120,190,.55)');rg.addColorStop(1,'rgba(150,40,160,.25)');g.fillStyle=rg;g.beginPath();g.ellipse(FX,FY,RX,RY,0,0,7);g.fill();g.restore();}
+  // hair
+  g.fillStyle=lit>0?`rgb(${LERP(14,58,lit)|0},${LERP(18,36,lit)|0},${LERP(40,40,lit)|0})`:'#0e1336';g.beginPath();g.ellipse(FX,FY-RY+70,RX+14,120,0,PI,2*PI);g.fill();
+  g.beginPath();g.moveTo(FX-RX-14,FY-RY+70);g.quadraticCurveTo(FX-40,FY-RY+170,FX+RX+14,FY-RY+70);g.fill();
+  // features
+  g.globalAlpha=.35+.65*lit;g.fillStyle='#1b1b2e';
+  g.beginPath();g.ellipse(FX-80,FY-10,17,20,0,0,7);g.ellipse(FX+80,FY-10,17,20,0,0,7);g.fill();
+  g.strokeStyle='#1b1b2e';g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(FX-115,FY-62);g.quadraticCurveTo(FX-80,FY-78,FX-48,FY-64);g.moveTo(FX+115,FY-62);g.quadraticCurveTo(FX+80,FY-78,FX+48,FY-64);g.stroke();
+  g.strokeStyle=`rgba(150,80,70,${.5+.5*lit})`;g.lineWidth=8;g.beginPath();g.moveTo(FX,FY+10);g.lineTo(FX-16,FY+70);g.lineTo(FX+8,FY+76);g.stroke();
+  g.strokeStyle='#1b1b2e';g.lineWidth=10;g.beginPath();g.arc(FX,FY+105,62,.2*PI,.8*PI);g.stroke();
+  g.restore();}
+function dotPos(d){return [FX+d.u*RX*.92+d.z*6,FY+d.v*RY*.92];}
+function phone(on,unlock,sense){g.save();
+  g.fillStyle='#1a2340';g.strokeStyle='rgba(190,230,255,.9)';g.lineWidth=6;glow('#7fd0ff',22);g.beginPath();g.roundRect(PX-PW/2,PY-PH/2,PW,PH,36);g.fill();g.stroke();g.shadowBlur=0;
+  const sc=unlock>0?`rgba(${LERP(11,40,unlock)|0},${LERP(21,120,unlock)|0},${LERP(54,110,unlock)|0},1)`:'#0b1536';g.fillStyle=sc;g.beginPath();g.roundRect(PX-PW/2+14,PY-PH/2+48,PW-28,PH-62,22);g.fill();
+  // sensor strip: flood light, dot projector, camera
+  g.fillStyle='#05091f';g.beginPath();g.roundRect(PX-80,SY-16,160,32,16);g.fill();
+  [[-48,'#ff6fb5',sense[0]],[0,'#ffd27a',sense[1]],[48,'#7fd0ff',sense[2]]].forEach(([dx,c,a])=>{g.fillStyle=a>0?c:'#2b3a66';glow(c,a*24);g.beginPath();g.arc(PX+dx,SY,9,0,7);g.fill();g.shadowBlur=0;});
+  // padlock
+  const lx=PX,ly=PY+40;g.strokeStyle=unlock>0?'#7dffb0':'#9bb4d8';g.fillStyle=unlock>0?'#7dffb0':'#9bb4d8';g.lineWidth=14;glow('#7dffb0',unlock*26);
+  const lift=EBK(unlock)*34, rot=-.5*E3(unlock);g.save();g.translate(lx+34,ly-30-lift);g.rotate(rot);g.beginPath();g.arc(-34,0,34,PI,0);g.lineTo(0,10);g.stroke();g.restore();
+  g.beginPath();g.moveTo(lx-34,ly-30);g.lineTo(lx-34,ly-20);g.stroke();
+  g.beginPath();g.roundRect(lx-56,ly-34,112,92,16);g.fill();g.shadowBlur=0;g.fillStyle=sc;g.beginPath();g.arc(lx,ly+6,12,0,7);g.fill();g.fillRect(lx-5,ly+6,10,26);
+  g.restore();}
+function cone(a,col,spread){if(a<=0)return;g.save();g.globalAlpha=a;const gr=g.createLinearGradient(0,SY,0,FY-RY);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;
+  g.beginPath();g.moveTo(PX-20,SY);g.lineTo(FX-RX*spread,FY-RY*.2);g.lineTo(FX+RX*spread,FY-RY*.2);g.lineTo(PX+20,SY);g.closePath();g.fill();g.restore();}
+function draw(lt){lt=Math.min(lt*1.3,6.3);g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);
+  const ir=CL((lt-.35)/.5), dotsA=CL((lt-1.35)/.2), read=CL((lt-2.7)/.9), depth=EIO(CL((lt-3.7)/.8)), unlock=CL((lt-5.0)/.45);
+  const dx=Math.sin(lt*.7)*4;g.save();g.translate(dx,0);
+  // infrared flood: pink haze in the cone, labelled "invisible"
+  cone(ir*(1-CL((lt-1.5)/.6))*.55,'rgba(255,90,180,.55)',1.05);
+  face(.18+.35*ir+.2*depth,ir,depth);
+  // dot spray
+  if(dotsA>0){g.save();for(const d of DOTS){const [tx,ty]=dotPos(d);const f=EIO(CL((lt-1.35-d.d*.9)/.55));if(f<=0)continue;
+      const x=LERP(PX,tx,f),y=LERP(SY,ty,f);
+      if(depth>0){g.fillStyle=dcol(d.z,1);glow(dcol(d.z,1),10*depth);const r=LERP(4.5,9.5,depth)*(.75+.35*d.z/ZMAX);g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+      else{g.fillStyle=f<1?'rgba(255,220,140,.9)':'rgba(255,150,210,.95)';glow('#ff7fc8',8);g.beginPath();g.arc(x,y,f<1?3.5:5,0,7);g.fill();}}
+    g.shadowBlur=0;g.restore();}
+  // camera scan line reading the pattern
+  if(read>0&&read<1){const y=LERP(FY-RY-20,FY+RY+20,EIO(read));g.save();g.strokeStyle='#7fd0ff';g.lineWidth=6;glow('#7fd0ff',24);g.beginPath();g.moveTo(FX-RX-40,y);g.lineTo(FX+RX+40,y);g.stroke();
+    g.globalAlpha=.25;g.beginPath();g.moveTo(PX+48,SY);g.lineTo(FX-RX-40,y);g.lineTo(FX+RX+40,y);g.closePath();g.fillStyle='#7fd0ff';g.fill();g.restore();}
+  // depth contours
+  if(depth>0){g.save();g.globalAlpha=depth*.55;for(let i=1;i<=4;i++){g.strokeStyle=dcol(ZMAX*i/5,1);g.lineWidth=3;g.beginPath();const k=1-i/5.2;g.ellipse(FX+6,FY+30*i/4,RX*.95*Math.sqrt(k)+6,RY*.95*Math.sqrt(k),0,0,7);g.stroke();}g.restore();}
+  phone(1,unlock,[ir*(1-CL((lt-1.6)/.4))+depth*0,dotsA*(1-CL((lt-2.9)/.3)),read>0?1-CL((lt-3.8)/.4):0]);
+  if(unlock>0)pop(lt-5.15,PX+150,PY-210,()=>{g.save();g.fillStyle='#7dffb0';glow('#7dffb0',24);g.beginPath();g.arc(PX+150,PY-210,46,0,7);g.fill();g.shadowBlur=0;g.strokeStyle='#08321f';g.lineWidth=12;g.lineCap='round';g.lineJoin='round';
+    g.beginPath();g.moveTo(PX+128,PY-210);g.lineTo(PX+145,PY-192);g.lineTo(PX+174,PY-228);g.stroke();g.restore();});
+  g.restore();
+  // one caption at a time, between face and phone
+  const LY=1145;
+  pop(lt-.45,540,LY,()=>label('Invisible infrared light',LY,'#ff6fb5'),CL((lt-1.3)/.2));
+  pop(lt-1.5,540,LY,()=>label('Thousands of invisible dots',LY,'#ffd27a'),CL((lt-2.65)/.2));
+  pop(lt-2.8,540,LY,()=>label('A camera reads the pattern',LY,'#7fd0ff'),CL((lt-3.75)/.2));
+  pop(lt-3.85,540,LY,()=>label('A 3D depth map of your face',LY,'#7dffb0',54),CL((lt-4.95)/.2));
+  pop(lt-5.0,540,LY,()=>label('It matches. Unlocked.',LY,'#7dffb0'));
+  g.drawImage(GRAIN,0,0);
+  g.save();g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.fillStyle='#fff';g.font='800 84px '+SANS;g.fillText('How face unlock',540,250);
+  g.fillStyle='#ff8fc8';g.shadowColor='#ff4fa8';g.shadowBlur=26;g.fillText('sees you in the dark',540,346);g.restore();}
+window.DUR=6.3;window.draw=draw;draw(3.4);document.title='ok';
+</script></body></html>

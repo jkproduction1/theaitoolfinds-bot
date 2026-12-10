@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it works: a jet engine</title>
+<!-- money110 r1: /how-it-works how a jet engine pushes a plane (Launchpad /how-it-works look, copied from styles_update/hiw/hiw_card.html).
+  Generic high-bypass turbofan, no brand. Story: fan pulls air in -> compressor squeezes the core air -> fuel burns in the combustor ->
+  hot gas spins the turbine, whose shaft turns the fan -> most air bypasses the core and the big fan's air does most of the pushing ->
+  air shoved back, plane pushed forward (Newton's third law). Facts: NASA Glenn "Turbofan Engine" (grc.nasa.gov/www/k-12/airplane/aturbf.html),
+  Wikipedia "Turbofan" (high-bypass: most thrust from the fan/bypass air). No numbers shown (none verified on a fetched page). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="cap"></div>
+    <div class="lab" id="lF">FAN</div>
+    <div class="lab" id="lC">COMPRESSOR</div>
+    <div class="lab" id="lB">COMBUSTOR</div>
+    <div class="lab" id="lT">TURBINE</div>
+    <div class="big" id="big"><b>Air goes back,</b><span>the plane goes forward</span><i>Newton's third law</i></div>
+    <div class="arrow" id="arr"><svg width="300" height="90" viewBox="0 0 300 90"><path d="M290 45 H40" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M70 12 L28 45 L70 78" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><span>THRUST</span></div>
+    <div class="note" id="note" style="display:none"></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, projector, injectCSS, ready, softTex } from './hiw_studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:80px;right:80px;top:210px;text-align:center;font-weight:600;font-size:62px;line-height:1.22;letter-spacing:-.5px;color:#8a8f98}
+.cap .w{display:inline-block;margin:0 .13em}.cap .on{color:#fff}
+.cap .k{position:relative;color:#fff;padding:0 .14em}
+.cap .k::before{content:'';position:absolute;inset:-4px -2px;border:2.5px solid #4b8dff;border-radius:3px}
+.cap .k i{position:absolute;width:11px;height:11px;background:#fff;border:2.5px solid #4b8dff;border-radius:50%}
+.lab{position:absolute;opacity:0;font-weight:700;font-size:32px;letter-spacing:2px;color:#e8ecf2;white-space:nowrap}
+.big{position:absolute;left:90px;right:90px;top:1410px;opacity:0;color:#fff}.big b{display:block;font-size:84px;font-weight:800;letter-spacing:-2px;line-height:1.05}
+.big span{display:block;font-size:46px;font-weight:600;color:#cfd5de;margin-top:6px}.big i{display:block;font-style:normal;font-size:24px;color:#8a919c;margin-top:12px;font-family:"JetBrains Mono",monospace}
+.arrow{position:absolute;left:110px;top:470px;opacity:0;color:#fff;font-weight:800;font-size:34px;letter-spacing:3px}
+#ov .arrow svg{position:static;display:block}.arrow span{display:block;margin:6px 0 0 34px}
+.note{position:absolute;left:90px;top:1700px;font-size:25px;color:#8a909b;opacity:0}</style>`);
+const { renderer, scene, camera } = setup(26, [.004, .005, .007], [.06, .065, .075]);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(110);
+// 1 unit = 10 cm. Engine axis = world x, air flows toward +x, the plane flies toward -x.
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshLambertMaterial({ color: '#101216' }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const key = new THREE.DirectionalLight('#fff4e8', 2.6); key.position.set(-40, 90, 70); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 300 }); scene.add(key);
+const rim = new THREE.DirectionalLight('#9fc8ff', 1.6); rim.position.set(60, 40, -80); scene.add(rim);
+scene.add(new THREE.HemisphereLight('#c8d4e6', '#050506', .45));
+
+const eng = new THREE.Group(); eng.position.set(0, 24, 0); scene.add(eng);
+const ax = new THREE.Group(); ax.rotation.z = -Math.PI / 2; eng.add(ax); // lathe y-axis -> world +x
+const lathe = (pts, mat, half) => { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 96, half ? Math.PI / 2 : 0, half ? Math.PI : Math.PI * 2);
+  const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; ax.add(m); return m; };
+const shellM = new THREE.MeshPhysicalMaterial({ color: '#d9dde3', metalness: .55, roughness: .3, clearcoat: .7, clearcoatRoughness: .25, side: THREE.DoubleSide });
+const darkM = new THREE.MeshStandardMaterial({ color: '#3a3f47', metalness: .85, roughness: .35, side: THREE.DoubleSide });
+const tiM = new THREE.MeshStandardMaterial({ color: '#a9b0ba', metalness: .95, roughness: .22, side: THREE.DoubleSide });
+const hotM = new THREE.MeshStandardMaterial({ color: '#6b4a3a', metalness: .8, roughness: .35, emissive: '#ff5a1f', emissiveIntensity: 0, side: THREE.DoubleSide });
+const NAC = [[15.7, 8], [15.5, -12], [15.8, -19], [16.7, -20.7], [17.8, -19.6], [18.3, -12], [17.4, 4], [15.7, 8]];
+const COWL = [[8.0, -9.5], [9.6, -6], [9.4, 4], [8.2, 14], [6.8, 18.5]];
+const ghostM = new THREE.MeshPhysicalMaterial({ color: '#c9d2de', metalness: .3, roughness: .35, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide });
+const nacFull = lathe(NAC, shellM, false), nacHalf = lathe(NAC, ghostM, true);
+const cowlFull = lathe(COWL, darkM, false), cowlHalf = lathe(COWL, darkM, true);
+lathe([[0, -21.5], [1.6, -21], [3.2, -19.5], [4.3, -17], [4.4, -14]], tiM, false); // spinner
+lathe([[4.3, 14], [3.9, 18], [2.4, 22.5], [0, 25]], darkM, false); // exhaust plug
+const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 32, 24), tiM); shaft.position.y = 0; ax.add(shaft);
+// fan: 22 wide swept blades
+const fan = new THREE.Group(); fan.position.y = -15; ax.add(fan);
+const bladeG = new THREE.BoxGeometry(11.2, .28, 3.0, 8, 1, 1); { const p = bladeG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), u = (x + 5.6) / 11.2; p.setZ(i, p.getZ(i) * (1 - .3 * u)); } bladeG.computeVertexNormals(); }
+for (let i = 0; i < 22; i++) { const b = new THREE.Mesh(bladeG, tiM); const a = i / 22 * Math.PI * 2; const piv = new THREE.Group(); piv.rotation.y = a; b.position.x = 4.4 + 5.6; b.rotation.x = .62; b.castShadow = true; piv.add(b); fan.add(piv); }
+fan.add(new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.4, 2.4, 48), tiM));
+// compressor (8 stages, narrowing) and turbine (4 stages, widening)
+const rotors = [];
+function stage(y, rIn, rOut, n, mat, hot) { const g = new THREE.Group(); g.position.y = y; ax.add(g); rotors.push(g);
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(rIn, rIn, .9, 40), darkM));
+  const bg = new THREE.BoxGeometry(rOut - rIn, .12, .8); for (let i = 0; i < n; i++) { const piv = new THREE.Group(); piv.rotation.y = i / n * Math.PI * 2; const b = new THREE.Mesh(bg, mat); b.position.x = (rIn + rOut) / 2; b.rotation.x = .7; piv.add(b); g.add(piv); }
+  return g; }
+for (let k = 0; k < 8; k++) stage(-7.5 + k * 1.35, 3.4 + k * .1, 7.6 - k * .32, 34, tiM);
+const turb = []; for (let k = 0; k < 4; k++) turb.push(stage(8.4 + k * 1.6, 4.0, 5.6 + k * .45, 30, hotM));
+// combustor ring + flames
+const combM = new THREE.MeshStandardMaterial({ color: '#5a4136', metalness: .8, roughness: .4, emissive: '#ff5a1f', emissiveIntensity: 0 });
+const comb = lathe([[4.3, 2.6], [5.0, 2.3], [6.2, 3.0], [6.4, 5.4], [5.8, 7.2], [4.6, 7.4], [4.3, 2.6]], combM, false);
+const flameM = new THREE.MeshBasicMaterial({ color: '#ff7a2e', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const flame = new THREE.Mesh(new THREE.TorusGeometry(5.3, .7, 16, 64), flameM); flame.rotation.x = Math.PI / 2; flame.position.y = 5; flame.renderOrder = 12; ax.add(flame);
+// ---------------- flow particles (world coords inside eng) ----------------
+const tex = softTex();
+function makeFlow(n, kind) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const m = new THREE.PointsMaterial({ size: kind === 'core' ? 1.0 : 1.25, map: tex, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
+  const p = new THREE.Points(g, m); p.renderOrder = 20; p.frustumCulled = false; eng.add(p);
+  const d = []; for (let i = 0; i < n; i++) d.push({ u: rnd(), q: rnd(), phi: Math.PI / 2 + rnd() * Math.PI, s: .8 + rnd() * .4 });
+  return { p, g, m, d, kind }; }
+const bypass = makeFlow(700, 'bypass'), core = makeFlow(420, 'core');
+const lerp = (a, b, u) => a + (b - a) * u, BLUE = new THREE.Color('#58d6ff'), HOT = new THREE.Color('#ff6a3d'), cc = new THREE.Color();
+function coreR(y, q) { // radius band of the core air path along the axis
+  const pts = [[-32, 0.5, 10], [-16, 4.6, 9.0], [-8, 4.0, 7.4], [2, 4.6, 5.0], [5, 4.6, 6.0], [14, 4.4, 7.0], [19, 3.6, 6.6], [40, 1.0, 8]];
+  for (let i = 0; i < pts.length - 1; i++) if (y <= pts[i + 1][0]) { const u = (y - pts[i][0]) / (pts[i + 1][0] - pts[i][0]); return lerp(lerp(pts[i][1], pts[i + 1][1], u), lerp(pts[i][2], pts[i + 1][2], u), q); }
+  return lerp(1, 8, q); }
+function bypR(y, q) { const a = y < -20 ? lerp(10, 9.9, 0) : y < 8 ? 10.2 : 9.9, b = y < -20 ? 17 : y < 8 ? 15.2 : 14.5; return lerp(a, b, q); }
+function updateFlow(F, t, speed, alpha) { F.m.opacity = alpha; const P = F.g.attributes.position.array, C = F.g.attributes.color.array;
+  F.d.forEach((o, i) => { const s = ((o.u + t * speed * o.s) % 1 + 1) % 1; let y, r;
+    if (F.kind === 'bypass') { y = lerp(-34, 42, s); r = bypR(y, o.q); cc.copy(BLUE); }
+    else { y = lerp(-34, 46, s); r = coreR(y, o.q); const h = sm(ramp(y, 3, 7)); cc.copy(BLUE).lerp(HOT, h); if (y > 22) cc.multiplyScalar(1 - .6 * ramp(y, 22, 46)); }
+    const fade = sm(ramp(s, 0, .08)) * (1 - sm(ramp(s, .88, 1)));
+    P[i * 3] = y; P[i * 3 + 1] = -r * Math.sin(o.phi); P[i * 3 + 2] = r * Math.cos(o.phi);
+    C[i * 3] = cc.r * fade; C[i * 3 + 1] = cc.g * fade; C[i * 3 + 2] = cc.b * fade; });
+  F.g.attributes.position.needsUpdate = true; F.g.attributes.color.needsUpdate = true; }
+// ---------------- captions ----------------
+const CAPS = [
+  { t0: .05, words: [['How', .1], ['does', .28], ['a', .42], ['jet', .5], ['engine', .7], ['push', 1.0, 1], ['a', 1.25], ['plane?', 1.35]] },
+  { t0: 2.1, words: [['Squeeze', 2.15], ['the', 2.45], ['air,', 2.55], ['burn', 2.85, 1], ['fuel,', 3.05], ['spin', 3.4], ['the', 3.6], ['turbine', 3.7]] },
+  { t0: 4.25, words: [['The', 4.3], ['big', 4.45], ["fan's", 4.65, 1], ['air', 4.9], ['does', 5.05], ['most', 5.2], ['of', 5.38], ['the', 5.48], ['pushing', 5.58]] }];
+const capEl = document.getElementById('cap');
+function caption(t) { let c = CAPS[0]; for (const x of CAPS) if (t >= x.t0) c = x;
+  capEl.innerHTML = c.words.map(([w, s, k]) => { const on = t >= s; if (k && on) return `<span class="w k">${w}<i style="left:-8px;top:-9px"></i><i style="right:-8px;top:-9px"></i><i style="left:-8px;bottom:-9px"></i><i style="right:-8px;bottom:-9px"></i></span>`; return `<span class="w${on ? ' on' : ''}">${w}</span>`; }).join(''); }
+const proj = projector(camera), E = id => document.getElementById(id);
+function wp(axial, r, phi) { return [axial + eng.position.x, eng.position.y - r * Math.sin(phi), r * Math.cos(phi) + eng.position.z]; }
+function label(el, p, a, dx, dy) { const [px, py] = proj(...p); el.style.left = (px + dx) + 'px'; el.style.top = (py + dy) + 'px'; el.style.opacity = a;
+  const w = el.offsetWidth, h = el.offsetHeight; const lx = px + dx + w / 2, ly = dy < 0 ? py + dy + h + 6 : py + dy - 6;
+  return a > .01 ? `<line x1="${lx}" y1="${ly}" x2="${px}" y2="${py}" stroke="rgba(232,236,242,${a})" stroke-width="2.5"/><circle cx="${px}" cy="${py}" r="6" fill="#fff" opacity="${a}"/>` : ''; }
+function render(t) { t = cl(t * 1.25, 0, DUR); caption(t);
+  let svg = ''; const spin = t * 2.2; fan.rotation.y = spin; rotors.forEach((g, i) => g.rotation.y = spin * (i < 8 ? 2.4 : 2.4) * (i % 2 ? 1 : 1));
+  ['lF', 'lC', 'lB', 'lT'].forEach(id => E(id).style.opacity = 0); E('big').style.opacity = 0; E('arr').style.opacity = 0;
+  if (t < 2.1) { // SHOT A: hero 3/4 front view, whole engine, slow orbit; air starts flowing in
+    const u = eio(ramp(t, 0, 2.1));
+    nacFull.visible = cowlFull.visible = true; nacHalf.visible = cowlHalf.visible = false;
+    camera.position.set(-150 + 20 * u, 44 - 4 * u, 165 - 10 * u); camera.lookAt(V(-2, 24, 0)); bypass.m.depthTest = true; bypass.m.size = 2.4;
+    hotM.emissiveIntensity = 0; combM.emissiveIntensity = 0; flameM.opacity = 0;
+    updateFlow(bypass, t, .32, .55 * sm(ramp(t, .3, 1.2))); updateFlow(core, t, .32, 0);
+    E('note').style.opacity = 0;
+  } else if (t < 4.2) { // SHOT B: cutaway side view of the core; labels step by step
+    const u = eio(ramp(t, 2.1, 4.2));
+    nacFull.visible = cowlFull.visible = false; nacHalf.visible = cowlHalf.visible = true;
+    camera.position.set(-8 + 5 * u, 36 - 2 * u, 150 - 8 * u); camera.lookAt(V(-2 + 2 * u, 24, 0)); camera.updateMatrixWorld(); bypass.m.depthTest = false; bypass.m.size = 1.6; core.m.size = 1.9;
+    const f = sm(ramp(t, 2.8, 3.1)); hotM.emissiveIntensity = .9 * f; combM.emissiveIntensity = .45 * f; flameM.opacity = .3 * f * (.85 + .15 * Math.sin(t * 40));
+    updateFlow(bypass, t, .3, .12); updateFlow(core, t, .3, .95);
+    svg += label(E('lF'), wp(-15, 12, Math.PI * .62), sm(ramp(t, 2.2, 2.45)), 70, -380);
+    svg += label(E('lC'), wp(-4, 6.4, Math.PI * .7), sm(ramp(t, 2.45, 2.7)), -120, 260);
+    svg += label(E('lB'), wp(5, 6, Math.PI * .62), sm(ramp(t, 2.85, 3.1)), -60, -400);
+    svg += label(E('lT'), wp(12, 6.2, Math.PI * .7), sm(ramp(t, 3.4, 3.65)), -30, 200);
+    E('note').style.opacity = sm(ramp(t, 2.3, 2.6)); E('note').textContent = 'Cutaway · air shown in blue, heat in orange';
+  } else { // SHOT C: wide side cutaway, bypass air streams out the back, THRUST arrow forward
+    const u = eio(ramp(t, 4.2, DUR));
+    nacFull.visible = cowlFull.visible = false; nacHalf.visible = cowlHalf.visible = true;
+    camera.position.set(20 - 8 * u, 50 + 2 * u, 205 - 12 * u); camera.lookAt(V(5 - 2 * u, 24, 0)); bypass.m.depthTest = false; bypass.m.size = 4.5; core.m.size = 2.0;
+    hotM.emissiveIntensity = .9; combM.emissiveIntensity = .45; flameM.opacity = .3;
+    const b = sm(ramp(t, 4.3, 4.7)); updateFlow(bypass, t, .34, .4 + .6 * b); updateFlow(core, t, .34, .55);
+    const ar = sm(ramp(t, 4.7, 5.0)); E('arr').style.opacity = ar; E('arr').style.transform = `translateX(${(1 - eout(ar)) * 60 - 40 * u}px)`;
+    const bg = sm(ramp(t, 5.2, 5.5)); E('big').style.opacity = bg; E('big').style.transform = `translateY(${(1 - bg) * 24}px)`;
+    E('note').style.opacity = sm(ramp(t, 4.3, 4.6)); E('note').textContent = 'Slowed down · airflow shown in blue';
+  }
+  E('lines').innerHTML = svg;
+  camera.updateMatrixWorld(); renderer.render(scene, camera); }
+await ready(render);
+</script>
+</body>
+</html>

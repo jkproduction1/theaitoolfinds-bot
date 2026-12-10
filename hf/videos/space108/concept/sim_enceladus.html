@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enceladus geysers</title>
+<!-- space108 r1: /simulate Saturn's moon Enceladus firing ice geysers. Drawn in code (three.js), own look.
+  Facts (NASA / JPL Cassini): Enceladus is ~504 km (313 mi) across; Cassini mapped 101 geysers along the four "tiger stripe" fractures at
+  the south pole; the spray (water vapour + ice grains) comes from a global salty ocean under the ice shell and feeds Saturn's E ring.
+  Plume heights and particle speed are stylised for a 6 s shot; the 101 sources are placed along 4 stripes. -->
+<style>
+@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(inter-latin-600-normal.woff2)}@font-face{font-family:Inter;font-weight:400;src:url(inter-latin-400-normal.woff2)}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(jetbrains-mono-latin-400-normal.woff2)}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">A moon just <span class="hb">500 km (310 mi)</span> wide</div>
+    <div class="cap" id="c2"><span class="hb">101 geysers</span> at its south pole</div>
+    <div class="cap" id="c3">Spraying out the <span class="hb">ocean under its ice</span></div>
+    <div class="pill" id="pT">Tiger stripes<small>cracks in the ice</small></div>
+    <div id="note">simulate · Enceladus · Cassini data</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { stars, glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(34, [.003, .004, .01], [.012, .016, .03]);
+renderer.toneMappingExposure = 1.05;
+const rnd = mulberry32(2005);
+stars(scene, rnd, 2600, 1300, 2.0);
+const R = 10; // 1 unit = ~25 km
+// ---------- icy texture: canvas top row = +Y = south pole (smooth, fractured), craters further north
+function iceCanvas() {
+  const Wd = 2048, Ht = 1024, c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, Ht); gr.addColorStop(0, '#eef4f8'); gr.addColorStop(.5, '#e6edf2'); gr.addColorStop(1, '#d9e1e8');
+  g.fillStyle = gr; g.fillRect(0, 0, Wd, Ht);
+  for (let i = 0; i < 9000; i++) { const x = rnd() * Wd, y = rnd() * Ht; g.fillStyle = rnd() < .5 ? 'rgba(255,255,255,.18)' : 'rgba(150,175,195,.10)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 6, 0, 7); g.fill(); }
+  // grooves / ridges (bluish), mostly mid-latitudes
+  for (let i = 0; i < 260; i++) { const y0 = Ht * (.12 + rnd() * .55), x0 = rnd() * Wd, l = 80 + rnd() * 380, a = (rnd() - .5) * .9;
+    g.strokeStyle = `rgba(${120 + rnd() * 30 | 0},${160 + rnd() * 30 | 0},${190 + rnd() * 30 | 0},${.18 + rnd() * .25})`; g.lineWidth = 1 + rnd() * 3;
+    g.beginPath(); g.moveTo(x0, y0); for (let k = 1; k <= 8; k++) g.lineTo(x0 + Math.cos(a) * l * k / 8, y0 + Math.sin(a) * l * k / 8 + Math.sin(k * 1.7) * 3); g.stroke(); }
+  // craters in the northern half
+  for (let i = 0; i < 520; i++) { const y = Ht * (.5 + rnd() * .5), x = rnd() * Wd, r = 3 + Math.pow(rnd(), 3) * 38;
+    const s = g.createRadialGradient(x - r * .25, y - r * .25, r * .1, x, y, r); s.addColorStop(0, 'rgba(160,180,198,.55)'); s.addColorStop(.75, 'rgba(190,205,218,.35)'); s.addColorStop(.9, 'rgba(255,255,255,.55)'); s.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = s; g.save(); g.translate(x, y); g.scale(1.6, 1); g.beginPath(); g.arc(0, 0, r, 0, 7); g.restore(); g.fill(); }
+  return c;
+}
+const iceTex = new THREE.CanvasTexture(iceCanvas()); iceTex.colorSpace = THREE.SRGBColorSpace; iceTex.anisotropy = 4;
+const moon = new THREE.Mesh(new THREE.SphereGeometry(R, 192, 128), new THREE.MeshStandardMaterial({ map: iceTex, roughness: .75, envMapIntensity: .25, emissive: '#22313d', emissiveIntensity: .25 }));
+moon.rotation.y = .6; scene.add(moon);
+// ---------- tiger stripes: 4 parallel fractures near the pole (+Y)
+const onSurf = (x, z, h = 0) => V(x, R, z).normalize().multiplyScalar(R + h);
+const STR = [-2.1, -.7, .7, 2.1].map((z0, k) => { const pts = []; for (let i = 0; i <= 40; i++) { const x = -2.8 + 5.6 * i / 40; pts.push([x, z0 + .25 * Math.sin(x * 1.3 + k) + .08 * x]); } return pts; });
+const stripeMat = new THREE.MeshStandardMaterial({ color: '#12324a', roughness: .6, emissive: '#1d5f88', emissiveIntensity: .25 });
+const glowMat = new THREE.MeshBasicMaterial({ color: '#3aa8e8', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+STR.forEach(pts => { const curve = new THREE.CatmullRomCurve3(pts.map(([x, z]) => onSurf(x, z, -.02)));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 80, .045, 6), stripeMat));
+  const gm = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, .1, 8), glowMat); scene.add(gm); });
+// ---------- 101 geyser sources along the stripes
+const SRC = [];
+for (let i = 0; i < 101; i++) { const s = STR[i % 4], u = rnd() * 40 | 0, [x, z] = s[u]; const p = onSurf(x, z, .05); const n = p.clone().normalize();
+  const tilt = V(rnd() - .5, 0, rnd() - .5).multiplyScalar(.35); SRC.push({ p, d: n.clone().add(tilt).normalize(), on: -.4 + rnd() * 1.5, v: .8 + rnd() * .5 }); }
+// ---------- jet columns: one soft additive cone per geyser (narrow at the vent, fanning out, fading with height)
+const jetTex = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(225,240,255,.35)'); gr.addColorStop(.92, 'rgba(240,248,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256);
+  return new THREE.CanvasTexture(c); })();
+const jetGeo = new THREE.CylinderGeometry(1, .04, 1, 20, 1, true); jetGeo.translate(0, .5, 0);
+SRC.forEach(S => { const m = new THREE.Mesh(jetGeo, new THREE.MeshBasicMaterial({ map: jetTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  m.position.copy(S.p); m.quaternion.setFromUnitVectors(V(0, 1, 0), S.d); scene.add(m); S.jet = m; S.len = 9 + rnd() * 9; S.w = .5 + rnd() * .7; });
+// ---------- spray particles (custom points: per-particle size + alpha)
+const PER = 120, NP = SRC.length * PER;
+const pos = new Float32Array(NP * 3), al = new Float32Array(NP), sz = new Float32Array(NP), seed = [];
+for (let i = 0; i < NP; i++) seed.push({ ph: rnd(), sp: .65 + rnd() * .7, a: (rnd() - .5) * .5, b: (rnd() - .5) * .5, s: .6 + rnd() * 1.4 });
+const PG = new THREE.BufferGeometry(); PG.setAttribute('position', new THREE.BufferAttribute(pos, 3)); PG.setAttribute('aA', new THREE.BufferAttribute(al, 1)); PG.setAttribute('aS', new THREE.BufferAttribute(sz, 1));
+const PM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `attribute float aA; attribute float aS; varying float vA; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vA = aA; gl_PointSize = aS*(900.0/-mv.z); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord-.5; float d = length(q); float a = smoothstep(.5,.0,d); gl_FragColor = vec4(vec3(.88,.95,1.0)*a*vA, a*vA); }` });
+const spray = new THREE.Points(PG, PM); spray.frustumCulled = false; scene.add(spray);
+// soft haze above the pole (the combined plume)
+const haze = [0, 1, 2, 3, 4].map(k => glowSprite(scene, 10, 'rgba(200,230,255,.55)', 0));
+// ---------- Saturn + rings far behind (own drawing, pale gold bands)
+function saturnTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 512);
+  [[0, '#8a8068'], [.2, '#cdb98e'], [.35, '#e3d2a8'], [.45, '#d6bd8c'], [.5, '#ead9b2'], [.58, '#cfb183'], [.7, '#e0cda3'], [.85, '#b9a47c'], [1, '#7d745f']].forEach(([o, col]) => gr.addColorStop(o, col));
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 512); for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < .5 ? 'rgba(255,250,235,.07)' : 'rgba(120,95,60,.07)'; g.fillRect(rnd() * 1024, rnd() * 512, 40 + rnd() * 300, 1 + rnd() * 3); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function ringTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 8; const g = c.getContext('2d');
+  for (let x = 0; x < 1024; x++) { const u = x / 1024; let a = .55 + .3 * Math.sin(u * 90) * Math.sin(u * 23); if (u > .52 && u < .57) a = .05; if (u < .12) a *= .35; a *= (u > .95 ? (1 - u) * 20 : 1); const b = 200 + 40 * Math.sin(u * 40);
+    g.fillStyle = `rgba(${b},${b - 15},${b - 40},${Math.max(0, a)})`; g.fillRect(x, 0, 1, 8); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const sat = new THREE.Group(); scene.add(sat); sat.position.set(-210, -40, -620);
+const RS = 150; sat.add(new THREE.Mesh(new THREE.SphereGeometry(RS, 96, 64), new THREE.MeshStandardMaterial({ map: saturnTex(), roughness: 1, envMapIntensity: 0 })));
+{ const rg = new THREE.RingGeometry(RS * 1.24, RS * 2.27, 256, 1); const p = rg.attributes.position, uv = rg.attributes.uv; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); uv.setXY(i, (r - RS * 1.24) / (RS * 1.03), .5); }
+  const ring = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: ringTex(), transparent: true, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0, depthWrite: false })); ring.rotation.x = -Math.PI / 2 + .32; ring.rotation.y = .18; sat.add(ring); }
+sat.rotation.z = -.35;
+// ---------- light: Sun from upper left + cool rim from behind (backlights the spray)
+const sun = new THREE.DirectionalLight('#fff6ea', 3.2); sun.position.set(-50, 45, 40); scene.add(sun);
+const rim = new THREE.DirectionalLight('#bfe3ff', 1.4); rim.position.set(30, 50, -60); scene.add(rim);
+scene.add(new THREE.HemisphereLight('#3a4a66', '#05060a', .35));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [{ el: E('pT'), t0: 2.35, t1: 4.0, at: () => { const p = onSurf(1.4, .7 + .25 * Math.sin(1.4 * 1.3 + 2) + .11, .1); return [p.x, p.y, p.z]; }, pos: (x, y) => [cl(x + 120, 300, 780), cl(y + 330, 400, 1150)], col: '#7fd4ff' }]);
+const L = 2.4; // particle life (s)
+function render(t) { t = cl(t, 0, DUR);
+  // spray
+  for (let s = 0, i = 0; s < SRC.length; s++) { const S = SRC[s]; const act = t - S.on;
+    for (let k = 0; k < PER; k++, i++) { const q = seed[i]; const age = ((t / L + q.ph) % 1) * L; let a = 0;
+      if (act > age) { const fadeIn = sm(cl((act + .4) / .6));
+        const d = V(S.d.x + q.a * .35, S.d.y, S.d.z + q.b * .35).normalize(); const v = 7.5 * q.sp * S.v; const spread = 1 + age * .5;
+        const px = S.p.x + d.x * v * age * spread * .6 + q.a * age * .5, py = S.p.y + d.y * v * age - .35 * age * age, pz = S.p.z + d.z * v * age * spread * .6 + q.b * age * .5;
+        pos[i * 3] = px; pos[i * 3 + 1] = py; pos[i * 3 + 2] = pz; a = fadeIn * Math.pow(1 - age / L, 1.3) * (.55 + .45 * cl(age / .12));
+        sz[i] = q.s * (.16 + age * .22); } else { pos[i * 3 + 1] = -999; sz[i] = 0; }
+      al[i] = a * .7; } }
+  SRC.forEach((S, k) => { const g = sm(cl((t - S.on) / .9)); const fl = 1 + .06 * Math.sin(t * 9 + k * 1.7); const L2 = S.len * (.15 + .85 * eout(cl((t - S.on) / 1.4))) * fl;
+    S.jet.visible = g > .001; S.jet.scale.set(S.w * L2 * .075, Math.max(.01, L2), S.w * L2 * .075); S.jet.material.opacity = .05 * g; });
+  PG.attributes.position.needsUpdate = true; PG.attributes.aA.needsUpdate = true; PG.attributes.aS.needsUpdate = true;
+  const gA = sm(ramp(t, .6, 2.6));
+  haze.forEach((h, k) => { h.position.set(0, R + 2.5 + k * 3.2, 0); const s = 7 + k * 4.5; h.scale.set(s, s * 1.15, 1); h.material.opacity = gA * (.42 - k * .06); });
+  glowMat.opacity = .3 * sm(ramp(t, 0, 1.2));
+  moon.rotation.y = .6 + t * .02;
+  // camera: wide moon + Saturn -> close on the tiger stripes and the jets -> pull up along the plume
+  const p0 = V(2, 3, 70), g0 = V(0, 7, 0), p1 = V(1.5, 17.5, 21), g1 = V(0, 12.6, -1), p2 = V(-1, 14, 40), g2 = V(0, 18.5, 0);
+  const a1 = eio(ramp(t, 1.35, 3.75)), a2 = eio(ramp(t, 3.95, 6.2));
+  const cp = p0.clone().lerp(p1, a1).lerp(p2, a2), cg = g0.clone().lerp(g1, a1).lerp(g2, a2);
+  cp.x += Math.sin(t * .7) * .4; camera.position.copy(cp); camera.lookAt(cg); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 1.75], [1.95, 4.0], [4.25, null]]);
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

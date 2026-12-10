@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray a Boeing 787 Dreamliner</title>
+<!-- tech109 r0: /x-ray a Boeing 787 Dreamliner. Generic white wide-body with 787 proportions (raked wingtips, upward-flexed wings,
+  chevron nacelles), no livery/logo. Scan line turns the skin to glass: carbon-fibre barrel, seats, engines; then the camera moves to the
+  cabin and the windows dim.
+  Facts (Boeing 787 "By Design", boeing.com/commercial/787/by-design): composites ~50% of the primary structure (by weight); cabin
+  pressurised to a 6,000 ft (1,800 m) altitude vs 8,000 ft on most older jets; electronically dimmable windows (no shades); engines GE GEnx-1B
+  or Rolls-Royce Trent 1000. Proportions roughly 787-8 (57 m long, 60 m span, 5.8 m fuselage); 1 unit = 10 m; interior simplified. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Half of this jet is <span class="hb">carbon fibre</span></div>
+    <div class="cap" id="c2">Cabin air like <span class="hb">6,000 ft</span><small>1,800 m · older jets: 8,000 ft</small></div>
+    <div class="pill hot" id="p1">Carbon-fibre body<small>~50% of the structure</small></div>
+    <div class="pill" id="p2">Engines<small>GEnx or Trent 1000</small></div>
+    <div class="pill" id="pW">Dimming windows<small>a button, no shade</small></div>
+    <div id="note">x-ray · interior simplified</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.cap small{display:block;font-size:38px;font-weight:600;color:#cfd6e0;margin-top:14px;letter-spacing:0}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera, bgU } = setup(30, [.02, .04, .08], [.08, .16, .28]);
+bgU.uGrid.value = .9;
+const scanP = new THREE.Plane(V(-1, 0, 0), 9);             // keeps x <= constant (skin ahead of the scan is gone)
+const skin = new THREE.MeshStandardMaterial({ color: '#f4f5f6', roughness: .38, metalness: .08, clippingPlanes: [scanP], side: THREE.DoubleSide });
+const skinG = new THREE.MeshStandardMaterial({ color: '#c9ced6', roughness: .4, metalness: .3, clippingPlanes: [scanP], side: THREE.DoubleSide });
+const ghostMat = new THREE.MeshBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: 0, wireframe: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const xrM = (c, o = .95) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .45, roughness: .25, metalness: .1, transparent: true, opacity: o });
+const jet = new THREE.Group(); scene.add(jet);
+// ---- fuselage (lathe along y, turned to +x = nose), tail upsweep
+const R = .29, prof = [];
+for (let k = 0; k <= 14; k++) { const u = k / 14; prof.push(new THREE.Vector2(.035 + (R - .035) * Math.sin(u * Math.PI / 2), -3.0 + 1.4 * u)); }
+for (let k = 1; k <= 8; k++) prof.push(new THREE.Vector2(R, -1.6 + 3.95 * k / 8));
+for (let k = 1; k <= 14; k++) { const u = k / 14; prof.push(new THREE.Vector2(Math.max(.001, R * Math.pow(1 - u * u, .55)), 2.35 + .62 * u)); }
+function fuseGeo(seg) { const g = new THREE.LatheGeometry(prof, seg); g.rotateZ(-Math.PI / 2); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x < -1.6) p.setY(i, p.getY(i) + .22 * Math.pow((-1.6 - x) / 1.4, 2)); }
+  g.computeVertexNormals(); return g; }
+const fus = new THREE.Mesh(fuseGeo(64), skin); jet.add(fus);
+const fusGhost = new THREE.Mesh(fuseGeo(28), ghostMat); fusGhost.scale.setScalar(1.003); jet.add(fusGhost);
+// cockpit windows
+const ckM = new THREE.MeshStandardMaterial({ color: '#10161f', roughness: .1, metalness: .6, clippingPlanes: [scanP] });
+for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(.13, .045, .01), ckM); w.position.set(2.74, .13, s * .12); w.rotation.y = s * .55; w.rotation.z = -.35; jet.add(w); }
+// ---- wings: planform shape (x, span) extruded thin, then flexed upward
+function wingGeo(rootX, rootC, half, tipC, sweep, th, dih, flex) {
+  const sh = new THREE.Shape(), le = s => rootX - s * sweep, ch = s => rootC + (tipC - rootC) * s / half;
+  const rk = half * .9;                         // raked tip starts here
+  sh.moveTo(le(0), 0); sh.lineTo(le(rk), rk); sh.quadraticCurveTo(le(half) - .12, half - .02, le(half) - .3, half);
+  sh.lineTo(le(rk) - ch(rk) + .02, rk); sh.lineTo(le(0) - rootC, 0); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelThickness: th * .4, bevelSize: th * .4, bevelSegments: 2, curveSegments: 10 });
+  g.rotateX(Math.PI / 2); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const s = p.getZ(i); p.setY(i, p.getY(i) + dih * s + flex * s * s); }
+  g.computeVertexNormals(); return g; }
+const wingG = wingGeo(.55, 1.1, 3.0, .22, .62, .05, .05, .025);
+for (const s of [1, -1]) { const w = new THREE.Mesh(wingG, skin); w.scale.z = s; w.position.y = -.16; jet.add(w);
+  const wg = new THREE.Mesh(wingG, ghostMat); wg.scale.z = s; wg.position.y = -.16; jet.add(wg); }
+const tailG = wingGeo(-2.2, .55, 1.0, .2, .7, .025, .06, 0);
+for (const s of [1, -1]) { const w = new THREE.Mesh(tailG, skin); w.scale.z = s; w.position.y = .1; jet.add(w); const wg = new THREE.Mesh(tailG, ghostMat); wg.scale.z = s; wg.position.y = .1; jet.add(wg); }
+{ const sh = new THREE.Shape(); sh.moveTo(-2.05, 0); sh.lineTo(-2.62, .95); sh.lineTo(-2.92, .97); sh.lineTo(-2.95, .1); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .03, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 1 });
+  const f = new THREE.Mesh(g, skin); f.position.set(0, .3, -.015); jet.add(f); const fg = new THREE.Mesh(g, ghostMat); fg.position.copy(f.position); jet.add(fg); }
+// ---- engines: nacelle (lathe along x) + chevrons + pylon; fan inside
+const ENG = []; const _e0 = jet.children.length;
+for (const s of [1, -1]) { const ez = .98 * s, ex = .55 - .98 * .62 + .42, ey = -.4;
+  const np = []; for (let k = 0; k <= 16; k++) { const u = k / 16; np.push(new THREE.Vector2(.165 + .02 * Math.sin(u * Math.PI) - .04 * Math.pow(u, 3), .28 - .58 * u)); }
+  const ng = new THREE.LatheGeometry(np, 48); ng.rotateZ(-Math.PI / 2);
+  const nac = new THREE.Mesh(ng, skin); nac.position.set(ex, ey, ez); jet.add(nac); const ngh = new THREE.Mesh(new THREE.LatheGeometry(np, 16).rotateZ(-Math.PI / 2), ghostMat); ngh.position.copy(nac.position); jet.add(ngh);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(.165, .012, 10, 48), skinG); lip.rotation.y = Math.PI / 2; lip.position.set(ex + .28, ey, ez); jet.add(lip);
+  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(.022, .06, 3), skin);
+    c.rotation.z = Math.PI / 2; c.position.set(ex - .33, ey + Math.cos(a) * .142, ez + Math.sin(a) * .142); jet.add(c); }
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(.07, .04, .22, 24), skinG); core.rotation.z = Math.PI / 2; core.position.set(ex - .4, ey, ez); jet.add(core);
+  const py = new THREE.Mesh(new THREE.BoxGeometry(.5, .2, .035), skin); py.position.set(ex - .05, ey + .17, ez); jet.add(py);
+  const fan = new THREE.Group(); fan.position.set(ex + .2, ey, ez); jet.add(fan);
+  for (let k = 0; k < 18; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(.012, .14, .035), xrM('#ffb547')); bl.position.y = .075; const piv = new THREE.Group(); piv.rotation.x = k / 18 * Math.PI * 2; bl.rotation.y = .5; piv.add(bl); fan.add(piv); }
+  fan.add(new THREE.Mesh(new THREE.SphereGeometry(.04, 16, 12), xrM('#ffb547')));
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .25, 12), xrM('#ff8a3d', .8)); shaft.rotation.z = Math.PI / 2; shaft.position.x = -.13; fan.add(shaft);
+  ENG.push(fan); }
+const ENGALL = jet.children.slice(_e0);
+// ---- carbon-fibre barrel: glowing frames
+const frameM = new THREE.MeshBasicMaterial({ color: '#ffb547', transparent: true, opacity: 0, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending });
+for (let x = -1.55; x <= 2.35; x += .13) { const f = new THREE.Mesh(new THREE.TorusGeometry(R * .985, .0045, 6, 64), frameM); f.rotation.y = Math.PI / 2; f.position.x = x; jet.add(f); }
+// ---- cabin: floor + seats 3-3-3
+const floor = new THREE.Mesh(new THREE.BoxGeometry(3.55, .008, .5), new THREE.MeshStandardMaterial({ color: '#1d3550', emissive: '#14304d', emissiveIntensity: .6, transparent: true, opacity: .85 }));
+floor.position.set(.42, -.1, 0); jet.add(floor);
+const ZS = [-.21, -.165, -.12, -.045, 0, .045, .12, .165, .21], rows = [];
+for (let x = -1.25; x <= 2.0; x += .082) rows.push(x);
+const seats = new THREE.InstancedMesh(new THREE.BoxGeometry(.04, .075, .038), xrM('#3d8bff', .9), rows.length * ZS.length);
+{ const m = new THREE.Matrix4(); let i = 0; for (const x of rows) for (const z of ZS) { m.makeTranslation(x, -.06, z); seats.setMatrixAt(i++, m); } }
+jet.add(seats);
+// ---- passenger windows (not clipped): tint from clear to deep blue when dimmed
+const winM = new THREE.MeshBasicMaterial({ color: '#1a2432', toneMapped: false });
+const winG = new THREE.CircleGeometry(.5, 20); winG.scale(.028, .046, 1);
+for (const s of [1, -1]) for (let x = -1.3; x <= 2.2; x += .054) { const w = new THREE.Mesh(winG, winM); w.position.set(x, .045, s * (R + .002)); if (s < 0) w.rotation.y = Math.PI; jet.add(w); }
+// ---- scan: glowing ring + soft sheet
+const ring = new THREE.Mesh(new THREE.TorusGeometry(.36, .008, 8, 96), new THREE.MeshBasicMaterial({ color: '#7fe6ff', transparent: true, opacity: 0, toneMapped: false })); ring.rotation.y = Math.PI / 2; jet.add(ring);
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 1.5), new THREE.MeshBasicMaterial({ color: '#4fc8ff', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+sheet.rotation.y = Math.PI / 2; jet.add(sheet);
+scene.add(new THREE.HemisphereLight('#cfe6ff', '#0a0f18', .9));
+const key = new THREE.DirectionalLight('#fff5e8', 2.6); key.position.set(6, 10, 6); scene.add(key);
+const rim = new THREE.DirectionalLight('#7fc8ff', 1.4); rim.position.set(-6, 4, -6); scene.add(rim);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('p1'), t0: 1.35, t1: 3.0, at: [-1.0, R * .9, -.1], pos: (x, y) => [cl(x - 120, 260, 820), cl(y - 230, 520, 1560)], col: '#ffb547' },
+  { el: E('p2'), t0: 1.9, t1: 3.0, at: () => ENG[0].getWorldPosition(new THREE.Vector3()).toArray(), pos: (x, y) => [cl(x + 60, 260, 820), cl(y + 260, 420, 1640)], col: '#7fd4ff' },
+  { el: E('pW'), t0: 3.75, at: [.55, .045, R + .002], pos: (x, y) => [cl(x, 300, 780), cl(y + 300, 420, 1640)], col: '#7fd4ff' },
+]);
+const wClear = new THREE.Color('#fff1b8'), wDim = new THREE.Color('#0a3a8f'), wOff = new THREE.Color('#1a2432');
+function render(t) { const tr = t * 1.32; t = cl(tr, 0, DUR);
+  // scan from nose (x=3.1) to tail (x=-3.1) between 0.8 s and 2.6 s
+  const sc = eio(ramp(t, .8, 2.6)), sx = 3.1 - 6.3 * sc;
+  scanP.constant = sx;
+  const sa = sm(ramp(t, .8, 1)) * (1 - sm(ramp(t, 2.45, 2.75)));
+  ring.position.x = sx; sheet.position.x = sx; ring.material.opacity = .95 * sa; sheet.material.opacity = .1 * sa;
+  ghostMat.opacity = .13 * sm(ramp(t, .9, 1.4));
+  frameM.opacity = .75 * sm(ramp(t, 1.0, 1.5)) * (1 - .55 * sm(ramp(t, 3.1, 3.6)));
+  ENG.forEach(f => f.rotation.x = tr * 5);
+  // windows: lit once the scan passes, dim to deep blue 3.9 -> 4.6
+  const lit = sm(ramp(t, 1.0, 1.6)), dim = sm(ramp(t, 3.95, 4.6));
+  winM.color.copy(wOff).lerp(wClear, lit).lerp(wDim, dim);
+  // camera: 3/4 view from the front, slow orbit -> push to the cabin side
+  const a = .62 + t * .05, push = eio(ramp(t, 2.95, 4.35));
+  const p0 = V(Math.cos(a) * 15.3, 13.3, Math.sin(a) * 15.3 * .55 + 6.4), l0 = V(-.55, -.15, .52);
+  const dr = Math.max(0, tr - 4.35) * .05, p1 = V(1.35 - dr, .95 - dr * .3, 2.35 - dr * 1.2), l1 = V(.45 - dr, -.02, .05);
+  ENGALL.forEach(o => o.visible = push < 0.2);
+  camera.position.copy(p0).lerp(p1, push); camera.lookAt(l0.clone().lerp(l1, push)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = (.6 + .4 * sm(ramp(t, 0, .3))) * (1 - sm(ramp(t, 2.95, 3.25))), c2 = sm(ramp(t, 3.35, 3.7));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, 0, .35))) * 20}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

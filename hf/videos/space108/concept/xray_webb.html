@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray the James Webb Space Telescope</title>
+<!-- space108 r2: /x-ray the James Webb Space Telescope (x-ray look of earth107 xray_saturn).
+  Facts (NASA science.nasa.gov/mission/webb: mirrors, sunshield, how Webb stays cold):
+  primary mirror 6.5 m (21 ft 4 in) across, 18 hexagonal gold-coated beryllium segments; secondary mirror held on 3 struts;
+  sunshield 5 layers of Kapton, about the size of a tennis court (~21 x 14 m / 69.5 x 46.5 ft); the cold side keeps the mirrors and
+  instruments below ~50 K (-223 C / -370 F); the instruments (ISIM) sit behind the primary mirror. Geometry simplified. 1 unit = 2 m. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">21 ft (6.5 m) of <span class="hb">gold mirror</span></div>
+    <div class="cap" id="c2">5 layers keep it below <span class="hb">-370 °F (-223 °C)</span></div>
+    <div class="pill hot" id="p1">18 mirror segments<small>gold-coated beryllium</small></div>
+    <div class="pill" id="p2">Cameras<small>hidden behind the mirror</small></div>
+    <div class="pill red" id="p3">Sunshield<small>5 layers · tennis-court size</small></div>
+    <div id="note">x-ray · simplified</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone;white-space:nowrap}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera, bgU } = setup(30, [.01, .015, .035], [.05, .08, .16]);
+bgU.uGrid.value = .55;
+renderer.toneMappingExposure = 1.1;
+const rnd = mulberry32(10802);
+const M = m => m / 2;                                     // metres -> units
+const scanP = new THREE.Plane(V(1, 0, 0), 0);               // solid kept where x > scanX
+const obs = new THREE.Group(); scene.add(obs);
+// ---- stars
+{ const n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1), r = 600;
+    p[i * 3] = r * Math.sin(ph) * Math.cos(th); p[i * 3 + 1] = r * Math.cos(ph); p[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: '#dfe8ff', size: 1.6, sizeAttenuation: false, transparent: true, opacity: .8 }))); }
+// ---- materials
+const gold = new THREE.MeshStandardMaterial({ color: '#ffcf6a', metalness: .95, roughness: .28, emissive: '#7a4a00', emissiveIntensity: .45, transparent: true });
+const black = new THREE.MeshStandardMaterial({ color: '#15171c', roughness: .6, metalness: .3, clippingPlanes: [scanP], side: THREE.DoubleSide });
+const kap = new THREE.MeshStandardMaterial({ color: '#d8c4ea', metalness: .85, roughness: .3, clippingPlanes: [scanP], side: THREE.DoubleSide });
+const bodyM = new THREE.MeshStandardMaterial({ color: '#b9bcc4', metalness: .6, roughness: .35, clippingPlanes: [scanP] });
+const solarM = new THREE.MeshStandardMaterial({ color: '#1b2d5a', metalness: .5, roughness: .3, clippingPlanes: [scanP], side: THREE.DoubleSide });
+const ghostMat = new THREE.MeshBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: 0, wireframe: true, depthWrite: false, blending: THREE.AdditiveBlending });
+const xrM = c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .5, roughness: .25, metalness: .1, transparent: true, opacity: 0 });
+function solid(geo, mat, pos, rot) { const m = new THREE.Mesh(geo, mat); if (pos) m.position.copy(pos); if (rot) m.rotation.set(...rot); obs.add(m);
+  if (mat !== gold) { const g = new THREE.Mesh(geo, ghostMat); g.position.copy(m.position); g.rotation.copy(m.rotation); g.scale.setScalar(1.003); obs.add(g); } return m; }
+// ---- sunshield: 5 elongated-diamond layers (21 x 14 m), y = 0 plane
+const shape = new THREE.Shape(); [[10.5, 0], [4.2, 7], [-4.2, 7], [-10.5, 0], [-4.2, -7], [4.2, -7]].forEach(([x, z], i) => i ? shape.lineTo(M(x), M(z)) : shape.moveTo(M(x), M(z)));
+const shGeo = new THREE.ShapeGeometry(shape); shGeo.rotateX(Math.PI / 2);
+const layers = [], outlines = [];
+const olPts = [[10.5, 0], [4.2, 7], [-4.2, 7], [-10.5, 0], [-4.2, -7], [4.2, -7], [10.5, 0]].map(([x, z]) => V(M(x), 0, M(z)));
+for (let i = 0; i < 5; i++) { const s = 1 - i * .035; const L = new THREE.Mesh(shGeo, kap); L.scale.set(s, 1, s); obs.add(L); layers.push(L);
+  const ol = new THREE.Line(new THREE.BufferGeometry().setFromPoints(olPts), new THREE.LineBasicMaterial({ color: '#ff6a5a', transparent: true, opacity: 0, toneMapped: false }));
+  ol.scale.set(s, 1, s); obs.add(ol);
+  const fill = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({ color: '#ff5a4a', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  fill.scale.set(s, 1, s); obs.add(fill); outlines.push([ol, fill]); }
+// ---- tower + mirror assembly above the shield
+const MY = M(5.6);                                            // mirror centre height
+solid(new THREE.BoxGeometry(M(1.2), M(2.4), M(1.2)), black, V(0, M(1.2), M(-1.6)));
+// primary mirror: 18 hex segments (1.32 m flat-to-flat), faces +z, slightly dished
+const seg = [];
+const d = M(1.34), a = V(d, 0, 0), b = V(d * .5, d * Math.sin(Math.PI / 3), 0);
+for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) { const dist = (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2; if (dist < 1 || dist > 2) continue;
+  const p = a.clone().multiplyScalar(q).add(b.clone().multiplyScalar(r)); const rho2 = p.x * p.x + p.y * p.y;
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(M(.75), M(.75), M(.08), 6), gold); h.rotation.set(Math.PI / 2 - p.y * .05, 0, p.x * .05);
+  h.position.set(p.x, MY + p.y, -rho2 * .03); obs.add(h); seg.push(h); }
+// backplane (black, behind the mirror) + ISIM instrument box behind it
+solid(new THREE.BoxGeometry(M(4.4), M(5.2), M(.5)), black, V(0, MY, M(-.7)));
+const isim = new THREE.Mesh(new THREE.BoxGeometry(M(2.4), M(2.2), M(1.6)), xrM('#7fe6ff')); isim.position.set(0, MY - M(.4), M(-1.9)); obs.add(isim);
+const inst = []; for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(M(.9), M(.8), M(.6)), xrM(['#ffcf5a', '#9fe3ff', '#ff9d2e', '#b6a4ff'][i]));
+  m.position.set(M(-.55 + (i % 2) * 1.1), MY - M(.4) + M(i < 2 ? .5 : -.5), M(-1.9)); obs.add(m); inst.push(m); }
+// secondary mirror on 3 struts
+const SM = V(0, MY + M(.4), M(7.2));
+const sec = new THREE.Mesh(new THREE.CylinderGeometry(M(.37), M(.37), M(.12), 6), gold); sec.position.copy(SM); sec.rotation.x = Math.PI / 2; obs.add(sec);
+const strutM = new THREE.MeshStandardMaterial({ color: '#2a2d35', roughness: .5, metalness: .6 });
+for (const base of [V(M(-2.6), MY - M(1.6), M(.1)), V(M(2.6), MY - M(1.6), M(.1)), V(0, MY + M(3.1), M(.1))]) {
+  const len = base.distanceTo(SM), s = new THREE.Mesh(new THREE.CylinderGeometry(M(.04), M(.04), len, 8), strutM);
+  s.position.copy(base).lerp(SM, .5); s.lookAt(SM); s.rotateX(Math.PI / 2); obs.add(s); }
+// spacecraft bus under the shield (warm side) + solar panel + antenna
+solid(new THREE.BoxGeometry(M(2.6), M(1.6), M(2.6)), bodyM, V(0, M(-1.4), 0));
+solid(new THREE.BoxGeometry(M(5.5), M(.06), M(2)), solarM, V(M(-4.2), M(-1.9), M(-.3)));
+const ant = solid(new THREE.SphereGeometry(M(.6), 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), bodyM, V(M(1.3), M(-2.4), M(1.2)), [Math.PI, 0, 0]);
+// scan bar (vertical glowing plane sweeping along x)
+const bar = new THREE.Mesh(new THREE.PlaneGeometry(M(.12), M(22)), new THREE.MeshBasicMaterial({ color: '#7fe6ff', transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+bar.rotation.y = Math.PI / 2; obs.add(bar);
+const barW = new THREE.Mesh(new THREE.PlaneGeometry(M(16), M(22)), new THREE.MeshBasicMaterial({ color: '#7fe6ff', transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+barW.rotation.y = Math.PI / 2; obs.add(barW);
+scene.add(new THREE.HemisphereLight('#cfe0ff', '#140a18', .8));
+const sun = new THREE.DirectionalLight('#fff2dc', 3.2); sun.position.set(-4, -6, 8); scene.add(sun);   // sun from below (hot side)
+const key = new THREE.DirectionalLight('#fff5e8', 1.3); key.position.set(6, 8, 10); scene.add(key);
+const rim = new THREE.DirectionalLight('#7fc8ff', 1.2); rim.position.set(-6, 4, -8); scene.add(rim);
+const E = id => document.getElementById(id);
+const sideL = (x, y) => [cl(x - 230, 300, 780), cl(y - 120, 440, 1560)], sideR = (x, y) => [cl(x + 230, 300, 780), cl(y - 120, 440, 1560)];
+const lab = labels(camera, [
+  { el: E('p1'), t0: .9, t1: 2.9, at: () => seg[3].getWorldPosition(V(0, 0, 0)).toArray(), pos: (x, y) => [cl(x, 330, 750), cl(y + 330, 440, 1600)], col: '#ffb547' },
+  { el: E('p2'), t0: 2.9, at: () => isim.getWorldPosition(V(0, 0, 0)).toArray(), pos: (x, y) => [cl(x - 60, 330, 750), cl(y - 230, 520, 1600)], col: '#7fd4ff' },
+  { el: E('p3'), t0: 3.5, at: () => V(M(-6), M(-.2), M(2)).applyMatrix4(obs.matrixWorld).toArray(), pos: (x, y) => [cl(x + 60, 330, 750), cl(y + 300, 440, 1600)], col: '#ff4a4a' },
+]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  // scan sweeps along x between 1.7 and 3.1 s: solid -> x-ray
+  const sc = eio(ramp(t, 1.7, 3.1)), sx = M(-12 + 24 * sc);
+  scanP.normal.set(1, 0, 0); scanP.constant = -sx;
+  const bo = sm(ramp(t, 1.7, 1.9)) * (1 - sm(ramp(t, 2.95, 3.2)));
+  bar.position.x = sx; bar.material.opacity = .95 * bo; barW.position.x = sx - M(8.1); barW.material.opacity = .025 * bo;
+  ghostMat.opacity = .14 * sm(ramp(t, 1.8, 2.3));
+  const xr = sm(ramp(t, 2.0, 2.6)); isim.material.opacity = .35 * xr; gold.opacity = 1 - .45 * xr; inst.forEach(m => m.material.emissiveIntensity = 1.1); inst.forEach(m => m.material.opacity = .9 * xr);
+  // sunshield layers spread apart and glow
+  const sp = eio(ramp(t, 3.0, 3.9));
+  layers.forEach((L, i) => { const y = -i * M(.22) * (1 + 3.4 * sp); L.position.y = y; outlines[i][0].position.y = y; outlines[i][1].position.y = y + .001;
+    outlines[i][0].material.opacity = .95 * sm(ramp(t, 2.4 + i * .08, 2.8 + i * .08)); outlines[i][1].material.opacity = .08 * sm(ramp(t, 2.4, 2.9)); });
+  obs.rotation.y = -.5 + t * .07;
+  obs.updateMatrixWorld();
+  // camera: close on the gold mirror -> pull back + up to the whole observatory
+  const pb = eio(ramp(t, 1.2, 3.4));
+  const target = V(0, MY * (1 - pb) + M(3.4) * pb, M(1.5) * pb);
+  const dist = M(17) + M(38) * pb, el = .12 + .34 * pb, az = .25 - .1 * pb;
+  camera.position.set(target.x + Math.sin(az) * Math.cos(el) * dist, target.y + Math.sin(el) * dist, target.z + Math.cos(az) * Math.cos(el) * dist);
+  camera.lookAt(target); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 3.0, 3.3))), c2 = sm(ramp(t, 3.5, 3.85));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money110 r2: /paper-collage how inflation shrinks your dollar. Torn-paper collage drawn in code. Generic note (not the real banknote design).
+// Facts: US CPI-U, all items, US city average (1982-84=100), BLS annual averages: 2000 = 172.2, 2024 = 313.689.
+// 313.689 / 172.2 = 1.8217 -> groceries that cost $100 in 2000 cost ~$182 in 2024; $100 now buys 172.2/313.689 = 54.9% -> "55%".
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+const P_END=313.689/172.2;
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+function dots(p,w,h,step,rad,col){for(let y=0;y<h;y+=step)for(let x=(y/step%2)*step/2;x<w;x+=step){p.fillStyle=col;p.beginPath();p.arc(x,y,rad,0,7);p.fill();}}
+const BG=off(1080,1920,(p,w,h)=>{p.fillStyle='#ece3cf';p.fillRect(0,0,w,h);const R=R0(4);
+  for(let i=0;i<9000;i++){p.strokeStyle='rgba(120,95,60,'+(R()*.08)+')';p.lineWidth=1;const x=R()*w,y=R()*h,a=R()*6.28,l=4+R()*14;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}
+  p.strokeStyle='rgba(60,90,120,.10)';p.lineWidth=2;for(let y=40;y<h;y+=58){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();}});
+// generic paper note "$100" (own design: no portrait, no seal, no real banknote layout)
+const NOTE_SRC=off(520,250,(p,w,h)=>{p.fillStyle='#8fb08a';p.fillRect(0,0,w,h);p.save();p.beginPath();p.rect(0,0,w,h);p.clip();dots(p,w,h,10,1.6,'rgba(20,50,20,.16)');p.restore();
+  p.strokeStyle='#2f5131';p.lineWidth=5;p.strokeRect(14,14,w-28,h-28);p.lineWidth=2;p.strokeRect(24,24,w-48,h-48);
+  p.fillStyle='#e9efd9';p.beginPath();p.ellipse(w/2,h/2,92,82,0,0,7);p.fill();p.strokeStyle='#2f5131';p.lineWidth=3;p.stroke();
+  p.fillStyle='#1f3a22';p.font="400 96px "+DISP;p.textAlign='center';p.textBaseline='middle';p.fillText('$100',w/2,h/2+6);
+  p.font="400 40px "+DISP;p.fillText('100',62,58);p.fillText('100',w-62,h-52);});
+const NOTE=sticker(NOTE_SRC,6);
+// paper grocery basket
+const BASKET=sticker(off(400,360,(p,w,h)=>{
+  p.fillStyle='#d9a441';p.beginPath();p.ellipse(120,120,95,48,-0.25,0,7);p.fill();p.strokeStyle='#a8741f';p.lineWidth=5;for(let i=0;i<4;i++){p.beginPath();p.moveTo(60+i*35,95+i*4);p.lineTo(80+i*35,145+i*2);p.stroke();}
+  p.fillStyle='#f6f1e4';p.fillRect(190,40,90,150);p.fillStyle='#3d6b8c';p.beginPath();p.moveTo(190,40);p.lineTo(235,0);p.lineTo(280,40);p.closePath();p.fill();p.fillRect(190,90,90,40);
+  p.fillStyle='#c4473a';p.beginPath();p.arc(320,150,48,0,7);p.fill();p.fillStyle='#5fae6a';p.beginPath();p.ellipse(330,96,18,9,-0.5,0,7);p.fill();
+  p.fillStyle='#8a5a2b';p.beginPath();p.moveTo(10,170);p.lineTo(390,170);p.lineTo(345,355);p.lineTo(55,355);p.closePath();p.fill();
+  p.save();p.clip();p.strokeStyle='rgba(60,35,15,.45)';p.lineWidth=6;for(let y=195;y<360;y+=32){p.beginPath();p.moveTo(0,y);p.lineTo(400,y);p.stroke();}for(let x=30;x<400;x+=42){p.beginPath();p.moveTo(x,170);p.lineTo(x+12,360);p.stroke();}p.restore();
+  p.fillStyle='#6b4420';p.fillRect(0,160,400,24);}),6);
+function torn(x,y,w,h,seed,col,a,rot){g.save();g.translate(x,y);g.rotate(rot||0);g.globalAlpha=a;tornPath(g,0,0,w,h,seed,7);g.fillStyle=col;g.shadowColor='rgba(30,20,10,.35)';g.shadowBlur=14;g.shadowOffsetY=7;g.fill();g.shadowColor='transparent';g.restore();}
+function mtext(lt,t0,dur,t,x,y,size,col,rot,center){if(lt<t0)return 0;g.save();g.translate(x,y);g.rotate(rot||0);g.font=size+"px "+MK;const w=g.measureText(t).width;if(center)g.translate(-w/2,0);
+  const k=CL((lt-t0)/dur);g.beginPath();g.rect(-10,-size*1.2,(w+20)*k,size*1.8);g.clip();g.fillStyle=col;g.fillText(t,0,0);g.restore();return w;}
+function slip(lt,t0,x,y,h1,h2,seed,side){if(lt<t0)return;paperTag(g,lt,t0,x,y,side?0.03:-0.03,h1,h2,seed,side);}
+function cutPath(x0,y0,x1,y1,cx,seed,right){const R=R0(seed);g.beginPath();if(right){g.moveTo(x1,y0);g.lineTo(cx,y0);}else{g.moveTo(x0,y0);g.lineTo(cx,y0);}
+  for(let i=1;i<=14;i++)g.lineTo(cx+(R()-.5)*16,y0+(y1-y0)*i/14);if(right){g.lineTo(x1,y1);}else{g.lineTo(x0,y1);}g.closePath();}
+const LERP=(a,b,t)=>a+(b-a)*t;
+function draw(lt0){const lt=Math.min(lt0*1.15,6.3);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);
+  const s=1.0+0.035*EIO(lt/6.3);g.save();g.translate(540,960);g.scale(s,s);g.translate(-540,-960);
+  mtext(lt,-1,0.6,'What $100 buys',540,360,84,'#17222b',-0.02,true);
+  const k=EIO((lt-1.2)/2.4);               // 2000 -> 2024
+  const CPI=[172.2,177.1,179.9,184.0,188.9,195.3,201.6,207.342,215.303,214.537,218.056,224.939,229.594,232.957,236.736,237.017,240.007,245.120,251.107,255.657,258.811,270.970,292.655,304.702,313.689]; // BLS CPI-U annual avg 2000..2024
+  const yf=24*k, yi=Math.min(23,Math.floor(yf)), cpiS=LERP(CPI[yi],CPI[yi+1],yf-yi);
+  const year=2000+Math.round(yf), price=100*CPI[year-2000]/172.2, share=172.2/cpiS;
+  // year counter
+  if(lt>-1){const a=EBK((lt+0.6)/0.4);g.save();g.translate(540,535);g.scale(a,a);g.rotate(-0.02);g.textAlign='center';g.font="400 140px "+DISP;g.fillStyle=k>=1?'#b3261e':'#17222b';g.fillText(String(year),0,0);g.restore();}
+  // the note (left)
+  const NX=345,NY=840,NS=0.95;
+  if(lt>-1){const a=EBK((lt+0.6)/0.5),j=jit(lt,1,1.0);g.save();g.translate(NX+j[0],NY+j[1]);g.rotate(-0.05+j[2]);g.scale(NS*(0.5+0.5*a),NS*(0.5+0.5*a));g.globalAlpha=1;
+    const W=NOTE.width,H=NOTE.height,x0=-W/2,y0=-H/2,x1=W/2,y1=H/2,ox=NOTE.ox,cx=x0+ox+NOTE_SRC.width*share;
+    const fall=CL((lt-3.75)/0.8);
+    // kept part
+    g.save();cutPath(x0,y0-10,x1,y1+10,cx,5,false);g.clip();g.drawImage(NOTE,x0,y0);g.restore();
+    // lost part: fades to grey while the count runs, then drops away
+    if(fall<1){g.save();g.translate(fall*60,E3(fall)*0+fall*fall*420);g.rotate(fall*0.5);g.globalAlpha=1-fall;cutPath(x0,y0-10,x1,y1+10,cx,5,true);g.clip();g.drawImage(NOTE,x0,y0);
+      g.fillStyle='rgba(236,227,207,'+(0.6*CL((lt-1.2)/0.6))+')';g.fillRect(cx-20,y0,x1-cx+20,H);g.restore();}
+    // dashed scissor line
+    if(lt>1.2&&fall<0.2){g.save();g.setLineDash([16,12]);g.strokeStyle='#b3261e';g.lineWidth=5;g.globalAlpha=1-fall*5;g.beginPath();g.moveTo(cx,y0+8);g.lineTo(cx,y1-30);g.stroke();g.restore();}
+    g.restore();}
+  // the basket (right)
+  if(lt>-1){const a=EBK((lt+0.15)/0.5),j=jit(lt,3,1.0);g.save();g.translate(820+j[0],830+j[1]);g.rotate(0.04+j[2]);const sc=0.82*(0.5+0.5*a)*(1+0.05*Math.sin(Math.PI*CL((lt-1.2)/2.4)));g.scale(sc,sc);g.globalAlpha=1;
+    g.drawImage(BASKET,-BASKET.width/2,-BASKET.height/2);g.restore();}
+  // live labels under note and basket
+  if(lt>-1){const a=CL((lt+0.2)/0.25);g.save();g.globalAlpha=a;g.textAlign='center';
+    g.font="400 96px "+DISP;g.fillStyle=k>0.02?'#b3261e':'#17222b';g.fillText('$'+Math.round(price),820,1145);
+    g.font="italic 500 40px "+SERIF;g.fillStyle='#4c4338';g.fillText('same groceries',820,1195);
+    g.font="400 96px "+DISP;g.fillStyle='#17222b';g.fillText(Math.round(17220/CPI[year-2000])+'%',310,1145);
+    g.font="italic 500 40px "+SERIF;g.fillStyle='#4c4338';g.fillText('of them your $100 buys',310,1195);g.restore();}
+  // payoff slips
+  slip(lt,4.1,110,1250,'$100 → $182','same groceries, 2000 → 2024',11,0);
+  slip(lt,4.6,300,1405,'Your $100 = $55','of what it bought in 2000',12,1);
+  g.restore();
+  g.save();g.globalAlpha=1;g.font="italic 500 34px "+SERIF;g.fillStyle='#4c4338';g.textAlign='center';g.fillText('US CPI-U annual averages · BLS · 2000 vs 2024',540,1580);g.restore();
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.globalAlpha=.6;g.drawImage(GRAIN,-540,-960);g.restore();
+}
+window.DUR=6.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'Permanent Marker'"),document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

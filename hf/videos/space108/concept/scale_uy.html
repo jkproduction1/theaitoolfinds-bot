@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UY Scuti versus our Sun</title>
+<!-- space108 r0: /scale the star UY Scuti versus our Sun. Rebuilt from earth107 scale_star (crater look replaced by a real stellar look:
+  limb darkening, granulation / giant convection cells, corona glow). Story: close on the Sun (Earth a true-size dot beside it) ->
+  log pull-back -> UY Scuti fills the frame, the Sun ends below one pixel (marked by a ring + pill).
+  Facts: NASA Sun fact sheet: Sun's diameter ~109 Earths. UY Scuti radius ~909 solar radii (Healy et al. 2023, Gaia DR3 distance;
+  Wikipedia "UY Scuti"; older 2013 estimate ~1,708). 909 x 109 = ~99,000 -> "about 100,000 Earths wide". True radii 1 : 109 : 99,081
+  (orthographic camera, spheres side by side on one baseline). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">The Sun is <span class="hb">109 Earths wide</span></div>
+    <div class="cap" id="c2">UY Scuti: <span class="hb">~100,000 Earths wide</span></div>
+    <div class="pill" id="pE">Earth</div>
+    <div class="pill hot" id="pS">Sun</div>
+    <div class="pill hot" id="pS2">Sun<small>true size: less than a pixel here</small></div>
+    <div class="pill red" id="pU">UY Scuti<small>one of the biggest known stars</small></div>
+    <div id="note">scale · true proportions</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:none}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene } = setup(30, [.004, .004, .01], [.02, .02, .045]);
+const rnd = mulberry32(10801);
+const ocam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2e6); ocam.position.set(0, 0, 9e5); scene.add(ocam);
+const RE = 1, RS = 109, RU = 99081, G = .6;
+function globeTex() { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#2f6fb0'; g.fillRect(0, 0, 2048, 1024); const pr = d3.geoEquirectangular().fitSize([2048, 1024], { type: 'Sphere' });
+  g.beginPath(); d3.geoPath(pr, g)(topojson.feature(LAND_50M, LAND_50M.objects.land)); g.fillStyle = '#7fbf6a'; g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+// stellar surface: grey-scale brightness map made of soft blobs (no hard edges -> no crater look)
+function surfTex(layers) { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = 'rgb(150,150,150)'; g.fillRect(0, 0, 2048, 1024);
+  for (const [n, rmin, rmax, amp] of layers) for (let i = 0; i < n; i++) {
+    const x = rnd() * 2048, y = 60 + rnd() * 904, r = rmin + rnd() * (rmax - rmin), v = rnd() < .62 ? 255 : 0, a = amp * (.4 + rnd() * .6);
+    for (const dx of [0, -2048, 2048]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+      gr.addColorStop(0, `rgba(${v},${v},${v},${a})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(x + dx - r, y - r, 2 * r, 2 * r); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; }
+function starMat(map, hot, mid, cool, limb) { return new THREE.ShaderMaterial({ toneMapped: false,
+  uniforms: { map: { value: map }, uHot: { value: new THREE.Color(hot) }, uMid: { value: new THREE.Color(mid) }, uCool: { value: new THREE.Color(cool) }, uLimb: { value: limb } },
+  vertexShader: `varying vec2 vUv; varying vec3 vN; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D map; uniform vec3 uHot,uMid,uCool; uniform float uLimb; varying vec2 vUv; varying vec3 vN;
+    void main(){ float mu=clamp(vN.z,0.0,1.0); float s=texture2D(map,vUv).r;            // 0..1 around .59
+      float b=(s-.59)*2.2;                                                              // granulation contrast
+      vec3 c = b>0.0 ? mix(uMid,uHot,clamp(b,0.0,1.0)) : mix(uMid,uCool,clamp(-b,0.0,1.0));
+      float ld = 1.0 - uLimb*(1.0-pow(mu,.55));                                         // limb darkening
+      c *= ld; c = mix(c, uCool*.55, pow(1.0-mu,3.0)*.6);                               // redder, darker rim
+      gl_FragColor=vec4(c,1.0); }` }); }
+function glowTex(col) { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  r.addColorStop(0, col + '1)'); r.addColorStop(.70, col + '.95)'); r.addColorStop(.735, col + '.5)'); r.addColorStop(.82, col + '.16)'); r.addColorStop(.92, col + '.04)'); r.addColorStop(1, col + '0)');
+  g.fillStyle = r; g.fillRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function glow(R, col, x, y, z, op) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(col), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, toneMapped: false }));
+  s.scale.set(R * 2.75, R * 2.75, 1); s.position.set(x, y, z); scene.add(s); return s; }
+const XE = 0, XS = -(RE + G + RS), XU = XS - RS - G * 40 - RU;
+const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 64, 48), new THREE.MeshStandardMaterial({ map: globeTex(), roughness: .7 }));
+earth.position.set(XE, RE, 0); earth.rotation.set(.4, 2.2, 0); scene.add(earth);
+const sunMap = surfTex([[16000, 3, 8, .28], [600, 14, 45, .18]]);
+const sun = new THREE.Mesh(new THREE.SphereGeometry(RS, 128, 96), starMat(sunMap, '#fff6d8', '#ffc24a', '#e0700f', .55));
+sun.position.set(XS, RS, -RS - 5); scene.add(sun);
+const sunGlow = glow(RS, 'rgba(255,190,90,', XS, RS, -RS * 2 - 20, .75);
+const uyMap = surfTex([[70, 120, 320, .75], [900, 30, 90, .45], [9000, 5, 16, .3]]);
+const uy = new THREE.Mesh(new THREE.SphereGeometry(RU, 160, 120), starMat(uyMap, '#ffb070', '#ef5a22', '#7a1306', .72));
+uy.position.set(XU, RU, -RU - 500); scene.add(uy);
+const uyGlow = glow(RU, 'rgba(255,80,35,', XU, RU, -RU * 2 - 2000, .8);
+const key = new THREE.DirectionalLight('#fff1d6', 2.4); key.position.set(-5, 2, 4); scene.add(key); scene.add(new THREE.HemisphereLight('#9fb8ff', '#05060c', .25));
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) sp.set([(rnd() - .5) * 2, (rnd() - .5) * 2, 0], i * 3);
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const starsP = new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2, sizeAttenuation: false, transparent: true, opacity: .8 })); scene.add(starsP);
+// view keys: [t, half-height Z, centre x, centre y]; Z in log space, centre linear in Z
+const VK = [[0, 200, -60, RS * 1.02], [.5, 215, -62, RS * 1.04], [1.9, 300, -95, RS * 1.25], [4.2, RU * 1.95, XU * .97, RU * 1.12], [6.4, RU * 2.03, XU * .97, RU * 1.14]];
+function view(t) { for (let i = 0; i < VK.length - 1; i++) { const A = VK[i], B = VK[i + 1]; if (t <= B[0]) { const k = eio(ramp(t, A[0], B[0]));
+  const Z = Math.exp(Math.log(A[1]) + (Math.log(B[1]) - Math.log(A[1])) * k), q = B[1] === A[1] ? k : (Z - A[1]) / (B[1] - A[1]);
+  return [Z, A[2] + (B[2] - A[2]) * q, A[3] + (B[3] - A[3]) * q]; } } const L = VK[VK.length - 1]; return [L[1], L[2], L[3]]; }
+const E = id => document.getElementById(id);
+const lab = labels(ocam, [
+  { el: E('pE'), t0: -1, t1: 2.0, at: () => [XE, RE, 0], pos: (x, y) => [cl(x - 60, 200, 880), cl(y + 150, 470, 1600)], col: '#7fd4ff' },
+  { el: E('pS'), t0: -1, t1: 2.3, at: () => [XS + RS * .35, RS * 1.55, 0], pos: (x, y) => [cl(x, 200, 880), cl(y - 120, 520, 1500)], col: '#ffb547' },
+  { el: E('pS2'), t0: 4.3, at: () => [XS, RS, 0], pos: (x, y) => [cl(x - 220, 280, 730), cl(y - 170, 470, 1500)], col: '#ffb547' },
+  { el: E('pU'), t0: 3.7, at: () => [XU + RU * .4, RU * 1.6, 0], pos: (x, y) => [540, cl(y - 170, 470, 1450)], col: '#ff4a4a' },
+]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  const [Z, cx, cy] = view(t), ar = W / H;
+  Object.assign(ocam, { left: cx - Z * ar, right: cx + Z * ar, top: cy + Z, bottom: cy - Z }); ocam.updateProjectionMatrix(); ocam.updateMatrixWorld();
+  starsP.position.set(cx, cy, -8e5); starsP.scale.set(Z * ar * 1.2, Z * 1.2, 1);
+  earth.rotation.y = 2.2 + t * .25; sun.rotation.y = t * .06; uy.rotation.y = .4 + t * .025;
+  const pulse = 1 + .015 * Math.sin(t * 2.1); sunGlow.scale.set(RS * 2.75 * pulse, RS * 2.75 * pulse, 1); uyGlow.scale.set(RU * 2.75 * pulse, RU * 2.75 * pulse, 1);
+  renderer.render(scene, ocam); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.3, 2.6))), c2 = sm(ramp(t, 3.5, 3.85));
+  E('c1').style.opacity = t < .2 ? 1 : c1; E('c1').style.transform = `translateY(${(1 - (t < .2 ? 1 : c1)) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = .4 + .6 * sm(ramp(t, .3, .8)); }
+await ready(render);
+</script>
+</body>
+</html>
