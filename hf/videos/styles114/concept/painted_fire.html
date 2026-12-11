@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles114 r2: /painted-story the Great Fire of London (painting approach of styles105 painted_tacoma; own painting, no artwork copied).
+// Facts: London Museum "The Great Fire of London": began around 1am, Sunday 2 September 1666, in Thomas Farriner's bakery on Pudding
+// Lane; 2-6 September; "13,200 houses and 87 churches"; wrecked old St Paul's Cathedral; around 100,000 people homeless; fewer than
+// 10 recorded deaths. London Fire Brigade museum: 13,200 houses, 87 parish churches, St Paul's. Old St Paul's drawn with its squat
+// tower (the spire was lost in 1561).
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const WY=1370; // river line
+const SKY=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,WY);s.addColorStop(0,'#0d0b14');s.addColorStop(.6,'#2a1520');s.addColorStop(1,'#5a2a1c');p.fillStyle=s;p.fillRect(0,0,w,WY+10);
+  strokes(p,1500,R,-40,0,w+80,WY,['#1a1422','#2b1a26','#3a2027','#141019'],200,36,0.15,0.08,0.22);
+  const wv=p.createLinearGradient(0,WY,0,h);wv.addColorStop(0,'#2b1d1a');wv.addColorStop(1,'#0b0b10');p.fillStyle=wv;p.fillRect(0,WY,w,h-WY);
+  strokes(p,1800,R,-40,WY,w+80,h-WY,['#3a2a24','#1c1618','#2a2024','#4a3428'],110,9,0,0.1,0.3);});
+// warm glow sky layer (faded in as the fire grows)
+const GLOW=off(1080,1920,(p,w,h)=>{const R=R0(21);const s=p.createLinearGradient(0,200,0,WY);s.addColorStop(0,'rgba(120,30,10,0)');s.addColorStop(.6,'rgba(200,70,20,.75)');s.addColorStop(1,'rgba(255,150,50,.95)');p.fillStyle=s;p.fillRect(0,0,w,WY);
+  strokes(p,900,R,-40,300,w+80,WY-300,['#c4501c','#e0782a','#8a2a14','#f0a040'],200,40,-0.25,0.06,0.2);
+  const r=p.createLinearGradient(0,WY,0,h);r.addColorStop(0,'rgba(255,130,40,.55)');r.addColorStop(.5,'rgba(160,60,20,.2)');r.addColorStop(1,'rgba(0,0,0,0)');p.fillStyle=r;p.fillRect(0,WY,w,h-WY);
+  strokes(p,900,R,-40,WY,w+80,500,['#ff9a3a','#d0601c','#ffc060'],120,7,0,0.05,0.25);});
+// far skyline + St Paul's (silhouettes, painterly)
+const FAR=off(1080,1920,(p,w,h)=>{const R=R0(33);p.fillStyle='#120d10';p.beginPath();p.moveTo(0,WY-40);
+  for(let x=0;x<=w;x+=26){const hh=120+R()*90;p.lineTo(x,WY-hh);p.lineTo(x+13,WY-hh-30*R());}p.lineTo(w,WY);p.lineTo(0,WY);p.closePath();p.fill();
+  // old St Paul's: long nave + squat tower, on the right
+  p.fillStyle='#16101a';p.fillRect(540,WY-560,480,420);p.beginPath();p.moveTo(540,WY-560);p.lineTo(780,WY-660);p.lineTo(1020,WY-560);p.closePath();p.fill();
+  p.fillRect(735,WY-860,100,320);for(let k=0;k<4;k++)p.fillRect(735+k*28,WY-892,16,40);
+  p.fillStyle='rgba(255,140,50,.5)';for(let x=570;x<1000;x+=40){if(x>715&&x<850)continue;p.beginPath();p.moveTo(x,WY-420);p.lineTo(x,WY-500);p.quadraticCurveTo(x+10,WY-518,x+20,WY-500);p.lineTo(x+20,WY-420);p.fill();}
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,1400,R,0,WY-900,w,900,['#1e1418','#2a1a1c','#0f0b0e'],50,10,-1.4,0.1,0.25);p.restore();});
+// foreground timber houses (jettied, Tudor beams); returns list of house boxes
+const HOUSES=[];
+const NEAR=off(1080,1920,(p,w,h)=>{const R=R0(44);let x=-30;while(x<1100){const ww=120+R()*70,hh=260+R()*140,y=WY-hh;HOUSES.push([x,y,ww,hh]);
+    p.fillStyle=['#3a2a22','#4a3428','#33241e'][Math.floor(R()*3)];p.fillRect(x,y+40,ww,hh-40);p.fillRect(x-8,y+40,ww+16,18); // jetty
+    p.beginPath();p.moveTo(x-10,y+44);p.lineTo(x+ww/2,y-50);p.lineTo(x+ww+10,y+44);p.closePath();p.fill(); // gable
+    p.strokeStyle='#17100c';p.lineWidth=6;for(let k=1;k<4;k++){p.beginPath();p.moveTo(x+ww*k/4,y+50);p.lineTo(x+ww*k/4,WY);p.stroke();}
+    p.beginPath();p.moveTo(x,y+130);p.lineTo(x+ww,y+130);p.moveTo(x,y+60);p.lineTo(x+ww/2,y+130);p.lineTo(x+ww,y+60);p.stroke();
+    p.fillStyle='rgba(255,170,70,.35)';p.fillRect(x+ww*0.2,y+160,ww*0.22,46);p.fillRect(x+ww*0.6,y+160,ww*0.22,46);
+    x+=ww+4;}
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,2200,R,0,WY-420,w,460,['#5a4030','#2a1c14','#6a4a34','#1e140e'],40,8,1.5,0.1,0.3);p.restore();
+  p.fillStyle='#120c0a';p.fillRect(0,WY-6,w,30);});
+const BAKE=HOUSES[2]; // the bakery house
+function flame(x,y,s,t,seed){g.save();g.translate(x,y);g.scale(s,s);const cols=['#7a1a0a','#e2501a','#ff9a2a','#ffe27a'];
+  for(let k=0;k<4;k++){const ss=1-k*0.22;g.fillStyle=cols[k];g.globalAlpha=0.85;g.beginPath();g.moveTo(-60*ss,0);
+    for(let i=0;i<=10;i++){const u=i/10;const xx=-60*ss+120*ss*u;const yy=-(220*ss)*Math.sin(u*Math.PI)*(0.7+0.3*Math.sin(t*11+seed+i*1.9+k))-(i==5?50*ss:0);g.lineTo(xx+Math.sin(t*7+i+seed)*8*ss,yy);}
+    g.closePath();g.fill();}g.restore();}
+function ignite(hx){return 0.15+ (hx<BAKE[0]+10&&hx>BAKE[0]-10?0:0.9+ (hx-BAKE[0]>0? (hx-BAKE[0])/900*2.4 : (BAKE[0]-hx)/900*3.4));}
+function boat(x,y,t,seed){g.save();g.translate(x,y+Math.sin(t*2+seed)*4);g.fillStyle='#120c0a';g.beginPath();g.moveTo(-90,0);g.lineTo(90,0);g.lineTo(65,26);g.lineTo(-65,26);g.closePath();g.fill();
+  for(let k=0;k<4;k++){g.beginPath();g.arc(-50+k*32,-16,10,0,7);g.fill();g.fillRect(-58+k*32,-10,16,14);}g.strokeStyle='#120c0a';g.lineWidth=4;g.beginPath();g.moveTo(80,-6);g.lineTo(140,30);g.stroke();g.restore();}
+function caption(txt,sub,t0,t1,lt,y){if(lt<t0||lt>t1+0.15)return;const a=Math.min(CL((lt-t0)/0.25),CL((t1+0.15-lt)/0.15));g.save();g.globalAlpha=a;
+  g.font="500 66px 'DM Serif Display','EB Garamond',serif";const w1=g.measureText(txt).width;g.font="italic 500 42px 'EB Garamond',serif";const w2=sub?g.measureText(sub).width:0;const W=Math.max(w1,w2)+80;
+  const x=540-W/2+(1-E3((lt-t0)/0.4))*-40;g.fillStyle='rgba(16,10,8,.78)';g.fillRect(x,y,W,sub?150:100);g.fillStyle='#f0b050';g.fillRect(x,y,6,sub?150:100);
+  g.fillStyle='#fbeee0';g.font="500 66px 'DM Serif Display','EB Garamond',serif";g.fillText(txt,x+40,y+70);if(sub){g.fillStyle='#e8c9a4';g.font="italic 500 42px 'EB Garamond',serif";g.fillText(sub,x+40,y+125);}g.restore();}
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  const z=EIO((lt-1.4)/2.4); const S=2.1-1.1*z; const cx=BAKE[0]+BAKE[2]/2+(540-(BAKE[0]+BAKE[2]/2))*z, cy=1180+(1000-1180)*z;
+  g.save();g.translate(540,1000);g.scale(S,S);g.translate(-cx,-cy);
+  g.drawImage(SKY,0,0);
+  const fire=CL((lt-0.6)/3.5);g.globalAlpha=0.25+0.75*fire;g.drawImage(GLOW,0,0);g.globalAlpha=1;
+  g.drawImage(FAR,0,0);
+  // St Paul's burning 3.6+
+  const sp=CL((lt-3.6)/0.8);if(sp>0){for(let k=0;k<6;k++)flame(590+k*80,WY-555,0.9*sp+0.1*Math.sin(lt*5+k),lt,k*3);flame(785,WY-850,1.2*sp,lt,9);}
+  // far skyline fires
+  for(let k=0;k<12;k++){const fx=40+k*90, f=CL((lt-1.6-k*0.18)/0.6);if(f>0)flame(fx,WY-150-((k*37)%60),0.55*f,lt,k);}
+  // smoke drifting right (wind)
+  {const R=R0(7);g.save();g.filter='blur(26px)';for(let i=0;i<14;i++){const sx=R()*1080+lt*60*(0.5+R()),sy=WY-420-R()*500-lt*20;g.globalAlpha=0.28*fire;g.fillStyle=['#2a1c1c','#3a2620','#1c1416'][i%3];g.beginPath();g.ellipse(sx%1200-60,sy,120+R()*100,60+R()*40,-0.2,0,7);g.fill();}g.restore();}
+  g.drawImage(NEAR,0,0);
+  // house fires (wind spreads them)
+  HOUSES.forEach(([hx,hy,hw,hh],i)=>{const t0=i==2?0.15:ignite(hx);const f=CL((lt-t0)/0.7);if(f<=0)return;
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=0.35*f;const rg=g.createRadialGradient(hx+hw/2,hy+80,10,hx+hw/2,hy+80,hw*1.3);rg.addColorStop(0,'rgba(255,170,60,1)');rg.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=rg;g.fillRect(hx-hw,hy-hw,hw*3,hw*3);g.restore();
+    flame(hx+hw*0.35,hy+50,0.55*f,lt,i);flame(hx+hw*0.7,hy+30,0.75*f,lt,i+5);
+    g.save();g.globalAlpha=f;g.fillStyle='rgba(255,200,90,.85)';g.fillRect(hx+hw*0.2,hy+160,hw*0.22,46);g.fillRect(hx+hw*0.6,hy+160,hw*0.22,46);g.restore();});
+  // bakery: first spark, oven glow
+  {const a=CL((lt-0.0)/0.3);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=0.6*a;g.fillStyle='rgba(255,190,90,1)';g.fillRect(BAKE[0]+BAKE[2]*0.2,BAKE[1]+160,BAKE[2]*0.22,46);g.restore();}
+  // wind streaks
+  if(lt>1.5){g.save();g.strokeStyle='rgba(255,220,180,.25)';g.lineWidth=4;g.lineCap='round';const R=R0(3);for(let i=0;i<10;i++){const y=WY-500+R()*380,x=((R()*1300+lt*420)%1400)-200;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+80,y-14,x+170,y);g.stroke();}g.restore();}
+  // river reflections + boats of people escaping
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=0.35*fire;const R=R0(5);for(let i=0;i<60;i++){const x=R()*1080,y=WY+20+R()*400;g.fillStyle=['#ff9a3a','#ffcf70','#d0601c'][i%3];g.fillRect(x+Math.sin(lt*3+i)*10,y,40+R()*80,4);}g.restore();
+  const ba=CL((lt-3.4)/0.6);if(ba>0){g.save();g.globalAlpha=ba;boat(250+lt*18,WY+150,lt,1);boat(700+lt*14,WY+270,lt,2);boat(470+lt*10,WY+400,lt,3);g.restore();}
+  g.restore();
+  // brush grain
+  g.drawImage(GRAIN,0,0);
+  // title
+  g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=24;g.fillStyle='#fbeee0';g.font="italic 500 84px 'EB Garamond',serif";g.fillText('The Great Fire',70,300);g.fillStyle='#f0b050';g.font="400 92px 'DM Serif Display',serif";g.fillText('of London',70,398);g.restore();
+  caption('Pudding Lane, 1666','a bakery fire, 1 a.m.',0.3,1.95,lt,1430);
+  caption('13,200 houses · 87 churches','burned 2–6 September',2.15,3.95,lt,1430);
+  caption('100,000 homeless','and old St Paul\'s is gone',4.15,9,lt,1430);}
+window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

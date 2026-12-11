@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// styles114 r1: /flat-science why you can't tickle yourself (flat glowing look of styles105 flat_goose; own drawing).
+// Facts: UCL news "Why can't I tickle myself?" (Prof. Sarah-Jayne Blakemore): when you tickle yourself "the cerebellum tamps down the
+// brain's response ahead of time" - it predicts the touch from your own movement; someone else's touch can't be predicted.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#071328'); gr.addColorStop(.55,'#0e2044'); gr.addColorStop(1,'#060d20'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(120px)'; [[200,720,320,'rgba(90,180,255,.22)'],[900,1180,360,'rgba(255,110,150,.18)'],[540,1600,300,'rgba(60,230,220,.12)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  const R=R0(9); for(let i=0;i<120;i++){ p.fillStyle='rgba(220,240,255,'+(.08+R()*.25)+')'; p.beginPath(); p.arc(R()*w,R()*h,1+R()*2.2,0,7); p.fill(); } });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<80000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.05)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+function label(txt,x,y,col,a,size){ if(a<=0) return; size=size||44; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); g.font='800 '+size+'px '+SANS; const w=g.measureText(txt).width+60, hh=size*1.8;
+  g.translate(x+w/2,y); g.scale(s,s); g.translate(-w/2,0); g.fillStyle='rgba(8,16,40,.93)'; g.beginPath(); g.roundRect(0,-hh/2,w,hh,hh/2); g.fill(); g.strokeStyle=col; g.lineWidth=4; g.stroke(); g.fillStyle='#fff'; g.fillText(txt,30,size*.36); g.restore(); }
+// brain (side view, facing left): centre
+const BX=560,BY=700;
+const BRAIN=off(560,420,(p,w,h)=>{ p.translate(280,200);
+  p.fillStyle='#ff9fbe'; p.beginPath(); p.moveTo(-230,40); p.bezierCurveTo(-260,-120,-120,-190,10,-180); p.bezierCurveTo(170,-175,250,-90,240,20); p.bezierCurveTo(235,90,170,110,90,100); p.bezierCurveTo(10,130,-120,120,-180,100); p.closePath(); p.fill();
+  p.strokeStyle='rgba(150,40,90,.45)'; p.lineWidth=7; p.lineCap='round'; const R=R0(5);
+  for(let i=0;i<14;i++){ const x=-200+R()*400, y=-150+R()*220; p.beginPath(); p.moveTo(x,y); p.bezierCurveTo(x+30,y-30*R(),x+40,y+30,x+70,y+10*R()); p.stroke(); }
+  // brainstem
+  p.fillStyle='#f58fb0'; p.beginPath(); p.moveTo(40,95); p.quadraticCurveTo(70,170,60,220); p.lineTo(110,220); p.quadraticCurveTo(115,150,120,100); p.closePath(); p.fill(); });
+const CBX=BX+170, CBY=BY+105; // cerebellum centre (back, low)
+function cerebellum(glow){ g.save(); g.translate(CBX,CBY); if(glow>0){ g.shadowColor='rgba(90,220,255,'+glow+')'; g.shadowBlur=60*glow; }
+  g.fillStyle=glow>0.05?'#6fe0ff':'#d98bb0'; g.beginPath(); g.ellipse(0,0,95,62,-0.15,0,7); g.fill(); g.shadowBlur=0;
+  g.strokeStyle='rgba(10,40,70,.55)'; g.lineWidth=5; for(let k=-3;k<=3;k++){ g.beginPath(); g.ellipse(0,k*15,88-Math.abs(k)*14,6,-0.15,0,Math.PI); g.stroke(); } g.restore(); }
+// arm across the lower half, skin
+const AY=1250;
+function arm(){ g.save(); g.fillStyle='#f2b48f'; g.beginPath(); g.moveTo(-40,AY-70); g.quadraticCurveTo(500,AY-95,1120,AY-50); g.lineTo(1120,AY+90); g.quadraticCurveTo(500,AY+70,-40,AY+90); g.closePath(); g.fill();
+  g.strokeStyle='rgba(120,60,40,.35)'; g.lineWidth=4; g.beginPath(); g.moveTo(-40,AY+20); g.quadraticCurveTo(500,AY,1120,AY+25); g.stroke(); g.restore(); }
+function feather(x,y,ang){ g.save(); g.translate(x,y); g.rotate(ang); g.scale(1.25,1.25); g.strokeStyle='#fff'; g.lineWidth=5; g.beginPath(); g.moveTo(0,0); g.lineTo(0,-190); g.stroke();
+  g.fillStyle='rgba(255,255,255,.9)'; for(let k=0;k<11;k++){ const yy=-30-k*15, ww=12+Math.sin(k/10*Math.PI)*46; g.beginPath(); g.moveTo(0,yy); g.quadraticCurveTo(-ww,yy-10,-ww*0.9,yy-30); g.lineTo(0,yy-12); g.quadraticCurveTo(ww,yy-10,ww*0.9,yy-30); g.lineTo(0,yy); g.fill(); } g.restore(); }
+function hand(gx,gy,skin,sleeve,fromRight){ g.save(); g.translate(gx,gy); if(fromRight) g.scale(-1,1);
+  g.fillStyle=sleeve; g.beginPath(); g.moveTo(-700,-150); g.lineTo(-110,-95); g.lineTo(-95,10); g.lineTo(-700,40); g.closePath(); g.fill();
+  g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(-140,-100,26,112);
+  g.fillStyle=skin; g.beginPath(); g.ellipse(-40,-40,78,62,-0.25,0,7); g.fill();            // palm
+  g.beginPath(); g.ellipse(-30,-108,22,40,0.5,0,7); g.fill();                               // thumb
+  for(let k=0;k<4;k++){ g.beginPath(); g.ellipse(18+k*4,-62+k*26,34,17,0.15,0,7); g.fill(); } // curled fingers
+  g.strokeStyle='rgba(120,60,40,.35)'; g.lineWidth=3; for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(-6+k*4,-50+k*26); g.lineTo(30+k*4,-48+k*26); g.stroke(); }
+  g.restore(); }
+// nerve path from touch point up to the brainstem
+const TP=[560,AY-78], ST=[BX+95,BY+215];
+function nerve(u){ const x=TP[0]+(ST[0]-TP[0])*u+Math.sin(u*Math.PI)*-60, y=TP[1]+(ST[1]-TP[1])*u; return [x,y]; }
+function meter(v,col){ const x=950,y0=800,hh=280; g.save(); g.fillStyle='rgba(8,16,40,.9)'; g.beginPath(); g.roundRect(x-48,y0-hh-70,96,hh+110,30); g.fill(); g.strokeStyle='rgba(255,255,255,.25)'; g.lineWidth=3; g.stroke();
+  g.fillStyle=col; g.shadowColor=col; g.shadowBlur=30*v; g.beginPath(); g.roundRect(x-26,y0-hh*v,52,hh*v+4,20); g.fill(); g.shadowBlur=0;
+  g.fillStyle='#bcd2f0'; g.font='800 28px '+SANS; g.textAlign='center'; g.fillText('tickle',x,y0+30); g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const other=lt>3.25; const u0=other?3.35:0.35; const lp=lt-u0;
+  const z=1+0.05*EIO(lt/6.3); g.save(); g.translate(540,1000); g.scale(z,z); g.translate(-540,-1000);
+  // nerve line
+  g.strokeStyle='rgba(255,214,110,.30)'; g.lineWidth=8; g.lineCap='round'; g.beginPath(); for(let i=0;i<=30;i++){ const [x,y]=nerve(i/30); i?g.lineTo(x,y):g.moveTo(x,y); } g.stroke();
+  // brain
+  const ba=EBK((lt-0.05)/0.45); g.save(); g.translate(BX,BY); g.scale(ba,ba); g.drawImage(BRAIN,-280,-200); g.restore();
+  // prediction: only for your own hand
+  const pred=!other?CL((lp-0.25)/0.4)*(1-CL((lp-2.6)/0.3)):0; cerebellum(pred);
+  arm();
+  // hand + feather stroke
+  const sx=Math.sin(lt*9)*22;
+  if(!other){ const a=EBK((lt-0.1)/0.45); g.save(); g.translate(-(1-a)*500,0); feather(300+sx,AY-250,2.45+Math.sin(lt*9)*0.06); hand(300+sx,AY-250,'#e9a77f','#3d7bd9',false); g.restore(); }
+  else { const a=EBK((lt-3.25)/0.45); g.save(); g.translate((1-a)*500,0); feather(820-sx,AY-250,-2.45-Math.sin(lt*9)*0.06); hand(820-sx,AY-250,'#8a5a3c','#e2933a',true); g.restore(); }
+  // touch signal travels up the nerve
+  const tu=CL((lp-0.3)/1.1); const pk='#ff7aa6';
+  // own touch: prediction pulse comes down from the cerebellum and meets it halfway -> cancel burst
+  let cancel=0;
+  if(!other){ const meet=0.55; const pu=Math.min(tu,meet); const [x,y]=nerve(pu);
+    if(tu>0&&tu<meet+0.02){ g.save(); g.fillStyle=pk; g.shadowColor=pk; g.shadowBlur=40; g.beginPath(); g.arc(x,y,20,0,7); g.fill(); g.restore(); }
+    const du=CL((lp-0.55)/0.85); if(du>0&&tu<meet+0.02){ const q=1-(1-meet)*du; const [qx,qy]=nerve(q); const [cx,cy]=[CBX-40,CBY+40]; const mx=cx+(qx-cx)*CL(du*1.6), my=cy+(qy-cy)*CL(du*1.6);
+      g.save(); g.fillStyle='#6fe0ff'; g.shadowColor='#6fe0ff'; g.shadowBlur=40; g.beginPath(); g.arc(mx,my,18,0,7); g.fill(); g.restore(); }
+    cancel=CL((tu-meet)/0.15); if(cancel>0){ const [x2,y2]=nerve(meet); const r=30+cancel*90; g.save(); g.globalAlpha=1-cancel*0.85; g.strokeStyle='#bff4ff'; g.lineWidth=8; g.beginPath(); g.arc(x2,y2,r,0,7); g.stroke(); g.fillStyle='#bff4ff'; g.font='800 36px '+SANS; g.fillText('cancelled',x2+r*0.7,y2+12); g.restore(); } }
+  else { if(tu>0&&tu<1){ const [x,y]=nerve(tu); g.save(); g.fillStyle=pk; g.shadowColor=pk; g.shadowBlur=50; g.beginPath(); g.arc(x,y,24,0,7); g.fill(); g.restore(); }
+    if(tu>=1){ const f=CL((lp-1.4)/0.3); g.save(); g.globalAlpha=0.5*(1-CL((lp-2.6)/0.4)); g.fillStyle=pk; g.shadowColor=pk; g.shadowBlur=80; g.translate(BX,BY); g.scale(1+0.04*Math.sin(lt*30),1+0.04*Math.sin(lt*30)); g.beginPath(); g.ellipse(0,0,230*f+20,160*f+10,0,0,7); g.fill(); g.restore(); } }
+  g.restore();
+  // meter: own touch stays low, other's goes full
+  const mv=!other?0.12+0.1*CL((lp-0.6)/0.6)*(1-cancel):0.12+0.83*EBK((lp-1.35)/0.5); meter(mv,!other?'#6fe0ff':'#ff7aa6');
+  // labels
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.15),t1?CL((t1-lt)/0.15):1);
+  label('Your brain predicts your own touch',70,1430,'#6fe0ff',fo(0.55,3.15),44);
+  label('...and turns it down',70,1530,'#6fe0ff',fo(1.55,3.15),44);
+  label("Someone else's touch? No warning",70,1430,'#ff7aa6',fo(3.4,9),44);
+  label('Full tickle!',70,1530,'#ff7aa6',fo(4.75,9),48);
+  // small tag for the cerebellum
+  { const a=fo(0.7,3.15); if(a>0){ g.save(); g.globalAlpha=a; g.fillStyle='#6fe0ff'; g.font='800 34px '+SANS; g.fillText('cerebellum',CBX-60,CBY+120); g.restore(); } }
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.textAlign='center'; g.fillStyle='#fff'; g.font='800 78px '+SANS; g.fillText("Why you can't",540,250); g.fillStyle='#ff9fbe'; g.shadowColor='rgba(255,140,180,.9)'; g.shadowBlur=30; g.font='900 100px '+SANS; g.fillText('tickle yourself',540,360); g.restore();
+  g.drawImage(GRAIN,0,0); }
+window.DUR=6.3; window.draw=draw; document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

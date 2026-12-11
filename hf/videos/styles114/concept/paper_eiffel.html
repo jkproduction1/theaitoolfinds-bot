@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles114 r0: /paper-collage why the Eiffel Tower grows in summer. Own stylised paper cut-out of the public monument (no photo copied).
+// Facts (toureiffel.paris "Why does the Eiffel Tower change size?"): puddled iron, thermal expansion -> "a few millimeters taller" when
+// it is hot, loses a few mm in the cold; the sun heats one side so the tower leans away from it and its top traces a circle
+// "approximately 15 centimeters in diameter" over a sunny day. 330 m with antennas. Lean is drawn exaggerated (labelled).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const SKY=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,1500);sk.addColorStop(0,'#2c7fc0');sk.addColorStop(.55,'#7cc0e6');sk.addColorStop(1,'#f3e3b8');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<1500;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(20,60,110,.12)';p.beginPath();p.arc(x,y,0.4+3.0*(1-y/1500),0,7);p.fill();}});
+// paper clouds
+function cloud(seed){return sticker(off(330,140,(p,w,h)=>{p.fillStyle='#fbf8ef';const R=R0(seed);for(let i=0;i<6;i++){p.beginPath();p.arc(50+i*46,80-R()*30,40+R()*22,0,7);p.fill();}p.fillRect(30,80,270,50);dotsOn(p,w,h,'rgba(80,110,140,.10)',9,1.4);}),4);}
+const CL1=cloud(3),CL2=cloud(8);
+// tower: local 560x940, base centre (280,940), top (280,0)
+const TW=560,TH=940;
+function towerPath(p){const c=280;p.beginPath();
+  p.moveTo(c-6,0);p.lineTo(c+6,0);p.lineTo(c+12,70);p.lineTo(c+40,330);           // spire + upper shaft
+  p.lineTo(c+62,340);p.lineTo(c+62,356);p.lineTo(c+52,360);                       // 2nd platform
+  p.quadraticCurveTo(c+80,520,c+120,600);p.lineTo(c+150,604);p.lineTo(c+150,630);p.lineTo(c+128,632); // 1st platform
+  p.quadraticCurveTo(c+180,800,c+262,940);p.lineTo(c+170,940);                    // right leg
+  p.quadraticCurveTo(c+120,760,c,742);p.quadraticCurveTo(c-120,760,c-170,940);      // arch
+  p.lineTo(c-262,940);p.quadraticCurveTo(c-180,800,c-128,632);p.lineTo(c-150,630);p.lineTo(c-150,604);p.lineTo(c-120,600);
+  p.quadraticCurveTo(c-80,520,c-52,360);p.lineTo(c-62,356);p.lineTo(c-62,340);p.lineTo(c-40,330);p.lineTo(c-12,70);p.closePath();}
+const TOWER=sticker(off(TW,TH,(p,w,h)=>{towerPath(p);const tg=p.createLinearGradient(0,0,w,0);tg.addColorStop(0,'#8a5e3c');tg.addColorStop(.5,'#6e4a2f');tg.addColorStop(1,'#553823');p.fillStyle=tg;p.fill();
+  p.save();towerPath(p);p.clip();p.strokeStyle='rgba(240,215,170,.55)';p.lineWidth=3;
+  for(let k=-60;k<60;k++){p.beginPath();p.moveTo(280+k*22,0);p.lineTo(280+k*22+940*0.55,940);p.stroke();p.beginPath();p.moveTo(280+k*22,0);p.lineTo(280+k*22-940*0.55,940);p.stroke();}
+  p.fillStyle='rgba(40,25,15,.85)';[[356,124],[630,300]].forEach(([y,ww])=>p.fillRect(280-ww/2,y-26,ww,26));
+  p.fillStyle='rgba(255,236,190,.35)';p.fillRect(270,0,6,330);dotsOn(p,w,h,'rgba(30,15,5,.18)',9,1.6);p.restore();}),6);
+const SUN=sticker(off(220,220,(p)=>{p.save();p.translate(110,110);p.fillStyle='#ffb21f';for(let k=0;k<12;k++){p.rotate(Math.PI/6);p.beginPath();p.moveTo(-14,-70);p.lineTo(0,-104);p.lineTo(14,-70);p.fill();}
+  p.fillStyle='#ffd23a';p.beginPath();p.arc(0,0,66,0,7);p.fill();p.fillStyle='#ffe98a';p.beginPath();p.arc(-16,-16,30,0,7);p.fill();p.restore();dotsOn(p,220,220,'rgba(160,80,0,.16)',8,1.5);}),5);
+const THERMO=sticker(off(120,420,(p)=>{p.fillStyle='#f4efe2';p.beginPath();p.roundRect(30,0,60,360,30);p.fill();p.beginPath();p.arc(60,360,56,0,7);p.fill();
+  p.strokeStyle='#2a2a2a';p.lineWidth=4;for(let k=0;k<8;k++){p.beginPath();p.moveTo(30,40+k*38);p.lineTo(48,40+k*38);p.stroke();}}),5);
+const BY=1515,TX=700,TS=0.6,TH2=TH*0.6; // tower base centre on screen
+function sunPos(p){return [130+820*p,1230-230*Math.sin(p*Math.PI)];}
+const TAG=(lt,t0,t1,x,y,r,h,s,seed,side)=>{if(lt<t0||lt>t1+0.12)return;g.save();g.globalAlpha=lt>t1?1-CL((lt-t1)/0.12):1;paperTag(g,lt,t0,x,y,r,h,s,seed,side);g.restore();};
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(SKY,0,0);
+  const S=1+0.045*EIO(lt/6.3);g.save();g.translate(540,1250);g.scale(S,S);g.translate(-540,-1250);
+  g.drawImage(CL1,60+lt*14,700);g.drawImage(CL2,720-lt*10,980);
+  // sun: waits low-left, then crosses the sky 2.3..6.0
+  const sp=EIO((lt-2.3)/3.7);const [sx,sy]=sunPos(sp);const sa=EBK((lt-0.25)/0.45);
+  if(sa>0){g.save();g.translate(sx,sy);g.rotate(lt*0.5);g.scale(0.8*sa,0.8*sa);g.drawImage(SUN,-SUN.width/2,-SUN.height/2);g.restore();}
+  // heat: tower stretches a little (exaggerated) 0.7..2.0, then leans away from the sun
+  const heat=EIO((lt-0.7)/1.3);const stretch=1+0.035*heat;
+  const lean=sp>0?Math.cos(sp*Math.PI):1;           // +1 sun left -> lean right
+  const ph=lt>2.3?sp*Math.PI*2.0:0;
+  const dx=(lt>2.3?40*Math.cos(Math.PI-ph)*-1:40)*CL((lt-2.0)/0.4)+0; // top offset px (exaggerated)
+  const R0X=85,R0Y=30;const topDX=lt<2.0?0:R0X*Math.cos(ph)*CL((lt-2.0)/0.4), topDY=lt<2.3?0:-R0Y*Math.sin(ph);
+  const ta=EBK((lt-0.05)/0.5);
+  g.save();g.translate(TX,BY);g.scale(ta*TS,ta*TS);
+  g.transform(1,0,-topDX/TS/TH,stretch,0,0); // skew about the base so the top moves; stretch upward
+  g.drawImage(TOWER,-TOWER.ox-280,-TOWER.oy-TH);g.restore();
+  // top position on screen
+  const topX=TX+topDX;
+  // trace of the top: dashed marker ellipse drawn as the sun moves
+  if(lt>2.3){const n=40,f=sp;const pts=[];for(let i=0;i<=n;i++){const a=i/n*Math.PI*2*f;pts.push([TX+R0X*Math.cos(a),BY-TH2*stretch+R0Y*Math.sin(a)]);}
+    if(pts.length>2){g.save();g.strokeStyle='#e8501f';g.lineWidth=9;g.lineCap="round";g.setLineDash([18,12]);g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();}
+    g.fillStyle='#e8501f';g.beginPath();g.arc(topX,BY-TH2*stretch+R0Y*Math.sin(ph),13,0,7);g.fill();
+    const ea=CL((lt-3.0)/0.3);if(ea>0){g.save();g.globalAlpha=ea;g.fillStyle='#173a54';g.font="34px "+MK;g.fillText('(exaggerated)',TX-250,BY-TH2*stretch+90);g.restore();}}
+  // stretch arrow during heat
+  if(lt>0.8&&lt<2.4){const a=CL((lt-0.8)/0.3)*(1-CL((lt-2.2)/0.2));g.save();g.globalAlpha=a;const x=TX-130,y0=BY-TH2-10,y1=BY-TH2*stretch-50;
+    const e=marker(g,[[x,y0+60],[x,y1]],CL((lt-0.9)/0.6),7,'#e8501f');arrowHead(g,e[0],e[1],e[2],22,7,'#e8501f');g.restore();}
+  // thermometer, mercury rises
+  {const a=EBK((lt-0.35)/0.45);if(a>0){g.save();g.translate(120,1300);g.scale(a,a);g.drawImage(THERMO,-THERMO.ox-60,-THERMO.oy-210);
+    const m=0.25+0.6*EIO((lt-0.6)/1.4);g.fillStyle='#e23a1e';g.beginPath();g.arc(0,150,44,0,7);g.fill();g.fillRect(-16,150-330*m,32,330*m);g.restore();}}
+  // ground (paper park)
+  g.fillStyle='#7cae5a';g.fillRect(-60,BY-6,1200,600);g.fillStyle='#5e9444';g.fillRect(-60,BY-6,1200,12);
+  g.restore();
+  // title
+  {const j=jit(lt,5,1);g.fillStyle='#10304a';g.font="500 76px "+SERIF;g.fillText("Why the",74+j[0],300+j[1]);g.font="italic 500 128px "+SERIF;g.fillText("Eiffel Tower",58,424);
+   const a=EBK((lt-0.15)/0.5);if(a>0){g.save();g.translate(330+j[0],540+j[1]);g.rotate(-0.03+(1-a)*.2);g.scale(a,a);tornPath(g,-270,-54,560,104,19,8);g.fillStyle='#e8501f';g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';g.fillStyle='#fff7ea';g.font="500 70px "+SERIF;g.fillText("grows in summer",-244,24);g.restore();}}
+  TAG(lt,0.55,2.25,64,640,-0.03,'Iron expands in heat','a few mm taller in summer',31,0);
+  TAG(lt,2.45,9,64,640,0.02,'Leans away from the sun','top traces a ~15 cm · 6 in circle',33,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.3;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'"),document.fonts.load("30px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
