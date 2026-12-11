@@ -60,9 +60,9 @@ function draw(lt){
   const pa=CL((lt-0.9)/0.6)*(1-0.85*CL((lt-4.6)/0.9)); if(pa>0){ const c=poolCol(lt); const rg=g.createRadialGradient(CX,(SK0+SK1)/2,10,CX,(SK0+SK1)/2,300); rg.addColorStop(0,rgb(c,.85*pa)); rg.addColorStop(1,rgb(c,0)); g.fillStyle=rg; g.fillRect(0,SK0-10,1080,SK1-SK0+20); }
   g.strokeStyle='rgba(255,230,215,.8)'; g.lineWidth=5; g.beginPath(); for(let x=-20;x<=1100;x+=30) x<0?g.moveTo(x,SK0+Math.sin(x*.01)*6):g.lineTo(x,SK0+Math.sin(x*.01)*6); g.stroke(); g.restore();
   // the knock: a big rounded impact from above
-  if(lt<1.0){ const u=CL(lt/0.3), o=CL((lt-0.3)/0.6); g.save(); g.globalAlpha=1-o; g.fillStyle='#ffd36a'; g.shadowColor='rgba(255,210,100,.9)'; g.shadowBlur=40;
-    g.beginPath(); g.ellipse(CX,SK0-60+50*E3(u)-30*o,120,58,0,0,7); g.fill(); g.shadowBlur=0; g.strokeStyle='#fff3c4'; g.lineWidth=8; g.lineCap='round';
-    if(hit>0){ for(let k=0;k<8;k++){ const a=Math.PI+k/7*Math.PI, r0=140+o*110; g.beginPath(); g.moveTo(CX+Math.cos(a)*r0,SK0+Math.sin(a)*r0*.5); g.lineTo(CX+Math.cos(a)*(r0+60),SK0+Math.sin(a)*(r0+60)*.5); g.stroke(); } } g.restore(); }
+  if(lt<1.0){ const u=CL(lt/0.3), o=CL((lt-0.3)/0.6); g.save(); g.globalAlpha=1-o; g.fillStyle='#ffd36a'; g.shadowColor='rgba(255,210,100,.9)'; g.shadowBlur=14;
+    g.beginPath(); g.ellipse(CX,SK0-30+35*E3(u)-20*o,120,52,0,0,7); g.fill(); g.shadowBlur=0; g.strokeStyle='#fff3c4'; g.lineWidth=8; g.lineCap='round';
+    if(hit>0){ for(let k=0;k<6;k++){ const a=k<3?Math.PI+0.12+k*0.16:2*Math.PI-0.12-(k-3)*0.16, r0=140+o*110; g.beginPath(); g.moveTo(CX+Math.cos(a)*r0,SK0+Math.sin(a)*r0*.5); g.lineTo(CX+Math.cos(a)*(r0+60),SK0+Math.sin(a)*(r0+60)*.5); g.stroke(); } } g.restore(); }
   // capillary: breaks at the centre after the knock
   const gap=hit>0?EBK(hit/0.35)*70:0;
   g.fillStyle='rgba(60,20,70,.6)'; g.fillRect(-20,VT+10,1120,VB-VT-20);

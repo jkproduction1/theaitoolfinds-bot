@@ -77,7 +77,7 @@ function draw(lt){
   if(lt>1.5){g.save();g.strokeStyle='rgba(255,220,180,.25)';g.lineWidth=4;g.lineCap='round';const R=R0(3);for(let i=0;i<10;i++){const y=WY-500+R()*380,x=((R()*1300+lt*420)%1400)-200;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+80,y-14,x+170,y);g.stroke();}g.restore();}
   // river reflections + boats of people escaping
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=0.35*fire;const R=R0(5);for(let i=0;i<60;i++){const x=R()*1080,y=WY+20+R()*400;g.fillStyle=['#ff9a3a','#ffcf70','#d0601c'][i%3];g.fillRect(x+Math.sin(lt*3+i)*10,y,40+R()*80,4);}g.restore();
-  const ba=CL((lt-3.4)/0.6);if(ba>0){g.save();g.globalAlpha=ba;boat(60+lt*14,WY+170,lt,1);boat(860+lt*10,WY+150,lt,2);boat(470+lt*10,WY+255,lt,3);g.restore();}
+  const ba=CL((lt-3.4)/0.6);if(ba>0){g.save();g.globalAlpha=ba;boat(20+lt*10,WY+170,lt,1);boat(950+lt*8,WY+150,lt,2);boat(470+lt*10,WY+255,lt,3);g.restore();}
   g.restore();
   // brush grain
   g.drawImage(GRAIN,0,0);

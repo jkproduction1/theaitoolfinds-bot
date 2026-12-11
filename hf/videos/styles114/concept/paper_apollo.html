@@ -39,7 +39,10 @@ const LM=sticker(off(720,640,(p,w,h)=>{
   const gg=p.createLinearGradient(170,0,550,0);gg.addColorStop(0,'#a8741c');gg.addColorStop(.45,'#f2c24a');gg.addColorStop(.7,'#d9a030');gg.addColorStop(1,'#8f5f14');p.fillStyle=gg;
   p.beginPath();p.moveTo(200,300);p.lineTo(520,300);p.lineTo(560,350);p.lineTo(560,440);p.lineTo(520,480);p.lineTo(200,480);p.lineTo(160,440);p.lineTo(160,350);p.closePath();p.fill();
   p.strokeStyle='rgba(120,70,10,.55)';p.lineWidth=3;const R=R0(5);for(let i=0;i<26;i++){const x=170+R()*380,y=305+R()*170;p.beginPath();p.moveTo(x,y);p.lineTo(x+20+R()*40,y+(R()-.5)*30);p.stroke();}
-  p.fillStyle='rgba(255,240,180,.5)';p.fillRect(300,310,30,160);p.strokeStyle='#6d4a12';p.lineWidth=5;p.strokeRect(200,300,320,180);
+  {const Q=R0(77);p.save();p.beginPath();p.moveTo(200,300);p.lineTo(520,300);p.lineTo(560,350);p.lineTo(560,440);p.lineTo(520,480);p.lineTo(200,480);p.lineTo(160,440);p.lineTo(160,350);p.closePath();p.clip();
+    for(let i=0;i<260;i++){const x=160+Q()*400,y=300+Q()*180,s=10+Q()*26;p.fillStyle=['rgba(255,236,150,.55)','rgba(120,70,10,.45)','rgba(240,190,70,.6)','rgba(90,50,5,.35)','rgba(255,250,215,.5)'][Math.floor(Q()*5)];p.beginPath();p.moveTo(x,y);p.lineTo(x+s*(0.4+Q()),y+(Q()-.5)*s);p.lineTo(x+(Q()-.5)*s,y+s*(0.3+Q()*.7));p.closePath();p.fill();}
+    p.restore();}
+  p.fillStyle='rgba(255,240,180,.35)';p.fillRect(300,310,30,160);p.strokeStyle='#6d4a12';p.lineWidth=5;p.strokeRect(200,300,320,180);
   // engine bell
   p.fillStyle='#55524c';p.beginPath();p.moveTo(320,480);p.lineTo(400,480);p.lineTo(420,540);p.lineTo(300,540);p.closePath();p.fill();
   // ascent stage: angular silver cabin
@@ -50,8 +53,8 @@ const LM=sticker(off(720,640,(p,w,h)=>{
   p.fillStyle='#202226';p.fillRect(240,190,40,30);p.fillRect(460,190,40,30);
   // dish antenna
   p.strokeStyle='#bfc2c6';p.lineWidth=6;p.beginPath();p.moveTo(470,115);p.lineTo(560,40);p.stroke();p.fillStyle='#e9eaec';p.beginPath();p.ellipse(575,32,48,22,-.6,0,7);p.fill();p.strokeStyle='#8a8d92';p.lineWidth=3;p.stroke();
-  p.strokeStyle='rgba(60,60,66,.6)';p.lineWidth=3;p.beginPath();p.moveTo(230,240);p.lineTo(510,240);p.stroke();
-  dotsOn(p,w,h,'rgba(40,30,10,.18)',9,1.6);}),6);
+  p.strokeStyle='rgba(60,60,66,.6)';p.lineWidth=3;p.beginPath();p.moveTo(230,240);p.lineTo(510,240);p.moveTo(290,110);p.lineTo(290,300);p.moveTo(450,110);p.lineTo(450,300);p.stroke();{const Q=R0(8);for(let i=0;i<40;i++){p.fillStyle='rgba(255,255,255,'+(Q()*.25)+')';p.fillRect(232+Q()*270,115+Q()*180,20+Q()*40,3);}}
+  dotsOn(p,w,h,'rgba(30,22,8,.30)',7,1.9);}),6);
 // paper flame for the engine
 function plume(lt,a){if(a<=0)return;g.save();g.globalAlpha=a;const cols=['#ffcf5a','#ff8a2a','#fff3c0'];for(let k=0;k<3;k++){const s=1-k*.3,f=0.85+0.15*Math.sin(lt*40+k*2);g.fillStyle=cols[k];g.beginPath();g.moveTo(-60*s,0);g.lineTo(0,170*s*f);g.lineTo(60*s,0);g.closePath();g.fill();}g.restore();}
 function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
@@ -63,13 +66,12 @@ function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; co
     g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
   g.fillStyle='rgba(240,232,200,.85)'; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
 // LM path: descends from upper middle, drifts right past the boulder field (left), lands at x=700
-function lmPos(lt){const d=E3(CL(lt/4.6))*0.25+0.75*EIO(lt/4.6);const x=660-260*EIO((lt-1.4)/2.8);const y=(960+(HY+60-960)*d)-600;return [x,y];}
+function lmPos(lt){const d=E3(CL(lt/4.4))*0.25+0.75*EIO(lt/4.4);const x=660-260*EIO((lt-1.4)/2.6);const y=(1085+(HY+60-1085)*d)-600;return [x,y];}
 function draw(lt){
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(SKY,0,0);
   {const j=jit(lt,1,1.2);g.drawImage(EARTH,860+j[0],110+j[1]);}
   // headline (behind the module)
-  {const j=jit(lt,5,1);g.fillStyle='#e9e4d6';g.font="500 80px "+SERIF;g.fillText("How Apollo 11",74+j[0],320+j[1]);
-   g.fillStyle='#f3eedf';g.font="italic 500 330px "+SERIF;g.fillText("landed",40,590);
+  {
 }
   const S=1+0.04*EIO(lt/6.3);g.save();g.translate(540,1100);g.scale(S,S);g.translate(-540,-1100);
   // ground + boulders
@@ -78,23 +80,30 @@ function draw(lt){
   // hand-flown path marker over the boulders
   
   // touchdown dust
-  const td=4.6;if(lt>td-0.5){const R=R0(9);for(let i=0;i<16;i++){const u=CL((lt-td+0.5-R()*.3)/1.4);const dir=R()<.5?-1:1;const x=400+dir*(40+u*(160+R()*220)),y=HY+50-u*30*R(),r=(20+R()*40)*(0.3+u);g.globalAlpha=(1-u)*.7;g.fillStyle='#ece7da';g.beginPath();g.arc(x,y,r,0,7);g.fill();}g.globalAlpha=1;}
+  const td=4.4;if(lt>td-0.5){const R=R0(9);for(let i=0;i<16;i++){const u=CL((lt-td+0.5-R()*.3)/1.4);const dir=R()<.5?-1:1;const x=400+dir*(40+u*(160+R()*220)),y=HY+50-u*30*R(),r=(20+R()*40)*(0.3+u);g.globalAlpha=(1-u)*.7;g.fillStyle='#ece7da';g.beginPath();g.arc(x,y,r,0,7);g.fill();}g.globalAlpha=1;}
   // module
   {const [x,y]=lmPos(lt);const landed=lt>=td;const bob=landed?Math.max(0,Math.sin((lt-td)*14))*8*Math.exp(-(lt-td)*5):Math.sin(lt*3)*4;const tilt=landed?0:0.03*Math.sin(lt*1.7)+(lt>1.4&&lt<4.2?-0.07*Math.sin(Math.PI*CL((lt-1.4)/2.8)):0);const j=jit(lt,8,.8);
     g.save();g.translate(x+j[0],y+600-bob+j[1]);g.scale(1.0,1.0);g.rotate(tilt);g.save();g.translate(0,-60);plume(lt,landed?0:CL(lt/0.2)*(1-CL((lt-td+0.15)/0.15)));g.restore();g.translate(-360,-600);g.drawImage(LM,-LM.ox,-LM.oy);g.restore();
     // ALARM sticker flashes 0.9..2.2
     if(lt>0.9&&lt<2.3){const on=Math.floor(lt*6)%2==0;const a=EBK((lt-0.9)/0.3);g.save();g.translate(x+250,y+230);g.rotate(0.12);g.scale(a,a);tornPath(g,-120,-46,240,92,7,6);g.fillStyle=on?'#d7262e':'#7a1218';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=14;g.fill();g.shadowColor='transparent';g.fillStyle='#fff';g.font="54px "+MK;g.fillText('ALARM',-96,20);g.restore();}
     // 4:17 p.m. note on landing
-    if(lt>td+0.2){const a=CL((lt-td-0.2)/0.3);g.save();g.globalAlpha=a;g.translate(x+250,y+470);g.rotate(-0.05);g.fillStyle='#ffd23a';g.font="46px "+MK;g.fillText('4:17 p.m. EDT',0,0);g.restore();}}
+    if(lt>td+0.3){const a=CL((lt-td-0.3)/0.3);g.save();g.globalAlpha=a;g.translate(x+250,y+470);g.rotate(-0.05);g.fillStyle='#ffd23a';g.font="46px "+MK;g.fillText('4:17 p.m. EDT',0,0);g.restore();}}
   g.restore();
-  {const j=jit(lt,5,1);
+  {const j=jit(lt,5,1);g.fillStyle='#e9e4d6';g.font="500 80px "+SERIF;g.fillText("How Apollo 11",74+j[0],320+j[1]);
+   g.fillStyle='#f3eedf';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=12;g.font="italic 500 300px "+SERIF;g.fillText("landed",74,590);g.shadowBlur=0;
    const a=EBK((lt-0.15)/0.5);if(a>0){g.save();g.translate(330+j[0],660+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-240,-56,480,108,19,8);g.fillStyle='#e8501f';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
      g.fillStyle='#fff7ea';g.font="500 80px "+SERIF;g.fillText("on the Moon",-214,24);g.restore();}}
   // fuel gauge (counts down to 30 s) 2.9..4.6
   const D="400 ",c0='#17222b';
-  tag(lt,0.3,1.95,70,1290,-0.02,560,[{t:'July 20, 1969',f:D+"62px "+DISP,s:62,c:c0,hl:0.3},{t:'computer alarms on the way down',f:"italic 500 40px "+SERIF,s:40,c:'#4c4338'}],21,0);
-  tag(lt,2.0,3.6,70,1290,0.015,640,[{t:'Armstrong flies it by hand',f:D+"56px "+DISP,s:56,c:c0,hl:0.3},{t:'past a field of boulders',f:D+"44px "+DISP,s:44,c:'#b3261e'}],12,1);
-  {if(lt>3.65){const sec=Math.round(90-60*EIO((lt-3.7)/1.0));tag(lt,3.65,99,70,1290,-0.015,580,[{t:sec+' seconds of fuel left',f:D+"58px "+DISP,s:58,c:c0,hl:0.9},{t:'when Eagle touched down',f:"italic 500 42px "+SERIF,s:42,c:'#4c4338'}],17,0);}}
+  tag(lt,0.3,1.95,70,1290,-0.02,660,[{t:'July 20, 1969',f:D+"62px "+DISP,s:62,c:c0,hl:0.3},{t:'computer alarms on the way down',f:"italic 500 40px "+SERIF,s:40,c:'#4c4338'}],21,0);
+  tag(lt,2.25,3.95,70,1290,0.015,660,[{t:'Armstrong flies it by hand',f:D+"56px "+DISP,s:56,c:c0,hl:0.3},{t:'past a field of boulders',f:D+"44px "+DISP,s:44,c:'#b3261e'}],12,1);
+  tag(lt,4.25,99,70,1290,-0.015,620,[{t:'30 seconds of fuel left',f:D+"58px "+DISP,s:58,c:c0,hl:0.3},{t:'when Eagle touched down',f:"italic 500 42px "+SERIF,s:42,c:'#4c4338'}],17,0);
+  // fuel bar draining (no digits), 2.1..4.4
+  {const a=CL((lt-2.25)/0.3)*(1-CL((lt-4.45)/0.2));if(a>0){const lvl=0.55-0.47*EIO((lt-2.3)/2.05);const j=jit(lt,23,1);g.save();g.globalAlpha=a;g.translate(860+j[0],820+j[1]);g.rotate(0.03);
+    tornPath(g,-70,-40,140,330,31,6);g.fillStyle='#f6f1e4';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=16;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
+    g.fillStyle='#17222b';g.font="40px "+MK;g.fillText('FUEL',-46,8);g.fillStyle='#d8d0bc';g.fillRect(-30,30,60,230);
+    const low=lvl<0.15;g.fillStyle=low&&Math.floor(lt*6)%2==0?'#d7262e':(low?'#e8501f':'#3f8f4a');g.fillRect(-30,30+230*(1-lvl),60,230*lvl);
+    g.strokeStyle='#17222b';g.lineWidth=4;g.strokeRect(-30,30,60,230);g.restore();}}
   g.drawImage(GRAIN,0,0);}
 window.DUR=6.3;window.draw=draw;draw(5.9);document.title='ok';
 </script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
