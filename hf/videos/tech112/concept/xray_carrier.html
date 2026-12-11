@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray an aircraft carrier launching a jet</title>
+<!-- tech112 r0: /x-ray an aircraft carrier launching a jet. Generic carrier deck + generic twin-tail fighter (no insignia, no markings,
+  no real ship). Scan line turns the deck to glass: steam catapult cylinders under the deck, shuttle hooked to the nose gear, jet blast
+  deflector rises, shuttle fires and the jet leaves the bow.
+  Facts: US Navy: steam catapults launch aircraft from 0 to ~165 mph (265 km/h) in about 2 seconds; pistons in long steam cylinders under
+  the flight deck pull the shuttle; jet blast deflectors rise behind the aircraft. Proportions schematic, 1 unit ~ 10 m. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="cap"><span id="spd">0</span> mph<small id="capS">in about 2 seconds · 265 km/h</small></div>
+    <div class="pill hot" id="p1">Catapult shuttle<small>hooked to the nose wheel</small></div>
+    <div class="pill hot" id="p2">Steam pistons<small>under the deck</small></div>
+    <div class="pill" id="p3">Jet blast deflector<small>shields the deck crew</small></div>
+    <div id="note">x-ray · simplified</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:250px;text-align:center;color:#fff;font-weight:900;font-size:130px;line-height:1.0;letter-spacing:-3px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.cap #spd{display:inline-block;width:3ch;text-align:center;background:#ffd23f;color:#141414;padding:0 .14em;border-radius:18px;font-variant-numeric:tabular-nums}
+.cap small{display:block;font-size:40px;font-weight:700;color:#e8eef7;margin:22px auto 0;letter-spacing:0;background:rgba(6,12,22,.82);width:fit-content;padding:8px 26px 12px;border-radius:16px}
+.pill{text-align:center}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;letter-spacing:0}
+#note{position:absolute;left:0;right:0;top:1520px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera, bgU } = setup(32, [.015, .03, .07], [.07, .15, .27]);
+bgU.uGrid.value = .9;
+const scanP = new THREE.Plane(V(1, 0, 0), 9);               // keeps x >= -constant: solid deck behind the scan
+// ---- flight deck: long slab along x (bow at +x)
+const DL = 15, DWd = 4.2, DT = .22;
+const deckShape = new THREE.Shape();
+deckShape.moveTo(-8, -DWd / 2); deckShape.lineTo(5.6, -DWd / 2); deckShape.quadraticCurveTo(7.3, -1.2, 7.4, 0);
+deckShape.quadraticCurveTo(7.3, 1.2, 5.6, DWd / 2); deckShape.lineTo(-8, DWd / 2); deckShape.closePath();
+const deckG = new THREE.ExtrudeGeometry(deckShape, { depth: DT, bevelEnabled: false, curveSegments: 16 }); deckG.rotateX(Math.PI / 2); deckG.translate(0, 0, 0);
+const deckSolid = new THREE.Mesh(deckG, new THREE.MeshStandardMaterial({ color: '#4a5058', roughness: .85, metalness: .2, clippingPlanes: [scanP] }));
+scene.add(deckSolid);
+const glassM = new THREE.MeshBasicMaterial({ color: '#2a7fd0', transparent: true, opacity: .0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const deckGlass = new THREE.Mesh(deckG, glassM); scene.add(deckGlass);
+const edgeM = new THREE.LineBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: .0, blending: THREE.AdditiveBlending });
+scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(deckG, 20), edgeM));
+// hull below the deck (ghost only, flares to the bow)
+{ const hs = new THREE.Shape(); hs.moveTo(-8, -1.6); hs.lineTo(5.2, -1.3); hs.quadraticCurveTo(6.8, -.6, 7.0, 0); hs.quadraticCurveTo(6.8, .6, 5.2, 1.3); hs.lineTo(-8, 1.6); hs.closePath();
+  const hg = new THREE.ExtrudeGeometry(hs, { depth: 2.4, bevelEnabled: false, curveSegments: 12 }); hg.rotateX(Math.PI / 2); hg.translate(0, -DT, 0);
+  scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(hg, 25), new THREE.LineBasicMaterial({ color: '#3f8fd8', transparent: true, opacity: .35, blending: THREE.AdditiveBlending }))); }
+// deck markings (on top, clipped with the solid deck)
+const markM = new THREE.MeshBasicMaterial({ color: '#d9d2a0', clippingPlanes: [scanP] });
+const TZ = .9;                                              // catapult track z
+for (let x = -6; x < 6.6; x += .7) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.38, .04), markM); m.rotation.x = -Math.PI / 2; m.position.set(x, .002, -.9); scene.add(m); }
+const slot = new THREE.Mesh(new THREE.PlaneGeometry(11.5, .05), new THREE.MeshBasicMaterial({ color: '#15181c', clippingPlanes: [scanP] }));
+slot.rotation.x = -Math.PI / 2; slot.position.set(.75, .003, TZ); scene.add(slot);
+// island (ghost box structure, generic)
+{ const ig = new THREE.BoxGeometry(2.2, 1.6, .7); ig.translate(-4.8, .8, -1.55);
+  scene.add(new THREE.Mesh(ig, new THREE.MeshStandardMaterial({ color: '#5a626c', roughness: .7, clippingPlanes: [scanP] })));
+  scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(ig), new THREE.LineBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: .5 }))); }
+// ---- steam catapult: two long cylinders under the deck + pistons
+const X0 = -5.0, X1 = 6.6;
+const steamM = new THREE.MeshStandardMaterial({ color: '#ff9a3d', emissive: '#ff7a1a', emissiveIntensity: .6, transparent: true, opacity: 0, roughness: .3 });
+const steamGlow = new THREE.MeshBasicMaterial({ color: '#ffb35a', transparent: true, opacity: 0, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending });
+const cyls = [];
+for (const dz of [-.16, .16]) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, X1 - X0, 32, 1, true), steamM); c.rotation.z = Math.PI / 2; c.position.set((X0 + X1) / 2, -.42, TZ + dz); scene.add(c);
+  const g = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1, 16), steamGlow); g.rotation.z = Math.PI / 2; g.position.set(X0, -.42, TZ + dz); scene.add(g); cyls.push(g);
+}
+const pistM = new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffd27a', emissiveIntensity: 1.2, transparent: true, opacity: 0 });
+const pistons = [-.16, .16].map(dz => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .35, 24), pistM); p.rotation.z = Math.PI / 2; p.position.set(X0, -.42, TZ + dz); scene.add(p); return p; });
+// connector piston -> shuttle (through the slot)
+const conn = new THREE.Mesh(new THREE.BoxGeometry(.12, .42, .08), pistM); conn.position.set(X0, -.2, TZ); scene.add(conn);
+// shuttle on the deck
+const shut = new THREE.Mesh(new THREE.BoxGeometry(.34, .08, .14), new THREE.MeshStandardMaterial({ color: '#ffb547', emissive: '#ff9a20', emissiveIntensity: .9 }));
+shut.position.set(X0, .05, TZ); scene.add(shut);
+// ---- generic twin-tail fighter (light grey, no markings). Nose at +x.
+const jet = new THREE.Group(); scene.add(jet);
+const jm = new THREE.MeshStandardMaterial({ color: '#a8b0b9', roughness: .45, metalness: .35 });
+const jd = new THREE.MeshStandardMaterial({ color: '#7d858f', roughness: .5, metalness: .4 });
+{ const prof = []; const L = 1.8;
+  for (let k = 0; k <= 24; k++) { const u = k / 24; const r = u < .3 ? .13 * Math.pow(u / .3, .6) : u < .8 ? .13 + .03 * Math.sin((u - .3) / .5 * Math.PI) : .13 - .03 * (u - .8) / .2; prof.push(new THREE.Vector2(Math.max(.002, r), L / 2 - u * L)); }
+  const g = new THREE.LatheGeometry(prof.reverse(), 40); g.rotateZ(-Math.PI / 2); g.scale(1, .8, 1); jet.add(new THREE.Mesh(g, jm));
+  const can = new THREE.Mesh(new THREE.SphereGeometry(.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#1a2230', roughness: .05, metalness: .8 }));
+  can.scale.set(2.6, .9, .85); can.position.set(.42, .08, 0); jet.add(can);
+  // wings (trapezoid)
+  const ws = new THREE.Shape(); ws.moveTo(.25, 0); ws.lineTo(-.25, .72); ws.lineTo(-.5, .72); ws.lineTo(-.55, 0); ws.closePath();
+  const wg = new THREE.ExtrudeGeometry(ws, { depth: .025, bevelEnabled: false }); wg.rotateX(Math.PI / 2);
+  for (const s of [1, -1]) { const w = new THREE.Mesh(wg, jm); w.scale.z = s; w.position.y = -.02; jet.add(w); }
+  const ts = new THREE.Shape(); ts.moveTo(-.55, 0); ts.lineTo(-.8, .32); ts.lineTo(-.92, .32); ts.lineTo(-.9, 0); ts.closePath();
+  const tg = new THREE.ExtrudeGeometry(ts, { depth: .02, bevelEnabled: false }); tg.rotateX(Math.PI / 2);
+  for (const s of [1, -1]) { const w = new THREE.Mesh(tg, jm); w.scale.z = s; w.position.y = -.03; jet.add(w); }
+  const fs = new THREE.Shape(); fs.moveTo(-.5, 0); fs.lineTo(-.78, .34); fs.lineTo(-.9, .34); fs.lineTo(-.88, 0); fs.closePath();
+  const fg = new THREE.ExtrudeGeometry(fs, { depth: .02, bevelEnabled: false });
+  for (const s of [1, -1]) { const f = new THREE.Mesh(fg, jd); f.position.set(0, .05, s * .13 - .01); f.rotation.x = s * -.35; jet.add(f); }
+  // intakes
+  for (const s of [1, -1]) { const it = new THREE.Mesh(new THREE.BoxGeometry(.5, .11, .07), jd); it.position.set(.05, -.04, s * .15); jet.add(it); }
+  // nozzles + afterburner glow
+  const nzM = new THREE.MeshStandardMaterial({ color: '#3a3f46', metalness: .7, roughness: .4 });
+  for (const s of [1, -1]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(.055, .065, .14, 20, 1, true), nzM); n.rotation.z = Math.PI / 2; n.position.set(-.92, -.01, s * .06); jet.add(n); }
+  // gear
+  const gm = new THREE.MeshStandardMaterial({ color: '#222', roughness: .8 });
+  const ng = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, .22, 8), gm); ng.position.set(.55, -.17, 0); jet.add(ng);
+  for (const s of [1, -1]) { const mg = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .2, 8), gm); mg.position.set(-.3, -.16, s * .22); jet.add(mg);
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .04, 16), gm); wh.rotation.x = Math.PI / 2; wh.position.set(-.3, -.26, s * .22); jet.add(wh); }
+  const nw = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .04, 16), gm); nw.rotation.x = Math.PI / 2; nw.position.set(.55, -.27, 0); jet.add(nw);
+}
+const flameM = new THREE.MeshBasicMaterial({ color: '#ff9b40', transparent: true, opacity: 0, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending });
+const flames = [1, -1].map(s => { const f = new THREE.Mesh(new THREE.ConeGeometry(.05, .6, 20, 1, true), flameM); f.rotation.z = Math.PI / 2; f.position.set(-1.25, -.01, s * .06); jet.add(f); return f; });
+const JY = .31;   // jet height above deck (wheels on deck)
+// ---- jet blast deflector: hinged plate behind the jet
+const jbdPivot = new THREE.Group(); jbdPivot.position.set(X0 - 1.25, 0, TZ); scene.add(jbdPivot);
+const jbd = new THREE.Mesh(new THREE.BoxGeometry(.05, .75, 1.05), new THREE.MeshStandardMaterial({ color: '#7fc8ff', emissive: '#3f9fff', emissiveIntensity: 1.0, transparent: true, opacity: .9, roughness: .4 }));
+jbd.position.set(0, .375, 0); jbdPivot.add(jbd);
+{ const je = new THREE.LineSegments(new THREE.EdgesGeometry(jbd.geometry), new THREE.LineBasicMaterial({ color: '#cfeeff' })); je.position.set(0, .375, 0); jbdPivot.add(je); }
+// sea far below
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#0a1f38', roughness: .3, metalness: .2, transparent: true, opacity: .8 }));
+sea.rotation.x = -Math.PI / 2; sea.position.y = -3.2;
+// ---- scan ring/sheet across the deck
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 2.6), new THREE.MeshBasicMaterial({ color: '#4fc8ff', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+sheet.rotation.y = Math.PI / 2; scene.add(sheet);
+const sline = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, 5), new THREE.MeshBasicMaterial({ color: '#bff3ff', transparent: true, opacity: 0, toneMapped: false })); scene.add(sline);
+scene.add(new THREE.HemisphereLight('#cfe6ff', '#0a0f18', 1.0));
+const key = new THREE.DirectionalLight('#fff5e8', 2.4); key.position.set(4, 10, 6); scene.add(key);
+const rim = new THREE.DirectionalLight('#7fc8ff', 1.4); rim.position.set(-6, 4, -6); scene.add(rim);
+const E = id => document.getElementById(id);
+// launch kinematics: t in [TL, TL+LD], uniform accel from X0 to bow
+const TL = 2.35, LD = 1.75, XB = 7.2, acc = 2 * (XB - X0) / (LD * LD);
+const jx = t => t < TL ? X0 : t < TL + LD ? X0 + .5 * acc * (t - TL) ** 2 : XB + 2.6 * (t - TL - LD);
+const lab = labels(camera, [
+  { el: E('p1'), t0: .02, t1: 1.95, at: () => [jx(0) + 0.0, .08, TZ], pos: (x, y) => [cl(x + 40, 270, 810), cl(y + 250, 420, 1460)], col: '#ffb547' },
+  { el: E('p2'), t0: 2.3, t1: 4.6, at: [X0 + 2.6, -.42, TZ + .16], pos: (x, y) => [cl(x + 40, 270, 810), cl(y + 300, 420, 1470)], col: '#ffb547' },
+  { el: E('p3'), t0: 99, t1: 99.5, at: () => [X0 - 1.25 - .25, .65, TZ - .5], pos: (x, y) => [cl(x + 60, 270, 810), cl(y - 260, 560, 1460)], col: '#7fd4ff' },
+]);
+function render(t) {
+  t = cl(t, 0, DUR);
+  // scan from tail end to bow 0.15 -> 1.05 s
+  const sc = eio(ramp(t, .15, 1.05)), sx = -8.2 + 16 * sc;
+  scanP.constant = -sx; sheet.position.set(sx, -.2, 0); sline.position.set(sx, .02, 0);
+  const sa = sm(ramp(t, .15, .3)) * (1 - sm(ramp(t, .95, 1.15)));
+  sheet.material.opacity = .14 * sa; sline.material.opacity = sa;
+  glassM.opacity = .08 * sm(ramp(t, .2, .9)); edgeM.opacity = .7 * sm(ramp(t, .2, .9));
+  const reveal = sm(ramp(t, .35, 1.0));
+  steamM.opacity = .55 * reveal; pistM.opacity = reveal;
+  // jet + shuttle position
+  const x = jx(t); const climb = Math.max(0, t - TL - LD);
+  jet.position.set(x + .55 - .55, JY + climb * climb * .35 + climb * .25, TZ); jet.rotation.z = Math.min(.18, climb * .3);
+  shut.position.x = Math.min(x + .55, X1 - .2); conn.position.x = shut.position.x;
+  pistons.forEach(p => p.position.x = shut.position.x);
+  // steam glow fills the cylinder behind the piston during the stroke
+  const stroke = ramp(t, TL, TL + LD);
+  cyls.forEach(g => { const len = Math.max(.01, shut.position.x - X0); g.scale.y = len; g.position.x = X0 + len / 2; });
+  const pul = t > TL && t < TL + LD + .4 ? 1 : 0;
+  steamGlow.opacity = pul * .9 * (1 - sm(ramp(t, TL + LD, TL + LD + .4)));
+  steamM.emissiveIntensity = .6 + 1.4 * pul * (1 - stroke * .4);
+  // engines: run up before the launch, afterburner during
+  const fl = sm(ramp(t, 1.6, 2.2)); flameM.opacity = .35 + .6 * fl; flames.forEach(f => f.scale.set(1, .7 + .9 * fl + .08 * Math.sin(t * 40), 1));
+  // blast deflector rises 1.2 -> 1.8
+  jbdPivot.rotation.z = Math.PI / 2 - 1.05 * eout(ramp(t, 1.2, 1.8));
+  // camera: close 3/4 from the front/side of the jet, then pans to follow it off the bow
+  const jxx = jet.position.x, jyy = jet.position.y;
+  const look = V(Math.min(jxx - .7 + 1.05 * eio(ramp(t, TL, TL + .8)), XB + 3.0), jyy - .2 + .2 * eio(ramp(t, TL + LD, DUR)), TZ - .1);
+  const cx = Math.min(jxx - 5.0, XB - 4.2) + t * .12;
+  const cam = V(cx, 3.1 + .06 * t + .4 * eio(ramp(t, TL, TL + LD)), TZ + 4.4 + .6 * eio(ramp(t, TL, TL + LD)));
+  camera.position.copy(cam); camera.lookAt(look); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  // speed counter: 0 -> 165 mph over the stroke
+  const v = stroke < .03 ? 0 : Math.round(165 * stroke); E('spd').textContent = v;
+  const ca = sm(ramp(t, TL - .15, TL + .1)); E('cap').style.opacity = ca; E('cap').style.transform = `translateY(${(1 - ca) * 24}px) scale(${.96 + .04 * popS(ramp(t, TL + LD - .05, TL + LD + .3))})`;
+  E('note').style.opacity = sm(ramp(t, .4, .9));
+}
+await ready(render);
+</script>
+</body>
+</html>

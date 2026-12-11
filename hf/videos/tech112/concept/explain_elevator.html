@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How elevator brakes stop a fall</title>
+<!-- tech112 r1: /explain-3d how elevator brakes stop a fall. Generic traction elevator in a cut-away shaft (no brand).
+  Facts: traction elevators hang on several steel hoist ropes, each able to hold the car on its own (codes require large safety factors);
+  an overspeed governor at the top runs on its own rope tied to the car; if the car goes too fast the governor trips and grips its rope,
+  which pulls the safety linkage and drives wedges ("safeties") that clamp the guide rails. Elisha Otis demonstrated the safety brake at
+  the Crystal Palace exhibition in New York in 1854. Simplified, not to scale. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">What if the <span class="hb">ropes snap?</span></div>
+    <div class="cap" id="c2">Elisha Otis<small>first showed it · New York · 1854</small></div>
+    <div class="pill" id="pR">Several steel ropes<small>each one can hold the car</small></div>
+    <div class="pill" id="pG">Speed governor<small>watches how fast the car moves</small></div>
+    <div class="pill red" id="pT">Speed governor trips<small>its rope pulls the safety brakes</small></div>
+    <div class="pill hot" id="pW">Safety wedges<small>grip the rails</small></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:250px;text-align:center;color:#fff;font-weight:900;font-size:96px;line-height:1.05;letter-spacing:-2px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.55)}
+.cap small{display:block;font-size:40px;font-weight:700;color:#e8eef7;margin:18px auto 0;letter-spacing:0;background:rgba(10,12,16,.82);width:fit-content;padding:8px 26px 12px;border-radius:16px}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:16px}
+.pill{font-size:44px;text-align:center}
+.pill small{display:block;font-size:29px;font-weight:600;color:#ffe2b0;margin-top:4px;letter-spacing:0}</style>`);
+const { renderer, scene, camera, bgU } = setup(30, [.10, .13, .18], [.34, .38, .44]);
+renderer.toneMappingExposure = 1.1;
+scene.add(new THREE.HemisphereLight('#eef4ff', '#5a5148', 1.1));
+const key = new THREE.DirectionalLight('#fff2e0', 2.4); key.position.set(5, 8, 7); scene.add(key);
+const rimL = new THREE.DirectionalLight('#9cc8ff', 1.0); rimL.position.set(-6, 3, -2); scene.add(rimL);
+const rnd = mulberry32(3);
+// ---- shaft: back wall + left wall, floor bands with numbers (floors every 3.6 units)
+const FL = 3.6, TOP = 4;     // car starts at y=0 (floor of car), machine above
+const wallM = new THREE.MeshStandardMaterial({ color: '#b9b3a8', roughness: .95 });
+const back = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 60), wallM); back.position.set(0, -22, -1.15); scene.add(back);
+const left = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 60), new THREE.MeshStandardMaterial({ color: '#a7a196', roughness: .95 }));
+left.rotation.y = Math.PI / 2; left.position.set(-1.75, -22, 0); scene.add(left);
+const bandM = new THREE.MeshStandardMaterial({ color: '#8d877d', roughness: .9 });
+function numTex(n) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#efe9dc'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#2a2a2a'; g.font = '800 92px Inter, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 128, 70);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+for (let k = -12; k <= 2; k++) { const y = k * FL - .15;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(4.4, .28, .3), bandM); b.position.set(0, y, -1.05); scene.add(b);
+  const lb = new THREE.Mesh(new THREE.BoxGeometry(.3, .28, 2.6), bandM); lb.position.set(-1.6, y, 0); scene.add(lb);
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), new THREE.MeshBasicMaterial({ map: numTex(String(20 + k)), toneMapped: false }));
+  pl.position.set(-1.58, y + .5, .6); pl.rotation.y = Math.PI / 2; scene.add(pl); }
+// ---- guide rails (T-rails) left/right of the car
+const railM = new THREE.MeshStandardMaterial({ color: '#59606a', roughness: .35, metalness: .8 });
+const RX = 1.0;
+for (const s of [-1, 1]) { const web = new THREE.Mesh(new THREE.BoxGeometry(.14, 60, .05), railM); web.position.set(s * RX, -22, 0); scene.add(web);
+  const fl = new THREE.Mesh(new THREE.BoxGeometry(.05, 60, .3), railM); fl.position.set(s * (RX + .09), -22, 0); scene.add(fl); }
+// ---- car group
+const car = new THREE.Group(); scene.add(car);
+const steel = new THREE.MeshStandardMaterial({ color: '#cdd2d8', roughness: .3, metalness: .7 });
+const darkS = new THREE.MeshStandardMaterial({ color: '#3d434b', roughness: .5, metalness: .6 });
+const cab = new THREE.Mesh(new RoundedBoxGeometry(1.6, 2.2, 1.4, 4, .04), steel); cab.position.y = 1.1; car.add(cab);
+// front: open cut-away with lit interior
+const inside = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.0), new THREE.MeshStandardMaterial({ color: '#c3cad2', roughness: .32, metalness: .85, map: (()=>{const c=document.createElement('canvas');c.width=256;c.height=512;const q=c.getContext('2d');q.fillStyle='#bfc6ce';q.fillRect(0,0,256,512);const r=mulberry32(5);for(let i=0;i<900;i++){{const v=r()<.5?255:40;q.fillStyle=`rgba(${v},${v},${v},${.04+r()*.05})`;}q.fillRect(r()*256,0,1+r()*1.5,512);}const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx;})() }));
+inside.position.set(0, 1.1, .705); car.add(inside);
+const seam = new THREE.Mesh(new THREE.BoxGeometry(.025, 2.0, .02), darkS); seam.position.set(0, 1.1, .715); car.add(seam);
+for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(.05, 2.0, .02), darkS); st.position.set(-.7 + k * .4667, 1.1, .715); if (k === 0 || k === 3) car.add(st); }
+// crosshead + sling on top, guide shoes at rails
+const cross = new THREE.Mesh(new THREE.BoxGeometry(2.0, .18, .3), darkS); cross.position.set(0, 2.42, 0); car.add(cross);
+const plank = new THREE.Mesh(new THREE.BoxGeometry(2.0, .18, .3), darkS); plank.position.set(0, -.12, 0); car.add(plank);
+for (const s of [-1, 1]) { const up = new THREE.Mesh(new THREE.BoxGeometry(.1, 2.6, .25), darkS); up.position.set(s * .9, 1.15, 0); car.add(up);
+  for (const y of [-.12, 2.42]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(.16, .26, .2), darkS); sh.position.set(s * (RX - .02), y, 0); car.add(sh); } }
+// safety gear housings at the bottom + wedges (orange) that slide up
+const wedgeM = new THREE.MeshStandardMaterial({ color: '#ff8a3d', emissive: '#ff5a10', emissiveIntensity: .25, roughness: .4, metalness: .3 });
+const wedges = [];
+for (const s of [-1, 1]) {
+  const hs = new THREE.Mesh(new THREE.BoxGeometry(.34, .36, .5), new THREE.MeshStandardMaterial({ color: '#7fb6e8', roughness: .2, metalness: .1, transparent: true, opacity: .28, depthWrite: false })); hs.position.set(s * (RX - .06), -.38, 0); car.add(hs);
+  for (const dz of [-.12, .12]) { const wg = new THREE.Mesh(new THREE.BoxGeometry(.12, .36, .1), wedgeM); wg.position.set(s * (RX + .02), -.62, dz); car.add(wg); wedges.push({ m: wg, s }); }
+}
+// linkage rod (left side) + lever at the top tied to the governor rope
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, 2.9, 8), new THREE.MeshStandardMaterial({ color: '#ffb547', roughness: .4, metalness: .5 }));
+rod.position.set(-1.25, 1.0, .32); car.add(rod);
+const leverP = new THREE.Group(); leverP.position.set(-1.25, 2.45, .32); car.add(leverP);
+const lever = new THREE.Mesh(new THREE.BoxGeometry(.5, .06, .06), new THREE.MeshStandardMaterial({ color: '#ffb547', roughness: .4, metalness: .5 }));
+lever.position.x = -.2; leverP.add(lever);
+// ---- hoist ropes: 4 ropes from the crosshead up to the machine sheave; each splits in two when snapped
+const ropeM = new THREE.MeshStandardMaterial({ color: '#2b2e33', roughness: .5, metalness: .7 });
+const SHY = 2.42 + 2.2;      // sheave height above car floor (in car-start coordinates)
+const ropes = [];
+for (let k = 0; k < 4; k++) { const x = -.24 + k * .16;
+  const lo = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1, 8), ropeM); scene.add(lo);
+  const hi = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1, 8), ropeM); scene.add(hi);
+  ropes.push({ x, lo, hi, ph: rnd() * 6 }); }
+const sheave = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .7, 40), darkS); sheave.rotation.x = Math.PI / 2; sheave.position.set(0, SHY + .5, -.1); scene.add(sheave);
+const motor = new THREE.Mesh(new RoundedBoxGeometry(1.0, .7, .7, 3, .06), new THREE.MeshStandardMaterial({ color: '#2f5f9a', roughness: .5, metalness: .4 })); motor.position.set(.75, SHY + .5, -.55); scene.add(motor);
+// ---- governor: wheel at top left with its own rope loop
+const GX = -1.25, GY = SHY - 1.4, GZ = .32;
+const gov = new THREE.Group(); gov.position.set(GX, GY, GZ); scene.add(gov);
+const govW = new THREE.Mesh(new THREE.TorusGeometry(.32, .05, 12, 40), new THREE.MeshStandardMaterial({ color: '#d43c2f', roughness: .45, metalness: .4 })); gov.add(govW);
+for (let k = 0; k < 3; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.6, .05, .04), new THREE.MeshStandardMaterial({ color: '#d43c2f', roughness: .45 })); sp.rotation.z = k * Math.PI / 3; gov.add(sp); }
+const flyM = new THREE.MeshStandardMaterial({ color: '#ffd23f', roughness: .3, metalness: .5 });
+const flys = [0, 1].map(k => { const f = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), flyM); gov.add(f); return f; });
+const govRope = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 40, 6), new THREE.MeshStandardMaterial({ color: '#4a4036', roughness: .7 }));
+govRope.position.set(GX - .32 + .32, GY - 20, GZ + 0); scene.add(govRope);
+// rope marks so you can see it move
+const markM = new THREE.MeshBasicMaterial({ color: '#ffd23f' });
+const marks = []; for (let k = 0; k < 14; k++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .08, 8), markM); scene.add(m); marks.push(m); }
+// sparks
+const spN = 60, spG = new THREE.BufferGeometry(), spP = new Float32Array(spN * 3); spG.setAttribute('position', new THREE.BufferAttribute(spP, 3));
+const spM = new THREE.PointsMaterial({ color: '#ffcf6a', size: .07, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending });
+scene.add(new THREE.Points(spG, spM));
+const spSeed = Array.from({ length: spN }, () => [rnd() * 2 - 1, rnd(), rnd() * 2 - 1, rnd() < .5 ? -1 : 1]);
+const snapM = new THREE.MeshBasicMaterial({ color: '#ffb547', transparent: true, opacity: 0, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending });
+const snapFlash = new THREE.Mesh(new THREE.SphereGeometry(.5, 20, 12), snapM); snapFlash.position.set(0, SHY - .2, 0); scene.add(snapFlash);
+// ---- motion: free fall after the snap, wedges stop it
+const TS = 1.75, TB = 2.7, TE = 3.05, G = 8.5;
+const vB = G * (TB - TS), yB = -.5 * G * (TB - TS) ** 2, dE = TE - TB, yE = yB - vB * dE + .5 * (vB / dE) * dE * dE;
+function carY(t) { if (t < TS) return 0; if (t < TB) return -.5 * G * (t - TS) ** 2;
+  if (t < TE) { const d = t - TB; return yB - vB * d + .5 * (vB / dE) * d * d; }
+  return yE - .04 * Math.sin(ramp(t, TE, TE + .35) * Math.PI) * (1 - ramp(t, TE, TE + .6)); }
+const E = id => document.getElementById(id);
+const P = () => car.position;
+const lab = labels(camera, [
+  { el: E('pR'), t0: .0, t1: 1.75, at: () => [.2, P().y + 3.2, 0], pos: (x, y) => [cl(x + 220, 300, 780), cl(y + 120, 560, 1480)], col: '#7fd4ff' },
+  { el: E('pG'), t0: 99, t1: 99.5, at: () => [GX, GY + .32, GZ], pos: (x, y) => [cl(x + 60, 330, 780), cl(y - 150, 600, 1480)], col: '#ff6a5a' },
+  { el: E('pT'), t0: 2.0, t1: 3.7, at: () => [-1.45, P().y + 2.45, .32], pos: (x, y) => [cl(x + 120, 330, 750), cl(y - 220, 600, 1480)], col: '#ff4a4a' },
+  { el: E('pW'), t0: 4.08, at: () => [(RX + .02), P().y - .45, .17], pos: (x, y) => [cl(x - 160, 300, 780), cl(y + 300, 600, 1480)], col: '#ffb547' },
+]);
+function render(t) {
+  t = cl(t, 0, DUR);
+  const y = carY(t); car.position.y = y;
+  const v = t < TS ? 0 : t < TB ? G * (t - TS) : t < TE ? vB * (1 - (t - TB) / dE) : 0;
+  // ropes: intact before TS, then the lower half falls with the car, the upper half whips up and sways
+  const snap = t >= TS; const cutY = SHY - .9;
+  for (const r of ropes) {
+    const bot = 2.42 + y, top = snap ? bot + 1.1 - .4 * eout(ramp(t, TS, TS + .35)) : SHY;
+    const len = Math.max(.02, top - bot); r.lo.scale.y = len; r.lo.position.set(r.x, (top + bot) / 2, 0);
+    const sw = snap ? Math.sin((t - TS) * 9 + r.ph) * .12 * Math.exp(-(t - TS) * 1.5) : 0;
+    const htop = SHY, hbot = snap ? cutY + .25 + 0.5 * eout(ramp(t, TS, TS + .4)) : SHY; const hl = Math.max(.02, htop - hbot);
+    r.hi.visible = snap; r.hi.scale.y = hl; r.hi.position.set(r.x + sw, (htop + hbot) / 2, 0); r.hi.rotation.z = sw * .6;
+    r.lo.rotation.z = 0; if (snap) { r.lo.rotation.z = (r.x * 1.2) * eout(ramp(t, TS, TS + .4)) + Math.sin((t - TS) * 7 + r.ph) * .08; r.lo.position.y = bot + len / 2; } }
+  snapM.opacity = snap ? .8 * (1 - ramp(t, TS, TS + .25)) : 0; snapFlash.scale.setScalar(.12 + .25 * ramp(t, TS, TS + .25));
+  // governor spins with the car speed; trips at 1.75 (flyweights fly out), then stops
+  const trip = sm(ramp(t, 2.35, 2.5));
+  const govAng = t < 2.5 ? (t < TS ? t * .4 : TS * .4 + .5 * G * (t - TS) ** 2 / .32 * .15) : (TS * .4 + .5 * G * (.75) ** 2 / .32 * .15);
+  gov.rotation.z = -govAng;
+  const fo = .12 + .12 * sm(ramp(t, 1.9, 2.45)); flys.forEach((f, k) => { const a = -govAng + k * Math.PI; f.position.set(Math.cos(a) * fo, Math.sin(a) * fo, .06); });
+  // governor rope marks: move with the car until the trip, then stop
+  const ropeOff = t < 2.45 ? y : carY(2.45);
+  marks.forEach((m, k) => { m.position.set(GX, ((k * 1.2 + ropeOff) % 16 + 16) % 16 - 14 + GY - 1, GZ); });
+  // lever pulled up after the trip (car keeps moving, rope is held)
+  leverP.rotation.z = -.9 * sm(ramp(t, 2.45, 2.8));
+  // wedges slide up and clamp
+  const wg = eout(ramp(t, 2.55, 2.75));
+  wedges.forEach(w => { w.m.position.y = -.66 + .3 * wg; w.m.position.x = w.s * (RX + .02 - .0); });
+  wedgeM.emissiveIntensity = .25 + 1.4 * (ramp(t, 2.6, 2.75) * (1 - ramp(t, 3.2, 3.8)));
+  // sparks at the rails while braking
+  const sk = t > TB - .05 && t < TE + .35 ? 1 : 0;
+  spM.opacity = sk * (1 - ramp(t, TE, TE + .35));
+  for (let i = 0; i < spN; i++) { const [a, b, c, s] = spSeed[i], ph = ((t * 3 + b) % 1);
+    spP[i * 3] = s * (RX + .05) + a * .25 * ph; spP[i * 3 + 1] = y - .6 + ph * 1.2 * (.5 + b); spP[i * 3 + 2] = c * .3 * ph; }
+  spG.attributes.position.needsUpdate = true;
+  // camera: starts on the machine room + car top, follows the car down, pushes in on the wedges
+  const f0 = eio(ramp(t, 1.9, 3.3)), yS = 3.0, yF = yE + 1.1;
+  const push = eio(ramp(t, 3.4, 5.0));
+  const look = V(-.1 + .9 * push, yS + (yF - yS) * f0 - 1.2 * push, 0);
+  const d = 14.5 - 6.0 * push;
+  const cam = V(look.x + d * .42 + .12 * t, look.y + 1.0 + .6 * push, d * .9);
+  camera.position.copy(cam); camera.lookAt(look); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, 0, .25)) * (1 - sm(ramp(t, 1.85, 2.1))), c2 = sm(ramp(t, 4.05, 4.4));
+  E('c1').style.opacity = c1; E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  // camera shake on the stop
+  const sh = Math.sin(t * 70) * 8 * (ramp(t, TE - .1, TE) * (1 - ramp(t, TE, TE + .3)));
+  document.querySelector('canvas').style.transform = `translateY(${sh}px)`;
+}
+await ready(render);
+</script>
+</body>
+</html>

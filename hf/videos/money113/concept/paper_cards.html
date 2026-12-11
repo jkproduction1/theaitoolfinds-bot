@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money113 r2: /paper-collage how credit cards make money. Torn-paper collage drawn in code; generic card (no network logo, no bank name).
+// Facts: US credit-card swipe (interchange + network) fees ~2% of the purchase, paid by the store (Federal Reserve / Nilson; ranges ~1.5-3.5%);
+// EU Interchange Fee Regulation (EU) 2015/751 caps consumer credit-card interchange at 0.3%; average US credit-card APR 22.36% (FRED TERMCBCCINTNS, Aug 2026)
+// (Federal Reserve G.19, all accounts / accounts assessed interest, 2025). $1,000 at 22% APR compounded monthly for 12 months = $1,244.
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+function dots(p,w,h,step,rad,col){for(let y=0;y<h;y+=step)for(let x=(y/step%2)*step/2;x<w;x+=step){p.fillStyle=col;p.beginPath();p.arc(x,y,rad,0,7);p.fill();}}
+const BG=off(1080,1920,(p,w,h)=>{p.fillStyle='#ece3cf';p.fillRect(0,0,w,h);const R=R0(4);
+  for(let i=0;i<9000;i++){p.strokeStyle='rgba(120,95,60,'+(R()*.08)+')';p.lineWidth=1;const x=R()*w,y=R()*h,a=R()*6.28,l=4+R()*14;p.beginPath();p.moveTo(x,y);p.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}
+  p.strokeStyle='rgba(60,90,120,.10)';p.lineWidth=2;for(let y=40;y<h;y+=58){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();}});
+const CARD=sticker(off(440,280,(p,w,h)=>{const gr=p.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#2f5e8c');gr.addColorStop(1,'#1d3550');p.fillStyle=gr;p.beginPath();p.roundRect(0,0,w,h,26);p.fill();
+  p.save();p.clip();dots(p,w,h,12,1.5,'rgba(255,255,255,.08)');p.restore();
+  p.fillStyle='#d9b45a';p.beginPath();p.roundRect(44,90,74,58,10);p.fill();p.strokeStyle='rgba(90,60,10,.6)';p.lineWidth=2;p.strokeRect(58,100,46,38);
+  p.fillStyle='#e9eef5';p.font="400 34px "+DISP;p.fillText('••••  ••••  ••••  4821',44,210);p.font="italic 500 28px "+SERIF;p.fillText('credit',44,250);}),6);
+const TERM=sticker(off(300,420,(p,w,h)=>{p.fillStyle='#3b3f45';p.beginPath();p.roundRect(0,40,w,h-40,30);p.fill();p.fillStyle='#9fd0a8';p.fillRect(36,80,w-72,120);
+  p.fillStyle='#1f3a22';p.font="400 60px "+DISP;p.textAlign='center';p.fillText('$100.00',w/2,160);
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){p.fillStyle='#62676e';p.beginPath();p.roundRect(46+c*74,230+r*56,60,42,8);p.fill();}
+  p.fillStyle='#24272b';p.fillRect(20,20,w-40,40);}),6);
+const NOTE=sticker(off(520,250,(p,w,h)=>{p.fillStyle='#8fb08a';p.fillRect(0,0,w,h);p.save();p.beginPath();p.rect(0,0,w,h);p.clip();dots(p,w,h,10,1.6,'rgba(20,50,20,.16)');p.restore();
+  p.strokeStyle='#2f5131';p.lineWidth=5;p.strokeRect(14,14,w-28,h-28);p.fillStyle='#e9efd9';p.beginPath();p.ellipse(w/2,h/2,92,82,0,0,7);p.fill();
+  p.fillStyle='#1f3a22';p.font="400 96px "+DISP;p.textAlign='center';p.textBaseline='middle';p.fillText('$100',w/2,h/2+6);}),6);
+function mtext(lt,t0,dur,t,x,y,size,col,rot,center){if(lt<t0)return 0;g.save();g.translate(x,y);g.rotate(rot||0);g.font=size+"px "+MK;const w=g.measureText(t).width;if(center)g.translate(-w/2,0);
+  const k=CL((lt-t0)/dur);g.beginPath();g.rect(-10,-size*1.2,(w+20)*k,size*1.8);g.clip();g.fillStyle=col;g.fillText(t,0,0);g.restore();return w;}
+function slip(lt,t0,x,y,h1,h2,seed,side){if(lt<t0)return;paperTag(g,lt,t0,x,y,side?0.03:-0.03,h1,h2,seed,side);}
+const LERP=(a,b,t)=>a+(b-a)*t;
+function draw(lt0){const lt=Math.min(lt0,8.3);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(BG,0,0);
+  const s=1.0+0.035*EIO(lt/6.3);g.save();g.translate(540,960);g.scale(s,s);g.translate(-540,-960);
+  const out1=EIO((lt-3.4)/0.45);   // part 1 slides out, part 2 in
+  g.save();g.translate(-1150*out1,0);
+  mtext(lt,-1,0.6,'Where a $100 swipe goes',540,360,72,'#17222b',-0.02,true);
+  // terminal + card swipe
+  {const a=EBK((lt+0.6)/0.5),j=jit(lt,2,1);g.save();g.translate(770+j[0],620+j[1]);g.rotate(0.05);g.scale(0.95*a,0.95*a);g.drawImage(TERM,-TERM.width/2,-TERM.height/2);g.restore();}
+  {const sw=EIO((lt-0.15)/0.8),j=jit(lt,4,1);g.save();g.translate(LERP(260,600,sw)+j[0],LERP(660,610,sw)+j[1]);g.rotate(-0.12+0.1*sw);g.scale(1,1);g.globalAlpha=1-EIO((lt-1.0)/0.3);g.drawImage(CARD,-CARD.width/2,-CARD.height/2);g.restore();}
+  // the $100 note splits: $98 left (store), $2 sliver right (banks)
+  if(lt>0.9){const a=EBK((lt-0.9)/0.5),sp=EIO((lt-1.5)/0.6);const W=NOTE.width,H=NOTE.height,cx=-W/2+NOTE.ox+520*0.98;
+    g.save();g.translate(430,880);g.rotate(-0.04);g.scale(1.1*a,1.1*a);
+    g.save();g.beginPath();g.rect(-W/2-20,-H/2-20,cx+W/2+20,H+40);g.clip();g.drawImage(NOTE,-W/2,-H/2);g.restore();
+    g.save();g.translate(sp*250,sp*-30);g.rotate(sp*0.35);g.beginPath();g.rect(cx,-H/2-20,W,H+40);g.clip();g.drawImage(NOTE,-W/2,-H/2);g.fillStyle='rgba(200,40,30,'+(0.6*sp)+')';g.fillRect(cx,-H/2,40,H);g.restore();
+    if(sp<0.1){g.setLineDash([14,10]);g.strokeStyle='#b3261e';g.lineWidth=5;g.beginPath();g.moveTo(cx,-H/2+10);g.lineTo(cx,H/2-30);g.stroke();}
+    g.restore();}
+  slip(lt,1.4,90,1010,'$98 → the store','',11,0);
+  slip(lt,1.7,150,1165,'$2 → card banks','swipe fee ≈ 2%, paid by the store',12,1);
+  slip(lt,2.0,90,1320,'EU cap: 0.3%','on consumer credit cards',15,0);
+  g.restore();
+  // part 2: interest
+  if(out1>0){g.save();g.translate(1150*(1-out1),0);
+    mtext(lt,3.5,0.5,"Don't pay it off?",540,360,72,'#17222b',-0.02,true);
+    const k=CL((lt-4.2)/1.8), m=Math.min(12,Math.floor(12*k+0.001)), bal=1000*Math.pow(1+0.22/12,m);
+    g.save();g.textAlign='center';g.font="400 150px "+DISP;g.fillStyle=k>0.02?'#b3261e':'#17222b';g.fillText('$'+Math.round(bal).toLocaleString('en-US'),540,640);
+    g.font="italic 500 44px "+SERIF;g.fillStyle='#4c4338';g.fillText(m===0?'your $1,000 balance · today':'your $1,000 balance after '+m+(m===1?' month':' months'),540,710);g.restore();
+    // month bars
+    for(let i=0;i<12;i++){const v=1000*Math.pow(1+0.22/12,i+1),hh=(v-900)*1.0,a=CL((12*k-i)*1.5);if(a<=0)continue;torn(130+i*70,1110-hh*a,52,hh*a,20+i,i%2?'#d9a441':'#c4473a',1,0);}
+    slip(lt,3.9,100,1150,'≈ 22% a year (APR)','if you don\'t pay in full',13,0);
+    slip(lt,6.05,300,1320,'+ annual & late fees','',14,1);
+    g.restore();}
+  g.restore();
+  g.save();g.font="italic 500 32px "+SERIF;g.fillStyle='#4c4338';g.textAlign='center';g.fillText(lt<3.62?'US average fees · EU Regulation 2015/751':'Fed G.19 average APR · monthly interest',540,1560);g.restore();
+  const gk=Math.floor(lt*15+0.001);g.save();g.translate(540,960);g.scale(gk%2?-1:1,(gk>>1)%2?-1:1);g.globalAlpha=.6;g.drawImage(GRAIN,-540,-960);g.restore();
+}
+function torn(x,y,w,h,seed,col,a,rot){g.save();g.translate(x,y);g.rotate(rot||0);g.globalAlpha=a;tornPath(g,0,0,w,h,seed,5);g.fillStyle=col;g.shadowColor='rgba(30,20,10,.35)';g.shadowBlur=10;g.shadowOffsetY=5;g.fill();g.shadowColor='transparent';g.restore();}
+window.DUR=8.3;window.draw=draw;draw(4.0);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'Permanent Marker'"),document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

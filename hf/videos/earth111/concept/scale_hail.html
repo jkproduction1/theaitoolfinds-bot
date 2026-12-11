@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Record hailstone vs a baseball</title>
+<!-- earth111 r2: /scale the largest hailstone ever recorded versus a baseball. three.js drawn in code, true scale (1 unit = 1 inch).
+  Facts: NOAA/NWS: US record hailstone, Vivian, South Dakota, July 23, 2010: 8.0 in (20.3 cm) diameter, 18.62 in circumference,
+  1 lb 15 oz = 1.94 lb (0.88 kg). MLB baseball: 9-9.25 in circumference = ~2.9 in (7.4 cm) diameter. Hailstone shape is our own lumpy model. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(inter-latin-600-normal.woff2)}@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(jetbrains-mono-latin-400-normal.woff2)}</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">A <span class="hb">baseball</span></div>
+    <div class="cap" id="c2">Now the <span class="hb">record hailstone</span></div>
+    <div class="pill" id="pB">Baseball<small>2.9 in · 7.4 cm</small></div>
+    <div class="pill hot" id="pH">Record hailstone<small>8 in · 20 cm</small></div>
+    <div class="pill" id="pV">Vivian, South Dakota<small>July 23, 2010</small></div>
+    <div class="pill" id="pW">1.94 lb<small>0.88 kg</small></div>
+    <div id="note">to scale · NOAA US record</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:250px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1525px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:27px;color:rgba(220,228,240,.75)}</style>`);
+const { renderer, scene, camera, bgU } = setup(30, [.03, .045, .07], [.17, .22, .30]);
+renderer.toneMappingExposure = 1.05;
+// ---- ground: dark wet table + ruler
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#1a1f27', roughness: .35, metalness: .1 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+{ // ruler 0..12 in
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 220; const g = c.getContext('2d');
+  g.fillStyle = '#e9e3cf'; g.fillRect(0, 0, 2048, 220); const px = 2048 / 13;
+  g.fillStyle = '#1b1b1b'; g.font = '700 54px Inter'; g.textAlign = 'center';
+  for (let i = 0; i <= 13 * 8; i++) { const x = 30 + i * px / 8; const L = i % 8 === 0 ? 90 : i % 4 === 0 ? 60 : i % 2 === 0 ? 42 : 28; g.fillRect(x - 2, 0, 4, L); if (i % 8 === 0 && i / 8 <= 12) g.fillText(String(i / 8), x, 160); }
+  g.font = '600 34px Inter'; g.textAlign = 'left'; g.fillText('inches', 1840, 200);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const r = new THREE.Mesh(new THREE.BoxGeometry(13, .12, 1.4), [0, 0, new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), 0, 0, 0].map(m => m || new THREE.MeshStandardMaterial({ color: '#cfc8b0', roughness: .6 })));
+  r.position.set(-0.6 - 4 + 6.5 - 30 / 2048 * 13, .06, 6.9); scene.add(r);
+}
+// ---- baseball (r = 1.45 in), centred at x=-1.9
+const BX = 2.3, BR = 1.45, BZ = 4.6;
+const ball = new THREE.Group(); ball.position.set(BX, BR, BZ); scene.add(ball);
+{
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f2eee6'; g.fillRect(0, 0, 512, 256);
+  const rr = mulberry32(3); for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(120,110,95,${rr() * .06})`; g.fillRect(rr() * 512, rr() * 256, 2, 2); }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  ball.add(new THREE.Mesh(new THREE.SphereGeometry(BR, 96, 64), new THREE.MeshPhysicalMaterial({ map: tex, roughness: .55, clearcoat: .2 })));
+  // seam curve (tennis/baseball curve)
+  const pts = []; const a = .4, b = 1 - a;
+  for (let i = 0; i <= 400; i++) { const t = i / 400 * Math.PI * 2; const x = a * Math.cos(t) + b * Math.cos(3 * t), y = a * Math.sin(t) - b * Math.sin(3 * t), z = 2 * Math.sqrt(a * b) * Math.sin(2 * t); pts.push(V(x, z, y).normalize().multiplyScalar(BR * 1.004)); }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  ball.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 400, .028, 6, true), new THREE.MeshStandardMaterial({ color: '#d8d2c6', roughness: .7 })));
+  const st = new THREE.MeshStandardMaterial({ color: '#c8202a', roughness: .5 });
+  const sg = new THREE.CapsuleGeometry(.022, .16, 3, 6);
+  for (let i = 0; i < 108; i++) { const u = i / 108; const p = curve.getPointAt(u), tg = curve.getTangentAt(u); const n = p.clone().normalize(); const side = n.clone().cross(tg).normalize();
+    for (const s of [1, -1]) { const m = new THREE.Mesh(sg, st); m.position.copy(p).addScaledVector(side, s * .07).addScaledVector(n, .012); const dir = side.clone().multiplyScalar(s).addScaledVector(tg, .55).normalize(); m.quaternion.setFromUnitVectors(V(0, 1, 0), dir); ball.add(m); } }
+  ball.rotation.set(.5, .8, .2);
+}
+// ---- hailstone (~8 in across), centred x=5.6
+const HX = -0.6, HR = 3.75;
+const hail = new THREE.Group(); hail.position.set(HX, HR * .9, -.8); scene.add(hail);
+{
+  const rr = mulberry32(21);
+  const lumps = []; for (let i = 0; i < 44; i++) { const v = V(rr() - .5, rr() - .5, rr() - .5).normalize(); lumps.push({ v, s: .05 + rr() * .1, w: .08 + rr() * .16 }); }
+  const spikes = []; for (let i = 0; i < 14; i++) { const v = V(rr() - .5, (rr() - .5) * .7, rr() - .5).normalize(); spikes.push({ v, s: .08 + rr() * .12 }); }
+  const geo = new THREE.SphereGeometry(HR, 192, 144); const p = geo.attributes.position; const tmp = V(0, 0, 0);
+  for (let i = 0; i < p.count; i++) { tmp.fromBufferAttribute(p, i); const n = tmp.clone().normalize(); let d = 1;
+    for (const l of lumps) { const c = n.dot(l.v); if (c > 1 - l.w) d += l.s * Math.pow((c - (1 - l.w)) / l.w, 2); }
+    for (const s of spikes) { const c = n.dot(s.v); if (c > .965) d += s.s * Math.pow((c - .965) / .035, 3); }
+    d += .02 * Math.sin(n.x * 9 + n.y * 7) * Math.sin(n.z * 8);
+    n.multiplyScalar(HR * d * (1 - .22 * Math.abs(n.y))); p.setXYZ(i, n.x, n.y, n.z); }
+  geo.computeVertexNormals();
+  const ice = new THREE.MeshPhysicalMaterial({ color: '#cfe6f6', roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, transparent: true, opacity: .72, depthWrite: false, envMapIntensity: 2.6, emissive: '#16324a', emissiveIntensity: .35 });
+  hail.add(new THREE.Mesh(geo, ice));
+  // milky growth layers inside
+  for (const [k, o] of [[.9, .22], [.7, .3], [.48, .4]]) { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#f2f7fb', roughness: .85, transparent: true, opacity: o, depthWrite: false })); m.scale.setScalar(k); m.renderOrder = -1; hail.add(m); }
+  hail.rotation.set(.3, .4, .1);
+}
+scene.add(new THREE.HemisphereLight('#dfeeff', '#10141a', .8));
+const key = new THREE.DirectionalLight('#fff3e2', 3.0); key.position.set(-6, 12, 10); scene.add(key);
+const rim = new THREE.DirectionalLight('#8fc8ff', 2.2); rim.position.set(8, 6, -10); scene.add(rim);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pB'), t0: .55, t1: 9, at: [BX, BR * 2.02, BZ], pos: (x, y) => [cl(x + 80, 300, 780), cl(y - 190, 520, 1450)], col: '#7fd4ff' },
+  { el: E('pH'), t0: 2.15, at: [HX - .5, HR * 1.8, -.8], pos: (x, y) => [cl(x - 20, 330, 760), cl(y - 150, 520, 1450)], col: '#ffb547' },
+]);
+function render(t) { t = cl(t, 0, DUR);
+  const k = eio(ramp(t, 1.0, 2.8));
+  const look0 = V(BX, BR, BZ), look1 = V(0.4, 3.4, 1.5);
+  const p0 = V(BX + .6, 2.8, BZ + 12.5), p1 = V(1.6 - .3 * t, 9.0, 34 + .4 * t);
+  camera.position.copy(p0).lerp(p1, k); camera.position.x += Math.sin(t * .4) * .2;
+  camera.lookAt(look0.clone().lerp(look1, k)); camera.updateMatrixWorld();
+  hail.rotation.y = .4 + t * .05; ball.rotation.y = .8 + t * .08;
+  renderer.render(scene, camera); lab(t);
+  for (const [id, t0, x, y] of [['pV', 2.7, 370, 1225], ['pW', 3.2, 370, 1357]]) { const el = E(id), a = sm(ramp(t, t0, t0 + .4)); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.opacity = a; el.style.transform = `translate(-50%,-50%) scale(${.86 + .14 * popS(ramp(t, t0, t0 + .45))})`; }
+  const c1 = sm(ramp(t, .05, .35)) * (1 - sm(ramp(t, 1.5, 1.7))), c2 = sm(ramp(t, 1.75, 2.0));
+  E('c1').style.opacity = c1; E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, 2.4, 2.8)); }
+await ready(render);
+</script>
+</body>
+</html>

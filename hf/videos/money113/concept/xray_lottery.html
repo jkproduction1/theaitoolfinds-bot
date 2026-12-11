@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray a lottery machine</title>
+<!-- money113 r1: /x-ray a lottery machine on draw night. Generic air-mix ball machine (own design, no game name/logo): clear drum, air jets
+  from below toss numbered balls, one ball is pushed up the exit tube and rolls onto the tray. Facts: air-mix and gravity drums are the two
+  common draw-machine types; official draws are witnessed by independent auditors (e.g. Multi-State Lottery Assn. draw procedures). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Air tosses every ball<br>at <span class="hb">random</span></div>
+    <div class="cap" id="c2">Every draw is watched<br>by <span class="hb">auditors</span></div>
+    <div class="pill" id="p1">Mixing drum</div>
+    <div class="pill hot" id="p2">Numbered balls</div>
+    <div class="pill" id="p3">Air jets</div>
+    <div class="pill hot" id="p4">One ball at a time</div>
+    <div id="note">x-ray · generic machine</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:250px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px}
+#note{position:absolute;left:0;right:0;top:1560px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera, bgU } = setup(30, [.02, .04, .08], [.08, .16, .28]);
+bgU.uGrid.value = .9;
+const RD = 1.0;  // drum radius
+// drum: glass + glowing wire ghost
+const glass = new THREE.Mesh(new THREE.SphereGeometry(RD, 64, 48), new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', roughness: .05, metalness: 0, transparent: true, opacity: .12, side: THREE.DoubleSide, depthWrite: false }));
+scene.add(glass);
+const wire = new THREE.Mesh(new THREE.SphereGeometry(RD * 1.002, 24, 16), new THREE.MeshBasicMaterial({ color: '#7fd4ff', wireframe: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+scene.add(wire);
+const rimM = new THREE.MeshBasicMaterial({ color: '#7fe6ff', transparent: true, opacity: .8, toneMapped: false });
+const eq = new THREE.Mesh(new THREE.TorusGeometry(RD, .012, 8, 128), rimM); eq.rotation.x = Math.PI / 2; scene.add(eq);
+// base + air nozzle
+const baseM = new THREE.MeshStandardMaterial({ color: '#2a3a52', roughness: .35, metalness: .6, emissive: '#0a1a30', emissiveIntensity: .5 });
+const base = new THREE.Mesh(new THREE.CylinderGeometry(.55, .75, .5, 48), baseM); base.position.y = -RD - .2; scene.add(base);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, .2, 32), baseM); neck.position.y = -RD + .02; scene.add(neck);
+// exit tube: up from the top, arc over, down to the tray
+const path = new THREE.CatmullRomCurve3([V(0, RD - .05, 0), V(0, RD + .55, 0), V(.12, RD + .85, 0), V(.55, RD + .9, 0), V(.95, RD + .6, 0), V(1.2, .2, 0), V(1.25, -.35, 0), V(1.55, -.55, 0)]);
+const tubeM = new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', transparent: true, opacity: .16, roughness: .05, depthWrite: false, side: THREE.DoubleSide });
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(path, 120, .085, 24, false), tubeM));
+scene.add(new THREE.Mesh(new THREE.TubeGeometry(path, 60, .086, 8, false), new THREE.MeshBasicMaterial({ color: '#7fd4ff', wireframe: true, transparent: true, opacity: .18, blending: THREE.AdditiveBlending, depthWrite: false })));
+const tray = new THREE.Mesh(new THREE.BoxGeometry(.9, .06, .3), baseM); tray.position.set(1.85, -.66, 0); scene.add(tray);
+// balls: canvas texture per number, sphere mesh with the number facing the camera (billboard-ish rotation)
+const COLS = ['#ffffff', '#ffd23f', '#ff6a3d', '#7fd4ff'];
+function ballTex(n, col) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const p = c.getContext('2d');
+  p.fillStyle = col; p.fillRect(0, 0, 256, 128);
+  for (let k = 0; k < 4; k++) { const x = 32 + 64 * k; p.fillStyle = '#fff'; p.beginPath(); p.ellipse(x, 64, 27, 40, 0, 0, 7); p.fill();
+    p.fillStyle = '#111'; p.font = '800 30px Inter, Arial'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.save(); p.translate(x, 66); p.scale(.8, 1.5); p.fillText(String(n), 0, 0); p.restore(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const rnd = mulberry32(7), BR = .14, balls = [];
+const NB = 28;
+for (let i = 0; i < NB; i++) { const n = i + 1; const col = COLS[i % 4];
+  const m = new THREE.Mesh(new THREE.SphereGeometry(BR, 32, 20), new THREE.MeshStandardMaterial({ map: ballTex(n, col), roughness: .25, metalness: 0, emissive: '#ffffff', emissiveIntensity: .08 }));
+  scene.add(m);
+  const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28], fr = [1.4 + rnd() * 1.4, 1.2 + rnd() * 1.6, 1.3 + rnd() * 1.5], rest = [(rnd() - .5) * 1.3, (rnd() - .5) * 1.1];
+  balls.push({ m, n, ph, fr, rest }); }
+const HERO = balls[22];   // ball 23
+// air particles
+const NP = 260, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+const airM = new THREE.PointsMaterial({ color: '#9fe8ff', size: .025, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+scene.add(new THREE.Points(pg, airM)); const pr = [...Array(NP)].map(() => [rnd(), rnd() * 6.28, rnd()]);
+scene.add(new THREE.HemisphereLight('#cfe6ff', '#0a0f18', 1.0));
+const key = new THREE.DirectionalLight('#fff5e8', 2.4); key.position.set(3, 5, 6); scene.add(key);
+const rimL = new THREE.DirectionalLight('#7fc8ff', 1.2); rimL.position.set(-4, 2, -5); scene.add(rimL);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('p1'), t0: .6, t1: 2.2, at: [-.7, .7, 0], pos: [300, 560], col: '#7fd4ff' },
+  { el: E('p2'), t0: 1.2, t1: 2.9, at: () => balls[5].m.position.toArray(), pos: [770, 600], col: '#ffb547' },
+  { el: E('p3'), t0: 1.8, t1: 2.9, at: [0, -RD + .1, 0], pos: [300, 1400], col: '#7fd4ff' },
+  { el: E('p4'), t0: 3.3, at: () => HERO.m.position.toArray(), pos: (x, y) => [cl(x - 120, 300, 780), cl(y + 260, 420, 1480)], col: '#ffb547' },
+]);
+const _q = new THREE.Quaternion();
+function render(t) { const tr = t * 1.25; t = cl(tr, 0, DUR);
+  const air = sm(ramp(t, .2, .8));
+  wire.material.opacity = .14 * sm(ramp(t, .1, .7)); airM.opacity = .7 * air;
+  for (let i = 0; i < NP; i++) { const [u, a, r] = pr[i]; const k = (u + tr * .9) % 1; const rr = .2 * r * (1 + k * 2);
+    pp[i * 3] = Math.cos(a + k) * rr; pp[i * 3 + 1] = -RD + .05 + k * 1.7; pp[i * 3 + 2] = Math.sin(a + k) * rr; }
+  pg.attributes.position.needsUpdate = true;
+  for (const b of balls) { if (b === HERO && t > 3.0) continue;
+    const s = tr; let x = Math.sin(s * b.fr[0] + b.ph[0]), y = Math.sin(s * b.fr[1] + b.ph[1]), z = Math.sin(s * b.fr[2] + b.ph[2]);
+    let v = V(x, y * .9 + .05, z); if (v.length() > 1) v.normalize(); v.multiplyScalar(RD - BR - .02);
+    const r = V(b.rest[0], -RD + BR + .05 + Math.abs(b.rest[1]) * .1, b.rest[1] * .6); r.y = -Math.sqrt(Math.max(0, (RD - BR) ** 2 - r.x * r.x - r.z * r.z));
+    b.m.position.copy(r.lerp(v, air));
+    b.m.rotation.set(Math.sin(s + b.ph[1]) * .3, s * .8 + b.ph[0], 0); }
+  // hero ball: center at 2.6-3.0, then up the tube 3.0-4.3, lands on the tray
+  if (t > 2.6) { const g0 = sm(ramp(t, 2.6, 3.0)); if (t <= 3.0) { HERO.m.position.lerp(V(0, RD - .25, 0), g0); }
+    else { const u = eio(ramp(t, 3.0, 4.4)); const p = path.getPointAt(Math.min(1, u)); if (u >= 1) p.x += eout(ramp(t, 4.4, 4.8)) * .25; HERO.m.position.copy(p); }
+    HERO.m.rotation.set(0, -Math.PI / 4 - .45, 0); HERO.m.material.emissiveIntensity = .08 + .3 * sm(ramp(t, 3.0, 3.4)); }
+  // camera: front 3/4 close, push to the tray at the end
+  const a = .25 + t * .04, push = eio(ramp(t, 3.4, 4.9));
+  const p0 = V(Math.sin(a) * 9.2 + .4, .9, Math.cos(a) * 9.2), l0 = V(.5, .2, 0);
+  const p1 = V(2.4, .25, 4.6 - Math.max(0, tr - 4.9) * .1), l1 = V(1.5, -.35, 0);
+  camera.position.copy(p0).lerp(p1, push); camera.lookAt(l0.clone().lerp(l1, push)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .1, .45)) * (1 - sm(ramp(t, 2.75, 3.0))), c2 = sm(ramp(t, 3.6, 4.0));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .1, .45))) * 20}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nyiragongo lava lake</title>
+<!-- earth111 r0: /simulate a lava lake boiling inside Nyiragongo volcano. Raw WebGL fragment shader drawn in code (analytic crater:
+  cylinder wall + lake plane, voronoi crust plates, glowing cracks, bursting bubbles), spatter particles + labels on top. Own look, no photos.
+  Facts: Smithsonian GVP Nyiragongo (DR Congo, Virunga); summit crater ~1.2 km (0.75 mi) wide, ~790 m (2,600 ft) deep, holds a lava lake (GVP, PBS NOVA). -->
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(jetbrains-mono-latin-400-normal.woff2)}
+body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:"Inter",system-ui,Arial,sans-serif}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}
+#fx{position:absolute;inset:0}
+#lines{position:absolute;inset:0}
+.cap{position:absolute;left:70px;right:70px;top:250px;text-align:center;color:#fff;font-weight:800;font-size:60px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.9),0 0 60px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;text-shadow:none}
+.pill{position:absolute;opacity:0;transform:translate(-50%,-50%);background:rgba(14,8,6,.86);border:2.5px solid #ffb547;border-radius:18px;padding:10px 26px 12px;color:#fff;white-space:nowrap;box-shadow:0 0 26px rgba(255,140,40,.4),0 8px 30px rgba(0,0,0,.5);font-weight:800;font-size:44px;letter-spacing:-.5px;text-align:center}
+.pill small{display:block;font-size:28px;font-weight:600;color:#e2d6cc;margin-top:2px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="720" height="1280"></canvas>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <svg id="lines" width="1080" height="1920"></svg>
+  <div class="cap" id="c1">Nyiragongo · <span class="hb">DR Congo</span></div>
+  <div class="pill" id="pT">lava lake inside<small>a 1.2 km · 0.75 mi wide crater</small></div>
+  <div class="pill" id="pL">crater ≈ 2,600 ft<small>790 m deep</small></div>
+</div>
+<script>
+const W=1080,H=1920,DUR=6.33;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ramp=(t,a,b)=>cl((t-a)/(b-a)),sm=x=>x*x*(3-2*x);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, popS=x=>{const c1=1.70158,c3=c1+1,y=x-1;return 1+c3*y*y*y+c1*y*y};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const E=id=>document.getElementById(id);
+const cv=E('gl'), gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
+const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const FS=`precision highp float;
+uniform vec2 uRes;uniform float uT;uniform vec3 uCam;uniform vec3 uTgt;uniform vec4 uB[6];
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n));}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h21(i),b=h21(i+vec2(1,0)),c=h21(i+vec2(0,1)),d=h21(i+vec2(1,1));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+// voronoi: returns (F1, F2-F1)
+vec2 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec2 o=h22(i+g);o=.5+.38*sin(uT*.35+6.283*o);vec2 r=g+o-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
+  return vec2(sqrt(d1),sqrt(d2)-sqrt(d1));}
+vec3 lavaCol(float h){ // h 0..1 heat
+  return mix(mix(vec3(.05,.01,.0),vec3(.75,.08,.01),smoothstep(0.,.45,h)),mix(vec3(1.,.42,.05),vec3(1.,.93,.55),smoothstep(.75,1.,h)),smoothstep(.4,.85,h));}
+const float R=1.0, WH=1.05;
+vec3 lava(vec2 q,float dist){
+  float r=length(q);
+  // flow: outward from upwelling near centre, plus slow swirl
+  vec2 flow=vec2(.018,.05)*uT+vec2(sin(r*4.-uT*.2),cos(r*3.))*.015;
+  vec2 uv=(q-flow)*11.;
+  uv+=vec2(fbm(q*3.+uT*.1),fbm(q*3.+7.+uT*.1))*.8;
+  vec2 v=vor(uv);
+  float crack=1.-smoothstep(.0,.085+.04*fbm(q*9.),v.y);
+  float wide=1.-smoothstep(.0,.3,v.y);
+  float crust=fbm(uv*2.2)*.35;
+  float heat=.03+crust*.22;
+  float cb=.62+.38*fbm(q*5.+uT*.2);
+  heat=max(heat,crack*cb*(.8+.2*fbm(q*14.+uT)));
+  heat+=wide*.07*cb;
+  // rim: crust welds to wall, brighter glow at the shore line
+  heat+=smoothstep(.86,.99,r)*.35*(.5+.5*fbm(vec2(atan(q.y,q.x)*6.,uT*.5)));
+  // bubbles/fountains
+  for(int i=0;i<6;i++){vec4 b=uB[i];float d=length(q-b.xy);float k=b.z; // k 0..1 burst intensity
+    heat=max(heat,k*(1.-smoothstep(.0,.06+.07*b.w,d)));
+    heat=max(heat,k*.55*(1.-smoothstep(.0,.03,abs(d-(.03+.09*b.w))))*(.5+.5*fbm(q*30.)));}
+  vec3 c=lavaCol(clamp(heat,0.,1.));
+  c*=1.0+1.8*smoothstep(.7,1.,heat);
+  return c;
+}
+vec3 wall(float ang,float y){
+  vec2 p=vec2(ang*3.2,y*3.);
+  float n=fbm(p*2.)*.7+fbm(p*8.)*.3;
+  float strata=smoothstep(.45,.5,fract(y*5.+fbm(vec2(ang*2.,y))*.6));
+  float big=fbm(vec2(ang*1.3,y*1.1));vec3 rock=mix(vec3(.045,.04,.04),vec3(.30,.25,.22),n*n*1.4)*(.6+.4*strata)*(.6+.8*big);
+  float bench=smoothstep(.02,.0,abs(y-.42))*.6; rock*=1.-bench*.5;
+  // glow from lava below
+  float glow=exp(-y*2.4)*(1.1+.25*sin(uT*3.+ang*5.));
+  rock+=vec3(1.,.32,.06)*glow*(.25+.75*n);
+  // hot cracks near shore
+  rock+=vec3(1.,.4,.08)*smoothstep(.06,.0,y)*.9;
+  return rock;
+}
+void main(){
+  vec2 fc=gl_FragCoord.xy/uRes; vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  vec3 ro=uCam, fw=normalize(uTgt-ro), rt=normalize(cross(fw,vec3(0,1,0))), up=cross(rt,fw);
+  vec3 rd=normalize(fw*1.35+uv.x*rt+uv.y*up);
+  float tP=rd.y<0.?-ro.y/rd.y:1e9;
+  // cylinder inner hit (r=R): |ro.xz + t rd.xz| = R, far root
+  vec2 o=ro.xz,d=rd.xz;float a=dot(d,d),b=2.*dot(o,d),c=dot(o,o)-R*R;float disc=b*b-4.*a*c;float tC=1e9;
+  if(disc>0.){tC=(-b+sqrt(disc))/(2.*a);}
+  vec3 col;
+  float tt=min(tP,tC);
+  vec3 hp=ro+rd*tt;
+  if(tP<tC){ col=lava(hp.xz,tP); }
+  else if(hp.y<WH){ col=wall(atan(hp.z,hp.x),hp.y); }
+  else { // sky: night, smoke lit orange from below
+    float s=fbm(vec2(uv.x*2.,uv.y*2.-uT*.15))*.8+fbm(uv*6.)*.2;
+    col=mix(vec3(.02,.02,.03),vec3(.35,.12,.05),s*smoothstep(.6,-.1,uv.y-.2));
+    tt=3.;
+  }
+  // heat haze / steam veil
+  float st=fbm(vec2(uv.x*3.+uT*.05,uv.y*2.5-uT*.35));
+  float steam=smoothstep(.5,.95,st)*.28;
+  col=mix(col,vec3(.75,.42,.28),steam*.55);
+  // distance fog (smoke)
+  col=mix(col,vec3(.22,.08,.04),1.-exp(-tt*.07));
+  // vignette + grade
+  float v=1.-smoothstep(.45,1.05,length((fc-.5)*vec2(1.,.8)));
+  col*=.55+.45*v;
+  col=col/(1.+col*.35);
+  col=pow(col,vec3(.92));
+  gl_FragColor=vec4(col,1.);
+}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n);
+// bubbles: x,z,start,dur
+const BUB=[[ .02,-.25,.15,1.9],[-.32,-.45,1.0,1.7],[.3,-.3,1.9,1.7],[-.08,-.6,2.7,1.8],[.22,-.1,3.6,1.8],[-.22,-.2,4.4,1.8]];
+const rnd=mulberry32(11);const SP=[];for(let i=0;i<600;i++)SP.push({b:i%6,a:rnd()*6.283,v:.25+rnd()*.55,u:.5+rnd()*.9,s:3+rnd()*5,d:rnd()*.25});
+function cam(t){const k=eio(ramp(t,0,DUR));
+  return {p:[ -0.08+0.05*k, 0.92-0.30*k, 0.95-0.45*k ], tg:[0.02,-0.12-0.06*k,-0.95]};}
+function project(c,P){ // mirror shader camera
+  const f=norm(sub(c.tg,c.p)),r=norm(cross(f,[0,1,0])),u=cross(r,f);const d=sub(P,c.p);const z=dot(d,f);if(z<=0.01)return null;
+  const x=dot(d,r)/z*1.35,y=dot(d,u)/z*1.35; return [W/2+x*H, H/2-y*H];}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a);return[a[0]/l,a[1]/l,a[2]/l]};
+const fx=E('fx').getContext('2d');
+function render(t){t=cl(t,0,DUR);const c=cam(t);
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.uniform2f(U('uRes'),cv.width,cv.height);gl.uniform1f(U('uT'),t+3.0);
+  gl.uniform3f(U('uCam'),...c.p);gl.uniform3f(U('uTgt'),...c.tg);
+  const bv=[];for(const b of BUB){const k=ramp(t,b[2],b[2]+b[3]);const I=k>0&&k<1?Math.sin(Math.PI*Math.pow(k,.6)):0;bv.push(b[0],-b[1]*-1+0,I,k);}
+  // pack (x,z,intensity,progress)
+  const arr=[];for(let i=0;i<6;i++){const b=BUB[i];const k=ramp(t,b[2],b[2]+b[3]);const I=k>0&&k<1?Math.sin(Math.PI*Math.pow(k,.6)):0;arr.push(b[0],b[1],I,k);}
+  gl.uniform4fv(U('uB'),new Float32Array(arr));
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  // spatter
+  fx.clearRect(0,0,W,H);fx.globalCompositeOperation='lighter';
+  for(const s of SP){const b=BUB[s.b];const k=(t-b[2]-s.d)/(b[3]*.8);if(k<=0||k>=1)continue;
+    const T=k*s.u;const x=b[0]+Math.cos(s.a)*s.v*.07*T,z=b[1]+Math.sin(s.a)*s.v*.07*T,y=s.v*.42*T-0.5*1.1*T*T;if(y<0)continue;
+    const q=project(c,[x,y,z]);if(!q)continue;const al=Math.min(1,(1-k)*1.3);
+    const gr=fx.createRadialGradient(q[0],q[1],0,q[0],q[1],s.s*3.2);gr.addColorStop(0,`rgba(255,240,170,${al})`);gr.addColorStop(.35,`rgba(255,140,30,${al*.7})`);gr.addColorStop(1,'rgba(255,60,0,0)');
+    fx.fillStyle=gr;fx.beginPath();fx.arc(q[0],q[1],s.s*3.2,0,6.283);fx.fill();}
+  fx.globalCompositeOperation='source-over';
+  // labels
+  const P=(el,x,y,a)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=a;el.style.transform=`translate(-50%,-50%) scale(${.86+.14*popS(ramp(t,el._t0||0,(el._t0||0)+.45))})`;};
+  const c1=sm(ramp(t,.1,.45));E('c1').style.opacity=c1;E('c1').style.transform=`translateY(${(1-c1)*24}px)`;
+  E('pT')._t0=1.5;E('pL')._t0=2.9;
+  const aT=sm(ramp(t,1.5,1.85)), aL=sm(ramp(t,2.9,3.25));
+  const qT=project(c,[0.08,0.0,-0.97])||[540,1100];
+  P(E('pT'),520,470,aT);
+  P(E('pL'),540,1500,aL);
+  const sv=E('lines');let s='';
+  const ld=(ax,ay,bx,by,a)=>a<=.01?'':`<g opacity="${a}"><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#ffb547" stroke-width="3.5"/><circle cx="${bx}" cy="${by}" r="9" fill="#ffb547"/><circle cx="${bx}" cy="${by}" r="19" fill="none" stroke="#ffb547" stroke-width="2.5" opacity=".6"/></g>`;
+  const eT=E('pT');s+=ld(parseFloat(eT.style.left),parseFloat(eT.style.top)+eT.offsetHeight/2,qT[0],qT[1],aT);
+  sv.innerHTML=s;
+}
+window.renderAt=t=>render(t);window.draw=render;window.DUR=DUR;
+(async()=>{await Promise.race([document.fonts.load('800 46px "Inter"'),new Promise(r=>setTimeout(r,1200))]);
+ const q=new URLSearchParams(location.search);render(q.has('t')?parseFloat(q.get('t')):4);requestAnimationFrame(()=>{document.title='ok';});})();
+</script>
+</body>
+</html>
