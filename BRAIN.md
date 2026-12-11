@@ -93,24 +93,25 @@ never its content: not its skill, topics, results or keyword ("FOLDER").
   3) **21:00 = buyer video** (15:00 New York, evening in Europe, night in India): always SYSTEM, topic for adults in the USA/Europe
      (money, work, tech, how things work; US/EU examples, miles and Fahrenheit next to metric).
   Judge after 7 days: views per slot must not fall (monthly IG views stay about 2M) and paid sales per 100 DMs per slot.
-- **Daily mix v9 (Jan, 2026-12-11, CURRENT, replaces v8's video recipe and count): "Type it, get it" remade.** Why (stats 12-11):
+- **Daily mix v9 (Jan, 2026-12-11, CURRENT, replaces v8's recipe and count): "Type it, get it" with a stronger hook.** Why (stats 12-11):
   IG median fell from ~50k (to 11-21) to 1–6k; paid sales stayed ~1/day and come from the bio link and the PROMPTS DM funnel
-  (utm_content earth/space/popcorn/style/prompts), 0 sales from SYSTEM-video DMs since 11-26. Diagnosis: the engine "tiny effort →
-  huge result" got buried (5 s of keyboard, 6 s result full of labels), prompts became encyclopedia topics instead of questions,
-  3 unrelated topics per video, the identical dark-chat first frame 95+ times (followers skip it), videos crept to 32–33 s.
+  (utm_content earth/space/popcorn/style/prompts), 0 sales from SYSTEM-video DMs since 11-26.
+  **The structure stays exactly as it was when it worked: chat + typing the prompt FIRST, then the result (Jan's hard rule,
+  2026-11-12; result-first is NOT the fix: the 11-10 twins were 1-1 and a full-screen result alone tells the viewer nothing).**
+  Checked and ruled out: gap / result length (gaps <=2.7 s median 12.5k vs >=3.5 s median 15.5k; styles33/storm45 had 4.4-4.6 s gaps
+  and 100k+). The same structure did 100k on 11-17 and 3k on 12-09, so the craft is not what broke.
+  What changed: the FIRST PROMPT (= the hook) went from a question about Earth / "you" with an answer nobody has seen ("what if Earth
+  stopped spinning", "what if you jumped on the Moon", "why Pisa's tower doesn't fall") to nouns and scenes ("the tulip mania of
+  1637", "a Boeing 787 Dreamliner", "the bridge that twisted itself apart"); 3 unrelated topics per video; the caption lost the
+  one-line promise ("Type one command and Claude shows you what would happen to Earth"); 3 posts a day of the same template.
   Rules from now on:
-  1) **2 videos a day, not 3** (08:00 and 21:00 slots; keep the PROMPTS/SYSTEM keyword+url rules of v7/v8 for now: 08:00 PROMPTS,
-     21:00 SYSTEM). Jan chose to keep the SYSTEM CTA for now.
-  2) **Result first:** frame 0 = the single strongest wow image of the video full screen (no chat, no keyboard). The chat input
-     slides up over it only afterwards. Every first frame must look different from the last post's.
-  3) **One theme per video** (all 3 results from one world: Earth what-ifs, space, "what's inside" famous machines, nature at its
-     most dangerous). Never 3 unrelated topics.
-  4) **Prompts are questions with stakes**, not topics: "what if…", "what's inside…", "what happens when…". Spoken prompt ≤ 6 words.
-  5) **15–20 s total.** Typing ~1.5 s per demo (fast, the voice carries it), each result ≥ 4 s with at most 2 short labels (one big
-     number or fact, not a diagram full of tags). End card ≤ 1.8 s.
-  6) **Reveal the effort contrast:** one beat says/shows that it was one line ("one line → this"). That contrast is the hook and
-     also the buyer's reason to want the system.
-  7) Judge after 7 days on IG views (median ≥ 10k = working) and paid sales/day; compare with the v8 week.
+  1) **2 videos a day, not 3** (08:00 PROMPTS, 21:00 SYSTEM; keyword/url rules of v7/v8 stay; Jan keeps the SYSTEM CTA for now).
+  2) **First prompt = the hook:** a "what if... / why... / what happens when..." question about Earth, space, the human body or "you",
+     with real stakes and an answer the viewer has never seen. Never a noun, a date or a product name as the first prompt.
+  3) **One theme per video**, 3 prompts that escalate (big -> bigger -> the biggest one last, so people stay to the end).
+  4) **Caption first line = one promise sentence with the theme** (like earth8/inside3/space7), not a list of three pictures.
+  5) Test (untested idea, judge by numbers): make the typed question big and readable for muted viewers in the first second.
+  6) Judge after 7 days on IG views (median >= 10k = working) and paid sales/day; compare with the v8 week.
 - **Daily mix v8 (Jan, 2026-11-26, INACTIVE since 2026-12-11; slot plan partly kept in v9): aim at the BUYERS.** Sales data 11-15..11-26: 16 paid sales,
   9 traceable to Instagram (6 bio link, 3 DM from SYSTEM videos), 0 from the email sequence. Buyers are adults in the USA/Europe
   (US 4, then SK, PL, AT, BE, DE, EG, ID, PK, IN 2); the free-prompt downloads (mostly India/Pakistan/Philippines/Indonesia) almost never buy.
