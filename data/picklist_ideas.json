@@ -1,50 +1,50 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "app_demo": [
     {
-      "title": "Earth what-ifs (08:00 PROMPTS)",
+      "title": "Earth at its wildest (08:00 PROMPTS)",
       "commands": [
-        "/zack-d-films what if the Amazon rainforest vanished overnight",
-        "/simulate a lava lake boiling inside Nyiragongo volcano",
-        "/scale the largest hailstone ever recorded versus a baseball"
+        "/zack-d-films what if a 30-metre rogue wave hit a cruise ship",
+        "/simulate a black smoker vent erupting on the deep seafloor",
+        "/scale Victoria Falls laid out next to Manhattan"
       ],
-      "why": "Earth what-if ve stylu Zack D. Films je náš největší hit (earth73 237k), plus nebezpečná příroda a jeden obří obraz ve scale."
+      "why": "Earth what-if ve stylu Zack D. Films + hlubina + obří měřítko je vzorec earth73 (237k), našeho největšího hitu."
     },
     {
-      "title": "Space at its biggest (PROMPTS)",
+      "title": "Space you can't unsee (PROMPTS)",
       "commands": [
-        "/simulate the Milky Way colliding with Andromeda",
-        "/what-if a total solar eclipse lasted a whole day",
-        "/x-ray SpaceX's Starship rocket"
+        "/simulate a pulsar spinning 700 times a second",
+        "/what-if a wormhole opened next to Earth",
+        "/x-ray NASA's Perseverance Mars rover"
       ],
-      "why": "Vesmír se silným jediným obrazem drží nejvyšší dosahy (earth73, jupiter103), x-ray obří rakety vyhrálo u earth107."
+      "why": "Vesmír se silným jediným obrazem drží top dosahy (earth73, jupiter103) a x-ray obřího stroje vyhrálo u earth107."
     },
     {
-      "title": "Famous disasters in explainer styles (PROMPTS)",
+      "title": "Nature at its deadliest (PROMPTS)",
       "commands": [
-        "/painted-story the Great Fire of London in 1666",
-        "/flat-science what a rattlesnake bite does to your blood",
-        "/paper-collage how the Dust Bowl swallowed America's farms"
+        "/zack-d-films what if you fell into quicksand",
+        "/flat-science how a box jellyfish sting stops your heart",
+        "/painted-story the Iceland volcano that shut down Europe's skies in 2010"
       ],
-      "why": "Vzorec styles92 (katastrofa + tělo + slavné místo v explainer stylech) je druhý nejlepší post (18k) s nejvyšším save rate."
+      "why": "Nebezpečná příroda + slavná katastrofa v explainer stylu je vzorec styles92 s nejvyšším save rate."
     },
     {
-      "title": "Money stories with big pictures (21:00 SYSTEM buyer)",
+      "title": "Wall Street stories (21:00 SYSTEM buyer)",
       "commands": [
-        "/painted-story the 10,000-bitcoin pizza ordered in 2010",
-        "/x-ray a lottery drawing machine on draw night",
-        "/explain-3d how a Tesla Gigafactory builds a car every 40 seconds"
+        "/painted-story the 2021 GameStop short squeeze",
+        "/paper-collage how Enron hid billions until it collapsed",
+        "/how-it-works how the New York Stock Exchange matches a trade"
       ],
-      "why": "Buyer témata potřebují silný obraz místo grafů (money83 jen 4k): slavný příběh, obří stroj a věc, kterou zná každý dospělý v USA/EU."
+      "why": "Buyer téma pro dospělé v USA, ale se slavným příběhem a silným obrazem místo abstraktních grafů (learnings: test č. 2)."
     },
     {
-      "title": "How famous machines work (21:00 SYSTEM buyer)",
+      "title": "Huge machines, everyday tech (21:00 SYSTEM buyer)",
       "commands": [
-        "/x-ray an aircraft carrier launching a fighter jet",
-        "/explain-3d how Japan's bullet train stops in an earthquake",
-        "/flat-science how an MRI scanner sees inside your body"
+        "/x-ray a nuclear submarine under the Arctic ice",
+        "/explain-3d how London's Tower Bridge lifts for ships",
+        "/flat-science how Netflix streams a movie to your TV"
       ],
-      "why": "Obří stroje a slavné technologie držely SYSTEM nejlépe (styles60 18k, tech95), nic abstraktního."
+      "why": "X-ray obřího stroje a slavné místo táhnou víc než obecné 'jak to funguje' (build84 4,6k), Netflix drží téma blízké kupcům."
     }
   ],
   "tutorials": [],
