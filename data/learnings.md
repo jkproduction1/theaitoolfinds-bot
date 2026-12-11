@@ -4,6 +4,14 @@ Last update: 2026-12-06 (Sunday run), stats pulled 2026-12-05. **Instagram decid
 Mapped by caption first line -> hf/videos/*/post.json. Stats only hold ~21 IG reels since 11-15; most posts from 11-22..12-04
 (earth89-tech95 etc.) are NOT in stats.json yet -> unknown, not zero. Stories excluded. Watch time: data/retention.md still EMPTY.
 
+## 2026-12-11 deep dive with Jan (-> BRAIN §3b mix v9)
+- IG median ~50k (11-06..11-21) -> 1-6k (11-25..12-10); last week 0.7-3k (styles105 2.6k, styles106 2.9k, earth107 3.1k,
+  money110 1.2k, tech109 0.7k; recent posts have only 1-2 days of data).
+- Gumroad paid sales 12-01..12-09: 12 (~1/day) despite the views crash. Sources: link in bio + PROMPTS DM funnel (utm_content
+  earth/space/popcorn/style/prompts). SYSTEM-video DM links (utm_content=<video name>) = 0 sales since 11-26.
+- Guessed causes (not proven, no retention data): identical first frame for 95+ episodes, 3 unrelated topics per video, prompts
+  as topics instead of questions, effort shown long (typing) and wow short, length crept to 32-33 s, 3 posts/day.
+
 ## Instagram, posted 11-15..12-04 (views / saves / comments)
 - Top 3: earth73 236,944 / 7,746 / 3,017 (11-28, PROMPTS, Earth leaves the Sun + deep-sea + whale vs 747, caption opens with the
   3 images) · storm45 120,292 · styles44 106,985.
