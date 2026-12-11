@@ -102,13 +102,17 @@ never its content: not its skill, topics, results or keyword ("FOLDER").
   and 100k+). The same structure did 100k on 11-17 and 3k on 12-09, so the craft is not what broke.
   What changed: the FIRST PROMPT (= the hook) went from a question about Earth / "you" with an answer nobody has seen ("what if Earth
   stopped spinning", "what if you jumped on the Moon", "why Pisa's tower doesn't fall") to nouns and scenes ("the tulip mania of
-  1637", "a Boeing 787 Dreamliner", "the bridge that twisted itself apart"); 3 unrelated topics per video; the caption lost the
+  1637", "a Boeing 787 Dreamliner", "the bridge that twisted itself apart"); niche topics instead of famous ones; the caption lost the
   one-line promise ("Type one command and Claude shows you what would happen to Earth"); 3 posts a day of the same template.
   Rules from now on:
   1) **2 videos a day, not 3** (08:00 PROMPTS, 21:00 SYSTEM; keyword/url rules of v7/v8 stay; Jan keeps the SYSTEM CTA for now).
   2) **First prompt = the hook:** a "what if... / why... / what happens when..." question about Earth, space, the human body or "you",
      with real stakes and an answer the viewer has never seen. Never a noun, a date or a product name as the first prompt.
-  3) **One theme per video**, 3 prompts that escalate (big -> bigger -> the biggest one last, so people stay to the end).
+  3) **Always POPULAR topics everyone knows or has wondered about (Jan, 2026-12-11), NOT one theme per video.** The biggest hits
+     mixed three famous, unrelated things: styles33 = why Pisa's tower doesn't fall + why tattoos last forever + how the Hindenburg
+     burned (173k); styles44 = coffee + Venice + world maps (108k). Proven styles trio in this order: /paper-collage (a famous
+     place or object with a "why" paradox = the hook) -> /flat-science (an everyday body thing everyone feels) -> /painted-story
+     (a famous historic event). Never niche topics (tulip mania, a Boeing model, a bridge nobody has heard of).
   4) **Caption first line = one promise sentence with the theme** (like earth8/inside3/space7), not a list of three pictures.
   5) Test (untested idea, judge by numbers): make the typed question big and readable for muted viewers in the first second.
   6) Judge after 7 days on IG views (median >= 10k = working) and paid sales/day; compare with the v8 week.
