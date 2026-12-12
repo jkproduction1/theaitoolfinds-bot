@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// tech116 r1: /flat-science why your ears pop on a plane (flat_bruise look: dark world, glowing flat shapes, dark pill labels).
+// Facts: cabin pressure altitude max 8,000 ft under normal operation (14 CFR 25.841(a)); Eustachian tube links middle ear to back of
+// throat, keeps pressure equal on both sides of the eardrum; fast pressure change on climb/descent, tube can't keep up (Mayo, Cleveland
+// Clinic); unequal pressure stretches the eardrum (UTHealth ENT); swallowing/yawning opens the tube, you hear a pop (Mayo, UTHealth).
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#070a26'); gr.addColorStop(.5,'#12123e'); gr.addColorStop(1,'#1b0f3a'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(100px)'; [[180,700,300,'rgba(80,150,255,.22)'],[900,1100,330,'rgba(255,90,150,.18)'],[540,1650,320,'rgba(80,220,200,.14)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none'; });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+function label(txt,x,y,tx,ty,col,a,fs){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); fs=fs||42; g.font='800 '+fs+'px '+SANS; const w=g.measureText(txt).width+56, hh=fs*0.9+38;
+  if(tx!=null){ g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=4; g.beginPath(); g.moveTo(x+w/2,y); g.lineTo(tx,ty); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(tx,ty,9,0,7); g.fill(); }
+  g.translate(x+w/2,y); g.scale(s,s); g.translate(-w/2,0);
+  g.fillStyle='rgba(12,8,44,.94)'; g.beginPath(); g.roundRect(0,-hh/2,w,hh,hh/2); g.fill(); g.strokeStyle=col||'rgba(255,255,255,.25)'; g.lineWidth=3; g.stroke(); g.fillStyle='#fff'; g.fillText(txt,28,fs*0.36); g.restore(); }
+const fmt=(n)=>n.toLocaleString('en-US');
+// ---------- scene 1: plane ----------
+const PX0=130,PX1=950,GY=1180,PH=440;
+const pathPt=(u)=>[PX0+(PX1-PX0)*u, GY-PH*Math.sin(Math.PI*u)];
+const CLOUDS=[[220,760,1],[800,640,1.2],[560,980,.9],[960,900,.8],[120,560,.7]];
+function cloud(x,y,s,a){ g.save(); g.globalAlpha=a; g.fillStyle='rgba(170,190,255,.16)'; g.beginPath(); g.ellipse(x,y,110*s,34*s,0,0,7); g.ellipse(x-40*s,y-24*s,50*s,40*s,0,0,7); g.ellipse(x+30*s,y-30*s,60*s,48*s,0,0,7); g.fill(); g.restore(); }
+function plane(x,y,ang,s){ g.save(); g.translate(x,y); g.rotate(ang); g.scale(s,s); g.shadowColor='rgba(140,200,255,.9)'; g.shadowBlur=40; g.fillStyle='#eaf3ff';
+  g.beginPath(); g.roundRect(-90,-16,180,32,16); g.fill(); g.shadowBlur=0;
+  g.beginPath(); g.moveTo(-10,-8); g.lineTo(-44,-74); g.lineTo(-22,-74); g.lineTo(34,-8); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(-10,8); g.lineTo(-44,70); g.lineTo(-22,70); g.lineTo(34,8); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(-70,-6); g.lineTo(-92,-46); g.lineTo(-76,-46); g.lineTo(-52,-6); g.closePath(); g.fill();
+  g.fillStyle='#7fb6ff'; for(let k=0;k<5;k++){ g.beginPath(); g.arc(-40+k*22,-3,4.5,0,7); g.fill(); } g.beginPath(); g.ellipse(76,-3,10,6,0,0,7); g.fill(); g.restore(); }
+function scene1(lt){
+  CLOUDS.forEach(([x,y,s],i)=>cloud(((x-lt*40*s)%1250+1250)%1250-80,y,s,1));
+  // ground
+  g.fillStyle='#1c2a55'; g.beginPath(); g.moveTo(0,GY+20); for(let x=0;x<=1080;x+=40) g.lineTo(x,GY+20+Math.sin(x*.008)*10); g.lineTo(1080,1400); g.lineTo(0,1400); g.closePath(); g.fill();
+  const u=0.04+0.9*EIO((lt-0.1)/1.65);
+  // dashed flight path
+  g.save(); g.setLineDash([16,18]); g.strokeStyle='rgba(160,200,255,.35)'; g.lineWidth=5; g.beginPath(); for(let k=0;k<=60;k++){ const p=pathPt(k/60); k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); } g.stroke(); g.restore();
+  // travelled glow
+  g.save(); g.strokeStyle='#8fd0ff'; g.shadowColor='rgba(120,200,255,.9)'; g.shadowBlur=20; g.lineWidth=6; g.lineCap='round'; g.beginPath(); for(let k=0;k<=40;k++){ const p=pathPt(0.04+(u-0.04)*k/40); k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); } g.stroke(); g.restore();
+  const p=pathPt(u), q=pathPt(u+0.005); plane(p[0],p[1],Math.atan2(q[1]-p[1],q[0]-p[0]),1.1);
+  // cabin card
+  const ca=EBK((lt-0.25)/0.45); if(ca>0){ const alt=Math.sin(Math.PI*u); const ft=Math.round(8000*Math.min(1,alt*1.2)/100)*100, m=Math.round(ft*0.3048/100)*100;
+    g.save(); g.globalAlpha=CL((lt-0.25)/0.2)*(1-CL((lt-1.5)/0.15)); g.translate(540,520); g.scale(0.8+0.2*ca,0.8+0.2*ca);
+    g.fillStyle='rgba(12,8,44,.94)'; g.beginPath(); g.roundRect(-400,-80,800,190,40); g.fill(); g.strokeStyle='#8fd0ff'; g.lineWidth=3; g.stroke();
+    g.textAlign='center'; g.fillStyle='#b9c8ff'; g.font='700 32px '+SANS; g.fillText('cabin pressure feels like',0,-28);
+    g.fillStyle='#fff'; g.font='900 64px '+SANS; g.fillText(fmt(ft)+' ft · '+fmt(m)+' m',0,46);
+    g.fillStyle='#8fd0ff'; g.font='700 26px '+SANS; g.fillText('max 8,000 ft by FAA rule',0,90); g.restore(); }
+}
+// ---------- scene 2: ear cross-section ----------
+const CY=720, CT=665, CB=775, DX=470;            // canal centre/top/bottom, eardrum x
+const MX=620, MY=715, MRX=135, MRY=105;          // middle ear pocket
+const TUBE=[[640,812],[700,930],[790,1040],[870,1120]]; // Eustachian tube centreline (cubic)
+const THX0=860, THX1=990, THY0=1060, THY1=1330;  // throat
+function bez(P,u){ const v=1-u; return [v*v*v*P[0][0]+3*v*v*u*P[1][0]+3*v*u*u*P[2][0]+u*u*u*P[3][0], v*v*v*P[0][1]+3*v*v*u*P[1][1]+3*v*u*u*P[2][1]+u*u*u*P[3][1]]; }
+const RA=R0(91); const OUT=[]; for(let i=0;i<40;i++) OUT.push([RA(),RA(),RA()*6]); const MID=[]; for(let i=0;i<26;i++) MID.push([RA()*6.28,Math.sqrt(RA())*.8,RA()*6]);
+function scene2(lt){
+  const bulge=EIO((lt-2.35)/0.9), pop=EBK((lt-4.4)/0.35), b=bulge*(1-pop)+(lt>4.4?Math.sin(CL((lt-4.4)/0.6)*Math.PI*3)*0.12*(1-CL((lt-4.4)/0.6)):0);
+  const open=E3((lt-3.75)/0.3)*(1-EIO((lt-5.3)/0.5));
+  // tissue / skull block
+  g.save(); g.fillStyle='#2d1a4c'; g.shadowColor='rgba(180,120,255,.35)'; g.shadowBlur=40; g.beginPath(); g.roundRect(150,450,880,860,70); g.fill(); g.shadowBlur=0;
+  g.fillStyle='#3a2160'; g.beginPath(); g.roundRect(190,490,800,780,56); g.fill(); g.restore();
+  // throat channel
+  g.save(); g.fillStyle='#f0a0b6'; g.shadowColor='rgba(255,150,190,.7)'; g.shadowBlur=30; g.beginPath(); g.roundRect(THX0-18,THY0-18,THX1-THX0+36,THY1-THY0+60,40); g.fill(); g.shadowBlur=0;
+  const sq=open>0?Math.sin(CL((lt-3.6)/0.6)*Math.PI)*22:0; g.fillStyle='#2a0f2e'; g.beginPath(); g.roundRect(THX0+sq,THY0,THX1-THX0-2*sq,THY1-THY0+40,30); g.fill(); g.restore();
+  // Eustachian tube
+  const tw=16+30*open; g.save(); g.lineCap='round'; g.lineJoin='round';
+  const tubePath=()=>{ g.beginPath(); g.moveTo(TUBE[0][0],TUBE[0][1]); g.bezierCurveTo(TUBE[1][0],TUBE[1][1],TUBE[2][0],TUBE[2][1],TUBE[3][0],TUBE[3][1]); };
+  g.strokeStyle='#f0a0b6'; g.shadowColor='rgba(255,150,190,.8)'; g.shadowBlur=26; g.lineWidth=tw+26; tubePath(); g.stroke(); g.shadowBlur=0;
+  g.strokeStyle=open>0.05?'#1c3a5a':'#c97a92'; g.lineWidth=Math.max(4,tw); tubePath(); g.stroke(); g.restore();
+  // middle ear air pocket
+  g.save(); g.fillStyle='#f0a0b6'; g.shadowColor='rgba(255,150,190,.8)'; g.shadowBlur=30; g.beginPath(); g.ellipse(MX,MY,MRX+16,MRY+16,0,0,7); g.fill(); g.shadowBlur=0;
+  g.fillStyle='#173250'; g.beginPath(); g.ellipse(MX,MY,MRX,MRY,0,0,7); g.fill();
+  // tiny ossicle chain (flat)
+  g.fillStyle='#ffe6b0'; g.beginPath(); g.ellipse(DX+40,MY-20,16,30,0.3,0,7); g.fill(); g.beginPath(); g.ellipse(DX+80,MY-40,18,22,0,0,7); g.fill(); g.fillRect(DX+92,MY-30,50,12); g.restore();
+  // middle-ear air molecules: sparse when pressure is low, filled after the pop
+  const midN=Math.round(8+18*CL((lt-3.9)/0.7));
+  g.save(); g.beginPath(); g.ellipse(MX,MY,MRX-6,MRY-6,0,0,7); g.clip(); g.fillStyle='#8fe9ff';
+  MID.slice(0,midN).forEach(([a,r,ph])=>{ g.globalAlpha=.85; g.beginPath(); g.arc(MX+Math.cos(a+lt*.6)*MRX*r+Math.sin(lt*3+ph)*6,MY+Math.sin(a+lt*.6)*MRY*r,8,0,7); g.fill(); }); g.restore();
+  // ear canal + outer ear
+  g.save(); g.fillStyle='#f3c1a6'; g.shadowColor='rgba(255,190,160,.7)'; g.shadowBlur=30;
+  g.beginPath(); g.moveTo(0,470); g.bezierCurveTo(150,470,200,560,170,CT-20); g.lineTo(DX,CT-22); g.lineTo(DX,CB+22); g.lineTo(170,CB+20); g.bezierCurveTo(220,900,150,1000,0,1000); g.closePath(); g.fill(); g.shadowBlur=0;
+  g.fillStyle='#e8a98e'; g.beginPath(); g.moveTo(0,520); g.bezierCurveTo(110,520,140,590,120,CT-10); g.lineTo(0,CT-10); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(0,950); g.bezierCurveTo(110,950,150,880,120,CB+10); g.lineTo(0,CB+10); g.closePath(); g.fill();
+  g.fillStyle='#14163c'; g.beginPath(); g.moveTo(0,CT); g.lineTo(DX,CT); g.lineTo(DX,CB); g.lineTo(0,CB); g.closePath(); g.fill(); g.restore();
+  // outside air molecules in canal (denser = higher pressure on descent)
+  const outN=Math.round(18+22*CL((lt-2.3)/0.8)); g.save(); g.beginPath(); g.rect(0,CT,DX-4+b*60,CB-CT); g.clip(); g.fillStyle='#ffd36a';
+  OUT.slice(0,outN).forEach(([x,y,ph])=>{ const xx=((x*DX+lt*90*(0.5+bulge))%DX), yy=CT+14+y*(CB-CT-28)+Math.sin(lt*4+ph)*5; g.globalAlpha=.85; g.beginPath(); g.arc(xx,yy,7,0,7); g.fill(); }); g.restore();
+  // pressure arrows pushing on the eardrum
+  const pa=CL((lt-2.4)/0.25)*(1-CL((lt-4.3)/0.25)); if(pa>0){ g.save(); g.globalAlpha=pa; g.strokeStyle='#ffd36a'; g.lineWidth=9; g.lineCap='round'; g.lineJoin='round'; g.shadowColor='rgba(255,210,100,.9)'; g.shadowBlur=18;
+    for(let k=0;k<2;k++){ const x=250+k*90+((lt*120)%90); [CY-28,CY+28].forEach(y=>{ g.beginPath(); g.moveTo(x-18,y-18); g.lineTo(x,y); g.lineTo(x-18,y+18); g.stroke(); }); } g.restore(); }
+  // eardrum membrane (bulges inward = right)
+  g.save(); g.strokeStyle='#ff7aa8'; g.shadowColor='rgba(255,110,170,1)'; g.shadowBlur=30; g.lineWidth=12; g.lineCap='round';
+  g.beginPath(); g.moveTo(DX,CT-26); g.quadraticCurveTo(DX+b*120,CY,DX,CB+26); g.stroke(); g.restore();
+  // air flowing up the opened tube
+  if(open>0.1&&lt<5.4){ g.save(); g.globalAlpha=CL((open-0.1)/0.3)*(1-CL((lt-5.0)/0.4)); g.strokeStyle='#8fe9ff'; g.lineWidth=7; g.lineCap='round'; g.lineJoin='round'; g.shadowColor='rgba(120,230,255,1)'; g.shadowBlur=14;
+    for(let k=0;k<3;k++){ const u=1-((lt*1.1+k/3)%1); const p=bez(TUBE,u), q=bez(TUBE,Math.max(0,u-0.04)); const a=Math.atan2(q[1]-p[1],q[0]-p[0]);
+      g.save(); g.translate(p[0],p[1]); g.rotate(a); g.beginPath(); g.moveTo(-10,-14); g.lineTo(6,0); g.lineTo(-10,14); g.stroke(); g.restore(); }
+    // upward arrow in throat
+    const yy=THY1-((lt*260)%200); g.beginPath(); g.moveTo((THX0+THX1)/2-16,yy+10); g.lineTo((THX0+THX1)/2,yy-8); g.lineTo((THX0+THX1)/2+16,yy+10); g.stroke(); g.restore(); }
+  // POP burst at the eardrum
+  const pb=CL((lt-4.4)/0.5); if(pb>0&&lt<5.6){ g.save(); g.globalAlpha=1-CL((lt-5.0)/0.6); g.strokeStyle='#fff3c4'; g.lineWidth=8; g.lineCap='round';
+    for(let k=0;k<10;k++){ const a=k/10*Math.PI*2, r0=40+pb*70; g.beginPath(); g.moveTo(DX+Math.cos(a)*r0,CY+Math.sin(a)*r0); g.lineTo(DX+Math.cos(a)*(r0+40*(1-pb*.5)),CY+Math.sin(a)*(r0+40*(1-pb*.5))); g.stroke(); } g.restore(); }
+  const ps=EBK((lt-4.42)/0.35); if(ps>0){ g.save(); g.globalAlpha=CL((lt-4.42)/0.1); g.translate(DX+10,560); g.rotate(-0.12); g.scale(ps,ps); g.textAlign='center';
+    g.font='900 120px '+SANS; g.lineWidth=16; g.strokeStyle='#120a30'; g.strokeText('POP!',0,40); g.fillStyle='#ffd36a'; g.shadowColor='rgba(255,200,80,.9)'; g.shadowBlur=40; g.fillText('POP!',0,40); g.restore(); }
+}
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const T0=1.65, T1=2.15, tr=EIO((lt-T0)/(T1-T0));
+  if(tr<1){ g.save(); g.globalAlpha=1-tr; g.translate(540,800); const z=1+1.2*tr; g.scale(z,z); g.translate(-540,-800); scene1(lt); g.restore(); }
+  if(tr>0){ g.save(); g.beginPath(); g.arc(540,880,40+1200*tr,0,7); g.clip(); const z=0.6+0.4*E3((lt-T0)/0.8); g.translate(540,880); g.scale(z,z); g.translate(-540,-880); scene2(lt); g.restore();
+    if(tr<1){ g.save(); g.strokeStyle='rgba(143,208,255,'+(1-tr)+')'; g.lineWidth=8; g.beginPath(); g.arc(540,880,40+1200*tr,0,7); g.stroke(); g.restore(); } }
+  g.drawImage(GRAIN,0,0);
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.12),t1?CL((t1-lt)/0.12):1);
+  label('eardrum',230,560,DX,CT-10,'#ff7aa8',fo(2.15,4.3));
+  label('pressure changes',80,880,330,CB-10,'#ffd36a',fo(2.55,4.3));
+  label('Eustachian tube',300,1010,700,940,'#f0a0b6',fo(3.05));
+  label('swallow → POP',80,1210,THX0+10,1200,'#8fe9ff',fo(3.75),52);
+  // headline
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.textAlign='center'; g.fillText('Why your ears',540,250);
+  g.fillStyle='#ffd36a'; g.shadowColor='rgba(255,200,80,.9)'; g.shadowBlur=30; g.font='900 104px '+SANS; g.fillText('pop on a plane',540,362); g.restore(); }
+window.DUR=6.33; window.draw=draw; document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

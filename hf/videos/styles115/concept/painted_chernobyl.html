@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles115 r2: /painted-story "the night Chernobyl exploded" (painted_fire approach; own generic plant drawing, no photo copied).
+// Facts: World Nuclear Association "Chernobyl Accident 1986" + Appendix 1 "Sequence of Events": 26 April 1986, Chernobyl unit 4,
+// turbine-rundown safety test, power excursion at 01:23:43, two explosions; ~116,000 people within the 30 km radius evacuated
+// (Pripyat, 45,000, on 27 April). 30 km = 18.6 mi -> "19 mi".
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const GY=1240; // ground line
+// reactor hall box
+const RX=330,RW=380,RT=GY-430; // reactor hall x, width, roof y
+const SX=800; // stack centre x
+// ---------- night sky ----------
+const SKY=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,GY);s.addColorStop(0,'#05070f');s.addColorStop(.55,'#0f1626');s.addColorStop(1,'#1c2436');p.fillStyle=s;p.fillRect(0,0,w,GY+10);
+  strokes(p,1500,R,-40,0,w+80,GY,['#0b1120','#16203a','#1a2236','#0a0e18'],200,36,0.1,0.08,0.22);
+  for(let i=0;i<160;i++){p.globalAlpha=0.2+R()*0.6;p.fillStyle='#dfe6ff';p.beginPath();p.arc(R()*w,R()*GY*0.75,0.8+R()*1.8,0,7);p.fill();}p.globalAlpha=1;
+  // moon
+  const m=p.createRadialGradient(190,560,10,190,560,180);m.addColorStop(0,'rgba(220,225,240,.35)');m.addColorStop(1,'rgba(220,225,240,0)');p.fillStyle=m;p.fillRect(0,360,400,400);
+  p.fillStyle='#d9dbe6';p.beginPath();p.arc(190,560,38,0,7);p.fill();p.fillStyle='#bfc3d2';p.beginPath();p.arc(178,552,9,0,7);p.arc(204,572,6,0,7);p.fill();
+  const gr=p.createLinearGradient(0,GY,0,h);gr.addColorStop(0,'#10141c');gr.addColorStop(1,'#05060a');p.fillStyle=gr;p.fillRect(0,GY,w,h-GY);
+  strokes(p,1800,R,-40,GY,w+80,h-GY,['#1a1f28','#0c0f14','#232833','#141820'],110,9,0,0.1,0.3);});
+// hot sky layer (faded in after the blast)
+const GLOW=off(1080,1920,(p,w,h)=>{const R=R0(21);const s=p.createRadialGradient(RX+RW/2,RT,40,RX+RW/2,RT,900);s.addColorStop(0,'rgba(255,170,90,.95)');s.addColorStop(.35,'rgba(200,80,40,.6)');s.addColorStop(1,'rgba(60,20,30,0)');p.fillStyle=s;p.fillRect(0,0,w,GY);
+  strokes(p,700,R,-40,200,w+80,GY-200,['#c4501c','#e0782a','#8a2a14','#6a3a6a'],200,40,-0.25,0.05,0.18);
+  const r=p.createLinearGradient(0,GY,0,h);r.addColorStop(0,'rgba(255,130,40,.5)');r.addColorStop(1,'rgba(0,0,0,0)');p.fillStyle=r;p.fillRect(0,GY,w,h-GY);});
+// ---------- the plant (generic block: turbine hall, reactor hall, striped vent stack) ----------
+const PLANT=off(1080,1920,(p,w,h)=>{const R=R0(44);
+  // distant tree line
+  p.fillStyle='#0a0d14';p.beginPath();p.moveTo(0,GY);for(let x=0;x<=w;x+=18)p.lineTo(x,GY-60-R()*40);p.lineTo(w,GY);p.closePath();p.fill();
+  // turbine hall (long, low)
+  p.fillStyle='#2a3140';p.fillRect(-20,GY-230,RX+40,230);p.fillStyle='#343c4c';p.fillRect(-20,GY-240,RX+40,14);
+  // reactor hall (tall block) + upper block
+  p.fillStyle='#363e50';p.fillRect(RX,RT,RW,GY-RT);p.fillStyle='#2d3445';p.fillRect(RX+RW,GY-300,180,300);
+  p.fillStyle='#424b5e';p.fillRect(RX-6,RT-12,RW+12,16);
+  // vertical panel ribs
+  p.strokeStyle='#262c3a';p.lineWidth=4;for(let x=RX+24;x<RX+RW;x+=38){p.beginPath();p.moveTo(x,RT+8);p.lineTo(x,GY);p.stroke();}
+  // vent stack: tapered, red/white bands, lattice
+  const sb=GY-300,st=GY-700;p.fillStyle='#c9c4bc';p.beginPath();p.moveTo(SX-34,sb);p.lineTo(SX-18,st);p.lineTo(SX+18,st);p.lineTo(SX+34,sb);p.closePath();p.fill();
+  for(let k=0;k<7;k++){if(k%2)continue;const y0=st+k*(sb-st)/7,y1=st+(k+1)*(sb-st)/7;const hw0=18+16*(y0-st)/(sb-st),hw1=18+16*(y1-st)/(sb-st);p.fillStyle='#9a3a30';p.beginPath();p.moveTo(SX-hw0,y0);p.lineTo(SX+hw0,y0);p.lineTo(SX+hw1,y1);p.lineTo(SX-hw1,y1);p.closePath();p.fill();}
+  p.strokeStyle='#4a5060';p.lineWidth=5;p.beginPath();p.moveTo(SX-90,sb);p.lineTo(SX-24,st+40);p.moveTo(SX+90,sb);p.lineTo(SX+24,st+40);p.stroke();
+  p.lineWidth=3;for(let k=1;k<8;k++){const y=sb-(sb-st-40)*k/8,hw=90-66*k/8;p.beginPath();p.moveTo(SX-hw,y);p.lineTo(SX+hw,y);p.moveTo(SX-hw,y);p.lineTo(SX+hw-8,y-(sb-st)/8);p.stroke();}
+  // windows (warm, few)
+  p.fillStyle='rgba(255,210,140,.75)';for(let i=0;i<14;i++){const x=10+R()*(RX-40),y=GY-200+R()*150;p.fillRect(x,y,14,8);}
+  for(let i=0;i<10;i++){const x=RX+20+R()*(RW-40),y=RT+40+R()*300;p.fillRect(x,y,12,8);}
+  // painterly texture on buildings
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,2600,R,0,GY-900,w,900,['#4a5468','#1e2430','#58627a','#2a303e'],40,8,-1.5,0.08,0.25);p.restore();
+  // power line pylons on right
+  p.strokeStyle='#0c0f16';p.lineWidth=5;[[960,GY-230],[1060,GY-200]].forEach(([x,y])=>{p.beginPath();p.moveTo(x-30,GY);p.lineTo(x,y);p.lineTo(x+30,GY);p.moveTo(x-40,y+30);p.lineTo(x+40,y+30);p.stroke();});
+  p.fillStyle='#07090d';p.fillRect(0,GY-4,w,30);});
+// ---------- Pripyat aftermath: empty blocks + still Ferris wheel ----------
+const TY=1280;
+const TOWN=off(1080,1920,(p,w,h)=>{const R=R0(61);const s=p.createLinearGradient(0,0,0,TY);s.addColorStop(0,'#1d2430');s.addColorStop(.6,'#3a4250');s.addColorStop(1,'#6a6a6a');p.fillStyle=s;p.fillRect(0,0,w,TY);
+  strokes(p,1400,R,-40,0,w+80,TY,['#2a3240','#3e4656','#525a66','#22283a'],220,40,0.05,0.06,0.2);
+  // distant plant on horizon, with a thin smoke column
+  p.fillStyle='#2a303c';p.fillRect(80,TY-190,160,90);p.fillRect(240,TY-150,90,50);p.beginPath();p.moveTo(282,TY-150);p.lineTo(288,TY-330);p.lineTo(300,TY-330);p.lineTo(306,TY-150);p.fill();
+  // apartment blocks (dark windows: nobody home)
+  const B=[[-20,TY-620,250,620],[250,TY-520,200,520],[660,TY-700,240,700],[910,TY-560,200,560]];
+  B.forEach(([x,y,ww,hh],i)=>{p.fillStyle=['#4a505a','#565c64','#444a54','#50565e'][i];p.fillRect(x,y,ww,hh);
+    p.fillStyle='#1a1d24';for(let yy=y+30;yy<TY-40;yy+=52)for(let xx=x+20;xx<x+ww-30;xx+=42){p.fillRect(xx,yy,24,30);}
+    p.fillStyle='#363a44';p.fillRect(x-6,y-10,ww+12,14);});
+  // Ferris wheel (generic): rim, spokes, gondolas, A-frame
+  const cx=540,cy=TY-430,r=250;p.strokeStyle='#d8c46a';p.lineWidth=9;p.beginPath();p.arc(cx,cy,r,0,7);p.stroke();p.lineWidth=4;p.beginPath();p.arc(cx,cy,r-26,0,7);p.stroke();
+  p.lineWidth=3;for(let k=0;k<20;k++){const a=k/20*6.283;p.beginPath();p.moveTo(cx,cy);p.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);p.stroke();}
+  p.fillStyle='#c9a640';for(let k=0;k<20;k+=2){const a=k/20*6.283+0.15,gx=cx+Math.cos(a)*r,gy=cy+Math.sin(a)*r;p.fillRect(gx-16,gy+6,32,30);p.fillRect(gx-2,gy,4,8);}
+  p.strokeStyle='#8a8a70';p.lineWidth=12;p.beginPath();p.moveTo(cx-150,TY);p.lineTo(cx,cy);p.lineTo(cx+150,TY);p.stroke();
+  // ground, bare trees
+  const gr=p.createLinearGradient(0,TY,0,h);gr.addColorStop(0,'#3a3e3a');gr.addColorStop(1,'#101210');p.fillStyle=gr;p.fillRect(0,TY,w,h-TY);
+  strokes(p,1500,R,-40,TY,w+80,h-TY,['#4a4e44','#2a2e28','#565a4c'],110,9,0,0.1,0.3);
+  p.strokeStyle='#1a1c18';p.lineWidth=6;for(let i=0;i<9;i++){const x=R()*1080,bh=150+R()*160;p.beginPath();p.moveTo(x,TY+20);p.lineTo(x,TY+20-bh);for(let k=0;k<5;k++){const yy=TY+20-bh*(0.4+k*0.12),d=(k%2?1:-1)*(30+R()*40);p.moveTo(x,yy);p.lineTo(x+d,yy-40);}p.stroke();}
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,1800,R,0,TY-720,w,720,['#6a6e74','#2a2e36','#7a7660'],40,7,-1.5,0.06,0.18);p.restore();});
+function flame(x,y,s,t,seed){g.save();g.translate(x,y);g.scale(s,s);const cols=['#7a1a0a','#e2501a','#ff9a2a','#ffe27a'];
+  for(let k=0;k<4;k++){const ss=1-k*0.22;g.fillStyle=cols[k];g.globalAlpha=0.85;g.beginPath();g.moveTo(-60*ss,0);
+    for(let i=0;i<=10;i++){const u=i/10;const xx=-60*ss+120*ss*u;const yy=-(220*ss)*Math.sin(u*Math.PI)*(0.7+0.3*Math.sin(t*11+seed+i*1.9+k))-(i==5?50*ss:0);g.lineTo(xx+Math.sin(t*7+i+seed)*8*ss,yy);}
+    g.closePath();g.fill();}g.restore();}
+function caption(txt,sub,t0,t1,lt,y,acc){if(lt<t0||lt>t1+0.15)return;const a=Math.min(CL((lt-t0)/0.25),CL((t1+0.15-lt)/0.15));g.save();g.globalAlpha=a;
+  g.font="500 68px 'DM Serif Display','EB Garamond',serif";const w1=g.measureText(txt).width;g.font="italic 500 44px 'EB Garamond',serif";const w2=sub?g.measureText(sub).width:0;const W=Math.min(940,Math.max(w1,w2)+80);
+  const x=540-W/2+(1-E3((lt-t0)/0.4))*-40;g.fillStyle='rgba(10,12,18,.8)';g.fillRect(x,y,W,sub?156:104);g.fillStyle=acc||'#f0b050';g.fillRect(x,y,6,sub?156:104);
+  g.fillStyle='#f4efe6';g.font="500 68px 'DM Serif Display','EB Garamond',serif";g.fillText(txt,x+40,y+72);if(sub){g.fillStyle='#d8d0c4';g.font="italic 500 44px 'EB Garamond',serif";g.fillText(sub,x+40,y+130);}g.restore();}
+const TB=2.45; // blast time
+function plantScene(lt){
+  const z=EIO(lt/4.2), S=1.0+0.22*z; let shx=0,shy=0;
+  if(lt>1.7&&lt<TB){const k=(lt-1.7)/(TB-1.7);shx=Math.sin(lt*90)*5*k;shy=Math.cos(lt*77)*4*k;}
+  if(lt>=TB){const k=Math.max(0,1-(lt-TB)/0.8);shx=Math.sin(lt*70)*22*k;shy=Math.cos(lt*63)*18*k;}
+  const cx=RX+RW/2,cy=RT+120;g.save();g.translate(540+shx,920+shy);g.scale(S,S);g.translate(-cx,-cy+(1-z)*-60);
+  g.drawImage(SKY,0,0);
+  const blast=CL((lt-TB)/0.5);g.globalAlpha=blast*(0.75+0.1*Math.sin(lt*9));g.drawImage(GLOW,-0,0);g.globalAlpha=1;
+  // smoke plume rising (behind plant)
+  if(lt>TB){const R=R0(7);g.save();g.filter='blur(40px)';for(let i=0;i<26;i++){const u=R(),age=lt-TB-u*0.8;if(age<0)continue;const sy=RT-age*(180+R()*120)-R()*60,sx=cx+(R()-.5)*240+age*40*(R()-.3);
+      g.globalAlpha=Math.min(0.55,age)*0.8;g.fillStyle=['#3a2a30','#2a2026','#4a3436'][i%3];g.beginPath();g.ellipse(sx,sy,90+age*50,60+age*30,0,0,7);g.fill();}g.restore();}
+  // blue-ish ionised glow beam (seen above the open reactor)
+  if(lt>TB+0.05){const b=CL((lt-TB-0.05)/0.5);g.save();g.globalCompositeOperation='lighter';const bw=70+10*Math.sin(lt*6);
+    const lg=g.createLinearGradient(0,RT,0,RT-1100);g.filter='blur(16px)';lg.addColorStop(0,'rgba(150,200,255,'+(0.75*b)+')');lg.addColorStop(1,'rgba(120,160,255,0)');g.fillStyle=lg;g.beginPath();g.moveTo(cx-bw,RT);g.lineTo(cx-bw*0.4,RT-1100);g.lineTo(cx+bw*0.4,RT-1100);g.lineTo(cx+bw,RT);g.closePath();g.fill();g.restore();}
+  g.drawImage(PLANT,0,0);
+  // pre-blast: surge flicker in windows + red alarm glow
+  if(lt>1.6&&lt<TB){const k=(lt-1.6)/(TB-1.6);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=k*(0.5+0.5*Math.abs(Math.sin(lt*22)));
+    const rg=g.createRadialGradient(cx,RT+150,10,cx,RT+150,320);rg.addColorStop(0,'rgba(255,90,60,.9)');rg.addColorStop(1,'rgba(255,60,40,0)');g.fillStyle=rg;g.fillRect(cx-340,RT-200,680,700);g.restore();}
+  // blown roof: jagged dark hole, fire, debris, sparks
+  if(lt>=TB){g.save();g.fillStyle='#0d0a0c';g.beginPath();g.moveTo(RX+40,RT-12);const R=R0(9);for(let i=0;i<=12;i++){g.lineTo(RX+40+(RW-80)*i/12,RT+40+R()*110);}g.lineTo(RX+RW-40,RT-12);g.closePath();g.fill();
+    g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(cx,RT+60,10,cx,RT+60,260);rg.addColorStop(0,'rgba(255,200,120,.9)');rg.addColorStop(1,'rgba(255,90,30,0)');g.fillStyle=rg;g.fillRect(cx-300,RT-240,600,500);g.restore();
+    const fb=CL((lt-TB)/0.4);for(let k=0;k<6;k++)flame(RX+80+k*45,RT+60,(0.55+0.2*Math.sin(k*2.1))*fb,lt,k*3);
+    // roof debris flying out
+    const R2=R0(31);g.save();g.fillStyle='#1c1a1e';for(let i=0;i<28;i++){const vx=(R2()-.5)*900,vy=-500-R2()*700,a=lt-TB;const x=cx+vx*a,y=RT+vy*a+700*a*a,s=6+R2()*18;if(y>GY)continue;g.save();g.translate(x,y);g.rotate(a*(R2()*10-5));g.fillRect(-s,-s*0.4,s*2,s*0.8);g.restore();}g.restore();
+    // sparks
+    const R3=R0(13);g.save();g.globalCompositeOperation='lighter';for(let i=0;i<120;i++){const t0=R3()*3.5,a=lt-TB-t0*0.3;if(a<0)continue;const aa=a%1.8;const x=cx+(R3()-.5)*260+Math.sin(aa*3+i)*40,y=RT+20-aa*(300+R3()*500);
+      g.globalAlpha=Math.max(0,1-aa/1.8);g.fillStyle=['#ffd27a','#ff9a3a','#fff2c0'][i%3];g.beginPath();g.arc(x,y,2+R3()*3,0,7);g.fill();}g.restore();}
+  g.restore();
+  // white flash
+  if(lt>=TB&&lt<TB+0.35){g.save();g.globalAlpha=(1-(lt-TB)/0.35)*0.85;g.fillStyle='#fff6e8';g.fillRect(0,0,1080,1920);g.restore();}
+}
+function townScene(lt,a){const u=CL((lt-4.0)/2.3), S=1.12-0.1*u;g.save();g.globalAlpha=a;g.translate(540,1000);g.scale(S,S);g.translate(-540,-1000+(1-u)*20);
+  g.drawImage(TOWN,0,0);
+  // drifting haze
+  const R=R0(17);g.filter='blur(40px)';for(let i=0;i<10;i++){g.globalAlpha=a*0.25;g.fillStyle='#8a8e94';g.beginPath();g.ellipse((R()*1300+lt*30)%1300-100,TY-100-R()*400,200,50,0,0,7);g.fill();}g.filter='none';
+  // smoke from distant plant
+  g.globalAlpha=a*0.5;g.filter='blur(14px)';g.fillStyle='#7a7a80';for(let i=0;i<6;i++){g.beginPath();g.ellipse(296+i*30+Math.sin(lt+i)*8,TY-350-i*60,26+i*10,18+i*6,0,0,7);g.fill();}g.filter='none';
+  g.restore();}
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';
+  const tw=CL((lt-4.0)/0.5);
+  if(tw<1)plantScene(lt);
+  if(tw>0)townScene(lt,tw);
+  g.drawImage(GRAIN,0,0);
+  // title
+  g.save();g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=24;g.fillStyle='#f4efe6';g.font="italic 500 80px 'EB Garamond',serif";g.fillText('The night',70,290);g.fillStyle='#f0b050';g.font="400 92px 'DM Serif Display',serif";g.fillText('Chernobyl exploded',70,388);g.restore();
+  caption('Chernobyl, Reactor 4','26 April 1986 · 1:23 a.m.',0.25,1.85,lt,1175);
+  caption('A safety test goes wrong','power surges, the reactor explodes',2.05,3.9,lt,1175,'#8fc4ff');
+  caption('116,000 evacuated','from a 30 km (19 mi) zone',4.15,9,lt,1175,'#d8c46a');}
+window.DUR=6.33;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// tech116 r2: /painted-story "the night the Berlin Wall fell" (painting approach of styles114 painted_fire; own painting, no photos).
+// Facts: berlin.de "Opening and fall of the Berlin Wall": press conference 9 Nov 1989 shortly before 7 p.m., Schabowski announced the
+// new travel regulation prematurely, in effect "immediately"; Bornholmer Strasse: by 11:30 p.m. the crowds were so large the guard raised
+// the barrier; around 20,000 people crossed the Bösebrücke in the following hour. bundesregierung.de: Wall built 13 August 1961.
+// Viewpoint: East side, looking at the grey hinterland wall with a watchtower and lamp posts. Silhouettes only, no real faces.
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const GY=1160, WT=930, G0=448, G1=682; // wall base, wall top, gate gap
+const SKY=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,GY);s.addColorStop(0,'#07080f');s.addColorStop(.55,'#141a2a');s.addColorStop(1,'#2a2a34');p.fillStyle=s;p.fillRect(0,0,w,GY+10);
+  strokes(p,1500,R,-40,0,w+80,GY,['#0e1220','#1a2032','#232838','#0a0c16'],200,34,0.1,0.08,0.22);
+  const gr=p.createLinearGradient(0,GY,0,h);gr.addColorStop(0,'#2a2622');gr.addColorStop(1,'#0a0a0e');p.fillStyle=gr;p.fillRect(0,GY,w,h-GY);
+  strokes(p,2200,R,-40,GY,w+80,h-GY,['#3a3430','#1c1a1c','#2a2628','#4a3e32'],90,9,0,0.1,0.3);});
+// warm West glow behind the wall (fades in when the gate opens)
+const GLOW=off(1080,1920,(p,w,h)=>{const R=R0(21);const s=p.createRadialGradient(540,GY-60,20,540,GY-60,820);s.addColorStop(0,'rgba(255,236,190,.95)');s.addColorStop(.35,'rgba(240,170,90,.55)');s.addColorStop(1,'rgba(60,40,60,0)');p.fillStyle=s;p.fillRect(0,0,w,GY+40);
+  strokes(p,700,R,-40,500,w+80,GY-500,['#e0a060','#f4cf90','#b07050'],180,36,-0.15,0.04,0.14);});
+// far city behind the wall (West) + lamp posts of the border strip
+const FAR=off(1080,1920,(p,w,h)=>{const R=R0(33);p.fillStyle='#10121c';p.beginPath();p.moveTo(0,GY);
+  for(let x=0;x<=w;x+=60){const hh=260+R()*170;p.lineTo(x,GY-hh);p.lineTo(x+60,GY-hh);}p.lineTo(w,GY);p.closePath();p.fill();
+  p.fillStyle='rgba(255,210,140,.35)';for(let i=0;i<120;i++){const x=R()*w,y=GY-160-R()*230;p.fillRect(x,y,8,11);}
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,1000,R,0,GY-460,w,460,['#181a26','#20202c','#0c0e16'],40,9,-1.5,0.1,0.25);p.restore();
+  // lamp posts
+  p.strokeStyle='#0d0e14';p.lineWidth=7;for(let x=300;x<1080;x+=250){p.beginPath();p.moveTo(x,GY);p.lineTo(x,790);p.quadraticCurveTo(x,770,x+30,770);p.stroke();p.fillStyle='#0d0e14';p.fillRect(x+22,766,26,10);}});
+// watchtower (square shaft, wider cab with windows, searchlight)
+const TOWER=off(1080,1920,(p,w,h)=>{const R=R0(9);p.fillStyle='#24262e';p.fillRect(150,700,62,GY-700);p.fillStyle='#2c2e36';p.fillRect(124,628,114,76);p.fillStyle='#1a1b22';p.fillRect(118,616,126,16);p.fillRect(124,700,114,8);
+  p.fillStyle='rgba(255,214,150,.55)';for(let k=0;k<3;k++)p.fillRect(132+k*36,648,26,30);p.fillStyle='#1a1b22';p.fillRect(170,596,22,22);
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,500,R,110,590,140,GY-590,['#3a3c46','#1c1d24','#44464e'],26,6,1.57,0.1,0.3);p.restore();});
+// the grey wall: concrete slabs with the round pipe on top, gap for the crossing
+const WALL=off(1080,1920,(p,w,h)=>{const R=R0(44);for(let x=-20;x<1100;x+=78){if(x+78>G0&&x<G1)continue;const c=['#8a8c90','#7c7e84','#93949a'][Math.floor(R()*3)];p.fillStyle=c;p.fillRect(x,WT,76,GY-WT);}
+  p.fillStyle='#a4a6aa';p.fillRect(-20,WT-20,G0+20,24);p.fillRect(G1,WT-20,460,24);p.fillStyle='rgba(0,0,0,.25)';p.fillRect(-20,WT+2,G0+20,6);p.fillRect(G1,WT+2,460,6);
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,2600,R,0,WT-30,w,GY-WT+40,['#b0b2b6','#5a5c62','#6a6c72','#c4c4c4','#4a4c54'],34,7,1.57,0.08,0.28);
+  const sh=p.createLinearGradient(0,WT,0,GY);sh.addColorStop(0,'rgba(255,190,110,.22)');sh.addColorStop(1,'rgba(10,10,20,.55)');p.fillStyle=sh;p.fillRect(0,WT-30,w,GY-WT+40);p.restore();
+  // checkpoint booth at the gap
+  p.fillStyle='#3a3a40';p.fillRect(G1+10,1040,90,120);p.fillStyle='#24242a';p.fillRect(G1+2,1028,106,16);p.fillStyle='rgba(255,220,160,.6)';p.fillRect(G1+26,1064,56,36);
+  p.fillStyle='#101014';p.fillRect(0,GY-4,w,10);});
+function person(x,y,s,seed,up,rim){g.save();g.translate(x,y);g.scale(s,s);const R=R0(seed*97+5);const hw=20+R()*8,hh=92+R()*22,c=['#0f0d12','#151219','#1a141a'][seed%3];
+  g.fillStyle=c;g.beginPath();g.moveTo(-hw,0);g.lineTo(-hw*0.95,-hh*0.62);g.quadraticCurveTo(-hw,-hh*0.86,0,-hh*0.88);g.quadraticCurveTo(hw,-hh*0.86,hw*0.95,-hh*0.62);g.lineTo(hw,0);g.closePath();g.fill();
+  g.beginPath();g.arc(0,-hh*0.97,11+R()*2,0,7);g.fill();if(R()<0.35){g.fillRect(-14,-hh*1.06,28,8);} // some hats
+  if(up){g.strokeStyle=c;g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-hw*0.8,-hh*0.78);g.lineTo(-hw*1.3,-hh*1.25-up*6);g.moveTo(hw*0.8,-hh*0.78);g.lineTo(hw*1.4,-hh*1.22-up*8);g.stroke();}
+  if(rim){g.globalAlpha=rim;g.strokeStyle='#ffd9a0';g.lineWidth=3;g.beginPath();g.arc(0,-hh*0.97,12,-2.6,-0.6);g.moveTo(-hw*0.95,-hh*0.62);g.quadraticCurveTo(-hw,-hh*0.86,0,-hh*0.88);g.stroke();}
+  g.restore();}
+// crowd: deterministic people on the East side
+const CROWD=[];{const R=R0(61);for(let i=0;i<150;i++){const d=R();const y=1185+d*150;const cx=540+(R()-.5)*(300+d*900);CROWD.push({x:cx,y,s:0.55+d*0.75,t0:2.35+R()*1.4,ts:4.05+R()*2.6,seed:i});}CROWD.sort((a,b)=>a.y-b.y);}
+const TOP=[];{const R=R0(71);const xs=[60,130,205,280,350,405,690,760,830,900,975,1040];xs.forEach((x,i)=>TOP.push({x:x+(R()-.5)*20,t0:4.7+R()*1.2,seed:200+i,up:R()<0.7}));}
+function tv(lt){const a=CL((lt-1.85)/0.3)*CL((3.6-lt)/0.25);if(a<=0)return;const e=E3((lt-1.85)/0.45);g.save();g.globalAlpha=a;g.translate(570+(1-e)*120,600);g.rotate(0.03);
+  const W=420,H=320;g.fillStyle='#3a2a20';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30;g.beginPath();g.roundRect(0,0,W,H,26);g.fill();g.shadowColor='transparent';
+  g.fillStyle='#22180f';g.fillRect(W-74,30,52,H-60);g.fillStyle='#8a7a60';g.beginPath();g.arc(W-48,80,14,0,7);g.arc(W-48,130,14,0,7);g.fill();
+  const sx=24,sy=24,sw=W-110,sh=H-48;const sc=g.createRadialGradient(sx+sw/2,sy+sh/2,10,sx+sw/2,sy+sh/2,sw*0.7);sc.addColorStop(0,'#8ea2b8');sc.addColorStop(1,'#2a3446');g.fillStyle=sc;g.beginPath();g.roundRect(sx,sy,sw,sh,22);g.fill();
+  g.save();g.beginPath();g.roundRect(sx,sy,sw,sh,22);g.clip();
+  // painted official silhouette at a desk with microphones (no face)
+  g.fillStyle='#1a1e28';g.beginPath();g.arc(sx+sw/2,sy+112,30,0,7);g.fill();g.beginPath();g.moveTo(sx+sw/2-80,sy+sh);g.quadraticCurveTo(sx+sw/2-78,sy+150,sx+sw/2,sy+148);g.quadraticCurveTo(sx+sw/2+78,sy+150,sx+sw/2+80,sy+sh);g.fill();
+  g.fillStyle='#4a3a2e';g.fillRect(sx,sy+sh-58,sw,58);g.strokeStyle='#111';g.lineWidth=5;for(let k=0;k<4;k++){const mx=sx+sw/2-60+k*40;g.beginPath();g.moveTo(mx,sy+sh-58);g.lineTo(mx+(k-1.5)*6,sy+176);g.stroke();g.fillStyle='#111';g.beginPath();g.arc(mx+(k-1.5)*6,sy+172,8,0,7);g.fill();}
+  g.globalAlpha=0.18;g.fillStyle='#000';for(let y=sy;y<sy+sh;y+=6)g.fillRect(sx,y+((lt*60)%6),sw,2);g.globalAlpha=1;
+  g.fillStyle='rgba(0,0,0,.6)';g.fillRect(sx,sy+sh-54,sw,46);g.fillStyle='#fff';g.font="italic 500 36px 'EB Garamond',serif";g.textAlign='center';g.fillText('“…immediately.”',sx+sw/2,sy+sh-20);g.restore();
+  g.restore();}
+function caption(txt,sub,t0,t1,lt,y){if(lt<t0||lt>t1+0.15)return;const a=Math.min(CL((lt-t0)/0.25),CL((t1+0.15-lt)/0.15));g.save();g.globalAlpha=a;
+  g.font="400 66px 'DM Serif Display','EB Garamond',serif";const w1=g.measureText(txt).width;g.font="italic 500 42px 'EB Garamond',serif";const w2=sub?g.measureText(sub).width:0;const W=Math.max(w1,w2)+80;
+  const x=540-W/2+(1-E3((lt-t0)/0.4))*-40;g.fillStyle='rgba(12,12,18,.8)';g.fillRect(x,y,W,sub?150:100);g.fillStyle='#f0b050';g.fillRect(x,y,6,sub?150:100);
+  g.fillStyle='#f6f0e6';g.font="400 66px 'DM Serif Display','EB Garamond',serif";g.fillText(txt,x+40,y+70);if(sub){g.fillStyle='#e0cdb0';g.font="italic 500 42px 'EB Garamond',serif";g.fillText(sub,x+40,y+125);}g.restore();}
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  const S=1+0.16*EIO(lt/6.3);g.save();g.translate(540,1120);g.scale(S,S);g.translate(-540,-1120);
+  g.drawImage(SKY,0,0);
+  const open=CL((lt-3.8)/0.9);g.globalAlpha=0.08+0.92*open;g.drawImage(GLOW,0,0);g.globalAlpha=1;
+  g.drawImage(FAR,0,0);
+  // sodium lamp glows
+  g.save();g.globalCompositeOperation='lighter';for(let x=300;x<1080;x+=250){const rg=g.createRadialGradient(x+35,776,2,x+35,776,75);rg.addColorStop(0,'rgba(255,180,90,.75)');rg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=rg;g.fillRect(x-90,650,250,250);}g.restore();
+  g.drawImage(TOWER,0,0);
+  // sweeping searchlight from the tower
+  {const ang=-0.35+Math.sin(lt*0.9)*0.55;const ox=181,oy=600,L=1300;g.save();g.globalCompositeOperation='lighter';const bg=g.createLinearGradient(ox,oy,ox+Math.cos(ang)*L,oy+Math.sin(ang)*L);bg.addColorStop(0,'rgba(230,236,255,.5)');bg.addColorStop(1,'rgba(200,210,255,0)');
+   g.fillStyle=bg;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+Math.cos(ang-0.07)*L,oy+Math.sin(ang-0.07)*L);g.lineTo(ox+Math.cos(ang+0.07)*L,oy+Math.sin(ang+0.07)*L);g.closePath();g.fill();
+   g.fillStyle='rgba(255,255,240,.9)';g.beginPath();g.arc(ox,oy+8,9,0,7);g.fill();g.restore();}
+  // view through the gap (road to the West), brighter when open
+  g.fillStyle='#1a1820';g.fillRect(G0,WT,G1-G0,GY-WT);g.save();g.globalAlpha=0.2+0.8*open;const gg=g.createLinearGradient(0,WT,0,GY);gg.addColorStop(0,'#f8e2b0');gg.addColorStop(1,'#c08050');g.fillStyle=gg;g.fillRect(G0,WT-20,G1-G0,GY-WT+20);g.restore();
+  g.drawImage(WALL,0,0);
+  // barrier arm: rises 3.8-4.3
+  {const r=EIO((lt-3.8)/0.5);g.save();g.translate(G0+14,1100);g.rotate(-r*1.35);g.fillStyle='#e8e2d8';g.fillRect(0,-7,G1-G0-20,14);g.fillStyle='#b02a22';for(let k=0;k<5;k++)g.fillRect(14+k*38,-7,19,14);g.restore();g.fillStyle='#2a2a30';g.fillRect(G0,1090,28,70);}
+  // people on top of the wall
+  TOP.forEach(p=>{const a=CL((lt-p.t0)/0.25);if(a<=0)return;g.save();g.globalAlpha=a;person(p.x,WT-18+(1-a)*30,0.62,p.seed,p.up?1+Math.sin(lt*6+p.seed):0,0.4*open);g.restore();});
+  // crowd: gathers 2.35-3.8, streams through the gap after 4.05
+  CROWD.forEach(p=>{const a=CL((lt-p.t0)/0.35);if(a<=0)return;let x=p.x,y=p.y,s=p.s,al=a;const m=EIO((lt-p.ts)/1.2);
+    if(m>0){x=x+(565+(p.seed%5-2)*22-x)*m;y=y+(GY-6-y)*m;s=s*(1-0.5*m);al*=1-CL((m-0.85)/0.15);}
+    if(al<=0)return;g.save();g.globalAlpha=al;person(x+Math.sin(lt*3+p.seed)*2,y,s,p.seed,lt>4.3&&p.seed%4==0?1+Math.sin(lt*7+p.seed):0,0.25+0.6*open);g.restore();});
+  // camera flashes
+  if(lt>4.0){const R=R0(13);let fl=0;for(let k=0;k<48;k++){const tk=4.0+k*0.05+R()*0.05,x=80+R()*920,y=880+R()*380;const d=lt-tk;if(d<0||d>0.14)continue;const f=1-d/0.14;fl=Math.max(fl,f);
+     g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(x,y,1,x,y,70);rg.addColorStop(0,'rgba(255,255,255,'+f+')');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(x-70,y-70,140,140);
+     g.strokeStyle='rgba(255,255,255,'+f+')';g.lineWidth=3;g.beginPath();g.moveTo(x-40*f,y);g.lineTo(x+40*f,y);g.moveTo(x,y-40*f);g.lineTo(x,y+40*f);g.stroke();g.restore();}
+   if(fl>0){g.save();g.globalAlpha=0.08*fl;g.fillStyle='#fff';g.fillRect(-200,-200,1500,2400);g.restore();}}
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  // vignette
+  {const v=g.createRadialGradient(540,900,300,540,900,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,1080,1920);}
+  tv(lt);
+  // title
+  g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=24;g.fillStyle='#f6f0e6';g.font="italic 500 78px 'EB Garamond',serif";g.fillText('The night',70,250);g.fillStyle='#f0b050';g.font="400 92px 'DM Serif Display',serif";g.fillText('the Wall fell',70,345);g.restore();
+  caption('9 November 1989','East Berlin, night',0.3,1.8,lt,400);
+  caption('“Immediately.”','new travel rules, announced too early',1.95,3.4,lt,400);
+  caption('Bornholmer Straße','11:30 p.m. · the barrier goes up',3.55,4.7,lt,400);
+  caption('20,000 cross in an hour','the Wall had stood since 1961',4.85,9,lt,400);}
+window.DUR=6.33;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

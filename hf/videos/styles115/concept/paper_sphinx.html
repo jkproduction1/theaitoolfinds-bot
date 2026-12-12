@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles115 r0: /paper-collage why the Sphinx has no nose (look of styles114 paper_apollo: huge serif headline behind one big cut-out,
+// halftone, sticker edges, torn tags, stop-motion wobble). Own generic drawing of the Great Sphinx in profile (no photo).
+// Facts: smithsonianjourneys.org "What happened to the Sphinx's nose?" (Napoleon cannonball tale; Norden sketched it in 1737, no nose;
+// al-Maqrizi: a 14th-century Sufi, Muhammad Sa'im al-Dahr, took a chisel to the face); historyhit.com "Who broke the Giant Sphinx's
+// nose?" (Napoleon = disproven myth; rods or chisels were hammered into the nose area and used to pry it off).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const SKY=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,1400);sk.addColorStop(0,'#1f5f86');sk.addColorStop(.6,'#4f93ae');sk.addColorStop(1,'#e6c79a');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<1400;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(10,40,70,.12)';p.beginPath();p.arc(x,y,1.1+1.5*(1-y/1400),0,7);p.fill();}});
+const SUN=sticker(off(150,150,(p)=>{p.fillStyle='#ffcf4a';p.beginPath();p.arc(75,75,70,0,7);p.fill();dotsOn(p,150,150,'rgba(200,100,0,.3)',8,1.6);}),4);
+const PYR=sticker(off(420,260,(p,w,h)=>{p.fillStyle='#c98f4e';p.beginPath();p.moveTo(10,h);p.lineTo(210,8);p.lineTo(w-10,h);p.closePath();p.fill();p.fillStyle='rgba(90,50,20,.35)';p.beginPath();p.moveTo(210,8);p.lineTo(w-10,h);p.lineTo(260,h);p.closePath();p.fill();
+  p.strokeStyle='rgba(90,50,20,.25)';p.lineWidth=3;for(let y=30;y<h;y+=22){const hw=(y-8)/(h-8)*200;p.beginPath();p.moveTo(210-hw,y);p.lineTo(210+hw,y);p.stroke();}dotsOn(p,w,h,'rgba(60,30,10,.22)',8,1.5);}),4);
+const SAND=off(1300,900,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#e4b878');gr.addColorStop(1,'#b8834a');p.fillStyle=gr;p.beginPath();p.moveTo(0,40);
+  for(let x=0;x<=w;x+=40)p.lineTo(x,40+Math.sin(x*.005)*18+Math.sin(x*.021)*6);p.lineTo(w,h);p.lineTo(0,h);p.closePath();p.fill();
+  for(let y=0;y<h;y+=10)for(let x=(y/10%2)*5;x<w;x+=10){p.fillStyle='rgba(90,50,20,'+(.12+.12*y/h)+')';p.beginPath();p.arc(x,y,1.2+2*y/h,0,7);p.fill();}});
+// Sphinx cut-out, profile facing left (local 1000x780). Broken nose stump around (222,300).
+const NOSE=[222,300];
+function facePath(p){p.beginPath();p.moveTo(300,150);p.lineTo(262,170);p.lineTo(240,215);p.lineTo(236,258);
+  // broken stump instead of the nose
+  p.lineTo(224,272);p.lineTo(214,286);p.lineTo(220,296);p.lineTo(210,310);p.lineTo(222,322);p.lineTo(232,330);
+  p.lineTo(226,348);p.lineTo(214,360);p.lineTo(226,374);p.lineTo(216,390);p.lineTo(232,402);p.lineTo(236,430);p.lineTo(262,462);p.lineTo(330,478);p.lineTo(380,470);p.lineTo(380,150);p.closePath();}
+const SPH=sticker(off(1000,780,(p,w,h)=>{
+  const st=p.createLinearGradient(0,100,0,780);st.addColorStop(0,'#e7bb7a');st.addColorStop(1,'#b47a3f');
+  // body
+  p.fillStyle=st;p.beginPath();p.moveTo(380,470);p.lineTo(520,410);p.bezierCurveTo(640,380,820,390,900,430);p.bezierCurveTo(960,460,985,520,990,600);p.lineTo(995,770);
+  p.lineTo(60,770);p.lineTo(52,712);p.bezierCurveTo(60,690,150,680,300,676);p.lineTo(330,600);p.lineTo(360,520);p.closePath();p.fill();
+  // paws
+  p.fillStyle='#c98f50';p.beginPath();p.moveTo(56,770);p.lineTo(50,716);p.bezierCurveTo(70,690,200,688,360,690);p.lineTo(470,700);p.lineTo(470,770);p.closePath();p.fill();
+  p.strokeStyle='rgba(90,50,20,.5)';p.lineWidth=4;[[80,705,80,768],[110,700,110,768],[140,698,140,768]].forEach(([a,b,c,d])=>{p.beginPath();p.moveTo(a,b);p.lineTo(c,d);p.stroke();});
+  p.beginPath();p.moveTo(56,730);p.lineTo(470,735);p.stroke();
+  // haunch
+  p.fillStyle='rgba(120,70,30,.28)';p.beginPath();p.ellipse(830,620,140,120,0,0,7);p.fill();p.strokeStyle='rgba(90,50,20,.45)';p.lineWidth=5;p.beginPath();p.arc(830,620,140,3.4,6.0);p.stroke();
+  // erosion strata
+  p.strokeStyle='rgba(110,65,25,.35)';p.lineWidth=4;const R=R0(3);for(let y=440;y<760;y+=26){p.beginPath();p.moveTo(360+R()*30,y);for(let x=380;x<990;x+=40)p.lineTo(x,y+(R()-.5)*7);p.stroke();}
+  // nemes headdress (behind face)
+  const ng=p.createLinearGradient(250,0,520,0);ng.addColorStop(0,'#d9a663');ng.addColorStop(1,'#a76d35');p.fillStyle=ng;
+  p.beginPath();p.moveTo(282,150);p.bezierCurveTo(300,90,440,80,470,140);p.lineTo(520,420);p.lineTo(470,560);p.lineTo(340,600);p.lineTo(330,470);p.lineTo(300,200);p.closePath();p.fill();
+  p.save();p.clip();p.strokeStyle='rgba(110,60,20,.55)';p.lineWidth=7;for(let y=110;y<620;y+=30){p.beginPath();p.moveTo(250,y);p.lineTo(560,y+14);p.stroke();}p.restore();
+  // face
+  const fg=p.createLinearGradient(200,0,380,0);fg.addColorStop(0,'#f0c98a');fg.addColorStop(1,'#cf9a59');p.fillStyle=fg;facePath(p);p.fill();
+  // headband line + ear
+  p.strokeStyle='rgba(110,60,20,.6)';p.lineWidth=6;p.beginPath();p.moveTo(272,168);p.lineTo(380,160);p.stroke();
+  p.fillStyle='#c48b4c';p.beginPath();p.ellipse(372,300,26,44,0,0,7);p.fill();p.strokeStyle='rgba(100,55,20,.6)';p.lineWidth=4;p.stroke();
+  // eye + brow
+  p.fillStyle='#3a2414';p.beginPath();p.moveTo(250,248);p.quadraticCurveTo(272,236,296,250);p.quadraticCurveTo(272,258,250,248);p.fill();
+  p.strokeStyle='#7a4a22';p.lineWidth=7;p.beginPath();p.moveTo(244,226);p.quadraticCurveTo(272,212,304,226);p.stroke();
+  // mouth
+  p.strokeStyle='#7a4a22';p.lineWidth=5;p.beginPath();p.moveTo(218,375);p.lineTo(250,372);p.stroke();
+  // broken stump texture
+  p.fillStyle='rgba(120,70,30,.55)';p.beginPath();p.moveTo(236,262);p.lineTo(214,286);p.lineTo(220,296);p.lineTo(210,310);p.lineTo(222,322);p.lineTo(240,320);p.lineTo(248,290);p.closePath();p.fill();
+  p.strokeStyle='rgba(70,40,15,.7)';p.lineWidth=3;[[226,280,240,288],[216,306,236,304],[224,316,238,312]].forEach(([a,b,c,d])=>{p.beginPath();p.moveTo(a,b);p.lineTo(c,d);p.stroke();});
+  // weathering on face
+  {const Q=R0(9);p.fillStyle='rgba(110,60,25,.3)';for(let i=0;i<30;i++){p.beginPath();p.arc(240+Q()*130,180+Q()*290,2+Q()*6,0,7);p.fill();}}
+  dotsOn(p,w,h,'rgba(80,40,10,.25)',7,1.8);}),6);
+// lost nose chunk (beat 3)
+const CHUNK=sticker(off(70,80,(p)=>{p.fillStyle='#e8bd80';p.beginPath();p.moveTo(52,6);p.lineTo(20,40);p.lineTo(6,66);p.lineTo(30,72);p.lineTo(58,62);p.lineTo(64,34);p.closePath();p.fill();p.fillStyle='rgba(120,70,30,.4)';p.fillRect(40,10,24,60);dotsOn(p,70,80,'rgba(80,40,10,.25)',6,1.4);}),3);
+const ROD=sticker(off(260,22,(p,w,h)=>{const rg=p.createLinearGradient(0,0,0,h);rg.addColorStop(0,'#9aa0a6');rg.addColorStop(.5,'#4a4f55');rg.addColorStop(1,'#2a2d31');p.fillStyle=rg;p.beginPath();p.moveTo(0,2);p.lineTo(w-30,2);p.lineTo(w,h/2);p.lineTo(w-30,h-2);p.lineTo(0,h-2);p.closePath();p.fill();p.fillStyle='#2a2d31';p.fillRect(0,0,18,h);}),3);
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return null; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width; L._w=w;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y);
+    if(L.x!=null){const f=EIO((lt-t0-L.x)/0.35); if(f>0) marker(g,[[20,L._y-L.s*0.25],[36+w*0.5,L._y-L.s*0.4],[56+w,L._y-L.s*0.3]],f,12,'#d7262e');} });
+  g.fillStyle='rgba(240,232,200,.85)'; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); return HH; }
+function stamp(lt,t0,x,y,rot,txt,size,col){ if(lt<t0) return; const a=CL((lt-t0)/0.14), s=1+1.4*(1-E3((lt-t0)/0.18)); const j=jit(lt,44,1);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(s,s); g.globalAlpha=a*0.92; g.font=size+"px "+MK; const w=g.measureText(txt).width;
+  g.strokeStyle=col; g.lineWidth=9; g.strokeRect(-w/2-24,-size*0.72,w+48,size*1.12); g.fillStyle=col; g.fillText(txt,-w/2,size*0.28); g.restore(); }
+// sphinx placement (world)
+const SX=90, SY=470, SS=1.3; // local (0,0) of the Sphinx drawing, drawn at scale SS
+const NX=SX+NOSE[0]*SS, NY=SY+NOSE[1]*SS;
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(SKY,0,0);
+  {const j=jit(lt,1,1.2);g.drawImage(SUN,840+j[0],150+j[1]);}
+  // headline (behind the Sphinx)
+  {const j=jit(lt,5,1);g.fillStyle='#fff6e2';g.font="500 84px "+SERIF;g.fillText("Why the Sphinx has",74+j[0],300+j[1]);
+   g.fillStyle='#fff3dc';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=12;g.font="italic 500 270px "+SERIF;g.fillText("no nose?",64,540);g.shadowBlur=0;}
+  // camera: slow push toward the nose; stronger push in beat 3
+  const S=1+0.03*EIO(lt/3.9)+0.12*EIO((lt-3.9)/1.2);g.save();g.translate(NX,NY);g.scale(S,S);g.translate(-NX,-NY);
+  {const j=jit(lt,7,.8);g.drawImage(PYR,660-PYR.ox+j[0],1050-PYR.oy+j[1]);}
+  {const j=jit(lt,6,.6);g.drawImage(SAND,-110+j[0],1400+j[1]);}
+  // Sphinx with small hammer jolts
+  const hits=[4.25,4.6,4.95];let jol=0;hits.forEach(h=>{if(lt>h)jol+=Math.max(0,Math.sin((lt-h)*40))*7*Math.exp(-(lt-h)*10);});
+  {const j=jit(lt,8,.8);g.save();g.translate(SX+j[0]+jol,SY+j[1]);g.scale(SS,SS);g.drawImage(SPH,-SPH.ox,-SPH.oy);g.restore();}
+  // beat 1: marker circle around the missing nose + arrow from "?"
+  {const a=CL((lt-0.55)/0.6), out=CL((lt-3.85)/0.25);if(a>0&&out<1){g.save();g.globalAlpha=1-out;
+    const pts=[];for(let i=0;i<=14;i++){const an=-1.9+i/13*6.6;pts.push([NX+12+Math.cos(an)*(100+i*1.5),NY+10+Math.sin(an)*(118+i*1.3)]);}
+    marker(g,pts,a,11,'#d7262e');g.restore();}}
+  // beat 3: ghost nose outline, rods hammered in, chunk pops off
+  if(lt>3.95){const ga=CL((lt-3.95)/0.2)*(1-CL((lt-5.0)/0.1));if(ga>0){g.save();g.globalAlpha=ga;g.setLineDash([10,9]);g.strokeStyle='#fff6e2';g.lineWidth=5;
+      g.beginPath();g.moveTo(NX+18,NY-50);g.lineTo(NX-75,NY+10);g.lineTo(NX-52,NY+31);g.lineTo(NX+13,NY+34);g.stroke();g.restore();}
+    [[0,4.05,4.25,-0.22,-28],[1,4.4,4.6,0.18,18]].forEach(([k,a0,a1,ang,dy])=>{const u=E3((lt-a0)/(a1-a0));if(lt<a0)return;const pull=CL((lt-5.0)/0.3);const tipX=NX-8,tipY=NY+dy;const L=260;
+      const d=(1-u)*170+pull*60;g.save();g.globalAlpha=1-CL((lt-5.25)/0.3);g.translate(tipX-Math.cos(ang)*d,tipY-Math.sin(ang)*d);g.rotate(ang);g.rotate(pull*(k?0.25:-0.25));g.drawImage(ROD,-L-ROD.ox+30,-11-ROD.oy);g.restore();});
+    // chips at hits
+    const R=R0(31);hits.forEach((h,hi)=>{for(let i=0;i<8;i++){const u=CL((lt-h)/0.6);const vx=-(60+R()*160),vy=-(40+R()*150);if(u<=0||u>=1)continue;
+      g.fillStyle=hi%2?'#f0c98a':'#b47a3f';g.globalAlpha=1-u;g.save();g.translate(NX+vx*u,NY+vy*u+400*u*u);g.rotate(u*8+i);g.fillRect(-7,-5,14,10);g.restore();}});g.globalAlpha=1;
+    // chunk pops off and falls
+    if(lt>4.95){const u=CL((lt-4.95)/1.0);const x=NX-30-160*u,y=NY-20-90*u+700*u*u;g.save();g.translate(x,y);g.rotate(-u*4);g.drawImage(CHUNK,-CHUNK.ox-35,-CHUNK.oy-40);g.restore();}}
+  g.restore();
+  const D="400 ",c0='#2a1a0e';
+  // beat 1 label
+  tag(lt,0.35,1.75,70,1170,-0.02,600,[{t:'The Great Sphinx',f:D+"62px "+DISP,s:62,c:c0,hl:0.3},{t:'of Giza, Egypt',f:"italic 500 44px "+SERIF,s:44,c:'#5a4330'}],21,0);
+  // beat 2: Napoleon myth crossed out
+  tag(lt,1.95,3.8,70,1150,0.015,700,[{t:'Napoleon shot it off?',f:D+"62px "+DISP,s:62,c:c0,x:0.7}],12,1);
+  if(lt<3.85)stamp(lt,2.75,790,1050,-0.16,'MYTH',100,'#d7262e');
+  tag(lt,3.0,3.8,330,1265,-0.02,640,[{t:'no nose in a 1737 sketch',f:"italic 500 46px "+SERIF,s:46,c:'#2a1a0e',hl:0.2}],27,0);
+  // beat 3: answer
+  tag(lt,4.25,99,70,1080,-0.015,640,[{t:'Chiselled off',f:D+"74px "+DISP,s:74,c:c0,hl:0.35},{t:'on purpose',f:D+"74px "+DISP,s:74,c:'#b3261e'},{t:'rods hammered in, pried off',f:"italic 500 44px "+SERIF,s:44,c:'#5a4330',hl:0.9}],17,0);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(5.9);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

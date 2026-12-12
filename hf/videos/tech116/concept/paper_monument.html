@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// tech116 r0: /paper-collage why the Washington Monument is two colors. Own stylised paper cut-out of the obelisk (no photo, no logos).
+// Facts (nps.gov/wamo): fall 1854 the Society ran out of funds, monument stood 152 ft; second cornerstone at the 150-foot level,
+// construction resumed Aug 7, 1880 (monumentconstruction.htm); upper two-thirds built with marble from a different quarry, completed
+// by 1884, 555 ft 5 1/8 in (faqs.htm); capstone set Dec 6, 1884. Colour difference drawn slightly exaggerated.
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const SKY=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,1600);sk.addColorStop(0,'#3d86c4');sk.addColorStop(.6,'#8fc6e8');sk.addColorStop(1,'#f1e6c4');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<1600;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(20,60,110,.12)';p.beginPath();p.arc(x,y,0.4+3.0*(1-y/1600),0,7);p.fill();}});
+function cloud(seed){return sticker(off(330,140,(p,w,h)=>{p.fillStyle='#fbf8ef';const R=R0(seed);for(let i=0;i<6;i++){p.beginPath();p.arc(50+i*46,80-R()*30,40+R()*22,0,7);p.fill();}p.fillRect(30,80,270,50);dotsOn(p,w,h,'rgba(80,110,140,.10)',9,1.4);}),4);}
+const CL1=cloud(3),CL2=cloud(8);
+// obelisk geometry (screen space, before camera zoom): base y=BY, tip y=TIPY
+const OX=800,BY=1590,TIPY=215,PY=345,HB=104,HT=68; // PY = top of shaft (pyramidion base)
+const LINEY=BY-(BY-TIPY)*(150/555);                 // colour line, ~150 ft of 555 ft
+const hw=(y)=>HT+(HB-HT)*(y-PY)/(BY-PY);             // half width of shaft at y
+// textures: lower (Maryland-era stone, warm) and upper (later stone, cooler/paler)
+function stoneTex(base,hi,dot,seed){return off(320,1500,(p,w,h)=>{const gr=p.createLinearGradient(0,0,w,0);gr.addColorStop(0,hi);gr.addColorStop(.55,base);gr.addColorStop(1,dot);p.fillStyle=gr;p.fillRect(0,0,w,h);
+  p.fillStyle='rgba(0,0,0,.10)';p.fillRect(w*0.55,0,w*0.45,h);const R=R0(seed);
+  p.strokeStyle='rgba(90,75,55,.28)';p.lineWidth=2;for(let y=0;y<h;y+=30){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();const o=(y/30%2)*40;for(let x=o;x<w;x+=80){p.beginPath();p.moveTo(x,y);p.lineTo(x,y+30);p.stroke();}}
+  for(let i=0;i<220;i++){p.fillStyle='rgba(255,255,255,'+(R()*.25)+')';p.fillRect(R()*w,R()*h,10+R()*30,2);}
+  dotsOn(p,w,h,'rgba(60,45,25,.16)',8,1.5);});}
+const LO=stoneTex('#d9c29c','#f0dfbf','#a88f68',5), HI=stoneTex('#ece9e1','#fbfaf6','#b9b6ae',9);
+function shaftPath(yTop,withTip){g.beginPath();g.moveTo(OX-HB,BY);g.lineTo(OX+HB,BY);g.lineTo(OX+hw(yTop),yTop);
+  if(withTip){g.lineTo(OX,TIPY);}g.lineTo(OX-hw(yTop),yTop);g.closePath();}
+function obelisk(lt,yTop,withTip){
+  // sticker edge + shadow
+  g.save();shaftPath(yTop,withTip);g.lineJoin='round';g.strokeStyle='#fbfaf5';g.lineWidth=22;g.shadowColor='rgba(20,30,45,.45)';g.shadowBlur=24;g.shadowOffsetY=14;g.stroke();g.shadowColor='transparent';g.stroke();
+  shaftPath(yTop,withTip);g.clip();
+  g.drawImage(LO,OX-160,LINEY,320,BY-LINEY+10);
+  if(yTop<LINEY){g.drawImage(HI,OX-160,TIPY-10,320,LINEY-TIPY+10);}
+  // pyramidion faces
+  if(withTip){g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.moveTo(OX,TIPY);g.lineTo(OX+hw(PY),PY);g.lineTo(OX+8,PY);g.closePath();g.fill();}
+  // seam band (third stone type at the line)
+  g.fillStyle='rgba(150,120,80,.45)';g.fillRect(OX-160,LINEY-8,320,16);
+  g.restore();}
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+// timeline: 0..2.0 finished monument + the line; 2.0..2.45 upper part lifts away (back to 1854); 2.45..3.8 calendar 1854->1880;
+// 3.9..5.2 new stone stacks course by course; 5.25 capstone; 5.4.. finished 1884
+function topY(lt){ if(lt<2.0) return TIPY;
+  if(lt<3.9){const u=EIO((lt-2.0)/0.45);return TIPY+(LINEY-TIPY)*u;}
+  const u=CL((lt-3.9)/1.3); const n=34, k=Math.floor(u*n)/n; return LINEY-(LINEY-PY)*k; }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(SKY,0,0);
+  const S=1+0.04*EIO(lt/6.3);g.save();g.translate(540,1300);g.scale(S,S);g.translate(-540,-1300);
+  g.drawImage(CL1,560+lt*12,600);g.drawImage(CL2,-60-lt*8,1080);
+  // headline (behind the obelisk)
+  {const j=jit(lt,5,1);g.fillStyle='#10304a';g.font="500 84px "+SERIF;g.fillText("Why it's",80+j[0],290+j[1]);
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.save();g.translate(370+j[0],420+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-290,-70,580,136,19,8);g.fillStyle='#e8501f';g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.font="italic 500 124px "+SERIF;g.textAlign='center';g.fillText("two colors",0,36);g.textAlign='left';g.restore();}}
+  // ground
+  g.fillStyle='#7cae5a';g.fillRect(-60,BY-6,1200,700);g.fillStyle='#5e9444';g.fillRect(-60,BY-6,1200,14);
+  {const R=R0(41);for(let i=0;i<10;i++){const x=R()*1080,y=BY+40+R()*240;g.fillStyle='rgba(60,110,50,.5)';g.beginPath();g.ellipse(x,y,60+R()*80,10,0,0,7);g.fill();}}
+  // obelisk
+  const yT=topY(lt), full=yT<=PY+1&&lt>=5.25||lt<2.0, j=jit(lt,8,.8);
+  g.save();g.translate(j[0],j[1]);
+  obelisk(lt,full?PY:yT,full);
+  // block dropping in during stacking (stop motion)
+  if(lt>=3.9&&lt<5.2){const ph=((lt-3.9)/1.3*34)%1;const yb=yT-30-120*(1-E3(ph*2));g.save();g.globalAlpha=CL(ph*3);g.fillStyle='#f3f1ea';g.strokeStyle='#fbfaf5';g.lineWidth=8;const w=hw(yT)*1.6;g.strokeRect(OX-w/2,yb,w,30);g.fillRect(OX-w/2,yb,w,30);g.restore();}
+  // capstone pop
+  if(lt>=5.25&&lt<5.7){const a=1-CL((lt-5.25)/0.45);g.save();g.globalAlpha=a;g.strokeStyle='#ffd23a';g.lineWidth=7;for(let k=0;k<8;k++){const an=k/8*6.283;g.beginPath();g.moveTo(OX+Math.cos(an)*40,TIPY+Math.sin(an)*40);g.lineTo(OX+Math.cos(an)*(70+60*(1-a)),TIPY+Math.sin(an)*(70+60*(1-a)));g.stroke();}g.restore();}
+  g.restore();
+  // the line: dashed marker across the monument (after 0.5)
+  {const f=CL((lt-0.5)/0.4);if(f>0){marker(g,[[OX-150,LINEY],[OX+150,LINEY]],f,7,'#e8501f',[18,12]);}}
+  g.restore();
+  const D="400 ",c0='#17222b',red='#b3261e';
+  // beat 1: the line
+  tag(lt,0.35,1.9,70,1000,-0.03,520,[{t:'the line',f:D+"84px "+DISP,s:84,c:c0,hl:0.3},{t:'~150 ft · 46 m up',f:"italic 500 50px "+SERIF,s:50,c:red}],21,0);
+  {const a=CL((lt-0.6)/0.2)*(1-CL((lt-1.9)/0.25));if(a>0){g.save();g.globalAlpha=a;const e=marker(g,[[560,1150],[620,1215],[OX-HB*0.9-40,LINEY*1.0]],CL((lt-0.6)/0.5),8,'#e8501f');arrowHead(g,e[0],e[1],e[2],24,8,'#e8501f');g.restore();}}
+  // beat 2: 1854 stop
+  tag(lt,2.1,3.75,70,600,0.02,560,[{t:'1854:',f:D+"84px "+DISP,s:84,c:c0,hl:0.3},{t:'money ran out',f:D+"70px "+DISP,s:70,c:red}],12,1);
+  // calendar sticker counting 1854 -> 1880
+  {const a=EBK((lt-2.45)/0.4), out=CL((lt-3.8)/0.25);if(lt>2.45&&out<1){const yr=Math.round(1854+26*EIO((lt-2.75)/0.85));const jj=jit(lt,23,1.2);
+    g.save();g.globalAlpha=1-out;g.translate(270+jj[0],1080+jj[1]+out*60);g.rotate(-0.04+(1-a)*.2);g.scale(a,a);
+    tornPath(g,-180,-120,360,250,31,6);g.fillStyle='#f6f1e4';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=16;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';
+    g.fillStyle='#c8322a';g.fillRect(-180,-120,360,60);g.fillStyle='#d8d0bc';[-110,0,110].forEach(x=>{g.beginPath();g.arc(x,-120,12,0,7);g.fill();});
+    g.fillStyle='#fff7ea';g.font="38px "+MK;g.textAlign='center';g.fillText('PAUSED',0,-76);
+    g.fillStyle=c0;g.font=D+"120px "+DISP;g.fillText(String(yr),0,80);g.textAlign='left';g.restore();
+    if(lt>3.6){const b=CL((lt-3.6)/0.15)*(1-out);g.save();g.globalAlpha=b;g.translate(270,1240);g.rotate(-0.06);g.fillStyle='#b3261e';g.font="60px "+MK;g.textAlign='center';g.fillText('1854 → 1880',0,0);g.restore();}}}
+  // beat 3: new marble
+  tag(lt,3.9,5.25,70,560,-0.02,600,[{t:'1880: back to work',f:D+"66px "+DISP,s:66,c:c0,hl:0.3},{t:'marble from a',f:D+"56px "+DISP,s:56,c:red},{t:'different quarry',f:D+"56px "+DISP,s:56,c:red}],17,0);
+  {const a=CL((lt-4.2)/0.2)*(1-CL((lt-5.25)/0.25));if(a>0){g.save();g.globalAlpha=a;const ty=Math.max(topY(lt)+60,LINEY-260);const e=marker(g,[[620,860],[660,900],[OX-hw(ty)-36,ty]],CL((lt-4.2)/0.5),8,'#e8501f');arrowHead(g,e[0],e[1],e[2],24,8,'#e8501f');g.restore();}}
+  // finish
+  tag(lt,5.45,99,70,600,0.02,560,[{t:'finished 1884',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'555 ft · 169 m',f:"italic 500 58px "+SERIF,s:58,c:red}],19,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

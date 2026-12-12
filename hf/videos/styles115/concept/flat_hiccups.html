@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// styles115 r1: /flat-science why you get hiccups (look of styles114 flat_bruise: dark world, glowing flat shapes, dark pill labels).
+// Facts (Cleveland Clinic 17672-hiccups; Mayo Clinic hiccups symptoms-causes): the diaphragm suddenly pulls down between breaths
+// (involuntary spasm) so you quickly suck in air; the glottis / vocal cords suddenly close to stop more air -> the "hic" sound.
+// Common triggers: eating too much / too fast, carbonated (fizzy) drinks.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const CX=540, NECK0=490, VC=575, SPLIT=720, LT=660, EDGE=1120, PEAK=965;
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#090625'); gr.addColorStop(.5,'#160b3c'); gr.addColorStop(1,'#1a0b3a'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(90px)'; [[160,900,300,'rgba(255,90,140,.20)'],[940,1000,320,'rgba(140,110,255,.22)'],[540,1650,320,'rgba(80,220,200,.13)'],[860,520,220,'rgba(255,200,90,.12)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none'; });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+function label(txt,x,y,tx,ty,col,a,glow){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); g.font='800 42px '+SANS; const w=g.measureText(txt).width+56;
+  if(x==null) x=1010-w;
+  if(tx!=null){ g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=4; g.beginPath(); g.moveTo(x+w/2,y); g.lineTo(tx,ty); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(tx,ty,9,0,7); g.fill(); }
+  g.translate(x+w/2,y); const pz=1+0.08*(glow||0); g.scale(s*pz,s*pz); g.translate(-w/2,0);
+  if(glow>0){ g.shadowColor=col; g.shadowBlur=40*glow; }
+  g.fillStyle='rgba(12,8,44,.94)'; g.beginPath(); g.roundRect(0,-38,w,76,38); g.fill(); g.shadowBlur=0; g.strokeStyle=col||'rgba(255,255,255,.25)'; g.lineWidth=3+3*(glow||0); g.stroke(); g.fillStyle='#fff'; g.fillText(txt,28,15); g.restore(); }
+// hiccup events: diaphragm jerks at t, vocal cords snap shut at t+0.33
+const HICS=[1.0,2.95,5.0];
+function spasm(t){ let d=0; HICS.forEach(h=>{ const u=t-h; if(u<0) return; const v=u<0.12?EBK(u/0.12):u<0.45?1:1-EIO((u-0.45)/0.7); d=Math.max(d,v); }); return d; }
+function shut(t){ let s=0; HICS.forEach(h=>{ const u=t-h-0.33; if(u<0) return; const v=u<0.06?CL(u/0.06):u<0.5?1:1-EIO((u-0.5)/0.4); s=Math.max(s,v); }); return s; }
+function domePts(d){ const e=EDGE+30*d, pk=PEAK+95*d; return [e,pk,2*pk-e]; }
+function domePath(d,dx){ const [e,,c]=domePts(d); g.moveTo(90,e+10); g.quadraticCurveTo(CX+(dx||0),c,990,e+10); }
+function domeY(x,d){ const [e,,c]=domePts(d); const tt=(x-90)/900; return (1-tt)*(1-tt)*(e+10)+2*(1-tt)*tt*c+tt*tt*(e+10); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const d=spasm(lt), sh=shut(lt);
+  let shake=0; HICS.forEach(h=>{ const u=lt-h-0.33; if(u>0&&u<0.35) shake+=Math.sin(u*70)*9*(1-u/0.35); });
+  const z=1+0.035*EIO(lt/6.3); g.save(); g.translate(540,900); g.scale(z,z); g.translate(-540+shake,-900);
+  // body silhouette: neck + shoulders + torso
+  g.save(); g.fillStyle='#1d1150'; g.shadowColor='rgba(170,140,255,.55)'; g.shadowBlur=40; g.beginPath(); g.moveTo(450,NECK0-40); g.lineTo(450,600);
+  g.bezierCurveTo(400,640,140,640,70,720); g.lineTo(40,1960); g.lineTo(1040,1960); g.lineTo(1010,720); g.bezierCurveTo(940,640,680,640,630,600); g.lineTo(630,NECK0-40); g.closePath(); g.fill(); g.shadowBlur=0;
+  g.strokeStyle='rgba(200,180,255,.55)'; g.lineWidth=5; g.stroke(); g.restore();
+  // lungs (inflate a bit when air rushes in)
+  const inf=d*(1-0.3*sh);
+  [[170,1],[610,-1]].forEach(([x0,side])=>{ g.save(); const cx=x0+150; g.translate(cx,LT+250); g.scale(1+0.06*inf,1+0.05*inf); g.translate(-cx,-(LT+250));
+    g.fillStyle='#ff8fa8'; g.shadowColor='rgba(255,120,160,.7)'; g.shadowBlur=36; g.beginPath(); g.roundRect(x0,LT,300,560,[160,160,40,40]); g.fill(); g.shadowBlur=0;
+    g.fillStyle='#ffb3c4'; g.beginPath(); g.roundRect(x0+(side>0?30:60),LT+30,210,420,[120,120,30,30]); g.fill();
+    g.strokeStyle='rgba(214,80,120,.55)'; g.lineWidth=8; g.lineCap='round'; const bx=side>0?x0+290:x0+10;
+    for(let k=0;k<4;k++){ g.beginPath(); g.moveTo(bx,LT+150); g.quadraticCurveTo(bx-side*90,LT+180+k*40,bx-side*(140+k*20),LT+120+k*95); g.stroke(); }
+    g.restore(); });
+  // belly below the diaphragm hides lung bottoms
+  g.save(); g.fillStyle='#24124f'; g.beginPath(); domePath(d); g.lineTo(1040,1960); g.lineTo(40,1960); g.lineTo(40,EDGE+60); g.closePath(); g.fill();
+  // calm stomach shape under it
+  g.fillStyle='rgba(255,190,120,.22)'; g.beginPath(); g.ellipse(640,1430+20*d,210,150,-0.2,0,7); g.fill(); g.fillStyle='rgba(255,190,120,.12)'; g.beginPath(); g.ellipse(620,1420+20*d,150,100,-0.2,0,7); g.fill();
+  g.fillStyle='rgba(200,120,255,.12)'; g.beginPath(); g.ellipse(330,1500,170,110,0.3,0,7); g.fill(); g.restore();
+  // diaphragm muscle band
+  const jit=d>0.02&&d<0.98?Math.sin(lt*90)*6:0;
+  g.save(); g.lineCap='round'; g.strokeStyle='#ff6a3d'; g.shadowColor='rgba(255,120,60,'+(0.6+0.4*d)+')'; g.shadowBlur=30+40*d; g.lineWidth=44; g.beginPath(); domePath(d,jit); g.stroke(); g.shadowBlur=0;
+  g.strokeStyle=d>0.1?'#ffd36a':'#ff9a6a'; g.lineWidth=12; g.beginPath(); domePath(d,jit); g.stroke();
+  g.strokeStyle='rgba(120,20,10,.45)'; g.lineWidth=4; for(let x=130;x<=950;x+=36){ const y=domeY(x,d); const y2=domeY(x+2,d); const a=Math.atan2(y2-y,2)+Math.PI/2; g.beginPath(); g.moveTo(x+Math.cos(a)*-18,y+Math.sin(a)*-18); g.lineTo(x+Math.cos(a)*18,y+Math.sin(a)*18); g.stroke(); }
+  g.restore();
+  // downward jerk arrows under the dome
+  if(d>0.05){ g.save(); g.globalAlpha=CL(d*1.5)*(1-sh*0.6); g.fillStyle='#ffd36a'; [300,540,780].forEach((x,i)=>{ const y=domeY(x,d)+50+10*Math.sin(lt*20+i); g.beginPath(); g.moveTo(x-34,y); g.lineTo(x+34,y); g.lineTo(x,y+44); g.closePath(); g.fill(); }); g.restore(); }
+  // trachea + bronchi
+  g.save(); g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#8fd8ff'; g.shadowColor='rgba(120,210,255,.7)'; g.shadowBlur=24; g.lineWidth=84;
+  g.beginPath(); g.moveTo(CX,NECK0-30); g.lineTo(CX,SPLIT); g.moveTo(CX,SPLIT); g.quadraticCurveTo(CX,SPLIT+40,440,790); g.moveTo(CX,SPLIT); g.quadraticCurveTo(CX,SPLIT+40,640,790); g.stroke(); g.shadowBlur=0;
+  g.strokeStyle='#123050'; g.lineWidth=58; g.beginPath(); g.moveTo(CX,NECK0-30); g.lineTo(CX,SPLIT); g.moveTo(CX,SPLIT); g.quadraticCurveTo(CX,SPLIT+40,440,790); g.moveTo(CX,SPLIT); g.quadraticCurveTo(CX,SPLIT+40,640,790); g.stroke();
+  g.strokeStyle='rgba(143,216,255,.45)'; g.lineWidth=5; for(let y=630;y<SPLIT;y+=26){ g.beginPath(); g.moveTo(CX-28,y); g.lineTo(CX+28,y); g.stroke(); } g.restore();
+  // larynx box + vocal cords
+  g.save(); g.fillStyle='#5fb0e0'; g.beginPath(); g.roundRect(CX-62,VC-44,124,88,26); g.fill(); g.fillStyle='#123050'; g.fillRect(CX-29,VC-46,58,92);
+  const gap=30*(1-sh); g.fillStyle=sh>0.5?'#fff3c4':'#ff9fbf'; if(sh>0.5){ g.shadowColor='rgba(255,230,140,1)'; g.shadowBlur=30; }
+  g.beginPath(); g.moveTo(CX-29,VC-14); g.lineTo(CX-gap/2,VC); g.lineTo(CX-29,VC+14); g.closePath(); g.fill(); g.beginPath(); g.moveTo(CX+29,VC-14); g.lineTo(CX+gap/2,VC); g.lineTo(CX+29,VC+14); g.closePath(); g.fill(); g.restore();
+  // air rushing in: chevrons flowing down while diaphragm pulls, blocked once cords shut
+  HICS.forEach(h=>{ const u=lt-h; if(u<0||u>0.9) return; for(let k=0;k<5;k++){ const p=(u*2.6-k*0.22); if(p<0||p>1) continue; let y=NECK0-20+p*300; const stop=h+0.33<=lt;
+      if(stop&&y>VC-30) y=VC-30-k*8; if(!stop&&p>0.95) continue; const a=(stop?CL(1-(lt-h-0.33)/0.3):1)*Math.sin(Math.PI*CL(p*1.2));
+      if(a<=0) continue; g.save(); g.globalAlpha=a; g.strokeStyle='#e8fbff'; g.shadowColor='rgba(150,230,255,.9)'; g.shadowBlur=16; g.lineWidth=9; g.lineCap='round'; g.lineJoin='round';
+      g.beginPath(); g.moveTo(CX-24,y-14); g.lineTo(CX,y+8); g.lineTo(CX+24,y-14); g.stroke(); g.restore(); } });
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  // HIC! burst at the throat
+  HICS.forEach((h,i)=>{ const u=lt-h-0.33; if(u<0||u>0.95) return; const pop=EBK(u/0.25), fo=1-CL((u-0.65)/0.3); const bx=800, by=600, sc=(i===1?1.12:1)*pop;
+    g.save(); g.globalAlpha=fo; g.strokeStyle='#fff3c4'; g.lineWidth=8; g.lineCap='round'; for(let k=0;k<8;k++){ const a=k/8*6.283+0.2, r0=40+E3(u/0.5)*60; g.beginPath(); g.moveTo(CX+Math.cos(a)*r0,VC+Math.sin(a)*r0); g.lineTo(CX+Math.cos(a)*(r0+30),VC+Math.sin(a)*(r0+30)); g.stroke(); }
+    g.translate(bx,by); g.scale(sc,sc); g.rotate(-0.12); g.fillStyle='#ffd36a'; g.shadowColor='rgba(255,210,100,.95)'; g.shadowBlur=40; g.beginPath();
+    for(let k=0;k<=24;k++){ const a=k/24*6.283, r=k%2?92:140; k?g.lineTo(Math.cos(a)*r*1.2,Math.sin(a)*r*0.9):g.moveTo(Math.cos(a)*r*1.2,Math.sin(a)*r*0.9); } g.closePath(); g.fill(); g.shadowBlur=0;
+    g.fillStyle='#2a0f3a'; g.font='900 84px '+SANS; g.textAlign='center'; g.fillText('HIC!',0,30); g.restore(); });
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.12),t1?CL((t1-lt)/0.12):1);
+  const pulse=(off)=>{ let p=0; HICS.forEach(h=>{ const u=lt-h-off; if(u>0&&u<0.5) p=Math.max(p,1-u/0.5); }); return p; };
+  label('diaphragm',70,1210,250,domeY(250,d)-4,'#ff9a6a',fo(0.35,4.6));
+  label('sudden spasm',null,1210,800,domeY(800,d)-4,'#ffd36a',fo(1.05,4.6),pulse(0));
+  label('vocal cords snap shut',70,440,CX-30,VC,'#8fd8ff',fo(1.38),pulse(0.33));
+  // fact card
+  const sa=EBK((lt-4.7)/0.5); if(sa>0){ g.save(); g.globalAlpha=CL((lt-4.7)/0.2); const x0=70,y0=1185,W=940; g.translate(540,y0+65); g.scale(0.8+0.2*sa,0.8+0.2*sa); g.translate(-540,-(y0+65));
+    g.fillStyle='rgba(12,8,44,.94)'; g.beginPath(); g.roundRect(x0,y0,W,135,40); g.fill(); g.strokeStyle='rgba(255,255,255,.25)'; g.lineWidth=3; g.stroke();
+    g.fillStyle='#c8b8ff'; g.font='700 32px '+SANS; g.fillText('Common triggers',x0+44,y0+52); g.fillStyle='#fff'; g.font='800 42px '+SANS; g.fillText('eating too fast · fizzy drinks',x0+44,y0+106); g.restore(); }
+  // headline
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 76px '+SANS; g.textAlign='center'; g.fillText('A hiccup starts',540,245);
+  g.fillStyle='#ffd36a'; g.shadowColor='rgba(255,200,80,.9)'; g.shadowBlur=30; g.font='900 96px '+SANS; g.fillText('under your lungs',540,350); g.restore(); }
+window.DUR=6.3; window.draw=draw; document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

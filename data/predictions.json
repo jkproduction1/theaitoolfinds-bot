@@ -8765,46 +8765,6 @@
  {
   "name": "styles114",
   "date": "2026-12-11",
-  "score": 57,
-  "mode": "script",
-  "features": {
-   "hook": 0.4,
-   "hook_words": 15,
-   "hook_end_s": 5.77,
-   "tool_named_s": null,
-   "payoff": 1.0,
-   "wps": 2.6,
-   "dur_s": 27.4,
-   "words": 49,
-   "pace": 0.75,
-   "length": 1.0,
-   "filler_hits": 0,
-   "filler": 1.0,
-   "visuals": 0.5,
-   "ending": 0.53,
-   "angle": "app-demo",
-   "topic": 0.35,
-   "hot_words": 0,
-   "soft_words": 0
-  },
-  "flags": [
-   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
-   "první prompt není virální téma (ten je hook)"
-  ],
-  "weights": {
-   "topic": 45,
-   "hook": 4,
-   "payoff": 4,
-   "pace": 5,
-   "length": 18,
-   "filler": 4,
-   "visuals": 16,
-   "ending": 4
-  }
- },
- {
-  "name": "styles114",
-  "date": "2026-12-11",
   "score": 75,
   "mode": "full",
   "features": {
@@ -8832,6 +8792,212 @@
   "flags": [
    "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
    "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
+ },
+ {
+  "name": "styles115",
+  "date": "2026-12-12",
+  "score": 68,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 14,
+   "hook_end_s": 5.38,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 26.3,
+   "words": 46,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
+ },
+ {
+  "name": "tech116",
+  "date": "2026-12-12",
+  "score": 67,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 5.77,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 29.8,
+   "words": 55,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "po CTA ještě 5.8 s",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
+ },
+ {
+  "name": "styles114",
+  "date": "2026-12-12",
+  "score": 71,
+  "mode": "script",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 15,
+   "hook_end_s": 5.77,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 27.4,
+   "words": 49,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
+ },
+ {
+  "name": "styles115",
+  "date": "2026-12-12",
+  "score": 72,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 14,
+   "hook_end_s": 4.61,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.54,
+   "dur_s": 31.5,
+   "words": 46,
+   "pace": 0.0,
+   "length": 0.9,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 1.75,
+   "visual_changes": 80,
+   "visuals": 1.0,
+   "ending": 0.9,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 4,
+   "payoff": 4,
+   "pace": 5,
+   "length": 18,
+   "filler": 4,
+   "visuals": 16,
+   "ending": 4
+  }
+ },
+ {
+  "name": "tech116",
+  "date": "2026-12-12",
+  "score": 69,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 4.77,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.79,
+   "dur_s": 32.4,
+   "words": 55,
+   "pace": 0.07,
+   "length": 0.72,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.0,
+   "visual_changes": 77,
+   "visuals": 1.0,
+   "ending": 0.69,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
   ],
   "weights": {
    "topic": 45,
