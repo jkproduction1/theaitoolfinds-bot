@@ -1,52 +1,52 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "category": "ideas",
   "items": [],
   "demos": [
     {
       "title": "Earth at its wildest (08:00 PROMPTS)",
       "commands": [
-        "/zack-d-films what if a 30-metre rogue wave hit a cruise ship",
-        "/simulate a black smoker vent erupting on the deep seafloor",
-        "/scale Victoria Falls laid out next to Manhattan"
+        "/zack-d-films what if you fell into Loch Ness and kept sinking",
+        "/simulate the 1906 San Francisco earthquake shaking the city",
+        "/scale the biggest wave ever surfed versus a 10-storey building"
       ],
-      "why": "Earth what-if ve stylu Zack D. Films + hlubina + obří měřítko je vzorec earth73 (237k), našeho největšího hitu."
+      "why": "Earth what-if ve stylu Zack D. Films + obří měřítko je vzorec earth73 (237k), našeho největšího hitu na IG."
     },
     {
       "title": "Space you can't unsee (PROMPTS)",
       "commands": [
-        "/simulate a pulsar spinning 700 times a second",
-        "/what-if a wormhole opened next to Earth",
-        "/x-ray NASA's Perseverance Mars rover"
+        "/what-if you fell into the Sun",
+        "/simulate the Milky Way crashing into Andromeda",
+        "/x-ray the Hubble Space Telescope"
       ],
-      "why": "Vesmír se silným jediným obrazem drží top dosahy (earth73, jupiter103) a x-ray obřího stroje vyhrálo u earth107."
+      "why": "Vesmír s jedním silným obrazem drží top dosahy (earth73, jupiter103) a otázka o 'tobě' je v9 hook."
     },
     {
-      "title": "Nature at its deadliest (PROMPTS)",
+      "title": "Famous paradox trio (PROMPTS, styles33 formula)",
       "commands": [
-        "/zack-d-films what if you fell into quicksand",
-        "/flat-science how a box jellyfish sting stops your heart",
-        "/painted-story the Iceland volcano that shut down Europe's skies in 2010"
+        "/paper-collage why Stonehenge's stones came all the way from Wales",
+        "/flat-science why your stomach growls",
+        "/painted-story the night Mount Vesuvius buried Herculaneum"
       ],
-      "why": "Nebezpečná příroda + slavná katastrofa v explainer stylu je vzorec styles92 s nejvyšším save rate."
+      "why": "Slavné místo + tělo + slavná katastrofa v explainer stylech = styles33 (173k) a styles92, nejvyšší save rate."
     },
     {
-      "title": "Wall Street stories (21:00 SYSTEM buyer)",
+      "title": "Money paradox (21:00 SYSTEM buyer)",
       "commands": [
-        "/painted-story the 2021 GameStop short squeeze",
-        "/paper-collage how Enron hid billions until it collapsed",
-        "/how-it-works how the New York Stock Exchange matches a trade"
+        "/paper-collage why a Big Mac costs more in Switzerland than in the USA",
+        "/flat-science why your phone battery dies faster in the cold",
+        "/painted-story the Y2K panic on New Year's Eve 1999"
       ],
-      "why": "Buyer téma pro dospělé v USA, ale se slavným příběhem a silným obrazem místo abstraktních grafů (learnings: test č. 2)."
+      "why": "Buyer téma s 'why' paradoxem a slavnou věcí místo abstraktních grafů (money83/build84 jen 4-5k)."
     },
     {
-      "title": "Huge machines, everyday tech (21:00 SYSTEM buyer)",
+      "title": "How America really works (21:00 SYSTEM buyer)",
       "commands": [
-        "/x-ray a nuclear submarine under the Arctic ice",
-        "/explain-3d how London's Tower Bridge lifts for ships",
-        "/flat-science how Netflix streams a movie to your TV"
+        "/paper-collage why airlines sell more tickets than there are seats",
+        "/explain-3d how Wi-Fi gets through your walls",
+        "/painted-story the night New York City went dark in 1977"
       ],
-      "why": "X-ray obřího stroje a slavné místo táhnou víc než obecné 'jak to funguje' (build84 4,6k), Netflix drží téma blízké kupcům."
+      "why": "Každodenní US/EU tech a peníze, které zná každý dospělý; v9 chce populární témata, ne niche."
     }
   ],
   "tutorials": [],
