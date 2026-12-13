@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles117 r0: /paper-collage why Stonehenge's stones came from Wales. Own loose hand-drawn sketch of southern Britain (not a copied map).
+// Facts: English Heritage "Stones of Stonehenge" (up to 80 bluestones from the Preseli Hills, SW Wales, ~2-5 tons each;
+// english-heritage.org.uk/visit/places/stonehenge/things-to-do/stone-circle/stones-of-stonehenge); University of Manchester
+// "bluestone quarries confirmed 140 miles away in Wales" (manchester.ac.uk); quarrying ~3000 BC (UCL 2019). Why: unknown; theories only
+// (sacred stones / older Welsh circle at Waun Mawn, English Heritage) -> "still a mystery".
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const SEA=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,h);sk.addColorStop(0,'#2f7fb8');sk.addColorStop(.6,'#6fb1da');sk.addColorStop(1,'#a8d4ea');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(20,60,110,.12)';p.beginPath();p.arc(x,y,0.4+2.6*(y/h),0,7);p.fill();}
+  const R=R0(5);p.strokeStyle='rgba(255,255,255,.35)';p.lineWidth=4;p.lineCap='round';for(let i=0;i<40;i++){const x=R()*w,y=480+R()*900;p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+20,y-10,x+40,y);p.quadraticCurveTo(x+60,y+10,x+80,y);p.stroke();}});
+// loose outline of southern Britain (own sketch), squashed vertically to fit
+const RAW=[[250,560],[330,545],[400,580],[470,540],[520,500],[760,500],[850,540],[900,620],[960,700],[975,780],[930,830],[990,880],[960,930],[820,950],[660,960],[520,985],[420,1010],[330,1060],[230,1100],[140,1130],[190,1070],[270,1030],[380,985],[430,950],[360,940],[270,930],[180,925],[130,900],[175,860],[220,800],[200,720],[240,660],[220,600]];
+const MY=(y)=>y, PTS=RAW.map(([x,y])=>[x,MY(y)]);
+const MAPOX=60, MAPOY=470;
+const MAPSRC=off(980,700,(p,w,h)=>{p.beginPath();PTS.forEach(([x,y],i)=>i?p.lineTo(x-MAPOX,y-MAPOY):p.moveTo(x-MAPOX,y-MAPOY));p.closePath();
+  const gr=p.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#9cc77a');gr.addColorStop(1,'#77ad58');p.fillStyle=gr;p.fill();
+  p.save();p.clip();dotsOn(p,w,h,'rgba(40,80,30,.18)',9,1.6);
+  // Wales tinted
+  p.fillStyle='rgba(60,120,60,.35)';p.beginPath();p.moveTo(0,0);p.lineTo(400-MAPOX,0);p.lineTo(400-MAPOX,580-MAPOY);p.lineTo(380-MAPOX,700-MAPOY);p.lineTo(410-MAPOX,820-MAPOY);p.lineTo(430-MAPOX,948-MAPOY);p.lineTo(0,948-MAPOY);p.fill();
+  // hills (Preseli)
+  p.fillStyle='rgba(70,95,60,.6)';[[195,MY(885)],[235,MY(880)],[170,MY(890)]].forEach(([x,y])=>{p.beginPath();p.moveTo(x-40-MAPOX,y+14-MAPOY);p.lineTo(x-MAPOX,y-26-MAPOY);p.lineTo(x+40-MAPOX,y+14-MAPOY);p.closePath();p.fill();});
+  p.restore();
+  p.fillStyle='rgba(20,50,20,.55)';p.font="46px 'Permanent Marker'";p.fillText('WALES',235-MAPOX,660-MAPOY);p.fillText('ENGLAND',620-MAPOX,700-MAPOY);
+  p.setLineDash([12,10]);p.strokeStyle='rgba(255,255,255,.7)';p.lineWidth=4;p.beginPath();p.moveTo(400-MAPOX,580-MAPOY);p.lineTo(380-MAPOX,700-MAPOY);p.lineTo(410-MAPOX,820-MAPOY);p.lineTo(430-MAPOX,948-MAPOY);p.stroke();});
+const MAP=sticker(MAPSRC,10);
+const PRE=[205,880], STH=[575,912];
+const ROUTE=[PRE,[300,893],[440,922],[510,918],STH];
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function pin(lt,t0,x,y,col,label,lx,ly){ if(lt<t0) return; const a=EBK((lt-t0)/0.4); const j=jit(lt,x,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.scale(a,a);
+  g.fillStyle='rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(4,6,16,6,0,0,7); g.fill();
+  g.strokeStyle='#fbfaf5'; g.lineWidth=8; g.fillStyle=col; g.beginPath(); g.moveTo(0,0); g.bezierCurveTo(-34,-40,-30,-80,0,-80); g.bezierCurveTo(30,-80,34,-40,0,0); g.closePath(); g.stroke(); g.fill();
+  g.fillStyle='#fbfaf5'; g.beginPath(); g.arc(0,-52,11,0,7); g.fill(); g.restore();
+  const b=CL((lt-t0-0.15)/0.3); if(b>0){ g.save(); g.globalAlpha=b; g.translate(lx,ly); g.rotate(-0.04); g.font="40px "+MK; const w=g.measureText(label).width;
+    tornPath(g,-14,-44,w+28,60,x|0,5); g.fillStyle='#fbfaf5'; g.shadowColor='rgba(0,0,0,.3)'; g.shadowBlur=10; g.shadowOffsetY=5; g.fill(); g.shadowColor='transparent'; g.fillStyle='#17222b'; g.fillText(label,0,0); g.restore(); } }
+// marker path sampling for the stone position
+function routeAt(f){ const N=200; let P=[]; for(let i=0;i<=N;i++){ const t=i/N*(ROUTE.length-1), k=Math.min(ROUTE.length-2,Math.floor(t)), u=t-k; const a=ROUTE[Math.max(0,k-1)],b=ROUTE[k],c=ROUTE[k+1],d=ROUTE[Math.min(ROUTE.length-1,k+2)];
+    const cr=(p0,p1,p2,p3)=>0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); P.push([cr(a[0],b[0],c[0],d[0]),cr(a[1],b[1],c[1],d[1])]); }
+  const i=Math.round(CL(f)*N); return P[i]; }
+function bluestone(x,y,s,lt){ g.save(); g.translate(x,y); g.scale(s,s);
+  // sledge + logs
+  g.fillStyle='#8a5a32'; for(let k=-1;k<=1;k++){ g.save(); g.translate(k*34,10); g.rotate(lt*6); g.beginPath(); g.arc(0,0,11,0,7); g.fill(); g.strokeStyle='#5e3a1e'; g.lineWidth=3; g.beginPath(); g.moveTo(-8,0); g.lineTo(8,0); g.stroke(); g.restore(); }
+  g.fillStyle='#a8743e'; g.fillRect(-56,-12,112,14);
+  // stone
+  g.strokeStyle='#fbfaf5'; g.lineWidth=9; g.lineJoin='round'; g.beginPath(); g.moveTo(-26,-12); g.lineTo(-30,-110); g.lineTo(-12,-128); g.lineTo(22,-122); g.lineTo(28,-12); g.closePath();
+  g.shadowColor='rgba(0,0,0,.35)'; g.shadowBlur=12; g.shadowOffsetY=6; g.stroke(); g.shadowColor='transparent';
+  const gr=g.createLinearGradient(-30,0,28,0); gr.addColorStop(0,'#8fa7bd'); gr.addColorStop(1,'#5d7690'); g.fillStyle=gr; g.fill();
+  g.fillStyle='rgba(255,255,255,.35)'; for(let k=0;k<5;k++) g.fillRect(-18+k*7,-100+k*16,10,3); g.restore(); }
+function trilithon(lt,t0,x,base,s,seed){ if(lt<t0) return; const a=EBK((lt-t0)/0.45); const j=jit(lt,seed,1);
+  g.save(); g.translate(x+j[0],base+j[1]+(1-a)*80); g.scale(s,s*a); g.globalAlpha=CL((lt-t0)/0.1);
+  const stone=(x0,y0,w,h)=>{ g.beginPath(); g.moveTo(x0+4,y0); g.lineTo(x0+w-3,y0+2); g.lineTo(x0+w,y0+h); g.lineTo(x0,y0+h); g.closePath(); };
+  g.lineJoin='round'; g.strokeStyle='#fbfaf5'; g.lineWidth=14; g.shadowColor='rgba(20,30,45,.45)'; g.shadowBlur=22; g.shadowOffsetY=12;
+  stone(-110,-240,70,240); g.stroke(); stone(40,-240,70,240); g.stroke(); stone(-124,-290,248,56); g.stroke(); g.shadowColor='transparent';
+  const tex=(x0,y0,w,h)=>{ const gr=g.createLinearGradient(x0,0,x0+w,0); gr.addColorStop(0,'#d8cdb4'); gr.addColorStop(1,'#a99c80'); g.fillStyle=gr; g.fill(); g.fillStyle='rgba(80,70,50,.18)'; for(let k=0;k<6;k++) g.fillRect(x0+6,y0+12+k*(h/6),w-12,3); };
+  stone(-110,-240,70,240); tex(-110,-240,70,240); stone(40,-240,70,240); tex(40,-240,70,240); stone(-124,-290,248,56); tex(-124,-290,248,56); g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(SEA,0,0);
+  // camera: slow push-in, then towards Stonehenge
+  const S=1+0.05*EIO(lt/6.3)+0.10*EIO((lt-4.4)/1.4), cx=540+(STH[0]-540)*EIO((lt-4.4)/1.4)*0.3, cy=880;
+  g.save(); g.translate(540,900); g.scale(S,S); g.translate(-cx,-cy);
+  { const j=jit(lt,3,0.8); g.drawImage(MAP,MAPOX-MAP.ox+j[0],MAPOY-MAP.oy+j[1]); }
+  // compass
+  { g.save(); g.translate(880,1080); g.rotate(0.1+Math.sin(lt*0.8)*0.03); g.fillStyle='#fbfaf5'; g.font="44px "+MK; g.textAlign='center'; g.fillText('N',0,-46); g.strokeStyle='#fbfaf5'; g.lineWidth=6; g.beginPath(); g.moveTo(0,-36); g.lineTo(0,30); g.stroke(); g.beginPath(); g.moveTo(-14,-18); g.lineTo(0,-38); g.lineTo(14,-18); g.stroke(); g.restore(); }
+  // route
+  const rf=EIO((lt-1.6)/1.9);
+  if(lt>1.5){ marker(g,ROUTE,1,7,'rgba(255,255,255,.5)',[14,14]); }
+  if(rf>0){ marker(g,ROUTE,rf,9,'#e8501f'); }
+  // stone travelling
+  if(lt>0.6){ const sa=EBK((lt-0.6)/0.4); const p=rf>0?routeAt(rf):PRE; const bob=rf>0&&rf<1?Math.sin(lt*14)*3:0; bluestone(p[0]+(rf>0?0:44),p[1]-6+bob,0.78*sa*(1-0.4*EIO((lt-4.6)/0.5)),lt*(rf>0&&rf<1?1:0)); }
+  pin(lt,0.35,PRE[0],PRE[1],'#3f6fb0','Preseli Hills',110,PRE[1]-120);
+  pin(lt,3.3,STH[0],STH[1],'#e8501f','Stonehenge',STH[0]-60,STH[1]+150);
+  // trilithons rise around Stonehenge
+  trilithon(lt,4.75,STH[0]-170,STH[1]+60,0.62,1); trilithon(lt,4.9,STH[0]+175,STH[1]+60,0.62,2); trilithon(lt,5.05,STH[0]+2,STH[1]+40,0.78,3);
+  g.restore();
+  // headline
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=12;g.fillStyle='#0f2b44';g.font="500 80px "+SERIF;g.fillText("Why Stonehenge's stones",72+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 108px "+SERIF;const hw=g.measureText("came from Wales").width/2+40;g.save();g.translate(72+hw+j[0],410+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle='#e8501f';g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.font="italic 500 108px "+SERIF;g.textAlign='center';g.fillText("came from Wales",0,36);g.textAlign='left';g.restore();}}
+  const D="400 ",c0='#17222b',red='#b3261e';
+  tag(lt,0.55,1.75,70,1160,-0.03,560,[{t:'up to 80 bluestones',f:D+"70px "+DISP,s:70,c:c0,hl:0.3},{t:'2–5 tons each',f:"italic 500 54px "+SERIF,s:54,c:red}],21,0);
+  tag(lt,1.9,3.25,90,1160,0.02,560,[{t:'~140 miles',f:D+"84px "+DISP,s:84,c:c0,hl:0.3},{t:'225 km, moved by people',f:"italic 500 54px "+SERIF,s:54,c:red}],12,1);
+  tag(lt,3.4,4.6,70,1160,-0.02,600,[{t:'~3000 BC',f:D+"84px "+DISP,s:84,c:c0,hl:0.3},{t:'about 5,000 years ago',f:"italic 500 54px "+SERIF,s:54,c:red}],17,0);
+  tag(lt,4.8,99,80,1160,0.02,600,[{t:'why? sacred stones?',f:D+"70px "+DISP,s:70,c:c0,hl:0.3},{t:'still a mystery',f:"italic 500 58px "+SERIF,s:58,c:red}],19,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

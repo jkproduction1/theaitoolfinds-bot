@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles117 r2: /painted-story "the night Vesuvius erupted" (painting approach of tech116 painted_wall; own painting, no photos).
+// Facts: Parco Archeologico di Ercolano "I fuggiaschi" (ercolano.cultura.gov.it/i-fuggiaschi/?lang=en): about 300 skeletons found from
+// 1980 on in the vaulted boat sheds (fornici) on the ancient beach. Date: archaeology.org 2018-10-16 (charcoal inscription dated mid-October
+// -> eruption likely 24 Oct AD 79, not 24 Aug). Surge temperature: Mastrolorenzo et al., Nature 2001 (~500 C) -> shown as "several hundred °C".
+// Viewpoint: from the bay, town on the shore with the volcano behind. Silhouettes only, no bodies or skeletons drawn.
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const CX=560, CY=610, BASEY=1010, SHORE=1130, BEACH=1205; // crater, mountain base, town base, beach line / sea start
+const SKY=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,BASEY);s.addColorStop(0,'#07070e');s.addColorStop(.6,'#1c1220');s.addColorStop(1,'#3a1c1a');p.fillStyle=s;p.fillRect(0,0,w,BASEY+10);
+  strokes(p,1400,R,-40,0,w+80,BASEY,['#100c16','#1e1420','#2a1818','#0a0810'],200,34,0.1,0.08,0.22);
+  // sea
+  const sg=p.createLinearGradient(0,BEACH,0,h);sg.addColorStop(0,'#2a1a1c');sg.addColorStop(1,'#06060c');p.fillStyle=sg;p.fillRect(0,BEACH,w,h-BEACH);
+  strokes(p,1800,R,-40,BEACH,w+80,h-BEACH,['#3a2422','#120e16','#24181c','#4a2a20'],120,6,0,0.1,0.3);});
+const MOUNT=off(1080,1920,(p,w,h)=>{const R=R0(9);p.fillStyle='#1a1214';p.beginPath();p.moveTo(-120,BASEY+20);p.quadraticCurveTo(250,800,CX-70,CY+8);p.lineTo(CX-30,CY+22);p.lineTo(CX+40,CY+18);p.lineTo(CX+80,CY+6);p.quadraticCurveTo(870,800,1200,BASEY+20);p.closePath();p.fill();
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,2600,R,0,CY-20,w,BASEY-CY+60,['#2a1c1c','#140e10','#3a2420','#22161a'],50,10,0.6,0.1,0.3);
+  const sh=p.createLinearGradient(0,CY,0,BASEY);sh.addColorStop(0,'rgba(255,120,50,.28)');sh.addColorStop(1,'rgba(0,0,0,.2)');p.fillStyle=sh;p.fillRect(0,CY-20,w,BASEY-CY+60);p.restore();});
+// town on the shore + seawall with vaulted boat sheds
+const TOWN=off(1080,1920,(p,w,h)=>{const R=R0(33);for(let x=40;x<1040;x+=0){const bw=60+R()*70,bh=60+R()*90;p.fillStyle=['#2a1e1c','#33241f','#241a1a'][Math.floor(R()*3)];p.fillRect(x,SHORE-bh,bw,bh);
+    p.fillStyle='#1a1212';p.beginPath();p.moveTo(x-6,SHORE-bh);p.lineTo(x+bw/2,SHORE-bh-22);p.lineTo(x+bw+6,SHORE-bh);p.closePath();p.fill();
+    p.fillStyle='rgba(255,190,110,.55)';for(let k=0;k<3;k++){if(R()<0.55)p.fillRect(x+10+k*(bw-20)/3,SHORE-bh+18+R()*20,9,13);}x+=bw+4;}
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,900,R,0,SHORE-200,w,200,['#3a2a24','#1a1212','#4a3026'],24,6,1.57,0.1,0.25);p.restore();
+  // seawall
+  p.fillStyle='#4a362c';p.fillRect(0,SHORE,w,BEACH-SHORE);p.save();p.globalCompositeOperation='source-atop';strokes(p,700,R,0,SHORE,w,BEACH-SHORE,['#5a4234','#3a2a22','#6a4c3a'],20,5,0,0.1,0.3);p.restore();});
+const ARCH=[];for(let i=0;i<10;i++)ARCH.push(110+i*88);
+function arches(glow,outline){ARCH.forEach((x,i)=>{g.save();g.beginPath();g.moveTo(x-28,BEACH);g.lineTo(x-28,SHORE+30);g.arc(x,SHORE+30,28,Math.PI,0);g.lineTo(x+28,BEACH);g.closePath();
+  g.fillStyle='#0c0808';g.fill();if(glow>0){const rg=g.createRadialGradient(x,BEACH-20,2,x,BEACH-20,46);rg.addColorStop(0,'rgba(255,170,90,'+(0.55*glow)+')');rg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=rg;g.fill();}
+  if(outline>0){g.strokeStyle='rgba(255,214,150,'+outline+')';g.lineWidth=4;g.shadowColor='rgba(255,180,90,.9)';g.shadowBlur=14*outline;g.stroke();}g.restore();});}
+function person(x,y,s,seed){g.save();g.translate(x,y);g.scale(s,s);const R=R0(seed*97+5);const hw=16+R()*6,hh=80+R()*18;g.fillStyle='#0b0808';
+  g.beginPath();g.moveTo(-hw,0);g.lineTo(-hw*0.9,-hh*0.62);g.quadraticCurveTo(-hw,-hh*0.86,0,-hh*0.88);g.quadraticCurveTo(hw,-hh*0.86,hw*0.9,-hh*0.62);g.lineTo(hw,0);g.closePath();g.fill();g.beginPath();g.arc(0,-hh*0.97,10,0,7);g.fill();g.restore();}
+const PEOPLE=[];{const R=R0(61);for(let i=0;i<22;i++){const a=i%10;PEOPLE.push({x0:60+R()*960,tx:ARCH[a]+(R()-.5)*20,t0:1.9+R()*0.6,seed:i,s:0.42+R()*0.12});}}
+// eruption column: billowing puffs rising from the crater, umbrella at the top
+const PUFF=[];{const R=R0(5);for(let i=0;i<70;i++)PUFF.push({u:R(),x:(R()-.5),r:40+R()*70,seed:i*13+1,sp:0.08+R()*0.05});}
+function column(lt){PUFF.forEach(p=>{const u=(p.u+lt*p.sp)%1;const y=CY-20-u*560;const spread=40+u*u*520;const x=CX+p.x*spread+Math.sin(lt*0.7+p.seed)*12;const r=p.r*(0.6+u*1.4);
+   g.save();blobPath(g,x,y,r,p.seed,0.12,40,lt,null);const hot=1-u;const gr=g.createRadialGradient(x,y+r*0.4,4,x,y,r);gr.addColorStop(0,'rgba('+(120+120*hot|0)+','+(70+50*hot|0)+','+(50+10*hot|0)+',.95)');gr.addColorStop(1,'rgba(40,26,28,.92)');g.fillStyle=gr;g.fill();g.restore();});
+  // crater glow + lava sparks
+  g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(CX,CY,4,CX,CY,200);rg.addColorStop(0,'rgba(255,170,80,.9)');rg.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=rg;g.fillRect(CX-220,CY-220,440,440);
+  const R=R0(3);for(let i=0;i<40;i++){const ph=(R()+lt*(0.6+R()*0.6))%1;const vx=(R()-.5)*420,vy=-260-R()*300;const x=CX+vx*ph,y=CY+vy*ph+500*ph*ph;g.fillStyle='rgba(255,'+(150+R()*80|0)+',60,'+(1-ph)+')';g.beginPath();g.arc(x,y,3+R()*4,0,7);g.fill();}g.restore();}
+// pyroclastic surge: glowing billows racing down the slope to the shore (3.3 .. 4.8)
+function surge(lt){const f=EIO((lt-3.3)/1.5);if(f<=0)return;const yF=CY+40+(BEACH+30-CY-40)*f;const R=R0(81);
+  for(let i=0;i<90;i++){const ry=R(), rx=R()-0.5;const y=CY+30+(yF-CY-30)*ry;const half=60+(y-CY)*0.95;const x=CX+rx*2*half;const r=50+R()*60+ry*40;const front=ry>0.75;
+    g.save();blobPath(g,x,y,r,i*7+3,0.14,36,lt*2,null);const gr=g.createRadialGradient(x,y,4,x,y,r);gr.addColorStop(0,front?'rgba(255,180,100,.95)':'rgba(170,110,80,.9)');gr.addColorStop(1,front?'rgba(200,90,50,.85)':'rgba(70,50,46,.9)');g.fillStyle=gr;g.fill();g.restore();}
+  g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(CX,yF,10,CX,yF,520);rg.addColorStop(0,'rgba(255,150,70,'+(0.45*(1-CL((lt-5.2)/1)))+')');rg.addColorStop(1,'rgba(255,90,30,0)');g.fillStyle=rg;g.fillRect(0,yF-520,1080,1040);g.restore();}
+function caption(txt,sub,t0,t1,lt,y){if(lt<t0||lt>t1+0.15)return;const a=Math.min(CL((lt-t0)/0.25),CL((t1+0.15-lt)/0.15));g.save();g.globalAlpha=a;
+  g.font="400 66px 'DM Serif Display','EB Garamond',serif";const w1=g.measureText(txt).width;g.font="italic 500 42px 'EB Garamond',serif";const w2=sub?g.measureText(sub).width:0;const W=Math.max(w1,w2)+80;
+  const x=540-W/2+(1-E3((lt-t0)/0.4))*-40;g.fillStyle='rgba(12,10,14,.82)';g.fillRect(x,y,W,sub?150:100);g.fillStyle='#f0b050';g.fillRect(x,y,6,sub?150:100);
+  g.fillStyle='#f6f0e6';g.font="400 66px 'DM Serif Display','EB Garamond',serif";g.fillText(txt,x+40,y+70);if(sub){g.fillStyle='#e0cdb0';g.font="italic 500 42px 'EB Garamond',serif";g.fillText(sub,x+40,y+125);}g.restore();}
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  const S=1+0.16*EIO(lt/6.3);g.save();g.translate(540,1150);g.scale(S,S);g.translate(-540,-1150);
+  g.drawImage(SKY,0,0);
+  column(lt);
+  g.drawImage(MOUNT,0,0);
+  // lava glow streaks on the slopes
+  g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,120,40,.35)';g.lineWidth=6;g.lineCap='round';[[-0.5,0.8],[0.3,0.6],[0.7,0.9]].forEach(([dx,l])=>{g.beginPath();g.moveTo(CX+dx*40,CY+20);g.quadraticCurveTo(CX+dx*160,CY+150,CX+dx*260,CY+40+l*220);g.stroke();});g.restore();
+  g.save();g.beginPath();g.rect(-200,-200,1500,BEACH+200);g.clip();surge(lt);g.restore();
+  g.drawImage(TOWN,0,0);
+  const cover=CL((lt-4.3)/0.6);
+  arches(1-cover*0.6,CL((lt-5.0)/0.5));
+  // people move to the boat sheds
+  PEOPLE.forEach(p=>{const m=EIO((lt-p.t0)/1.3);const a=CL((lt-0.2)/0.3)*(1-CL((m-0.9)/0.1));if(a<=0)return;const x=p.x0+(p.tx-p.x0)*m;g.save();g.globalAlpha=a;person(x+Math.sin(lt*8+p.seed)*2*(m<1?1:0),BEACH+18+(p.seed%3)*10,p.s,p.seed);g.restore();});
+  // ash haze over the town once the surge arrives
+  if(cover>0){g.save();g.globalAlpha=0.55*cover;const hz=g.createLinearGradient(0,BASEY-200,0,BEACH+80);hz.addColorStop(0,'rgba(80,60,56,.0)');hz.addColorStop(.4,'rgba(110,80,66,1)');hz.addColorStop(1,'rgba(60,44,40,.6)');g.fillStyle=hz;g.fillRect(0,BASEY-200,1080,BEACH+80-BASEY+200);g.restore();
+    arches(0,CL((lt-5.0)/0.5));}
+  // sea reflection of the glow
+  g.save();g.globalCompositeOperation='lighter';const R=R0(19);for(let i=0;i<60;i++){const y=BEACH+20+R()*500,x=CX+(R()-.5)*(200+(y-BEACH)*1.2);g.strokeStyle='rgba(255,140,60,'+(0.08+0.12*R())*(1+Math.sin(lt*3+i))+')';g.lineWidth=4;g.beginPath();g.moveTo(x-30,y);g.lineTo(x+30,y);g.stroke();}g.restore();
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  {const v=g.createRadialGradient(540,900,300,540,900,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,1080,1920);}
+  g.save();g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=24;g.fillStyle='#f6f0e6';g.font="italic 500 78px 'EB Garamond',serif";g.fillText('The night',70,250);g.fillStyle='#f0b050';g.font="400 92px 'DM Serif Display',serif";g.fillText('Vesuvius erupted',70,345);g.restore();
+  caption('AD 79 · Bay of Naples','likely October, not August',0.15,1.35,lt,400);
+  caption('Herculaneum','a town at the foot of the volcano',1.45,2.55,lt,400);
+  caption('a surge of hot gas and ash','several hundred °C',2.65,3.6,lt,400);
+  caption('~300 people found','in the boat sheds on the shore',3.7,9,lt,400);}
+window.DUR=6.33;window.draw=draw;draw(2);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
