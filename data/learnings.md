@@ -1,8 +1,22 @@
 # learnings.md: what works for @theaitoolfinds (rewrite on Wednesday + Sunday runs from data/stats.json)
 
-Last update: 2026-12-06 (Sunday run), stats pulled 2026-12-05. **Instagram decides (Jan, 2026-11-18); TikTok only briefly.**
-Mapped by caption first line -> hf/videos/*/post.json. Stats only hold ~21 IG reels since 11-15; most posts from 11-22..12-04
-(earth89-tech95 etc.) are NOT in stats.json yet -> unknown, not zero. Stories excluded. Watch time: data/retention.md still EMPTY.
+Last update: **Sunday 2026-12-13 rewrite** (morning run), stats pulled 2026-12-12. **Instagram decides (Jan, 2026-11-18); TikTok only briefly.**
+Mapped by caption first line -> hf/videos/*/post.json. Stories excluded. Not in stats yet (= unknown, not zero): tech112, money113,
+earth111, styles115, tech116. Posts from 12-10..12-11 have only 1-2 days of data. Watch time: data/retention.md still EMPTY.
+No web research pass this run (time); data/viral_inbox.md has no links.
+
+## This week (IG reels published 12-06..12-11, n=9)
+- Median **2.7k** views (v8 weeks 11-26..12-10 median ~5.2k, 11-15..11-21 ~52k). Best: jupiter103 12,653 (PROMPTS, Jupiter over a
+  city) · styles100 12,080 (PROMPTS, spit boiling in space). Worst: space108 1,081 · tech109 1,086 (SYS) · money110 1,527 (SYS).
+- First v9 post in stats: styles114 2,506 after ~1 day (Apollo 11 / bruise / Great Fire). Too early to judge v9 (rule: 7 days,
+  median >= 10k = working).
+- Both 12k posts open on ONE huge impossible image about space/"you" (Jupiter where the Moon should be; your spit boiling). Fits
+  the v9 hook rule; n=2, guess-level support.
+
+## PROMPTS vs SYSTEM since 11-25 (IG views)
+- PROMPTS median ~6.1k (n=12; incl. earth73 251k, styles92 24.7k). SYSTEM median ~3.8k (n=6: earth72 6.1k, build84 4.9k, money83 4.6k,
+  styles106 3.0k, money110 1.5k, tech109 1.1k). SYSTEM gets fewer views every week and 0 traced sales since 11-26 (12-11 deep dive).
+  Small n, but consistent direction.
 
 ## 2026-12-11 deep dive with Jan (-> BRAIN §3b mix v9)
 - IG median ~50k (11-06..11-21) -> 1-6k (11-25..12-10); last week 0.7-3k (styles105 2.6k, styles106 2.9k, earth107 3.1k,
@@ -12,10 +26,10 @@ Mapped by caption first line -> hf/videos/*/post.json. Stats only hold ~21 IG re
 - Guessed causes (not proven, no retention data): identical first frame for 95+ episodes, 3 unrelated topics per video, prompts
   as topics instead of questions, effort shown long (typing) and wow short, length crept to 32-33 s, 3 posts/day.
 
-## Instagram, posted 11-15..12-04 (views / saves / comments)
-- Top 3: earth73 236,944 / 7,746 / 3,017 (11-28, PROMPTS, Earth leaves the Sun + deep-sea + whale vs 747, caption opens with the
-  3 images) · storm45 120,292 · styles44 106,985.
-- Bottom 3: money83 3,961 (SYS) · build84 4,561 (SYS) · glow88 4,889 (PROMPTS).
+## Instagram, posted 11-15..12-11 (views / saves / comments; numbers as of stats 12-12)
+- Top 3: earth73 250,676 / 8,303 / 3,319 (11-28, PROMPTS, Earth leaves the Sun + deep-sea + whale vs 747, caption opens with the
+  3 images) · storm45 125,246 · styles44 107,794.
+- Bottom 3: space108 1,081 (PROMPTS) · tech109 1,086 (SYS) · money110 1,527 (SYS) (all 1-3 days old in stats).
 - **Reach dropped hard after ~11-22:** posts 11-15..11-21 median ~52k; posts 11-23..12-04 median ~5.5k (n=9), with two exceptions
   (earth73 237k, styles92 18k). Whole-account effect, not one slot: PROMPTS and SYSTEM both fell. Cause unknown (guess: posting
   times/3 a day, caption change, IG distribution). Don't blame a single topic for it.
@@ -26,10 +40,13 @@ Mapped by caption first line -> hf/videos/*/post.json. Stats only hold ~21 IG re
   disasters + landmarks in explainer styles (styles92: bleeding cut, Krakatoa, Colosseum). Buyer topics (money83 Fed/inflation,
   build84 engineering) stay at ~4-5k so far.
 
-## Predictor (12 IG app demos with stats)
-- Spearman vs IG views: visuals +0.66, topic +0.56, length -0.49, pace -0.61, hook -0.24. Small n, one outlier -> weights moved a
-  little (visuals 12->16, length 20->18, pace 6->5, hook 5->4). Hot-word regex misses "explosion", "Tunguska" (earth97 scored 59
-  for that reason only).
+## Predictor (recalibrated 2026-12-13)
+- IG app demos since 11-15 (n=28, last prediction per name): Spearman vs views: topic +0.57, visuals +0.18, length -0.10, pace -0.11,
+  hook -0.51, payoff -0.62, total score +0.27. Only 11-25+ rows use today's hot-word topic (n=16): hot_words -0.08, score +0.21,
+  dur_s -0.21; median views hot>=3 6.4k vs hot<=1 3.9k (earth73 aside, space108 hot=3 got 1.1k). The account-wide drop dominates
+  every feature; the predictor ranks a little better than chance and no better.
+- Moved: hook 4->3, payoff 4->3, visuals 16->17, length 18->19 (topic 45 kept). Hot regex +krakatoa|colosseum (styles92 24.7k scored
+  52 with 0 hot words; n=1). angle_prior unchanged (every IG post since 11-22 is app-demo).
 
 ## Hooks / topics (IG)
 - Winners stay: Earth what-ifs, space, "what's inside", nature at its most dangerous, famous disasters/landmarks.
@@ -46,8 +63,10 @@ Mapped by caption first line -> hf/videos/*/post.json. Stats only hold ~21 IG re
   recreating specific games. 2026-11-22: no new web research pass this run (time went to the 3 videos); data/viral_inbox.md not read for new links.
 
 ## Test next
-1. Image-first caption (3 concrete pictures, like earth73) on the 08:00 PROMPTS post for a week vs the promise line.
-2. Buyer SYSTEM topics: keep the strongest visual inside them (danger/famous place/huge machine), not abstract finance charts.
-3. Get Gumroad utm_content sales per slot (mix v8 judges by paid sales/day > 1.5, not views).
-4. Ask Jan for watch-time screenshots (earth73 + one 5k post) -> data/retention.md.
-5. Viral research pass skipped this run (time went to the 3 videos); data/viral_inbox.md has no links.
+1. v9 week (from 12-11): judge 12-18 on IG median (>= 10k = working) and paid sales/day vs the v8 week (median ~5.2k, ~1 sale/day).
+2. First prompt = one impossible picture about space/Earth/"you" (jupiter103, styles100 pattern) vs famous-place "why" (styles33
+   formula): compare inside v9.
+3. SYSTEM 21:00: views lowest and 0 traced sales since 11-26 -> ask Jan whether to keep the SYSTEM CTA or give the slot to PROMPTS
+   (data, not a decision).
+4. Ask Jan for watch-time screenshots (one 12k + one 1k post) -> data/retention.md (still empty; Sunday ask).
+5. Gumroad utm_content sales per video into the morning summary (sales are the goal, not views).
