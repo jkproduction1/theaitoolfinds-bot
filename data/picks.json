@@ -1,52 +1,52 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "category": "ideas",
   "items": [],
   "demos": [
     {
-      "title": "Earth at its wildest (08:00 PROMPTS)",
+      "title": "Earth at its deadliest (08:00 PROMPTS)",
       "commands": [
-        "/zack-d-films what if you fell into Loch Ness and kept sinking",
-        "/simulate the 1906 San Francisco earthquake shaking the city",
-        "/scale the biggest wave ever surfed versus a 10-storey building"
+        "/zack-d-films what if you stood in Death Valley on its hottest day",
+        "/simulate Lake Nyos releasing its deadly gas cloud in 1986",
+        "/scale the widest tornado ever recorded versus Manhattan"
       ],
-      "why": "Earth what-if ve stylu Zack D. Films + obří měřítko je vzorec earth73 (237k), našeho největšího hitu na IG."
+      "why": "Earth what-if ve stylu Zack D. Films + příroda v nejnebezpečnější podobě + obří měřítko je vzorec earth73 (237k)."
     },
     {
       "title": "Space you can't unsee (PROMPTS)",
       "commands": [
-        "/what-if you fell into the Sun",
-        "/simulate the Milky Way crashing into Andromeda",
-        "/x-ray the Hubble Space Telescope"
+        "/what-if it rained diamonds on Earth like on Neptune",
+        "/simulate a sunset on Mars",
+        "/x-ray the Voyager 1 probe"
       ],
-      "why": "Vesmír s jedním silným obrazem drží top dosahy (earth73, jupiter103) a otázka o 'tobě' je v9 hook."
+      "why": "Vesmír s jedním nemožným obrazem drží top dosahy (earth73, jupiter103); Mars ani Neptun jsme ještě neměli."
     },
     {
-      "title": "Famous paradox trio (PROMPTS, styles33 formula)",
+      "title": "Famous disaster trio (PROMPTS, styles33 formula)",
       "commands": [
-        "/paper-collage why Stonehenge's stones came all the way from Wales",
-        "/flat-science why your stomach growls",
-        "/painted-story the night Mount Vesuvius buried Herculaneum"
+        "/paper-collage how Pompeii was found under the ash",
+        "/flat-science what a jellyfish sting does to your skin",
+        "/painted-story the 1900 Galveston hurricane"
       ],
       "why": "Slavné místo + tělo + slavná katastrofa v explainer stylech = styles33 (173k) a styles92, nejvyšší save rate."
     },
     {
-      "title": "Money paradox (21:00 SYSTEM buyer)",
+      "title": "Money tricks you see every day (21:00 SYSTEM buyer)",
       "commands": [
-        "/paper-collage why a Big Mac costs more in Switzerland than in the USA",
-        "/flat-science why your phone battery dies faster in the cold",
-        "/painted-story the Y2K panic on New Year's Eve 1999"
+        "/explain-3d how Uber decides surge pricing",
+        "/paper-collage why the Costco hot dog still costs $1.50",
+        "/x-ray an airport security scanner looking inside your bag"
       ],
-      "why": "Buyer téma s 'why' paradoxem a slavnou věcí místo abstraktních grafů (money83/build84 jen 4-5k)."
+      "why": "Buyer téma přes slavné US značky a 'why' paradox místo abstraktních grafů (money83/build84 jen 4-5k)."
     },
     {
-      "title": "How America really works (21:00 SYSTEM buyer)",
+      "title": "How famous things really work (21:00 SYSTEM buyer)",
       "commands": [
-        "/paper-collage why airlines sell more tickets than there are seats",
-        "/explain-3d how Wi-Fi gets through your walls",
-        "/painted-story the night New York City went dark in 1977"
+        "/explain-3d how the New York subway keeps trains from crashing",
+        "/x-ray the vault that guards the Coca-Cola recipe",
+        "/flat-science how Netflix starts a movie in one second"
       ],
-      "why": "Každodenní US/EU tech a peníze, které zná každý dospělý; v9 chce populární témata, ne niche."
+      "why": "Slavné věci, které zná každý dospělý v USA/EU; v9 chce populární témata, ne niche tech."
     }
   ],
   "tutorials": [],
