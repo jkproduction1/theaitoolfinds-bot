@@ -1,0 +1,138 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles119 r2: /painted-story "the 1906 San Francisco earthquake" (painting approach of styles117 painted_vesuvius; own painting, no photos/maps).
+// Sources (USGS): earthquake.usgs.gov/earthquakes/events/1906calif/18april (April 18, 1906, 5:12 a.m.; ~M7.9; 296 miles / 477 km of the
+// San Andreas fault ruptured), earthquake.usgs.gov/earthquakes/events/1906calif/18april/casualties.php (fires burned for 3 days;
+// 28,188 buildings lost -> shown as "28,000"; over 3,000 deaths -> "at least 3,000"), pubs.usgs.gov/publication/gip31.
+// Generic hillside city of wooden row houses + cable-car street at dawn -> shake, fault crack -> fires + smoke -> burnt city. No people drawn.
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const VY=650, SB=1160, SUNX=800, SUNY=628; // vanishing point / street bottom / sun
+const hw=(y)=>26+(y-VY)/(SB-VY)*320;      // half width of the street at depth y
+const ROWS=[{y:725,s:.42},{y:815,s:.58},{y:922,s:.78},{y:1050,s:1.0}];
+const CRK=1098;                             // fault crack line
+// sky at dawn
+const SKY=off(1160,1000,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,VY+40);s.addColorStop(0,'#0e1226');s.addColorStop(.38,'#2c2a4c');s.addColorStop(.66,'#7a4e66');s.addColorStop(.86,'#e2906a');s.addColorStop(1,'#f6c690');
+  p.fillStyle=s;p.fillRect(0,0,w,h);strokes(p,1500,R,-40,40,w+80,VY+40,['#2e2c50','#5c4466','#a8607a','#e89a72','#1a1a34'],180,26,0.06,0.06,0.18);
+  const sg=p.createRadialGradient(SUNX+40,SUNY+40,10,SUNX+40,SUNY+40,420);sg.addColorStop(0,'rgba(255,226,160,.85)');sg.addColorStop(1,'rgba(255,170,110,0)');p.fillStyle=sg;p.fillRect(0,0,w,h);
+  p.fillStyle='#fff0c8';p.beginPath();p.arc(SUNX+40,SUNY+40,30,0,7);p.fill();});
+// far hills + bay strip + distant town
+const FAR=off(1160,1000,(p,w,h)=>{const R=R0(21);p.fillStyle='#c8846e';p.fillRect(0,VY+10,w,60);strokes(p,300,R,0,VY+10,w,40,['#f0b080','#a86a64','#ffd49a'],40,3,0,0.15,0.3);
+  p.fillStyle='#6e4e64';p.beginPath();p.moveTo(0,VY+50);p.lineTo(0,600);p.quadraticCurveTo(140,560,300,612);p.quadraticCurveTo(420,640,520,VY+20);p.lineTo(520,VY+50);p.closePath();p.fill();
+  p.beginPath();p.moveTo(w,VY+50);p.lineTo(w,590);p.quadraticCurveTo(960,610,880,640);p.quadraticCurveTo(760,668,640,VY+22);p.lineTo(640,VY+50);p.closePath();p.fill();
+  for(let x=10;x<w;x+=0){const bw=10+R()*14,bh=8+R()*16,yb=x<520?612+(x/520)*44:x>640?VY+18-(x-640)/520*40:VY+40;if(x>520&&x<640){x+=bw;continue;}p.fillStyle=['#5a4258','#7a5a6c','#4e3a50'][Math.floor(R()*3)];p.fillRect(x,yb-bh,bw,bh+20);x+=bw+1;}
+  p.save();p.globalCompositeOperation='source-atop';strokes(p,700,R,0,560,w,140,['#7c5a70','#5a4258','#9a6a74'],20,4,0,0.1,0.25);p.restore();});
+// hillside ground + cable-car street
+const GROUND=off(1080,1920,(p,w,h)=>{const R=R0(31);const gg=p.createLinearGradient(0,VY,0,SB+60);gg.addColorStop(0,'#5a4a4e');gg.addColorStop(1,'#2a2422');p.fillStyle=gg;p.fillRect(0,VY+8,w,h);
+  strokes(p,2200,R,-20,VY,w+40,SB-VY+80,['#4a3e3c','#6a5650','#34302c','#5e5a44'],40,8,0,0.1,0.25);
+  p.fillStyle='#776560';p.beginPath();p.moveTo(540-hw(VY),VY+6);p.lineTo(540+hw(VY),VY+6);p.lineTo(540+hw(SB+40),SB+40);p.lineTo(540-hw(SB+40),SB+40);p.closePath();p.fill();
+  p.save();p.clip();const sg=p.createLinearGradient(0,VY,0,SB);sg.addColorStop(0,'rgba(240,180,140,.35)');sg.addColorStop(1,'rgba(30,24,24,.5)');p.fillStyle=sg;p.fillRect(0,VY,w,SB);
+  strokes(p,1400,R,200,VY,680,SB-VY+40,['#8a7670','#5a4a46','#a08478','#6a5852'],30,6,0,0.1,0.25);p.restore();
+  [-1,1].forEach(sd=>{p.strokeStyle='#c8b0a0';p.globalAlpha=.55;p.lineWidth=5;p.beginPath();p.moveTo(540+sd*hw(VY),VY+6);p.lineTo(540+sd*hw(SB+40),SB+40);p.stroke();p.globalAlpha=1;});});
+// one wooden row house (and its burnt twin)
+const PAL=['#8fa28a','#c99a62','#b87a78','#6f8aa0','#d8c49a','#9a7aa0','#a8b090','#c08a5a'];
+function makeHouse(w,h,s,seed){const R=R0(seed*31+7),pad=14,col=PAL[Math.floor(R()*PAL.length)],gable=R()<0.5,floors=h>235?3:2,lit=[];const win=[];
+  const c=off(Math.ceil((w+2*pad)*s),Math.ceil((h+pad)*s),(p)=>{p.scale(s,s);p.translate(pad,pad);const bt=gable?h*0.17:h*0.07;
+    p.fillStyle=col;p.fillRect(0,bt,w,h-bt);
+    if(gable){p.fillStyle='#3a2c2c';p.beginPath();p.moveTo(-8,bt+4);p.lineTo(w/2,-2);p.lineTo(w+8,bt+4);p.closePath();p.fill();p.fillStyle=col;p.beginPath();p.moveTo(6,bt+2);p.lineTo(w/2,8);p.lineTo(w-6,bt+2);p.closePath();p.fill();
+      p.fillStyle='#efe4cc';p.beginPath();p.arc(w/2,bt-12,7,0,7);p.fill();}
+    else{p.fillStyle='#efe4cc';p.fillRect(-6,bt-6,w+12,12);p.fillStyle='#3a2c2c';p.fillRect(-6,bt-10,w+12,5);for(let x=4;x<w;x+=14)p.fillRect(x,bt+6,5,8);}
+    const bx=8,bw=w*0.46,fH=(h-bt-34)/floors;p.fillStyle='rgba(0,0,0,.16)';p.fillRect(bx,bt+10,bw,h-bt-34);p.fillStyle='rgba(255,240,220,.18)';p.fillRect(bx+bw-8,bt+10,8,h-bt-34);
+    for(let f=0;f<floors;f++){const y0=bt+14+f*fH;p.fillStyle='#efe4cc';p.fillRect(-2,y0+fH-6,w+4,5);
+      const ws=[[bx+8,y0+8,bw-16,fH-22]];if(f<floors-1)ws.push([bx+bw+12,y0+10,w-bx-bw-22,fH-26]);
+      ws.forEach(([x,y,ww,hh])=>{p.fillStyle='#efe4cc';p.fillRect(x-4,y-5,ww+8,hh+9);const L=R()<0.22;const gl=p.createLinearGradient(0,y,0,y+hh);
+        if(L){gl.addColorStop(0,'#ffe0a0');gl.addColorStop(1,'#e8a050');lit.push(1);}else{gl.addColorStop(0,'#d8a49a');gl.addColorStop(.35,'#3a3a54');gl.addColorStop(1,'#22243a');}
+        p.fillStyle=gl;p.fillRect(x,y,ww,hh);p.fillStyle='#efe4cc';p.fillRect(x+ww/2-1.5,y,3,hh);win.push([x,y,ww,hh]);});}
+    const dx=bx+bw+14,dw=w-dx-12,dy=h-34-fH+14;p.fillStyle='#efe4cc';p.fillRect(dx-4,dy-6,dw+8,fH-8+6);p.fillStyle='#4a2e26';p.fillRect(dx,dy,dw,fH-14);
+    p.fillStyle='#8a7a6c';for(let k=0;k<3;k++)p.fillRect(dx-6-k*4,h-34+k*11,dw+12+k*8,11);p.fillStyle='#5a4c44';p.fillRect(0,h-34,dx-8,34);
+    p.save();p.globalCompositeOperation='source-atop';strokes(p,Math.floor(w*h/90),R,-10,-10,w+20,h+20,[col,'#2a2020','#fff2dc','#6a5048'],18,3,1.57,0.05,0.18);
+    const lg=p.createLinearGradient(0,0,w,0);lg.addColorStop(0,'rgba(30,24,50,.28)');lg.addColorStop(1,'rgba(255,190,130,.22)');p.fillStyle=lg;p.fillRect(-10,-10,w+20,h+20);p.restore();
+    p.strokeStyle='rgba(30,20,20,.7)';p.lineWidth=2;p.strokeRect(0,bt,w,h-bt);});
+  const b=off(c.width,c.height,(p)=>{p.drawImage(c,0,0);p.globalCompositeOperation='source-atop';p.fillStyle='rgba(30,20,18,.93)';p.fillRect(0,0,c.width,c.height);
+    p.globalCompositeOperation='destination-out';p.scale(s,s);p.translate(pad,pad);const RR=R0(seed*5+3);p.beginPath();p.moveTo(-20,-20);p.lineTo(w+20,-20);for(let i=8;i>=0;i--)p.lineTo(i*w/8,h*(0.12+RR()*0.3));p.closePath();p.fill();
+    p.globalCompositeOperation='source-atop';win.forEach(([x,y,ww,hh])=>{const gl=p.createLinearGradient(0,y,0,y+hh);gl.addColorStop(0,'rgba(230,110,40,.8)');gl.addColorStop(1,'rgba(120,30,12,.85)');p.fillStyle=gl;p.fillRect(x+ww*0.1,y+hh*0.08,ww*0.8,hh*0.84);});
+    strokes(p,Math.floor(w*h/160),RR,-10,0,w+20,h,['#3a2a24','#120c0c','#5a3020'],14,3,1.57,0.1,0.3);});
+  return {c,b,w:w*s,h:h*s,pad:pad*s,s};}
+const HOUSES=[];{const R=R0(44);ROWS.forEach((row,ri)=>{const list=[];let x=-60+R()*40;while(x<1120){const w=(96+R()*48),h=(200+R()*80),W=w*row.s;
+    if(Math.abs(x+W/2-540)<hw(row.y)+W/2+8){x=540+hw(row.y)+8;continue;}
+    const H=makeHouse(w,h,row.s,ri*40+list.length);H.cx=x+W/2;H.by=row.y+R()*6;H.row=ri;H.lean=(R()-.5)*0.11;H.tl=1.6+R()*0.5;H.seed=ri*40+list.length;
+    const ig=[[260,880],[780,960],[600,740]];let d=1e9;ig.forEach(q=>d=Math.min(d,Math.hypot(q[0]-H.cx,q[1]-H.by)));H.tf=2.9+Math.min(1.5,d/520*1.2+R()*0.25);H.plume=R()<0.6;
+    list.push(H);x+=W+2;}HOUSES.push(list);});}
+// quake envelope (shake strength)
+function qe(t){if(t<1.45)return 0;if(t<1.62)return (t-1.45)/0.17;return Math.pow(Math.max(0,1-(t-1.62)/1.35),1.6);}
+function flame(x,y,sz,lt,seed,k){const R=R0(seed*13+1);g.save();g.globalCompositeOperation='lighter';
+  const rg=g.createRadialGradient(x,y,2,x,y,sz*1.6);rg.addColorStop(0,'rgba(255,150,60,'+(0.5*k)+')');rg.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=rg;g.fillRect(x-sz*1.6,y-sz*1.6,sz*3.2,sz*3.2);
+  for(let i=0;i<5;i++){const ox=(R()-.5)*sz*0.8,hh=sz*(0.7+0.5*R())*(0.8+0.25*Math.sin(lt*11+i*2+seed))*k,ww=sz*(0.22+R()*0.15),sw=Math.sin(lt*7+i+seed)*ww*0.8;
+    const fg=g.createLinearGradient(0,y,0,y-hh);fg.addColorStop(0,'rgba(255,230,140,.9)');fg.addColorStop(.5,'rgba(255,130,40,.75)');fg.addColorStop(1,'rgba(200,40,10,0)');g.fillStyle=fg;
+    g.beginPath();g.moveTo(x+ox-ww,y);g.quadraticCurveTo(x+ox-ww*0.8+sw*0.3,y-hh*0.5,x+ox+sw,y-hh);g.quadraticCurveTo(x+ox+ww*0.8+sw*0.3,y-hh*0.5,x+ox+ww,y);g.closePath();g.fill();}g.restore();}
+function drawHouse(H,lt){const q=qe(lt);const ang=H.lean*EIO((lt-H.tl)/0.9)+q*0.035*Math.sin(lt*26+H.seed)+q*0.02*Math.sin(lt*41+H.seed*2);
+  g.save();g.translate(H.cx,H.by);g.rotate(ang);const x0=-H.w/2-H.pad,y0=-H.h-H.pad;g.drawImage(H.c,x0,y0);
+  const bu=CL((lt-H.tf-0.7)/0.8);if(bu>0){g.globalAlpha=bu;g.drawImage(H.b,x0,y0);g.globalAlpha=1;}
+  const ck=CL((lt-H.tl-0.1)/0.35);if(ck>0&&bu<1){const R=R0(H.seed*3+11);g.strokeStyle='rgba(25,15,15,.85)';g.lineWidth=2.5*H.s+0.5;g.beginPath();let cx=-H.w*0.2+R()*H.w*0.4,cy=-H.h*0.75;g.moveTo(cx,cy);
+    for(let i=1;i<=6;i++){cx+=(R()-.5)*H.w*0.22;cy+=H.h*0.1*ck;g.lineTo(cx,cy);}g.stroke();}
+  const fk=CL((lt-H.tf)/0.4);if(fk>0)flame(0,-H.h*(0.86-0.12*bu),H.w*0.55,lt,H.seed,fk*(1-0.25*bu));g.restore();}
+function plume(H,lt){if(lt<H.tf)return;const N=15,sp=0.16;const R=R0(H.seed*7+2);const grow=(lt-H.tf)*sp*2.2;
+  for(let k=0;k<N;k++){const u=(k/N+lt*sp)%1;if(u>grow)continue;const x=H.cx+u*u*240+Math.sin(lt*0.8+k)*10,y=H.by-H.h*0.85-u*(H.by-H.h-380)*1.05,r=(26+u*120)*(0.6+H.s*0.5);
+    const a=0.72*Math.sqrt(1-u)*CL((y-330)/200)*CL((lt-H.tf)/0.4);if(a<=0)continue;g.save();g.globalAlpha=a;blobPath(g,x,y,r,H.seed*5+k,0.13,32,lt,null);
+    const gr=g.createRadialGradient(x,y+r*0.5,3,x,y,r);gr.addColorStop(0,u<0.3?'rgba(170,90,50,1)':'rgba(96,74,70,1)');gr.addColorStop(.65,'rgba(56,44,44,.95)');gr.addColorStop(1,'rgba(44,34,36,0)');g.fillStyle=gr;g.fill();g.restore();}}
+function cableCar(lt){const q=qe(lt);const x=540+q*6*Math.sin(lt*33),y=990,s=0.8;g.save();g.translate(x,y);g.rotate(q*0.05*Math.sin(lt*21));g.scale(s,s);
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-70,-4,140,10);g.fillStyle='#2e3a32';g.fillRect(-64,-70,128,66);g.fillStyle='#e8dcc0';g.fillRect(-64,-58,128,6);g.fillRect(-64,-20,128,5);
+  g.fillStyle='#3a2a28';g.fillRect(-70,-80,140,12);g.fillStyle='#e8dcc0';for(let i=0;i<4;i++){g.fillStyle=lt>3.4?'#d88a48':'#f2d29a';g.fillRect(-54+i*28,-50,20,26);}
+  g.fillStyle='#1a1416';g.beginPath();g.arc(-40,-2,8,0,7);g.arc(40,-2,8,0,7);g.fill();g.restore();}
+function crack(lt){const f=E3((lt-1.62)/0.45);if(f<=0)return;const R=R0(91);const P=[];for(let i=0;i<=26;i++){P.push([-30+i*(1140/26),CRK+(R()-.5)*26+Math.sin(i*0.7)*8]);}
+  const n=Math.max(1,Math.floor(26*f)),wd=3+12*E3((lt-1.8)/0.6);g.save();g.fillStyle='#0c0808';g.beginPath();for(let i=0;i<=n;i++)g.lineTo(P[i][0],P[i][1]-wd*(0.4+0.6*R()));for(let i=n;i>=0;i--)g.lineTo(P[i][0],P[i][1]+wd*(0.4+0.4*R()));g.closePath();g.fill();
+  g.strokeStyle='rgba(230,200,170,.55)';g.lineWidth=3;g.beginPath();for(let i=0;i<=n;i++)g.lineTo(P[i][0],P[i][1]-wd-2);g.stroke();
+  // dust spraying along the fresh rip
+  const R2=R0(5);for(let i=0;i<30;i++){const px=-30+R2()*1140,t0=1.62+(px+30)/1140*0.45,a=CL((lt-t0)/0.1)*(1-CL((lt-t0-0.3)/0.9));if(a<=0)continue;const ag=lt-t0;g.globalAlpha=a*0.45;g.fillStyle='#cdb8a0';g.beginPath();g.arc(px+ag*20*(R2()-.5),CRK-ag*60*R2(),10+ag*40*R2(),0,7);g.fill();}g.restore();}
+function tracks(lt){const off=E3((lt-1.75)/0.5)*16;g.save();g.strokeStyle='rgba(40,34,34,.85)';g.lineWidth=3;
+  [-0.3,-0.18,0.18,0.3].forEach(k=>{g.beginPath();g.moveTo(540+k*hw(VY+10),VY+10);g.lineTo(540+k*hw(CRK),CRK);g.stroke();g.beginPath();g.moveTo(540+k*hw(CRK)+off,CRK);g.lineTo(540+k*hw(SB+40)+off,SB+40);g.stroke();});g.restore();}
+function tag(h,s,t0,t1,lt,y,big){if(lt<t0||lt>t1+0.18)return;const a=CL((lt-t0)/0.12)*Math.min(1,CL((t1+0.18-lt)/0.18));const fh=big?76:68;
+  g.font="400 "+fh+"px "+DISP;const w1=g.measureText(h).width;g.font="italic 500 42px "+SERIF;const w2=g.measureText(s).width;const W=Math.max(w1,w2)+90,H=big?164:154;
+  const sc=0.86+0.14*EBK((lt-t0)/0.45),x=70+(1-E3((lt-t0)/0.5))*-70,yo=-CL((lt-t1)/0.18)*24;
+  g.save();g.globalAlpha=a;g.translate(x,y+yo);g.scale(sc,sc);tornPath(g,0,0,W,H,Math.floor(t0*10)+3,8);g.fillStyle='rgba(16,12,14,.86)';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=26;g.fill();g.shadowColor='transparent';
+  const bw=CL((lt-t0-0.08)/0.3);g.fillStyle='#f09048';g.fillRect(0,10,8,(H-20)*bw);
+  g.fillStyle='#f8efe0';g.font="400 "+fh+"px "+DISP;g.fillText(h,44,big?80:74);g.fillStyle='#e6c9a4';g.font="italic 500 42px "+SERIF;g.fillText(s,44,big?136:128);g.restore();}
+function seismo(lt){const X0=70,X1=1010,Y0=1388,Y1=1474,PX=880,M=(Y0+Y1)/2;g.save();g.globalAlpha=CL((lt-0.05)/0.3);tornPath(g,X0,Y0,X1-X0,Y1-Y0,77,6);g.fillStyle='rgba(236,226,204,.93)';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.fill();g.shadowColor='transparent';
+  g.strokeStyle='rgba(160,120,100,.28)';g.lineWidth=1.5;for(let x=X0+30;x<X1;x+=40){g.beginPath();g.moveTo(x,Y0+8);g.lineTo(x,Y1-8);g.stroke();}g.beginPath();g.moveTo(X0+10,M);g.lineTo(X1-10,M);g.stroke();
+  const amp=(t)=>{const e=qe(t);return 0.8+e*36;};const sig=(t)=>(Math.sin(t*53)+0.6*Math.sin(t*91+1)+0.45*Math.sin(t*137+2)+0.3*Math.sin(t*211))/2.35;
+  g.strokeStyle='#2a1a1a';g.lineWidth=2.4;g.lineJoin='round';g.beginPath();for(let x=X0+16;x<=PX;x+=2){const t=lt-(PX-x)/360;const v=t<0?0:amp(t)*sig(t);x===X0+16?g.moveTo(x,M+v):g.lineTo(x,M+v);}g.stroke();
+  const vp=amp(lt)*sig(lt);g.strokeStyle='#5a3a30';g.lineWidth=3;g.beginPath();g.moveTo(PX+90,Y0-6);g.lineTo(PX,M+vp);g.stroke();g.fillStyle='#c0301c';g.beginPath();g.arc(PX,M+vp,6,0,7);g.fill();
+  g.fillStyle='rgba(60,40,34,.75)';g.font="italic 500 26px "+SERIF;g.fillText('seismograph',X0+22,Y0+28);g.restore();}
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#0d0b0e';g.fillRect(0,0,1080,1920);
+  const q=qe(lt),fire=CL((lt-2.9)/1.4),S=1+0.09*EIO(lt/6.3);
+  const sx=q*15*(Math.sin(lt*47)+0.5*Math.sin(lt*83+1)),sy=q*10*(Math.sin(lt*59+2)+0.5*Math.sin(lt*97));
+  g.save();g.translate(540+sx,900+sy);g.rotate(q*0.007*Math.sin(lt*37));g.scale(S,S);g.translate(-540,-900);
+  g.drawImage(SKY,-40,-40);
+  // smoke-darkened sky once the fires start
+  if(fire>0){const sg=g.createLinearGradient(0,300,0,VY+40);sg.addColorStop(0,'rgba(30,20,22,'+(0.75*fire)+')');sg.addColorStop(1,'rgba(150,60,30,'+(0.7*fire)+')');g.fillStyle=sg;g.fillRect(-60,-60,1200,VY+110);}
+  g.drawImage(FAR,-40,-40);
+  g.fillStyle='#3a3230';g.fillRect(-80,VY+20,1240,700);g.drawImage(GROUND,0,0);tracks(lt);crack(lt);
+  // dust shaken loose at house bases
+  if(q>0.05){const R=R0(8);g.save();for(let i=0;i<40;i++){const row=ROWS[i%4],x=R()*1080,ph=(R()+lt*1.2)%1;g.globalAlpha=q*0.3*(1-ph);g.fillStyle='#d6c2a8';g.beginPath();g.arc(x+ph*30,row.y-ph*50*row.s,(14+ph*40)*row.s,0,7);g.fill();}g.restore();}
+  HOUSES.forEach((list,ri)=>{list.forEach(H=>drawHouse(H,lt));if(ri===2)cableCar(lt);});
+  // warm fire glow over the city + smoke plumes
+  if(fire>0){g.save();g.globalCompositeOperation='lighter';const gl=g.createLinearGradient(0,VY,0,SB);gl.addColorStop(0,'rgba(255,110,40,'+(0.22*fire)+')');gl.addColorStop(1,'rgba(255,70,20,'+(0.1*fire)+')');g.fillStyle=gl;g.fillRect(0,VY-80,1080,SB-VY+80);g.restore();
+    HOUSES.forEach(list=>list.forEach(H=>{if(H.plume)plume(H,lt);}));}
+  g.restore();
+  // fade the foot of the painting into the dark band for the tags
+  {const fd=g.createLinearGradient(0,1110,0,1200);fd.addColorStop(0,'rgba(13,11,14,0)');fd.addColorStop(1,'rgba(13,11,14,1)');g.fillStyle=fd;g.fillRect(0,1110,1080,810);}
+  g.drawImage(GRAIN,0,0);
+  {const v=g.createRadialGradient(540,860,320,540,860,1150);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=v;g.fillRect(0,0,1080,1920);}
+  // headline
+  {const tg=g.createLinearGradient(0,0,0,480);tg.addColorStop(0,'rgba(10,10,20,.6)');tg.addColorStop(.55,'rgba(10,10,20,.4)');tg.addColorStop(1,'rgba(10,10,20,0)');g.fillStyle=tg;g.fillRect(0,0,1080,480);}
+  g.save();g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=24;g.fillStyle='#f6f0e6';g.font="italic 500 84px "+SERIF;g.fillText('The 1906',70,272);g.restore();
+  {let fs=80;g.font="400 "+fs+"px "+DISP;let tw=g.measureText('San Francisco earthquake').width;if(tw>800){fs=fs*800/tw;g.font="400 "+fs+"px "+DISP;tw=800;}
+   const sw=E3(lt/0.35+0.35);g.save();g.translate(64,300);g.rotate(-0.012);g.save();tornPath(g,0,0,(tw+40)*sw,104,12,7);g.fillStyle='#e0742e';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=20;g.shadowOffsetY=8;g.fill();g.restore();
+   g.save();g.beginPath();g.rect(0,-10,(tw+40)*sw,130);g.clip();g.fillStyle='#1a0f0c';g.font="400 "+fs+"px "+DISP;g.fillText('San Francisco earthquake',20,76);g.restore();g.restore();}
+  tag('5:12 a.m.','April 18, 1906',0.15,1.3,lt,1196);
+  tag('magnitude ~7.9','296 miles of fault ripped open',1.45,2.8,lt,1196);
+  tag('then the fires','burned for 3 days',2.95,4.55,lt,1196);
+  tag('28,000 buildings lost','at least 3,000 dead',4.72,9,lt,1190,true);
+  seismo(lt);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-style:italic;font-weight:500;src:url(eb-garamond-latin-500-italic.woff2) format('woff2');}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// styles119: /flat-science why your foot falls asleep (flat_stomach look: dark world, glowing flat shapes, dark pill tags).
+// Sources: Cleveland Clinic "Paresthesia" (my.clevelandclinic.org/health/symptoms/24932-paresthesia): pins and needles happen when
+// there is pressure on a nerve or something limits blood flow; usually harmless. Cleveland Clinic "Should You Worry About Pins and
+// Needles?" (health.clevelandclinic.org/worry-pins-needles): the feeling fades after a couple of minutes. No other numbers or claims.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif", SERIF="'EB Garamond','DejaVu Serif',Georgia,serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#070a26'); gr.addColorStop(.5,'#12123e'); gr.addColorStop(1,'#1b0f3a'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(100px)'; [[260,700,300,'rgba(170,120,255,.18)'],[860,1000,330,'rgba(255,110,140,.16)'],[540,1350,320,'rgba(80,220,200,.12)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none'; });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+function label(txt,x,y,tx,ty,col,a,fs){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); const s=0.7+0.3*EBK(a); fs=fs||38; g.font='800 '+fs+'px '+SANS; const w=g.measureText(txt).width+56, hh=fs*0.9+34;
+  if(tx!=null){ g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=4; g.beginPath(); g.moveTo(x+w/2,y); g.lineTo(tx,ty); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(tx,ty,9,0,7); g.fill(); }
+  g.translate(x+w/2,y); g.scale(s,s); g.translate(-w/2,0);
+  g.fillStyle='rgba(12,8,44,.94)'; g.beginPath(); g.roundRect(0,-hh/2,w,hh,hh/2); g.fill(); g.strokeStyle=col||'rgba(255,255,255,.25)'; g.lineWidth=3; g.stroke(); g.fillStyle=col||'#fff'; g.fillText(txt,28,fs*0.36); g.restore(); }
+// ---------- leg path: s=0 toes -> s=1 hip (seated, side view) ----------
+const CP=[[940,1095],[830,1092],[715,1080],[635,1035],[612,940],[600,840],[588,745],[540,686],[420,672],[270,672],[90,680]];
+const WT=[74,104,120,104,112,126,136,150,160,168,170];
+const N=440, P=[];
+for(let i=0;i<=N;i++){ const t=i/N*(CP.length-1), k=Math.min(CP.length-2,Math.floor(t)), u=t-k; const a=CP[Math.max(0,k-1)],b=CP[k],c=CP[k+1],d=CP[Math.min(CP.length-1,k+2)];
+  const cr=(p0,p1,p2,p3)=>0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); P.push([cr(a[0],b[0],c[0],d[0]),cr(a[1],b[1],c[1],d[1])]); }
+const NRM=P.map((p,i)=>{ const q=P[Math.min(N,i+1)], r=P[Math.max(0,i-1)]; const dx=q[0]-r[0], dy=q[1]-r[1], l=Math.hypot(dx,dy)||1; return [-dy/l,dx/l]; });
+const S_P=0.78; // pressure spot on the thigh
+function baseW(s){ const t=CL(s)*10, k=Math.min(9,Math.floor(t)); return WT[k]+(WT[k+1]-WT[k])*(t-k); }
+// ---------- timeline ----------
+const press=(lt)=>EIO((lt-0.4)/0.35)*(1-EIO((lt-3.1)/0.4));          // block down 0.4-0.75, lifts 3.1-3.5
+const blk=(lt)=>CL((lt-1.45)/0.3)*(1-CL((lt-3.2)/0.25));               // signals blocked
+const numb=(lt)=>EIO((lt-1.85)/0.8)*(1-EIO((lt-3.4)/0.9));             // foot fades grey
+const rush=(lt)=>CL((lt-3.3)/0.2)*(1-EIO((lt-4.4)/0.8));               // blood rushes back
+const pn=(lt)=>CL((lt-4.55)/0.3);                                        // pins and needles
+const G=(s)=>Math.exp(-Math.pow((s-S_P)/0.035,2));
+function widthAt(s,lt){ return baseW(s)*(1-0.2*press(lt)*G(s)); }
+function bloodD(lt){ let d=0; for(let t=0;t<lt;t+=1/60){ d+=(0.2*(1-0.85*press(t))+0.75*rush(t))/60; } return d; }
+function pt(s){ const i=Math.round(CL(s)*N); return [P[i],NRM[i]]; }
+function along(s,lt,o){ const [p,n]=pt(s); const k=widthAt(s,lt)/baseW(s); return [p[0]+n[0]*o*k,p[1]+n[1]*o*k]; }
+const lerp=(a,b,t)=>a+(b-a)*t, mix=(c1,c2,t)=>'rgb('+[0,1,2].map(i=>Math.round(lerp(c1[i],c2[i],t))).join(',')+')';
+const PEACH=[255,170,140], GREY=[120,128,150], FLUSH=[255,120,130], FILL=[128,64,84], FILLG=[62,66,82];
+const RS=R0(321), SPARK=[]; for(let i=0;i<46;i++){ SPARK.push({s:0.01+RS()*0.5, o:(RS()-.5)*1.3, ph:RS()*6.28, f:7+RS()*7, z:10+RS()*14}); }
+const RP=R0(55), PULSE=[]; for(let i=0;i<26;i++){ PULSE.push({o:RP(), v:0.45+RP()*0.3, lane:(RP()-.5)*20}); }
+function tag(lt,t0,t1,big,small,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.4), out=t1?CL((lt-t1)/0.18):0; if(out>=1) return;
+  g.save(); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(540,1300-out*40); const sc=(0.6+0.4*a)*(1-0.08*out); g.scale(sc,sc);
+  g.font='900 78px '+SANS; const bw=g.measureText(big).width; g.font='italic 500 48px '+SERIF; const sw=g.measureText(small).width; const W=Math.max(bw,sw)+120, H=196;
+  g.fillStyle='rgba(12,8,44,.95)'; g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=30; g.beginPath(); g.roundRect(-W/2,-H/2,W,H,46); g.fill(); g.shadowColor='transparent';
+  g.strokeStyle=col; g.lineWidth=5; g.stroke(); g.textAlign='center';
+  g.fillStyle=col; g.shadowColor=col; g.shadowBlur=26; g.font='900 78px '+SANS; g.fillText(big,0,-6); g.shadowBlur=0;
+  g.fillStyle='rgba(255,255,255,.88)'; g.font='italic 500 48px '+SERIF; g.fillText(small,0,62); g.restore(); }
+function star(x,y,r,col){ g.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4, rr=i%2?r*0.22:r; g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } g.closePath(); g.fillStyle=col; g.fill(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const Z=1+0.06*EIO(lt/6.3); g.save(); g.translate(540,860); g.scale(Z,Z); g.translate(-540,-860);
+  const pr=press(lt), nb=numb(lt), ru=rush(lt), pin=pn(lt);
+  const rimCol=(s)=>{ const m=CL((S_P-0.06-s)/0.1); let c=mix(PEACH,GREY,nb*m); if(ru>0&&m>0) c=mix(PEACH,FLUSH,ru*m*0.8); return c; };
+  const fillCol=(s)=>{ const m=CL((S_P-0.06-s)/0.1); return mix(FILL,FILLG,nb*m); };
+  // floor shadow under the foot
+  g.save(); g.fillStyle='rgba(0,0,0,.35)'; g.filter='blur(14px)'; g.beginPath(); g.ellipse(780,1150,230,20,0,0,7); g.fill(); g.filter='none'; g.restore();
+  // leg rim (glow) then fill
+  const HEEL=[642,1064,52];
+  g.save(); g.shadowColor='rgba(255,160,140,.55)'; g.shadowBlur=26*(1-0.7*nb)+8;
+  for(let i=0;i<=N;i+=2){ const s=i/N, w=widthAt(s,lt); g.globalAlpha=1-CL((s-0.9)/0.1)*0.9; g.fillStyle=rimCol(s); g.beginPath(); g.arc(P[i][0],P[i][1],w/2+10,0,7); g.fill(); }
+  g.globalAlpha=1; g.fillStyle=rimCol(0.1); g.beginPath(); g.arc(HEEL[0],HEEL[1],HEEL[2]+10,0,7); g.fill(); g.restore();
+  for(let i=0;i<=N;i+=2){ const s=i/N, w=widthAt(s,lt); g.globalAlpha=1-CL((s-0.9)/0.1)*0.6; g.fillStyle=fillCol(s); g.beginPath(); g.arc(P[i][0],P[i][1],w/2,0,7); g.fill(); }
+  g.globalAlpha=1; g.fillStyle=fillCol(0.1); g.beginPath(); g.arc(HEEL[0],HEEL[1],HEEL[2],0,7); g.fill();
+  // toe hint
+  g.strokeStyle='rgba(0,0,0,.25)'; g.lineWidth=3; g.beginPath(); g.moveTo(905,1070); g.lineTo(905,1118); g.stroke();
+  // blood vessel line (red), narrows under pressure
+  const VO=-26, NO=26;
+  g.save(); g.lineCap='round'; for(let i=0;i<N;i+=3){ const s=i/N, s2=Math.min(1,(i+3)/N); const a=along(s,lt,VO), b=along(s2,lt,VO);
+    const w=11*(1-0.8*pr*G(s))*(1+0.35*ru*(s<S_P?1:0)); const fade=(s<S_P?1-0.55*nb:1);
+    g.globalAlpha=(1-CL((s-0.92)/0.08))*fade; g.strokeStyle=ru>0&&s<S_P?mix([255,90,110],[255,150,160],ru):'#ff5a6e'; g.shadowColor='rgba(255,90,110,.9)'; g.shadowBlur=14; g.lineWidth=w; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); } g.restore();
+  // nerve line (yellow)
+  g.save(); g.lineCap='round'; for(let i=0;i<N;i+=3){ const s=i/N, s2=Math.min(1,(i+3)/N); const a=along(s,lt,NO), b=along(s2,lt,NO);
+    const fade=(s<S_P?1-0.6*nb:1)*(1+0.5*pin*(s<0.6?1:0));
+    g.globalAlpha=CL((1-CL((s-0.92)/0.08))*fade*0.85); g.strokeStyle='#ffd36a'; g.shadowColor='rgba(255,210,100,.9)'; g.shadowBlur=12; g.lineWidth=6; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); } g.restore();
+  // blood cells flowing toward the foot
+  const D=bloodD(lt);
+  for(let k=0;k<18;k++){ const s=1-(((D+k/18)%1)+1)%1; if(s>0.95||s<0.02) continue; let a=1; if(s<S_P) a*=1-0.85*pr*CL((S_P-s)/0.03); a*=1-0.4*nb*(s<S_P?1:0);
+    if(a<0.03) continue; const [x,y]=along(s,lt,VO); const r=7*(1+0.5*ru); g.save(); g.globalAlpha=a; g.fillStyle=ru>0.1?'#ffe2e6':'#ff9aa6'; g.shadowColor='rgba(255,110,130,1)'; g.shadowBlur=16+20*ru; g.beginPath(); g.ellipse(x,y,r*1.4,r,0,0,7); g.fill(); g.restore(); }
+  // nerve signals travelling from foot toward the body
+  for(let k=0;k<10;k++){ const s=((lt*0.3+k/10)%1); if(s>0.95) continue; let a=1-0.85*nb;
+    if(s>S_P-0.015) a*=1-blk(lt); a*=1-0.7*CL((lt-3.2)/0.1)*(1-CL((lt-4.2)/0.3));
+    if(a<0.03) continue; const [x,y]=along(s,lt,NO); g.save(); g.globalAlpha=a; g.fillStyle='#fff6d0'; g.shadowColor='rgba(255,210,100,1)'; g.shadowBlur=22; g.beginPath(); g.arc(x,y,9,0,7); g.fill(); g.restore(); }
+  // blocked spot on the nerve
+  { const b=blk(lt); if(b>0){ const [x,y]=along(S_P-0.02,lt,NO); const ph=(lt*2.2)%1; g.save(); g.globalAlpha=b*(1-ph)*0.9; g.strokeStyle='#ffd36a'; g.lineWidth=5; g.beginPath(); g.arc(x,y,14+ph*40,0,7); g.stroke(); g.restore(); } }
+  // pins and needles: all nerves fire at once + sparkles
+  if(pin>0){ PULSE.forEach(p=>{ const s=((lt*p.v+p.o)%1)*0.95; const [x,y]=along(s,lt,NO+p.lane); const fl=0.6+0.4*Math.sin(lt*30+p.o*40); g.save(); g.globalAlpha=pin*fl; g.fillStyle='#fffbe6'; g.shadowColor='rgba(255,220,120,1)'; g.shadowBlur=20; g.beginPath(); g.arc(x,y,7,0,7); g.fill(); g.restore(); });
+    SPARK.forEach(sp=>{ const tw=Math.max(0,Math.sin(lt*sp.f+sp.ph)); if(tw<0.05) return; const [p,n]=pt(sp.s); const w=baseW(sp.s); const x=p[0]+n[0]*sp.o*w*0.55, y=p[1]+n[1]*sp.o*w*0.55;
+      g.save(); g.globalAlpha=pin*tw; g.shadowColor='rgba(255,230,140,1)'; g.shadowBlur=18; star(x,y,sp.z*(0.7+0.9*tw)*EBK(pin),sp.ph>3?'#ffffff':'#ffe68a'); g.restore(); }); }
+  // zzz (numb)
+  if(nb>0.05){ for(let k=0;k<3;k++){ const ph=((lt*0.55+k/3)%1); g.save(); g.globalAlpha=nb*Math.sin(ph*Math.PI)*0.85; g.fillStyle='#b6c0dc'; g.font='800 '+(48+k*12)+'px '+SANS; g.fillText('z',840+ph*80+k*10,1010-ph*150); g.restore(); } }
+  // pressure block (weight) pressing the thigh
+  { const drop=pr, lift=CL((lt-3.1)/0.4); if(lt>0.25&&lift<1){ const [p]=pt(S_P); const top=p[1]-widthAt(S_P,lt)/2-10;
+      const y=lift>0?top-E3(lift)*260:lerp(top-260,top,EBK((lt-0.4)/0.4)); const bw=220,bh=112;
+      g.save(); g.globalAlpha=CL((lt-0.3)/0.1)*(1-CL((lift-0.5)/0.5)); g.translate(p[0],y);
+      g.fillStyle='#2a2360'; g.shadowColor='rgba(185,164,255,.8)'; g.shadowBlur=30; g.beginPath(); g.roundRect(-bw/2,-bh,bw,bh,18); g.fill(); g.shadowBlur=0;
+      g.strokeStyle='#c7b4ff'; g.lineWidth=5; g.stroke(); g.fillStyle='rgba(199,180,255,.18)'; g.beginPath(); g.roundRect(-bw/2+14,-bh+14,bw-28,24,10); g.fill();
+      // down chevrons on the block
+      g.strokeStyle='#c7b4ff'; g.lineWidth=7; g.lineCap='round'; g.lineJoin='round'; const bo=Math.sin(lt*8)*4*drop;
+      [-46,46].forEach(dx=>{ g.beginPath(); g.moveTo(dx-18,-78+bo); g.lineTo(dx,-58+bo); g.lineTo(dx+18,-78+bo); g.stroke(); });
+      g.restore();
+      // impact lines at landing
+      const im=(lt-0.75)/0.45; if(im>0&&im<1){ g.save(); g.globalAlpha=1-im; g.strokeStyle='#c7b4ff'; g.lineWidth=5; g.lineCap='round';
+        [[-1,-0.3],[-1,0.25],[1,-0.3],[1,0.25]].forEach(([sx,sy])=>{ const x0=p[0]+sx*(bw/2+10+im*40), y0=top-20+sy*60; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x0+sx*30,y0+sy*20); g.stroke(); }); g.restore(); } } }
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.12),t1?CL((t1-lt)/0.15):1);
+  { const [n1]=[along(0.42,1,NO)], [v1]=[along(0.47,1,VO)];
+    const sc=Z, tr=(q)=>[540+(q[0]-540)*sc,860+(q[1]-860)*sc];
+    const a=tr(n1), b=tr(v1); label('nerve',740,840,a[0],a[1],'#ffd36a',fo(0.15,2.95)); label('blood vessel',90,960,b[0],b[1],'#ff7a8a',fo(0.3,2.95)); }
+  tag(lt,0.5,1.62,'pressure','on a nerve and blood vessels','#c7b4ff');
+  tag(lt,1.78,3.12,'signals blocked','the foot goes numb','#a9b8d6');
+  tag(lt,3.25,4.6,'pressure off','blood rushes back','#ff7a8a');
+  tag(lt,4.75,null,'pins and needles','harmless, gone in minutes','#ffd36a');
+  // headline
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.textAlign='center'; g.fillText('Why your foot',540,262);
+  g.fillStyle='#ffd36a'; g.shadowColor='rgba(255,200,80,.9)'; g.shadowBlur=30; g.font='900 116px '+SANS; g.fillText('falls asleep',540,384); g.restore(); }
+window.DUR=6.33; window.draw=draw; Promise.all([document.fonts.load('800 40px Inter'),document.fonts.load("italic 500 40px 'EB Garamond'")]).then(()=>{ draw(0.5); document.title='ok'; });
+</script></body></html>

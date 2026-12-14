@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// styles119 r0: /paper-collage why lightning keeps hitting the Empire State Building. Own simplified generic skyline + own simplified tapered tower drawing (no logos/photos).
+// Sources: NWS weather.gov/safety/lightning-myths (Empire State Building hit ~23 times a year on average; lightning often strikes the same place
+// repeatedly, especially tall, pointy, isolated objects); esbnyc.com/about/tower-facts (struck about 25 times per year). -> tag "about 20–25 strikes / every year".
+// Payoff kept general: the mast (tallest point) takes the hit, the current runs down into the ground.
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const SKY=off(1080,1920,(p,w,h)=>{const sk=p.createLinearGradient(0,0,0,h);sk.addColorStop(0,'#0b1426');sk.addColorStop(.35,'#16243d');sk.addColorStop(.6,'#24375a');sk.addColorStop(1,'#1a2740');p.fillStyle=sk;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(150,180,230,.07)';p.beginPath();p.arc(x,y,0.4+2.2*(y/h),0,7);p.fill();}});
+const TIP=[540,632], BASE=1100, OX=20, OY=600;
+// back skyline row (generic towers)
+function windows(p,x,y,w,h,seed,lit){const R=R0(seed);for(let yy=y+14;yy<y+h-10;yy+=20)for(let xx=x+10;xx<x+w-12;xx+=16){if(R()<lit){p.fillStyle=R()<.5?'#ffd76a':'#f3e3a8';p.fillRect(xx,yy,7,10);}}}
+const BACKSRC=off(1040,520,(p,w,h)=>{const B=[[30,380,90],[110,330,70],[170,300,95],[255,360,60],[300,290,85],[640,300,90],[720,340,70],[780,285,100],[870,350,80],[940,310,80]];
+  B.forEach(([x,top,bw],i)=>{p.fillStyle=i%2?'#33476b':'#2b3c5d';p.fillRect(x,top,bw,h-top);if(i%3==0){p.fillRect(x+bw/2-3,top-30,6,30);}windows(p,x,top,bw,h-top,10+i,0.22);});
+  dotsOn(p,w,h,'rgba(0,0,0,.18)',8,1.2);});
+const BACK=sticker(BACKSRC,6);
+// front low row
+const FRONTSRC=off(1040,300,(p,w,h)=>{const B=[[40,160,120],[150,120,110],[250,180,90],[690,175,100],[780,125,120],[890,165,110]];
+  B.forEach(([x,top,bw],i)=>{p.fillStyle=i%2?'#4a5f86':'#405478';p.beginPath();p.moveTo(x,top+(i%2?10:0));p.lineTo(x+bw,top);p.lineTo(x+bw,h);p.lineTo(x,h);p.closePath();p.fill();windows(p,x,top,bw,h-top,40+i,0.3);});
+  dotsOn(p,w,h,'rgba(0,0,0,.15)',8,1.2);});
+const FRONT=sticker(FRONTSRC,7);
+// tall tapered Art Deco tower with mast (own simplified drawing), local coords: x centered at 150, y = canvas y - 660
+const ESBSRC=off(300,485,(p,w,h)=>{const cx=150,Y=(y)=>y-620;
+  const tiers=[[1040,1100,280],[800,1040,184],[772,800,144],[752,772,108],[736,752,76],[718,736,50]];
+  tiers.forEach(([y0,y1,tw],i)=>{const gr=p.createLinearGradient(cx-tw/2,0,cx+tw/2,0);gr.addColorStop(0,'#8a93a8');gr.addColorStop(.5,'#c9cbd3');gr.addColorStop(1,'#6f7890');p.fillStyle=gr;p.fillRect(cx-tw/2,Y(y0),tw,y1-y0);
+    p.fillStyle='rgba(30,40,60,.25)';p.fillRect(cx-tw/2,Y(y0),tw,3);});
+  // vertical piers + lit windows on shaft
+  for(let k=-4;k<=4;k++){p.fillStyle='rgba(40,50,75,.35)';p.fillRect(cx+k*20-2,Y(805),4,230);}
+  const R=R0(9);for(let yy=812;yy<1035;yy+=16)for(let k=-4;k<4;k++){if(R()<.35){p.fillStyle='#ffd76a';p.fillRect(cx+k*20+5,Y(yy),9,8);}}
+  for(let yy=1050;yy<1095;yy+=16)for(let k=-6;k<6;k++){if(R()<.4){p.fillStyle='#f3e3a8';p.fillRect(cx+k*22+6,Y(yy),10,8);}}
+  // mast (tapered) + antenna
+  p.fillStyle='#b9bcc8';p.beginPath();p.moveTo(cx-15,Y(718));p.lineTo(cx-8,Y(668));p.lineTo(cx+8,Y(668));p.lineTo(cx+15,Y(718));p.closePath();p.fill();
+  p.fillStyle='#d8dae2';p.fillRect(cx-10,Y(690),20,5);p.fillRect(cx-9,Y(672),18,5);
+  p.fillStyle='#9aa0b0';p.beginPath();p.moveTo(cx-4,Y(668));p.lineTo(cx-1.5,Y(TIP[1]));p.lineTo(cx+1.5,Y(TIP[1]));p.lineTo(cx+4,Y(668));p.closePath();p.fill();
+  dotsOn(p,w,h,'rgba(20,30,50,.12)',7,1.1);});
+const ESB=sticker(ESBSRC,7);
+// storm clouds
+const CLOUDSRC=off(1080,150,(p,w,h)=>{const C=[[60,70,70],[170,60,70],[280,75,62],[380,55,55],[470,40,45],[540,36,44],[610,40,45],[700,55,55],[800,75,62],[910,60,70],[1020,70,70],[120,95,52],[960,95,52],[300,90,40],[780,90,40]];
+  C.forEach(([x,y,r],i)=>{blobPath(p,x,y,r,30+i,0.06,60,0);const gr=p.createRadialGradient(x,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,'#5d6b86');gr.addColorStop(1,'#3a4560');p.fillStyle=gr;p.fill();});
+  dotsOn(p,w,h,'rgba(0,0,0,.2)',9,1.4);});
+const CLOUD=sticker(CLOUDSRC,5);
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  if(x==null) x=540-W/2;
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+// jagged paper lightning bolt from a cloud point to the mast tip
+function boltPts(sx,sy,seed){const R=R0(seed),N=7,P=[[sx,sy]];const dx=TIP[0]-sx,dy=TIP[1]-sy,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+  for(let i=1;i<N;i++){const f=i/N,o=(i%2?1:-1)*(16+R()*22);P.push([sx+dx*f+nx*o,sy+dy*f+ny*o]);}P.push([TIP[0],TIP[1]]);return P;}
+const STARTS=[[300,565],[790,565],[360,548],[730,548],[280,568],[810,566],[330,560]];
+function bolt(P,al,lw){ g.save(); g.globalAlpha=al; g.lineJoin='miter'; g.lineCap='round';
+  const path=()=>{g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));};
+  g.shadowColor='rgba(255,230,110,.95)'; g.shadowBlur=46; path(); g.strokeStyle='#fbfaf5'; g.lineWidth=22*lw; g.stroke(); g.shadowColor='transparent';
+  path(); g.strokeStyle='#ffd21f'; g.lineWidth=12*lw; g.stroke(); path(); g.strokeStyle='#fff7c4'; g.lineWidth=4*lw; g.stroke();
+  // fork
+  const m=P[3]; g.beginPath(); g.moveTo(m[0],m[1]); g.lineTo(m[0]+(m[0]<540?-34:34),m[1]+30); g.lineTo(m[0]+(m[0]<540?-22:22),m[1]+62); g.strokeStyle='#fbfaf5'; g.lineWidth=11*lw; g.stroke(); g.strokeStyle='#ffd21f'; g.lineWidth=5*lw; g.stroke();
+  g.restore(); }
+function burst(x,y,s,al,seed){ g.save(); g.translate(x,y); g.rotate(seed); g.scale(s,s); g.globalAlpha=al;
+  const rg=g.createRadialGradient(0,0,4,0,0,120); rg.addColorStop(0,'rgba(255,250,210,.95)'); rg.addColorStop(.35,'rgba(255,220,90,.45)'); rg.addColorStop(1,'rgba(255,220,90,0)'); g.fillStyle=rg; g.beginPath(); g.arc(0,0,120,0,7); g.fill();
+  g.beginPath(); for(let i=0;i<16;i++){const a=i/16*6.283,r=i%2?18:44; i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);} g.closePath();
+  g.strokeStyle='#fbfaf5'; g.lineWidth=7; g.stroke(); g.fillStyle='#ffe14a'; g.fill(); g.restore(); }
+// strike times (seconds) and how long each stays
+const STR=[[0.42,0.42],[1.22,0.36],[2.05,0.36],[3.48,0.3],[3.86,0.3],[4.24,0.32],[4.86,9]];
+function zap(x,y,s,rot,a){ if(a<=0) return; g.save(); g.translate(x,y); g.rotate(rot); g.scale(s*a,s*a);
+  g.beginPath(); g.moveTo(-8,-26); g.lineTo(10,-26); g.lineTo(2,-6); g.lineTo(14,-6); g.lineTo(-10,28); g.lineTo(-3,4); g.lineTo(-14,4); g.closePath();
+  g.lineJoin='round'; g.strokeStyle='#fbfaf5'; g.lineWidth=7; g.shadowColor='rgba(0,0,0,.4)'; g.shadowBlur=8; g.shadowOffsetY=4; g.stroke(); g.shadowColor='transparent'; g.fillStyle='#ffd21f'; g.fill(); g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(SKY,0,0);
+  // flash amount from strikes
+  let fl=0; STR.forEach(([t0])=>{const d=lt-t0; if(d>=0&&d<0.3) fl=Math.max(fl,(1-d/0.3)*(Math.floor(d*12)%2?0.55:1));});
+  if(fl>0){ g.fillStyle='rgba(190,205,255,'+(0.22*fl)+')'; g.fillRect(0,0,1080,1920); }
+  // rain
+  { const R=R0(5+Math.floor(lt*12)*31); g.strokeStyle='rgba(170,195,235,.22)'; g.lineWidth=3; g.lineCap='round'; for(let i=0;i<70;i++){const x=R()*1160-40,y=470+R()*700; g.beginPath(); g.moveTo(x,y); g.lineTo(x-12,y+38); g.stroke(); } }
+  const S=1+0.05*EIO(lt/6.3), cx=540, cy=880;
+  g.save(); g.translate(540,900); g.scale(S,S); g.translate(-cx,-cy);
+  // skyline
+  { const a=E3(lt/0.35); const j=jit(lt,3,0.8); g.drawImage(BACK,OX-BACK.ox+j[0],BASE-520-BACK.oy+j[1]+(1-a)*60); }
+  // ground strip
+  { const j=jit(lt,8,0.6); g.save(); g.translate(j[0],j[1]); tornPath(g,-30,BASE-8,1140,90,44,9); g.fillStyle='#3b2f2a'; g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=18; g.shadowOffsetY=-4; g.fill(); g.shadowColor='transparent';
+    g.save(); g.clip(); dotsOn(g,1080,1920,'rgba(0,0,0,.25)',9,1.5); g.restore();
+    g.strokeStyle='#fbfaf5'; g.lineWidth=5; tornPath(g,-30,BASE-8,1140,90,44,9); g.stroke(); g.restore(); }
+  // tower
+  { const a=EBK((lt-0.05)/0.4); const j=jit(lt,4,0.7); g.save(); g.translate(TIP[0]+j[0],BASE+j[1]); g.scale(1,0.6+0.4*a); g.drawImage(ESB,-150-ESB.ox,-(BASE-620)-ESB.oy); g.restore(); }
+  { const j=jit(lt,6,0.8); g.drawImage(FRONT,OX-FRONT.ox+j[0],BASE-300-FRONT.oy+j[1]+10); }
+  // beat 2: tallest point marker (dashed height line + circle + label)
+  if(lt>1.9&&lt<3.35){ const a=EIO((lt-1.95)/0.5), out=0;
+    g.save(); g.globalAlpha=1-out; marker(g,[[TIP[0]+30,TIP[1]],[TIP[0]+200,TIP[1]+2],[TIP[0]+400,TIP[1]]],a,6,'rgba(255,255,255,.85)',[14,12]);
+    marker(g,[[TIP[0]-230,TIP[1]+80],[TIP[0]-400,TIP[1]+82]],a,6,'rgba(255,255,255,.45)',[14,12]);
+    // circle around tip
+    const C=[];for(let i=0;i<=14;i++){const an=-1.6+i/14*6.6;C.push([TIP[0]+Math.cos(an)*(40+i*0.6),TIP[1]+22+Math.sin(an)*50]);} marker(g,C,EIO((lt-2.1)/0.5),8,'#ffd21f');
+    const b=EBK((lt-2.3)/0.4); if(b>0){ g.save(); g.translate(TIP[0]+130,TIP[1]+100); g.rotate(-0.05); g.scale(b,b); g.font="44px "+MK; const w=g.measureText('tallest point').width;
+      tornPath(g,-16,-48,w+32,64,71,5); g.fillStyle='#ffd21f'; g.shadowColor='rgba(0,0,0,.4)'; g.shadowBlur=10; g.shadowOffsetY=5; g.fill(); g.shadowColor='transparent'; g.fillStyle='#17222b'; g.fillText('tallest point',0,0); g.restore();
+      const e=marker(g,[[TIP[0]+120,TIP[1]+70],[TIP[0]+80,TIP[1]+40],[TIP[0]+45,TIP[1]+30]],EIO((lt-2.5)/0.3),6,'#fbfaf5'); if(lt>2.6) arrowHead(g,e[0],e[1],e[2],18,6,'#fbfaf5'); }
+    g.restore(); }
+  // payoff: current runs down through the tower into the ground
+  if(lt>4.95){ const f=EIO((lt-4.95)/0.75); const PATH=[[TIP[0],TIP[1]+4],[TIP[0]+3,780],[TIP[0]-3,900],[TIP[0]+2,1020],[TIP[0],1110],[TIP[0],1158]];
+    const pulse=0.75+0.25*Math.sin(lt*22);
+    g.save(); g.shadowColor='rgba(255,225,90,1)'; g.shadowBlur=36*pulse; const e=marker(g,PATH,f,18,'#ffd21f'); g.shadowBlur=0; marker(g,PATH,f,6,'#fffbe0'); g.restore();
+    // moving sparks along the line
+    for(let k=0;k<3;k++){const u=((lt*1.4+k/3)%1)*f; const y=TIP[1]+(1158-TIP[1])*u; g.fillStyle='rgba(255,250,220,.9)'; g.beginPath(); g.arc(TIP[0],y,7,0,7); g.fill();}
+    if(f>0.15) arrowHead(g,e[0],e[1],e[2],34,12,'#ffd21f');
+    if(f>=0.98){ const r=(lt-5.7); for(let k=0;k<3;k++){const q=((r*1.2+k/3)%1); g.strokeStyle='rgba(255,214,0,'+(0.8*(1-q))+')'; g.lineWidth=5; g.beginPath(); g.ellipse(TIP[0],1150,30+q*190,6+q*26,0,0,7); g.stroke();}
+      const b=EBK((lt-5.75)/0.4); if(b>0){ g.save(); g.translate(TIP[0]+70,1160); g.rotate(-0.04); g.scale(b,b); g.font="38px "+MK; g.fillStyle='#fbfaf5'; g.fillText('ground',0,0); g.restore(); } } }
+  // strikes
+  STR.forEach(([t0,du],i)=>{ const d=lt-t0; if(d<0||d>du) return; const P=boltPts(STARTS[i][0],STARTS[i][1],50+i*7); const al=i==6?(0.85+0.15*(Math.floor(lt*12)%2)):(d<0.08?1:Math.floor(d*12)%2?0.6:1)*(1-CL((d-du+0.1)/0.1));
+    bolt(P,al,i==6?1.15:1); burst(TIP[0],TIP[1],(i==6?1:0.85)*E3(d/0.12)*(i==6?(0.9+0.1*Math.sin(lt*30)):1),al,i); });
+  // zap marks: one per strike during beat 3 (stay), plus flicker zaps at strike moments
+  const ZP=[[TIP[0]-95,TIP[1]+30,-0.3],[TIP[0]+95,TIP[1]+20,0.3],[TIP[0]-120,TIP[1]+110,-0.4],[TIP[0]+125,TIP[1]+105,0.35]];
+  STR.slice(0,3).forEach(([t0],i)=>{const d=lt-t0; if(d>=0&&d<0.5) zap(ZP[i%2][0],ZP[i%2][1]+(i==2?60:0),0.9,ZP[i%2][2],EBK(d/0.2)*(1-CL((d-0.35)/0.15)));});
+  if(lt>3.4&&lt<4.85){ [3,4,5].forEach((s,k)=>{ const d=lt-STR[s][0]; const out=CL((lt-4.6)/0.25); if(d>0) zap(ZP[k==2?2:k][0]+(k==2?0:0),ZP[k==2?2:k][1]+(k==2?0:0),1.15,ZP[k%4][2],EBK(d/0.25)*(1-out)); });
+    const d=lt-3.5; if(d>0){ g.save(); g.globalAlpha=CL(d/0.2)*(1-CL((lt-4.6)/0.25)); ['again!','and again!'].forEach((L,k)=>{ const b=EBK((lt-STR[4+k][0])/0.3); if(b<=0) return; g.save(); g.translate(k?TIP[0]-330:TIP[0]+150,TIP[1]+(k?150:120)); g.rotate(k?0.06:-0.07); g.scale(b,b); g.font="44px "+MK; const w=g.measureText(L).width;
+      tornPath(g,-16,-48,w+32,64,80+k,5); g.fillStyle='#ffd21f'; g.shadowColor='rgba(0,0,0,.4)'; g.shadowBlur=10; g.shadowOffsetY=5; g.fill(); g.shadowColor='transparent'; g.fillStyle='#17222b'; g.fillText(L,0,0); g.restore(); }); g.restore(); } }
+  g.restore();
+  // clouds (on top of the bolt start) — fixed in screen space with drift
+  { const j=jit(lt,2,0.9); const dr=Math.sin(lt*0.6)*8; g.save(); g.globalAlpha=1; g.drawImage(CLOUD,-CLOUD.ox+j[0]+dr,470-CLOUD.oy+j[1]); if(fl>0){g.globalAlpha=0.35*fl; g.globalCompositeOperation='lighter'; g.drawImage(CLOUD,-CLOUD.ox+j[0]+dr,470-CLOUD.oy+j[1]);} g.restore(); }
+  // headline
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=14;g.fillStyle='#f6f1e4';let fs=84;g.font="500 "+fs+"px "+SERIF;while(g.measureText("Why lightning keeps hitting").width>936){fs-=2;g.font="500 "+fs+"px "+SERIF;}g.fillText("Why lightning keeps hitting",72+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 108px "+SERIF;const hw=g.measureText("the Empire State").width/2+40;g.save();g.translate(72+hw+j[0],400+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle='#ffd21f';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#14203a';g.font="italic 500 108px "+SERIF;g.textAlign='center';g.fillText("the Empire State",0,36);g.textAlign='left';g.restore();}}
+  // strike flash over everything (very light)
+  if(fl>0){ g.fillStyle='rgba(255,255,255,'+(0.10*fl)+')'; g.fillRect(0,0,1080,1920); }
+  const D="400 ",c0='#17222b',red='#b3261e';
+  tag(lt,0.55,1.75,null,1222,-0.03,560,[{t:'about 20–25 strikes',f:D+"72px "+DISP,s:72,c:c0,hl:0.3},{t:'every year',f:"italic 500 56px "+SERIF,s:56,c:red}],21,0);
+  tag(lt,1.9,3.25,null,1222,0.02,560,[{t:'tallest point around',f:D+"72px "+DISP,s:72,c:c0,hl:0.3},{t:'lightning picks tall, pointy things',f:"italic 500 50px "+SERIF,s:50,c:red}],12,1);
+  tag(lt,3.4,4.6,null,1222,-0.02,560,[{t:'same place twice?',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'again and again',f:"italic 500 56px "+SERIF,s:56,c:red}],17,0);
+  tag(lt,4.8,99,null,1222,0.02,600,[{t:'the tip takes the hit',f:D+"72px "+DISP,s:72,c:c0,hl:0.3},{t:'again and again, every year',f:"italic 500 48px "+SERIF,s:48,c:red}],19,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
