@@ -9176,5 +9176,86 @@
    "visuals": 17,
    "ending": 4
   }
+ },
+ {
+  "name": "money120",
+  "date": "2026-12-14",
+  "score": 54,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 17,
+   "hook_end_s": 6.54,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 31.3,
+   "words": 59,
+   "pace": 0.75,
+   "length": 0.94,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 31 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "po CTA ještě 5.8 s",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "styles119",
+  "date": "2026-12-14",
+  "score": 82,
+  "mode": "script",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 16,
+   "hook_end_s": 6.15,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 27.8,
+   "words": 50,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 0.85,
+   "hot_words": 2,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 2 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
  }
 ]
