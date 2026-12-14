@@ -17,7 +17,7 @@ const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.add
   for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(120,80,30,.10)';p.beginPath();p.arc(x,y,0.4+2.2*(y/h),0,7);p.fill();}
   const R=R0(9);p.strokeStyle='rgba(120,80,30,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
   // big torn teal paper patch behind the visual
-  p.save();p.translate(0,0);tornPath(p,40,500,1000,660,31,14);p.fillStyle='rgba(31,122,110,.16)';p.fill();p.restore();});
+  p.save();p.translate(0,0);tornPath(p,100,500,880,660,31,14);p.fillStyle='rgba(31,122,110,.16)';p.fill();p.restore();});
 const caps=(p,x,y,w,h)=>{const r=h/2;p.beginPath();p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);p.lineTo(x+r,y+h);p.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);p.closePath();};
 // tray with generic hot dog + plain paper cup
 const TRAYSRC=off(600,440,(p,w,h)=>{
@@ -90,7 +90,7 @@ const DOORP=[[575,1095],[700,1110],[810,1070],[830,955]];
 function draw(lt){
   g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
   const S=1+0.045*EIO(lt/6.3), cx=540, cy=880;
-  g.save(); g.translate(540,880); g.scale(S,S); g.translate(-cx,-cy);
+  g.save(); g.translate(540,880); g.scale(S*0.9,S*0.9); g.translate(-cx,-cy);
   const outR=EIO((lt-4.65)/0.35); // right side clears for the warehouse
   // calendar flipping 1985 -> 2026
   if(lt>0.45&&outR<1){ const a=EBK((lt-0.45)/0.45)*(1-outR); const j=jit(lt,7,1); g.save(); g.translate(825+j[0],640+j[1]+outR*-80); g.rotate(0.05+j[2]); g.scale(a,a);
@@ -122,14 +122,14 @@ function draw(lt){
   }
   g.restore();
   // headline
-  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("Why Costco's hot dog",72+j[0],285+j[1]);g.restore();
-   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 108px "+SERIF;const hw=g.measureText("still costs $1.50").width/2+40;g.save();g.translate(72+hw+j[0],410+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=TEAL;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("Why Costco's hot dog",100+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 108px "+SERIF;const hw=g.measureText("still costs $1.50").width/2+40;g.save();g.translate(104+hw+j[0],410+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=TEAL;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
      g.fillStyle='#fff7ea';g.font="italic 500 108px "+SERIF;g.textAlign='center';g.fillText("still costs $1.50",0,36);g.textAlign='left';g.restore();}}
   const D="400 ",c0='#17222b',red='#b3261e';
-  tag(lt,0.55,1.8,70,1210,-0.03,560,[{t:'$1.50 since 1985',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'hot dog + soda',f:"italic 500 56px "+SERIF,s:56,c:red}],21,0);
-  tag(lt,1.95,3.2,90,1210,0.02,560,[{t:'never raised',f:D+"84px "+DISP,s:84,c:c0,hl:0.3},{t:'even in 2026',f:"italic 500 56px "+SERIF,s:56,c:red}],12,1);
-  tag(lt,3.35,4.6,70,1210,-0.02,600,[{t:"co-founder's rule",f:D+"78px "+DISP,s:78,c:c0,hl:0.3},{t:'“raise it and I’ll kill you”',f:"italic 500 56px "+SERIF,s:56,c:red}],17,0);
-  tag(lt,4.8,99,80,1225,0.02,600,[{t:'it pulls people in',f:D+"78px "+DISP,s:78,c:c0,hl:0.3},{t:'they buy the rest',f:"italic 500 58px "+SERIF,s:58,c:red}],19,1);
+  tag(lt,0.55,1.8,110,1210,-0.03,560,[{t:'$1.50 since 1985',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'hot dog + soda',f:"italic 500 56px "+SERIF,s:56,c:red}],21,0);
+  tag(lt,1.95,3.2,110,1210,0.02,560,[{t:'never raised',f:D+"84px "+DISP,s:84,c:c0,hl:0.3},{t:'even in 2026',f:"italic 500 56px "+SERIF,s:56,c:red}],12,1);
+  tag(lt,3.35,4.6,110,1210,-0.02,600,[{t:"co-founder's rule",f:D+"78px "+DISP,s:78,c:c0,hl:0.3},{t:'“raise it and I’ll kill you”',f:"italic 500 56px "+SERIF,s:56,c:red}],17,0);
+  tag(lt,4.8,99,110,1225,0.02,600,[{t:'it pulls people in',f:D+"78px "+DISP,s:78,c:c0,hl:0.3},{t:'they buy the rest',f:"italic 500 58px "+SERIF,s:58,c:red}],19,1);
   g.drawImage(GRAIN,0,0);}
 window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
 </script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

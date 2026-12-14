@@ -81,7 +81,7 @@ function gauge(x,y,v,ghost,a){ // v,ghost in 0..1 (E..F)
   if(ghost!=null) nd(ghost,'rgba(255,255,255,1)',6,0.35);
   nd(v,GOLD,9,1); g.fillStyle='#fff'; g.beginPath(); g.arc(0,0,12,0,7); g.fill(); g.restore(); }
 function tag(big,small,y,col,a,bs){ if(a<=0) return; g.save(); g.globalAlpha=CL(a*1.5); const s=0.7+0.3*EBK(a); bs=bs||68;
-  g.font='900 '+bs+'px '+SANS; const w1=g.measureText(big).width; g.font='italic 500 38px '+SANS; const w2=g.measureText(small).width; const w=Math.min(940,Math.max(w1,w2)+100), hh=bs+96;
+  g.font='900 '+bs+'px '+SANS; const w1=g.measureText(big).width; g.font='italic 500 38px '+SANS; const w2=g.measureText(small).width; const w=Math.min(900,Math.max(w1,w2)+100), hh=bs+96;
   g.translate(540,y+(1-E3(a))*40); g.scale(s,s); g.fillStyle='rgba(10,10,44,.95)'; g.beginPath(); g.roundRect(-w/2,-hh/2,w,hh,40); g.fill(); g.strokeStyle=col; g.lineWidth=5; g.shadowColor=col; g.shadowBlur=24; g.stroke(); g.shadowBlur=0;
   g.textAlign='center'; g.fillStyle=col; g.font='900 '+bs+'px '+SANS; g.fillText(big,0,-hh/2+bs+18); g.fillStyle='rgba(255,255,255,.88)'; g.font='italic 500 38px '+SANS; g.fillText(small,0,hh/2-30); g.restore(); }
 function heater(x,y,a,lt){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); g.translate(x,y); const s=0.6+0.4*EBK(a); g.scale(s,s);
@@ -92,7 +92,7 @@ function draw(lt){
   g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
   const Z=1+0.05*EIO(lt/6.3); g.save(); g.translate(540,820); g.scale(Z,Z); g.translate(-540,-820);
   // cold factor 0..1 as temperature drops
-  const cold=EIO((lt-0.3)/1.1); const F=Math.round(lerp(77,20,cold)), C=Math.round((F-32)*5/9);
+  const cold=EIO((lt-0.3)/1.1); const F=lerp(77,20,cold), FD=cold<0.5?77:20, C=FD==77?25:-7;
   const warm=CL((lt-3.0)/2.6)*0.85;
   // hills + road
   g.fillStyle='#16224f'; g.beginPath(); g.moveTo(0,1000); g.quadraticCurveTo(260,880,520,960); g.quadraticCurveTo(800,1030,1080,900); g.lineTo(1080,1200); g.lineTo(0,1200); g.fill();
@@ -115,12 +115,11 @@ function draw(lt){
   // thermometer + readout (not zoomed)
   const tA=E3((lt-0.05)/0.4);
   g.save(); g.globalAlpha=tA; g.translate(-(1-tA)*80,0); thermo(150,900,F,lt);
-  g.textAlign='left'; g.fillStyle=F<40?ICE:'#fff'; g.font='900 62px '+SANS; g.shadowColor=F<40?ICE:'rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillText(F+'°F',215,560);
+  g.textAlign='left'; g.fillStyle=FD<40?ICE:'#fff'; g.font='900 62px '+SANS; g.shadowColor=FD<40?ICE:'rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillText(FD+'°F',215,560);
   g.shadowBlur=0; g.fillStyle='rgba(255,255,255,.8)'; g.font='600 38px '+SANS; g.fillText('('+C+'°C)',215,608); g.restore();
   // fuel gauge: needle drops; ghost = warm-weather needle
   const gA=E3((lt-1.4)/0.4); const base=lerp(0.92,0.62,CL((lt-1.5)/4.8)); const extra=0.2*EIO((lt-1.7)/1.4);
   gauge(880,590,base-extra,lt>1.8?base:null,gA);
-  if(lt>2.0){ g.save(); g.globalAlpha=CL((lt-2.0)/0.3); g.font='600 28px '+SANS; g.textAlign='center'; g.fillStyle='rgba(255,255,255,.7)'; g.fillText('faint = 77°F',880,745); g.restore(); }
   g.drawImage(GRAIN,0,0);
   // beats / tags
   const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.35),t1?CL((t1-lt)/0.15):1);
@@ -131,7 +130,7 @@ function draw(lt){
   tag('short trips: up to 24%','lower mpg than at 77°F (25°C)',1300,GOLD,fo(4.85),74);
   // headline
   g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.textAlign='center'; g.fillText('Why your car burns',540,270);
-  g.font='900 96px '+SANS; const hw=g.measureText('more gas in winter').width, sc=Math.min(1,930/hw);
+  g.font='900 96px '+SANS; const hw=g.measureText('more gas in winter').width, sc=Math.min(1,900/hw);
   g.translate(540,390); g.scale(sc,sc); g.fillStyle=ICE; g.shadowColor='rgba(120,230,255,.9)'; g.shadowBlur=30; g.fillText('more gas in winter',0,0); g.restore(); }
 window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
 </script></body></html>

@@ -72,8 +72,8 @@ function note(x,y,w,rot,col,num,sy){const h=w*0.52;g.save();g.translate(x,y);g.r
   g.fillStyle=col;g.fillRect(-w/2,-h/2,w,h);g.shadowColor='transparent';const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=gr;g.fillRect(-w/2,-h/2,w,h);
   g.strokeStyle='rgba(30,30,40,.35)';g.lineWidth=2;g.strokeRect(-w/2+6,-h/2+6,w-12,h-12);g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(w*0.16,0,h*0.26,0,7);g.fill();
   g.fillStyle='#20202c';g.textAlign='left';g.font="400 "+Math.round(h*0.5)+"px "+DISP;g.fillText('€',-w/2+12,h*0.18);g.textAlign='right';g.font="400 "+Math.round(h*0.36)+"px "+DISP;g.fillText(String(num),w/2-12,-h/2+h*0.4);g.restore();}
-const OLD=[['mark',190,995,62,'#f0c890','#9a6a3a'],['franc',350,1050,56,'#eef0f4','#8a909c'],['lira',150,1120,52,'#dcdee4','#7a808a'],['peseta',320,1150,60,'#f6dc90','#a87e2a']];
-const EC=[];{const R=R0(91);for(let i=0;i<46;i++)EC.push({t0:3.05+i*0.022,x0:560+R()*460,lx:600+R()*380,ly:1095+R()*70,r:18+R()*10,num:R()<.5?1:2,sp:4+R()*6,seed:i});}
+const OLD=[['mark',190,995,62,'#f0c890','#9a6a3a'],['franc',350,1050,56,'#eef0f4','#8a909c'],['lira',195,1120,52,'#dcdee4','#7a808a'],['peseta',320,1150,60,'#f6dc90','#a87e2a']];
+const EC=[];{const R=R0(91);for(let i=0;i<46;i++)EC.push({t0:3.05+i*0.022,x0:560+R()*460,lx:600+R()*310,ly:1095+R()*70,r:18+R()*10,num:R()<.5?1:2,sp:4+R()*6,seed:i});}
 const NOTES=[];{const R=R0(57);const cs=['#9ec8e0','#e8b07a','#a8d8a0','#e8a0a8'];const ns=[5,10,20,50];for(let i=0;i<14;i++){const k=Math.floor(R()*4);NOTES.push({t0:3.15+i*0.09,dx:-160-R()*360,dy:80+R()*120,rot:(R()-.5)*1.2,col:cs[k],num:ns[k],seed:i});}}
 const ATMX=880, ATMY=930;
 function atm(lt){const on=CL((lt-2.95)/0.3);const pulse=0.75+0.25*Math.sin(lt*6);
@@ -90,7 +90,7 @@ const CROWD=[];{const R=R0(61);for(let i=0;i<26;i++)CROWD.push({x:40+R()*690,y:G
 const SNOW=[];{const R=R0(23);for(let i=0;i<170;i++)SNOW.push({x:R()*1080,y:R()*760,sp:30+R()*40,r:1.5+R()*3,ph:R()*6});}
 function caption(txt,sub,t0,t1,lt,y,sub2){if(lt<t0||lt>t1+0.15)return;const a=Math.min(CL((lt-t0)/0.25),CL((t1+0.15-lt)/0.15));g.save();g.globalAlpha=a;g.textAlign='left';
   g.font="400 70px "+DISP;const w1=g.measureText(txt).width;g.font="italic 500 44px "+SERIF;const w2=sub?g.measureText(sub).width:0;g.font="italic 500 34px "+SERIF;const w3=sub2?g.measureText(sub2).width:0;const W=Math.max(w1,w2,w3)+90;const H=sub2?205:155;
-  const sc=0.85+0.15*EBK((lt-t0)/0.4);const x=540-W/2+(1-E3((lt-t0)/0.4))*-50;g.translate(540,y+H/2);g.scale(sc,sc);g.translate(-540,-y-H/2);
+  const sc=0.85+0.15*EBK((lt-t0)/0.4);const x=540-W/2+(1-E3((lt-t0)/0.4))*-20;g.translate(540,y+H/2);g.scale(sc,sc);g.translate(-540,-y-H/2);
   g.fillStyle='rgba(10,12,26,.84)';g.fillRect(x,y,W,H);g.fillStyle='#f0b050';g.fillRect(x,y,7,H*EIO((lt-t0)/0.35));
   g.fillStyle='#f6f0e6';g.font="400 70px "+DISP;g.fillText(txt,x+45,y+76);if(sub){g.fillStyle='#e0cdb0';g.font="italic 500 44px "+SERIF;g.fillText(sub,x+45,y+131);}
   if(sub2){g.fillStyle='rgba(224,205,176,'+CL((lt-t0-0.5)/0.3)+')';g.font="italic 500 34px "+SERIF;g.fillText(sub2,x+45,y+182);}g.restore();}
@@ -120,9 +120,9 @@ function draw(lt){
   g.drawImage(GRAIN,0,0);
   {const v=g.createRadialGradient(540,900,300,540,900,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,1080,1920);}
   // headline
-  g.save();g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=24;g.fillStyle='#f6f0e6';g.font="italic 500 80px "+SERIF;g.fillText('The midnight Europe',70,258);g.restore();
-  {let fs=90;g.font="400 "+fs+"px "+DISP;let tw=g.measureText('switched to the euro').width;if(tw>880){fs=Math.floor(fs*880/tw);g.font="400 "+fs+"px "+DISP;tw=g.measureText('switched to the euro').width;}
-   const wp=EIO(lt/0.5);g.save();g.beginPath();g.rect(40,280,(tw+90)*wp,140);g.clip();tornPath(g,52,292,tw+44,fs*1.22,12,9);g.fillStyle='#f0b050';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';g.fillStyle='#141a36';g.fillText('switched to the euro',74,292+fs*0.92);g.restore();}
+  g.save();g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=24;g.fillStyle='#f6f0e6';g.font="italic 500 80px "+SERIF;g.fillText('The midnight Europe',104,258);g.restore();
+  {let fs=90;g.font="400 "+fs+"px "+DISP;let tw=g.measureText('switched to the euro').width;if(tw>800){fs=Math.floor(fs*800/tw);g.font="400 "+fs+"px "+DISP;tw=g.measureText('switched to the euro').width;}
+   const wp=EIO(lt/0.5);g.save();g.beginPath();g.rect(0,270,(tw+180)*wp,160);g.clip();tornPath(g,110,292,tw+44,fs*1.22,12,9);g.fillStyle='#f0b050';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';g.fillStyle='#141a36';g.fillText('switched to the euro',132,292+fs*0.92);g.restore();}
   caption('1 January 2002','midnight',0.15,1.4,lt,1190);
   caption('12 countries','308 million people',1.5,2.95,lt,1190);
   caption('~15 billion notes','52 billion coins',3.05,4.5,lt,1190);
