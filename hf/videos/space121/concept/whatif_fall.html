@@ -15,7 +15,7 @@
   <div id="ov">
     <svg id="lines" width="1080" height="1920"></svg>
     <div class="cap" id="c1">Jupiter has <span class="hb">no ground</span></div>
-    <div class="cap" id="c2">You'd hit the clouds at <span class="hb">60 km/s</span></div>
+    <div class="cap" id="c2">You'd hit the clouds at <span class="hb">60&nbsp;km/s</span></div>
     <div class="cap" id="c3">Then the air <span class="hb">crushes and cooks</span> you</div>
     <div class="pill hot" id="pA">You<small>133,000 mph</small></div>
     <div id="note">what-if · no solid surface, ever</div>
@@ -51,7 +51,11 @@ const packD = new THREE.Mesh(new THREE.BoxGeometry(.5, .14, .31), dark); packD.p
 const helm = new THREE.Mesh(new THREE.SphereGeometry(.3, 32, 24), suit); helm.position.set(0, .7, 0); astro.add(helm);
 const visor = new THREE.Mesh(new THREE.SphereGeometry(.24, 32, 24, 0, Math.PI * 2, 0, Math.PI * .55), gold); visor.position.set(0, .7, -.12); visor.rotation.x = -Math.PI / 2 + .3; astro.add(visor);
 const limb = (x, y, rz, l) => { const g = new THREE.Group(); const c = cap(.13, l, suit); c.position.y = -l / 2 - .1; g.add(c);
-  const h = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), dark); h.position.y = -l - .22; g.add(h); g.position.set(x, y, 0); g.rotation.z = rz; astro.add(g); return g; };
+  const h = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), dark); h.position.y = -l - .22; g.add(h); [.3, .62].forEach(f => { const r = new THREE.Mesh(new THREE.TorusGeometry(.135, .028, 8, 24), dark); r.rotation.x = Math.PI / 2; r.position.y = -.1 - l * f; g.add(r); }); g.position.set(x, y, 0); g.rotation.z = rz; astro.add(g); return g; };
+// suit details: oxygen tanks on the pack, seam rings, helmet rim, flag patch
+[-.17, .17].forEach(x => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .62, 20), new THREE.MeshStandardMaterial({ color: '#d7d9dd', metalness: .5, roughness: .35 })); c.position.set(x, .06, .55); astro.add(c); });
+const rim = new THREE.Mesh(new THREE.TorusGeometry(.27, .045, 12, 32), dark); rim.position.set(0, .48, 0); rim.rotation.x = Math.PI / 2; astro.add(rim);
+const patch = new THREE.Mesh(new THREE.PlaneGeometry(.16, .1), new THREE.MeshStandardMaterial({ color: '#3a6ad1', roughness: .7 })); patch.position.set(-.3, .3, .1); patch.rotation.y = -1.2; astro.add(patch);
 const arms = [limb(-.38, .35, -2.1, .62), limb(.38, .35, 2.1, .62)], legs = [limb(-.18, -.45, -.38, .78), limb(.18, -.45, .38, .78)];
 astro.rotation.x = -Math.PI / 2 + .25; // belly down toward the planet
 const heatGlow = glowSprite(scene, 6, 'rgba(255,120,40,.9)', 0);
@@ -106,7 +110,7 @@ function render(t) { t = cl(t, 0, DUR);
   // camera behind and above, looking down past the astronaut at the planet; shakes once inside
   const sh = inside ? .05 + .12 * depth : 0;
   const push = eio(ramp(t, 0, 2.4));
-  camera.position.set(1.6 + Math.sin(t * 37) * sh, 10.5 - 2.5 * push + Math.cos(t * 41) * sh, 6.5 - 1.5 * push);
+  camera.position.set(1.6 + Math.sin(t * 37) * sh, 10.5 - 1.0 * push + Math.cos(t * 41) * sh, 6.5 - .6 * push);
   camera.lookAt(V(0, -14, -9 + 3 * push)); camera.updateMatrixWorld();
   renderer.render(scene, camera); lab(t);
   caps(t, ['c1', 'c2', 'c3'], [[.1, 2.1], [2.3, 4.15], [4.35, null]]);
