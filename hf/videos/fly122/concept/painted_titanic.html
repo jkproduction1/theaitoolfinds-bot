@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// fly122 r2: /painted-story the night the Titanic sank (own painting, no photos, no film stills).
+// Source: rmg.co.uk/stories/maritime-history/rms-titanic-facts (Royal Museums Greenwich): 14 April 1912 23.40 collision with iceberg;
+// 15 April 1912 02.20 foundered; ~2,200 passengers and crew on board; 20 lifeboats, capacity 1,178; ~1,500 died; water around -2 °C (= 28 °F).
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+
+const SEA=1080;
+const SKY=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,SEA);s.addColorStop(0,'#03050f');s.addColorStop(.6,'#0b1430');s.addColorStop(1,'#1a2440');p.fillStyle=s;p.fillRect(0,0,w,SEA+10);
+  strokes(p,1300,R,-40,0,w+80,SEA,['#070b1e','#101a3a','#162246','#05070f'],200,34,0.05,0.08,0.22);
+  for(let i=0;i<260;i++){const x=R()*w,y=R()*(SEA-120);p.fillStyle='rgba(255,255,240,'+(0.3+R()*0.7)+')';p.beginPath();p.arc(x,y,0.6+R()*2.2,0,7);p.fill();}
+  const sg=p.createLinearGradient(0,SEA,0,h);sg.addColorStop(0,'#1a2848');sg.addColorStop(.3,'#0c1428');sg.addColorStop(1,'#04060e');p.fillStyle=sg;p.fillRect(0,SEA,w,h-SEA);
+  strokes(p,2400,R,-40,SEA,w+80,h-SEA,['#2a3a60','#101a34','#060a18','#3a4a70'],120,6,0,0.08,0.3);});
+const SHIP=off(760,330,(p,w,h)=>{const R=R0(9); // bow on the right, waterline at y=290
+  p.fillStyle='#0d0d10';p.beginPath();p.moveTo(20,180);p.lineTo(740,170);p.lineTo(712,292);p.lineTo(50,292);p.quadraticCurveTo(22,250,20,180);p.closePath();p.fill();
+  p.save();p.clip();strokes(p,500,R,0,160,760,140,['#1c1c24','#050508','#24242e'],30,6,0,0.1,0.3);p.fillStyle='#5a1a14';p.fillRect(0,276,760,20);p.restore();
+  p.fillStyle='#e8e0cc';p.fillRect(110,140,520,36);p.fillStyle='#d8cfb8';p.fillRect(150,112,420,30);
+  p.save();p.beginPath();p.rect(100,100,540,80);p.clip();strokes(p,260,R,100,100,540,80,['#f4ecd8','#bcb39c','#fff8e8'],20,5,0,0.1,0.3);p.restore();
+  [210,320,430,540].forEach((x,i)=>{p.fillStyle='#c8964a';p.beginPath();p.moveTo(x-22,114);p.lineTo(x-14,18);p.lineTo(x+30,18);p.lineTo(x+22,114);p.closePath();p.fill();p.fillStyle='#111';p.fillRect(x-15,14,46,22);});
+  p.strokeStyle='#888';p.lineWidth=2;p.beginPath();p.moveTo(90,140);p.lineTo(130,-0);p.moveTo(660,140);p.lineTo(620,0);p.stroke();});
+const LIGHTS=(()=>{const R=R0(4),a=[];for(let i=0;i<70;i++){a.push([60+R()*640,190+R()*70]);}for(let i=0;i<40;i++)a.push([120+R()*500,120+R()*48]);return a;})();
+function ship(x,y,ang,sink,lights,lt){g.save();g.beginPath();g.rect(0,0,1080,SEA+2);g.clip();g.translate(x,y+sink);g.rotate(ang);g.translate(-380,-290);g.drawImage(SHIP,0,0);
+  if(lights>0){LIGHTS.forEach(([lx,ly],i)=>{const f=lights*(0.7+0.3*Math.sin(lt*20+i*3)*(lights<1?1:0.2));g.fillStyle='rgba(255,214,140,'+(0.85*f)+')';g.fillRect(lx,ly,5,6);});}
+  g.restore();
+  // reflection of lights on water
+  if(lights>0){g.save();g.globalCompositeOperation='lighter';for(let k=0;k<14;k++){const rx=x-300+k*46,ry=SEA+20+((k*37)%60);g.fillStyle='rgba(255,200,120,'+(0.18*lights)+')';g.fillRect(rx+Math.sin(lt*3+k)*6,ry,22,4);}g.restore();}}
+const BERG=off(360,420,(p,w,h)=>{const R=R0(61);p.fillStyle='#c8d8ee';p.beginPath();p.moveTo(10,400);p.lineTo(60,200);p.lineTo(120,160);p.lineTo(170,40);p.lineTo(230,140);p.lineTo(300,190);p.lineTo(350,400);p.closePath();p.fill();
+  p.save();p.clip();strokes(p,500,R,0,0,w,h,['#e8f2ff','#8aa0c4','#5a7098','#f4f8ff'],40,9,1.3,0.15,0.35);p.restore();});
+function boat(x,y,lt,i,a){if(a<=0)return;g.save();g.globalAlpha=CL(a);g.translate(x,y+Math.sin(lt*2.4+i)*4);g.scale(1.6,1.6);g.fillStyle='#e8e0cc';g.beginPath();g.moveTo(-34,-6);g.lineTo(34,-6);g.lineTo(26,8);g.lineTo(-26,8);g.closePath();g.fill();
+  g.fillStyle='#1a1a22';for(let k=0;k<5;k++){g.beginPath();g.arc(-22+k*11,-12,5,0,7);g.fill();}g.fillStyle='rgba(255,220,150,.9)';g.beginPath();g.arc(28,-20,4,0,7);g.fill();g.restore();}
+function card(lt,t0,t1,big,small,y,col){if(lt<t0||lt>t1+0.3)return;const a=EBK((lt-t0)/0.45),o=CL((lt-t1)/0.25);g.save();g.globalAlpha=CL((lt-t0)/0.15)*(1-o);
+  g.font="400 84px "+DISP;const w1=g.measureText(big).width;g.font="italic 500 52px "+SERIF;const w2=g.measureText(small).width;const W=Math.max(w1,w2)+90,H=190;
+  g.translate(540,y+o*40);g.scale(0.6+0.4*a,0.6+0.4*a);g.fillStyle='rgba(244,236,214,.96)';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30;g.shadowOffsetY=12;tornPath(g,-W/2,-H/2,W,H,7+t0*10|0,6);g.fill();g.shadowColor='transparent';
+  g.textAlign='center';g.fillStyle='#1a1410';g.font="400 84px "+DISP;g.fillText(big,0,-6);g.fillStyle=col;g.font="italic 500 52px "+SERIF;g.fillText(small,0,58);g.restore();}
+function draw(lt){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(SKY,0,0);
+  const Z=1+0.06*EIO(lt/6.3);g.save();g.translate(540,980);g.scale(Z,Z);g.translate(-540,-980);
+  const hit=1.0, sh=lt>hit?Math.exp(-(lt-hit)*5)*Math.sin((lt-hit)*60)*8:0;
+  const sx=lerpN(300,470,EIO(lt/hit))+sh;
+  const tilt=0.30*EIO((lt-1.7)/4.3), sink=430*EIO((lt-2.6)/2.0);
+  const lights=lt<3.9?1:Math.max(0,1-(lt-3.9)/0.5);
+  // iceberg (right), drifts back after impact
+  g.save();g.beginPath();g.rect(0,0,1080,SEA+4);g.clip();g.drawImage(BERG,760+Math.max(0,lt-hit)*40,SEA-400+20);g.restore();
+  ship(sx,SEA+8,tilt,sink,lights,lt);
+  // impact flash + spray
+  if(lt>hit&&lt<hit+0.6){const u=(lt-hit)/0.6;g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(830,SEA-80,4,830,SEA-80,200);rg.addColorStop(0,'rgba(220,240,255,'+(0.6*(1-u))+')');rg.addColorStop(1,'rgba(220,240,255,0)');g.fillStyle=rg;g.fillRect(600,SEA-300,460,440);g.restore();}
+  // lifeboats rowing away
+  [[0,1.9,560,1180],[1,2.1,300,1230],[2,2.35,760,1250],[3,2.6,180,1160],[4,2.9,880,1170]].forEach(([i,t0,x,y])=>{const a=(lt-t0)/0.4;boat(x+(lt-t0)*(i%2?-14:14),y,lt,i,a);});
+  // sea foreground strokes moving
+  g.save();g.globalAlpha=.35;g.strokeStyle='#5a6c94';g.lineWidth=3;for(let k=0;k<18;k++){const y=SEA+30+k*24,x=((k*137+lt*30*(1+k%3))%1300)-120;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+60,y-6,x+120,y);g.stroke();}g.restore();
+  g.restore();
+  // headline
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=20;g.textAlign='center';g.fillStyle='#e8e0cc';g.font="italic 500 74px "+SERIF;g.fillText('The night',540,260);
+  const a=EBK((lt-0.1)/0.5);g.translate(540,380);g.scale(a,a);g.fillStyle='#f4ecd8';g.font="400 118px "+DISP;g.fillText('the Titanic sank',0,0);g.restore();
+  // clock card
+  card(lt,0.3,1.6,'11:40 pm','14 April 1912: the iceberg',1440,'#8a2a1e');
+  card(lt,1.75,3.0,'20 lifeboats','room for 1,178 of ~2,200',1440,'#8a2a1e');
+  card(lt,3.1,4.75,'2:20 am','she was gone',1440,'#8a2a1e');
+  card(lt,4.85,99,'~1,500 died','the water was about 28°F (-2°C)',1440,'#8a2a1e');
+  g.drawImage(GRAIN,0,0);}
+function lerpN(a,b,t){return a+(b-a)*t;}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

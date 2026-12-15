@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// fly122 r1: /flat-science why your phone dies faster in the cold (flat_stomach look). Generic phone, no brand, no real UI.
+// Sources: apple.com/batteries/maximizing-performance ("work best at 32° to 95° F (0° to 35° C)"; cold: "decrease in battery life, but this
+//   condition is temporary"); support.apple.com/en-us/118431 (very cold "might temporarily shorten battery life and could cause your device to
+//   turn off"; "Battery life will return to normal when you bring your device back to higher ambient temperatures").
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EX=(x)=>x<=0?0:x>=1?1:1-Math.pow(2,-10*x);
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const ICE='#8fe9ff', WARM='#ffb35a', GOLD='#ffd36a', RED='#ff6b7d', GREEN='#6dffb0';
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#050a24'); gr.addColorStop(.5,'#0c1640'); gr.addColorStop(1,'#120f36'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(110px)'; [[220,700,300,'rgba(90,170,255,.22)'],[880,1000,320,'rgba(120,230,255,.16)'],[540,1450,340,'rgba(140,110,255,.14)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  const R=R0(12); for(let i=0;i<120;i++){ p.fillStyle='rgba(255,255,255,'+(0.2+R()*0.5)+')'; p.beginPath(); p.arc(R()*w,170+R()*800,0.8+R()*1.6,0,7); p.fill(); } });
+const WGLOW=off(1080,1920,(p)=>{ p.filter='blur(120px)'; p.fillStyle='rgba(255,150,60,.55)'; p.beginPath(); p.arc(600,860,380,0,7); p.fill(); });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+const SNOW=(()=>{ const R=R0(5), a=[]; for(let i=0;i<110;i++) a.push({x:R()*1200,y:R()*1000,v:50+R()*70,r:2+R()*4.5,ph:R()*6}); return a; })();
+const IONS=(()=>{ const R=R0(21), a=[]; for(let i=0;i<26;i++) a.push({y:R(),ph:R(),sp:0.7+R()*0.6}); return a; })();
+const FROST=(()=>{ const R=R0(44), a=[]; for(let i=0;i<70;i++){ const s=Math.floor(R()*4), u=R(); a.push({s,u,len:20+R()*60,ang:R()*6.28,k:R()}); } return a; })();
+const lerp=(a,b,t)=>a+(b-a)*t;
+function mixC(c1,c2,t){ const h=(c)=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)); const a=h(c1),b=h(c2); return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')+')'; }
+function thermo(x,y,F,lt){ // bulb centre at (x,y), tube upward 380
+  const H=380, frac=CL((F+10)/100), col=mixC(ICE,RED,CL((F-20)/57));
+  g.save(); g.fillStyle='rgba(12,10,44,.9)'; g.strokeStyle='rgba(255,255,255,.55)'; g.lineWidth=5;
+  g.beginPath(); g.roundRect(x-26,y-H,52,H,26); g.fill(); g.stroke(); g.beginPath(); g.arc(x,y,46,0,7); g.fill(); g.stroke();
+  g.shadowColor=col; g.shadowBlur=26; g.fillStyle=col; g.beginPath(); g.arc(x,y,34,0,7); g.fill();
+  const top=y-30-(H-60)*frac; g.beginPath(); g.roundRect(x-13,top,26,y-top,13); g.fill(); g.shadowBlur=0;
+  g.strokeStyle='rgba(255,255,255,.5)'; g.lineWidth=3; for(let k=0;k<=8;k++){ const yy=y-30-(H-60)*k/8; g.beginPath(); g.moveTo(x+26,yy); g.lineTo(x+(k%2?38:46),yy); g.stroke(); }
+  g.restore(); }
+function tag(big,small,y,col,a,bs){ if(a<=0) return; g.save(); g.globalAlpha=CL(a*1.5); const s=0.7+0.3*EBK(a); bs=bs||68;
+  g.font='900 '+bs+'px '+SANS; const w1=g.measureText(big).width; g.font='italic 500 38px '+SANS; const w2=g.measureText(small).width; const w=Math.min(900,Math.max(w1,w2)+100), hh=bs+96;
+  g.translate(540,y+(1-E3(a))*40); g.scale(s,s); g.fillStyle='rgba(10,10,44,.95)'; g.beginPath(); g.roundRect(-w/2,-hh/2,w,hh,40); g.fill(); g.strokeStyle=col; g.lineWidth=5; g.shadowColor=col; g.shadowBlur=24; g.stroke(); g.shadowBlur=0;
+  g.textAlign='center'; g.fillStyle=col; g.font='900 '+bs+'px '+SANS; g.fillText(big,0,-hh/2+bs+18); g.fillStyle='rgba(255,255,255,.88)'; g.font='italic 500 38px '+SANS; g.fillText(small,0,hh/2-30); g.restore(); }
+
+const PX=600, PY=850, PW=400, PH=700;
+// ion phase integrates speed so slowing looks continuous
+function ionClock(lt){ let s=0; const dt=1/60; for(let t=0;t<lt;t+=dt){ s+=dt*speed(t); } return s; }
+function cold(t){ return EIO((t-0.3)/1.1)*(1-EIO((t-4.85)/0.9)); }
+function speed(t){ return lerp(1.5,0.18,cold(t)); }
+function phone(lt){
+  const c=cold(lt), off_=CL((lt-3.3)/0.25)*(1-CL((lt-5.05)/0.3));
+  g.save(); g.translate(PX,PY+Math.sin(lt*2)*6); g.rotate(-0.04+Math.sin(lt*1.3)*0.01);
+  // body
+  g.save(); g.shadowColor=mixC('#7fb2ff',ICE,c); g.shadowBlur=40; g.fillStyle='#1a2458'; g.beginPath(); g.roundRect(-PW/2,-PH/2,PW,PH,64); g.fill(); g.restore();
+  g.strokeStyle=mixC('#8aa0ff',ICE,c); g.lineWidth=6; g.beginPath(); g.roundRect(-PW/2,-PH/2,PW,PH,64); g.stroke();
+  // screen
+  g.fillStyle='#070b22'; g.beginPath(); g.roundRect(-PW/2+18,-PH/2+18,PW-36,PH-36,48); g.fill();
+  g.fillStyle='#000'; g.beginPath(); g.roundRect(-50,-PH/2+34,100,26,13); g.fill();
+  const on=1-off_;
+  // battery icon on screen (level drops with cold, returns after warm-up)
+  const lvl=lerp(0.85,0.85-0.55*cold(lt),1)*on;
+  g.save(); g.globalAlpha=0.25+0.75*on; g.translate(0,-180);
+  g.strokeStyle='#fff'; g.lineWidth=8; g.beginPath(); g.roundRect(-110,-52,210,104,22); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.roundRect(104,-20,16,40,6); g.fill();
+  const col=lvl<0.4?RED:GREEN; g.fillStyle=col; g.shadowColor=col; g.shadowBlur=20; g.beginPath(); g.roundRect(-96,-38,182*CL(lvl),76,12); g.fill(); g.restore();
+  // x-ray battery cell: two electrodes, ions shuttling
+  g.save(); g.translate(0,120); const cw=300, ch=300;
+  g.fillStyle='rgba(30,40,100,.7)'; g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=4; g.beginPath(); g.roundRect(-cw/2,-ch/2,cw,ch,28); g.fill(); g.stroke();
+  g.fillStyle='#5b7cff'; g.fillRect(-cw/2+20,-ch/2+24,28,ch-48); g.fillStyle=WARM; g.fillRect(cw/2-48,-ch/2+24,28,ch-48);
+  const clk=ionClock(lt);
+  IONS.forEach((io)=>{ const ph=(clk*io.sp+io.ph)%1, tri=ph<.5?ph*2:2-ph*2; const x=lerp(-cw/2+64,cw/2-64,EIO(tri)), y=-ch/2+40+io.y*(ch-80);
+    const ic=mixC(GOLD,ICE,c); g.save(); g.fillStyle=ic; g.shadowColor=ic; g.shadowBlur=16; g.beginPath(); g.arc(x,y,9,0,7); g.fill(); g.restore(); });
+  g.restore();
+  // screen off overlay
+  if(off_>0){ g.save(); g.globalAlpha=off_*0.86; g.fillStyle='#02030a'; g.beginPath(); g.roundRect(-PW/2+18,-PH/2+18,PW-36,PH-36,48); g.fill(); g.restore(); }
+  // frost creeping from edges
+  FROST.forEach((f)=>{ const show=CL((c-f.k*0.8)/0.2); if(show<=0) return; let x,y; const hw=PW/2, hh=PH/2;
+    if(f.s===0){x=-hw+f.u*PW;y=-hh;} else if(f.s===1){x=hw;y=-hh+f.u*PH;} else if(f.s===2){x=-hw+f.u*PW;y=hh;} else {x=-hw;y=-hh+f.u*PH;}
+    g.save(); g.globalAlpha=0.8*show; g.strokeStyle='#e8fbff'; g.lineWidth=3; g.shadowColor=ICE; g.shadowBlur=10; g.translate(x,y); g.rotate(f.ang);
+    const L=f.len*show; g.beginPath(); g.moveTo(0,0); g.lineTo(L,0); g.moveTo(L*.5,0); g.lineTo(L*.75,-L*.25); g.moveTo(L*.5,0); g.lineTo(L*.75,L*.25); g.stroke(); g.restore(); });
+  g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const c=cold(lt); const wa=EIO((lt-4.85)/0.6)*(1-0.3*EIO((lt-5.6)/0.7));
+  if(wa>0){ g.save(); g.globalAlpha=wa; g.drawImage(WGLOW,0,0); g.restore(); }
+  const Z=1+0.05*EIO(lt/6.3); g.save(); g.translate(540,820); g.scale(Z,Z); g.translate(-540,-820);
+  phone(lt);
+  SNOW.forEach((s,i)=>{ if(i>20+90*c) return; const y=170+((s.y+lt*s.v)%1000), x=((s.x-lt*(40+120*c)*(s.r/4)+Math.sin(lt*2+s.ph)*14)%1200+1200)%1200-60;
+    g.fillStyle='rgba(235,248,255,'+(0.5+0.4*(s.r/6))*CL(c*1.5)+')'; g.beginPath(); g.arc(x,y,s.r,0,7); g.fill(); });
+  g.restore();
+  const F=Math.round(lerp(72,14,c)), C=Math.round((F-32)*5/9);
+  const tA=E3((lt-0.05)/0.4);
+  g.save(); g.globalAlpha=tA; g.translate(-(1-tA)*80,0); thermo(150,1050,F,lt);
+  g.textAlign='left'; g.fillStyle=F<40?ICE:'#fff'; g.font='900 58px '+SANS; g.shadowColor=F<40?ICE:'rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillText(F+'°F',105,560);
+  g.shadowBlur=0; g.fillStyle='rgba(255,255,255,.8)'; g.font='600 36px '+SANS; g.fillText('('+C+'°C)',105,606); g.restore();
+  g.drawImage(GRAIN,0,0);
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.35),t1?CL((t1-lt)/0.15):1);
+  tag('works best: 32–95°F','0–35°C, says Apple',1330,GOLD,fo(0.35,1.6),64);
+  tag('cold slows the battery','battery life drops for a while',1330,ICE,fo(1.7,3.0),64);
+  tag('it can even shut off','in very cold weather',1330,RED,fo(3.05,4.75),70);
+  tag('warm it back up','battery life returns to normal',1330,WARM,fo(4.85),76);
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.textAlign='center'; g.fillText('Why your phone dies',540,270);
+  g.font='900 96px '+SANS; const hw=g.measureText('faster in the cold').width, sc=Math.min(1,900/hw);
+  g.translate(540,390); g.scale(sc,sc); g.fillStyle=ICE; g.shadowColor='rgba(120,230,255,.9)'; g.shadowBlur=30; g.fillText('faster in the cold',0,0); g.restore(); }
+window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

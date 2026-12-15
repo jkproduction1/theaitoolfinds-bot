@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+
+// fly122 r0: /paper-collage why airlines sell more seats than the plane has. Generic plane cut-out (no airline logo/livery).
+// Source: transportation.gov/individuals/aviation-consumer-protection/bumping-oversales (oversell to compensate for no-shows; not illegal;
+// must first ask for volunteers; involuntary bump >2 h late (domestic) = 400% of one-way fare, airline may limit to $2,150).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const caps=(p,x,y,w,h)=>{const r=h/2;p.beginPath();p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);p.lineTo(x+r,y+h);p.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);p.closePath();};
+function put(img,x,y,lt,seed,a,rot){ const j=jit(lt,seed,1); g.save(); g.translate(x+j[0],y+j[1]); g.rotate((rot||0)+j[2]); g.scale(a,a); g.drawImage(img,-img.ox-(img.width-2*img.ox)/2+0,-img.oy-(img.height-2*img.oy-20)/2); g.restore(); }
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function label(lt,t0,t1,txt,x,y,rot,size,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.35), out=CL((lt-t1)/0.25); if(out>=1) return; const j=jit(lt,x|0,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(a,a); g.globalAlpha=1-out; g.font=size+"px "+MK; g.fillStyle=col; g.textAlign='center'; g.fillText(txt,0,0); g.restore(); }
+function sample(pts,f){ const N=120; const t=CL(f)*(pts.length-1), k=Math.min(pts.length-2,Math.floor(t)), u=t-k; const a=pts[Math.max(0,k-1)],b=pts[k],c=pts[k+1],d=pts[Math.min(pts.length-1,k+2)];
+  const cr=(p0,p1,p2,p3)=>0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); return [cr(a[0],b[0],c[0],d[0]),cr(a[1],b[1],c[1],d[1])]; }
+function person(x,y,s,col,lt,seed){ g.save(); g.translate(x,y+Math.abs(Math.sin(lt*9+seed))*-6); g.scale(s,s); g.lineJoin='round';
+  g.strokeStyle='#fbfaf5'; g.lineWidth=8; g.fillStyle=col; g.beginPath(); g.arc(0,-62,15,0,7); g.stroke(); g.fill(); caps(g,-16,-44,32,52); g.stroke(); g.fill(); g.restore(); }
+const INK='#2b1d12', TEAL='#1f7a6e', ORG='#e2571e';
+const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#e9eef0');gr.addColorStop(.55,'#d9e2e4');gr.addColorStop(1,'#c9d4d6');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(40,70,90,.09)';p.beginPath();p.arc(x,y,0.4+2.2*(y/h),0,7);p.fill();}
+  const R=R0(9);p.strokeStyle='rgba(40,70,90,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
+  tornPath(p,90,520,900,640,31,14);p.fillStyle='rgba(226,87,30,.12)';p.fill();
+  // paper clouds
+  [[160,600,1],[880,1110,.8],[930,560,.7]].forEach(([x,y,s],i)=>{p.save();p.translate(x,y);p.scale(s,s);p.fillStyle='rgba(255,255,255,.8)';p.beginPath();p.arc(-50,10,40,0,7);p.arc(0,-10,55,0,7);p.arc(55,10,40,0,7);p.fill();p.restore();});});
+// plane cut-out, top-down, cabin open
+const COLS=9, SX=(c)=>320+c*66, ROWY=[742,792,872,922];
+const PLSRC=off(1000,640,(p,w,h)=>{ const oy=-480;
+  p.fillStyle='#b9c3c7';
+  p.beginPath();p.moveTo(470,560+oy);p.lineTo(640,560+oy);p.lineTo(520,320+oy+480-480+0);p.closePath();
+  // wings
+  p.beginPath();p.moveTo(470,700+oy);p.lineTo(650,700+oy);p.lineTo(560,488+oy+0);p.lineTo(500,488+oy);p.closePath();
+  p.fill();
+});
+const PLANE=off(1000,640,(p,w,h)=>{
+  const T=(x,y)=>[x,y];
+  p.fillStyle='#aeb9be';
+  // wings (top & bottom)
+  p.beginPath();p.moveTo(430,150);p.lineTo(620,150);p.lineTo(520,6);p.lineTo(470,6);p.closePath();p.fill();
+  p.beginPath();p.moveTo(430,490);p.lineTo(620,490);p.lineTo(520,634);p.lineTo(470,634);p.closePath();p.fill();
+  // tail fins
+  p.beginPath();p.moveTo(70,250);p.lineTo(170,250);p.lineTo(110,140);p.lineTo(70,140);p.closePath();p.fill();
+  p.beginPath();p.moveTo(70,390);p.lineTo(170,390);p.lineTo(110,500);p.lineTo(70,500);p.closePath();p.fill();
+  // fuselage
+  p.beginPath();p.moveTo(60,230);p.lineTo(820,170);p.bezierCurveTo(960,180,995,300,995,320);p.bezierCurveTo(995,340,960,460,820,470);p.lineTo(60,410);p.closePath();
+  const fg=p.createLinearGradient(0,170,0,470);fg.addColorStop(0,'#ffffff');fg.addColorStop(1,'#e3e8ea');p.fillStyle=fg;p.fill();
+  p.strokeStyle='#8fa0a6';p.lineWidth=4;p.stroke();
+  // cockpit windows
+  p.fillStyle='#2f4a58';p.beginPath();p.moveTo(900,270);p.lineTo(950,300);p.lineTo(950,340);p.lineTo(900,370);p.closePath();p.fill();
+  // aisle
+  p.fillStyle='#f3e3c0';p.fillRect(120,300,720,40);
+  p.strokeStyle='rgba(0,0,0,.08)';p.setLineDash([10,10]);p.beginPath();p.moveTo(130,320);p.lineTo(830,320);p.stroke();p.setLineDash([]);
+  dotsOn(p,w,h,'rgba(0,0,0,.035)',9,1.3);
+});
+const PL=sticker(PLANE,10);
+const VSRC=off(230,130,(p,w,h)=>{p.fillStyle='#ffd23f';p.fillRect(0,0,w,h);p.strokeStyle='rgba(43,29,18,.4)';p.lineWidth=3;p.setLineDash([7,7]);p.strokeRect(12,12,w-24,h-24);p.setLineDash([]);
+  p.fillStyle=INK;p.font="400 46px "+DISP;p.textAlign='center';p.fillText('VOUCHER',w/2,82);});
+const VOU=sticker(VSRC,7);
+const TAGSRC=off(560,250,(p,w,h)=>{ p.beginPath(); p.moveTo(70,8); p.lineTo(w-8,4); p.lineTo(w-4,h-8); p.lineTo(70,h-4); p.lineTo(6,h/2); p.closePath(); p.fillStyle='#ffd23f'; p.fill();
+  p.save(); p.clip(); dotsOn(p,w,h,'rgba(150,100,0,.12)',9,1.5); p.restore();
+  p.strokeStyle='rgba(43,29,18,.35)'; p.lineWidth=3; p.setLineDash([8,8]); p.strokeRect(84,22,w-108,h-44); p.setLineDash([]);
+  p.fillStyle='#fbfaf5'; p.beginPath(); p.arc(52,h/2,15,0,7); p.fill(); p.strokeStyle=INK; p.lineWidth=3; p.stroke();
+  p.fillStyle=INK; p.font="400 150px "+DISP; p.textAlign='center'; p.fillText('$2,150',w/2+30,h/2+52); });
+const TAG=sticker(TAGSRC,10);
+const COLR=[TEAL,'#e8a33a','#8c5a3c','#c4573a','#4a6fa5'];
+const SEATS=[]; {const R=R0(5); for(let c=0;c<COLS;c++) for(let r=0;r<4;r++) SEATS.push({x:SX(c),y:ROWY[r],o:R(),col:COLR[Math.floor(R()*5)]}); SEATS.sort((a,b)=>a.o-b.o); SEATS.forEach((s,i)=>s.i=i);}
+const NOSHOW=[SEATS.length-1,SEATS.length-2,SEATS.length-3];
+function seat(x,y){ g.fillStyle='#cfd8db'; g.beginPath(); g.roundRect(x-24,y-20,48,40,9); g.fill(); g.fillStyle='#b4c0c4'; g.fillRect(x-24,y-20,10,40); }
+function head(x,y,col,a){ if(a<=0) return; g.save(); g.translate(x,y); g.scale(a,a); g.fillStyle='#fbfaf5'; g.beginPath(); g.arc(0,0,19,0,7); g.fill(); g.fillStyle=col; g.beginPath(); g.arc(0,0,14,0,7); g.fill(); g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
+  const S=1+0.045*EIO(lt/6.3);
+  g.save(); g.translate(540,860); g.scale(S*0.92,S*0.92); g.translate(-540,-860);
+  // plane
+  const pa=EBK((lt-0.02)/0.5), j=jit(lt,3,1);
+  g.save(); g.translate(560+j[0],832+j[1]); g.rotate(j[2]); g.scale(pa*0.95,pa*0.95); g.translate(-500,-320); g.drawImage(PL,-PL.ox,-PL.oy);
+  g.translate(0,0);
+  for(const s of SEATS){ const x=s.x-560/1+500-60, y=s.y-832+320; seat(x+60-60+0,y); }
+  for(const s of SEATS){ const x=s.x-60, y=s.y-832+320; let t0=0.5+s.i*0.036; if(NOSHOW.includes(s.i)) t0=2.15+(s.i-SEATS.length+3)*0.12;
+    head(x,y,s.col,EBK((lt-t0)/0.3));
+    if(NOSHOW.includes(s.i) && lt>1.55 && lt<2.3){ g.save(); g.globalAlpha=CL((lt-1.55)/.15)*(1-CL((lt-2.15)/.15)); g.strokeStyle=ORG; g.lineWidth=5; g.setLineDash([9,7]); g.beginPath(); g.arc(x,y,30,0,7); g.stroke(); g.restore(); } }
+  g.restore();
+  if(lt>1.55&&lt<2.45) label(lt,1.55,2.2,'no-shows',690,640,-0.05,50,ORG);
+  // queue outside (extra tickets): two people at the door, left
+  const QP=[[150,1110],[95,1160]];
+  for(let i=0;i<2;i++){ const t0=2.3+i*0.15; if(lt<t0) continue; let [x,y]=QP[i]; let al=CL((lt-t0)/.2);
+    if(i===1&&lt>3.5){ const f=EIO((lt-3.5)/0.9); x+=f*120; y+=f*40; }
+    g.save(); g.globalAlpha=al; person(x,y,1.45,[ '#e8a33a',TEAL][i],lt,i); g.restore();
+    if(i===1&&lt>3.75){ put(VOU,x+95,y-95,lt,9,0.7*EBK((lt-3.75)/0.4),-0.1); } }
+  if(lt>2.45) label(lt,2.45,3.4,'no seat left',300,1210-40,-0.04,46,INK);
+  if(lt>3.5) label(lt,3.6,99,'takes a later flight',500,1235-40,-0.03,44,TEAL);
+  // $2,150 tag slaps in
+  if(lt>4.75){ put(TAG,700,600,lt,5,0.82*EBK((lt-4.75)/0.45),0.05); label(lt,5.1,99,'max if bumped',735,735,-0.04,44,INK); }
+  g.restore();
+  // headline
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("Why airlines sell",100+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 82px "+SERIF;const hw=g.measureText("more seats than they have").width/2+40;g.save();g.translate(104+hw+j[0],410+j[1]);g.rotate(-0.03+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=TEAL;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.textAlign='center';g.fillText("more seats than they have",0,34);g.textAlign='left';g.restore();}}
+  const D="400 ",c0='#17222b',red='#b3261e';
+  tag(lt,0.55,1.8,110,1290,-0.03,560,[{t:'some never show up',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'so they sell extra seats',f:"italic 500 56px "+SERIF,s:56,c:red}],21,0);
+  tag(lt,1.95,3.2,110,1290,0.02,560,[{t:'everyone shows up?',f:D+"80px "+DISP,s:80,c:c0,hl:0.3},{t:'someone gets bumped',f:"italic 500 56px "+SERIF,s:56,c:red}],12,1);
+  tag(lt,3.35,4.6,110,1290,-0.02,600,[{t:'volunteers first',f:D+"80px "+DISP,s:80,c:c0,hl:0.3},{t:'for a voucher or cash',f:"italic 500 56px "+SERIF,s:56,c:red}],17,0);
+  tag(lt,4.8,99,110,1290,0.02,600,[{t:'bumped against your will?',f:D+"72px "+DISP,s:72,c:c0,hl:0.3},{t:'up to 4× your fare (US rules)',f:"italic 500 54px "+SERIF,s:54,c:red}],19,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
