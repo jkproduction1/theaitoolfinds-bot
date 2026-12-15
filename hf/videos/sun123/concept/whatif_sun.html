@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if you fell into the Sun</title>
+<!-- sun123 r0: /zack-d-films what if you fell into the Sun. An astronaut free-falls toward the Sun (seen from behind and above); the Sun fills
+  the frame, the suit glows white-hot and the astronaut turns to vapour long before reaching the surface.
+  Facts: NSSDC Sun fact sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html): escape velocity 617.6 km/s = the speed something
+  falling in from far away reaches at the surface (~618 km/s, ~1.4 million mph). NASA science.nasa.gov/sun/facts: photosphere "about
+  10,000 degrees Fahrenheit (5,500 degrees Celsius)", corona up to 2 million °C. Astronaut, granulation and glow are our own drawing. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">You'd hit it at <span class="hb">618&nbsp;km/s</span></div>
+    <div class="cap" id="c2">The surface: <span class="hb">5,500&nbsp;°C</span> (10,000&nbsp;°F)</div>
+    <div class="cap" id="c3">You'd <span class="hb">vaporize</span> long before you touch it</div>
+    <div class="pill hot" id="pA">You<small>1.4 million mph</small></div>
+    <div id="note">what-if · falling in from far away</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { stars, glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(50, [.004, .003, .006], [.05, .02, .01]);
+camera.far = 8000; camera.updateProjectionMatrix();
+const rnd = mulberry32(12300);
+const ST = stars(scene, rnd, 2600, 1300, 2.0);
+function surfTex(layers) { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = 'rgb(150,150,150)'; g.fillRect(0, 0, 2048, 1024);
+  for (const [n, rmin, rmax, amp] of layers) for (let i = 0; i < n; i++) {
+    const x = rnd() * 2048, y = 60 + rnd() * 904, r = rmin + rnd() * (rmax - rmin), v = rnd() < .62 ? 255 : 0, a = amp * (.4 + rnd() * .6);
+    for (const dx of [0, -2048, 2048]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+      gr.addColorStop(0, `rgba(${v},${v},${v},${a})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(x + dx - r, y - r, 2 * r, 2 * r); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; }
+const C = s => new THREE.Color(s);
+const sunMat = new THREE.ShaderMaterial({ toneMapped: false,
+  uniforms: { map: { value: surfTex([[60, 120, 300, .6], [900, 25, 80, .4], [12000, 4, 12, .3]]) }, uHot: { value: C('#fff6d8') }, uMid: { value: C('#ffc24a') }, uCool: { value: C('#e0700f') }, uLimb: { value: .55 } },
+  vertexShader: `varying vec2 vUv; varying vec3 vN; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D map; uniform vec3 uHot,uMid,uCool; uniform float uLimb; varying vec2 vUv; varying vec3 vN;
+    void main(){ float mu=clamp(vN.z,0.0,1.0); float s=texture2D(map,vUv*vec2(5.0,3.0)).r; float b=(s-.59)*2.2;
+      vec3 c = b>0.0 ? mix(uMid,uHot,clamp(b,0.0,1.0)) : mix(uMid,uCool,clamp(-b,0.0,1.0));
+      c *= 1.0 - uLimb*(1.0-pow(mu,.55)); c = mix(c, uCool*.55, pow(1.0-mu,3.0)*.6); gl_FragColor=vec4(c*1.25,1.0); }` });
+
+function glowTex() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.36, 'rgba(255,255,255,.9)'); r.addColorStop(.42, 'rgba(255,255,255,.45)'); r.addColorStop(.6, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+
+const RS = 900;
+const sun = new THREE.Mesh(new THREE.SphereGeometry(RS, 200, 140), sunMat); scene.add(sun);
+sunMat.uniforms.map.value.wrapS = sunMat.uniforms.map.value.wrapT = THREE.RepeatWrapping;
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#ffb84a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9, toneMapped: false })); scene.add(glow);
+// prominences: glowing arcs on the limb (own drawing)
+const proms = [];
+for (let i = 0; i < 7; i++) { const a = rnd() * Math.PI * 2, h = 40 + rnd() * 90, w = .05 + rnd() * .08;
+  const pts = []; for (let k = 0; k <= 30; k++) { const u = k / 30, ang = a + (u - .5) * w * 2, r = RS + Math.sin(u * Math.PI) * h; pts.push(V(Math.cos(ang) * r, 0, Math.sin(ang) * r)); }
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 4 + rnd() * 5, 8), new THREE.MeshBasicMaterial({ color: '#ff8a3a', transparent: true, opacity: .8, blending: THREE.AdditiveBlending, toneMapped: false }));
+  m.rotation.x = (rnd() - .5) * .6; proms.push(m); scene.add(m); }
+const sunL = new THREE.PointLight('#ffd9a0', 6, 0, 0); scene.add(sunL);
+scene.add(new THREE.HemisphereLight('#ffb070', '#401008', .5));
+const back = new THREE.DirectionalLight('#9fb8ff', .6); back.position.set(0, 50, 30); scene.add(back);
+// ---- astronaut (simple suit, gold visor), falling spread-eagle, seen from behind
+const suit = new THREE.MeshStandardMaterial({ color: '#eceae4', roughness: .55, emissive: '#ff3a0a', emissiveIntensity: 0 });
+const dark = new THREE.MeshStandardMaterial({ color: '#3a3d44', roughness: .6, emissive: '#ff3a0a', emissiveIntensity: 0 });
+const gold = new THREE.MeshStandardMaterial({ color: '#d9a441', metalness: 1, roughness: .25 });
+const astro = new THREE.Group(); scene.add(astro);
+const cap = (r, l, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 8, 16), m);
+const torso = cap(.36, .55, suit); astro.add(torso);
+const pack = new THREE.Mesh(new THREE.BoxGeometry(.62, .7, .3), suit); pack.position.set(0, .05, .36); astro.add(pack);
+const packD = new THREE.Mesh(new THREE.BoxGeometry(.5, .14, .31), dark); packD.position.set(0, -.18, .38); astro.add(packD);
+const helm = new THREE.Mesh(new THREE.SphereGeometry(.3, 32, 24), suit); helm.position.set(0, .7, 0); astro.add(helm);
+const visor = new THREE.Mesh(new THREE.SphereGeometry(.24, 32, 24, 0, Math.PI * 2, 0, Math.PI * .55), gold); visor.position.set(0, .7, -.12); visor.rotation.x = -Math.PI / 2 + .3; astro.add(visor);
+const limb = (x, y, rz, l) => { const g = new THREE.Group(); const c = cap(.13, l, suit); c.position.y = -l / 2 - .1; g.add(c);
+  const h = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), dark); h.position.y = -l - .22; g.add(h); [.3, .62].forEach(f => { const r = new THREE.Mesh(new THREE.TorusGeometry(.135, .028, 8, 24), dark); r.rotation.x = Math.PI / 2; r.position.y = -.1 - l * f; g.add(r); }); g.position.set(x, y, 0); g.rotation.z = rz; astro.add(g); return g; };
+// suit details: oxygen tanks on the pack, seam rings, helmet rim, flag patch
+[-.17, .17].forEach(x => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .62, 20), new THREE.MeshStandardMaterial({ color: '#d7d9dd', metalness: .5, roughness: .35 })); c.position.set(x, .06, .55); astro.add(c); });
+const rim = new THREE.Mesh(new THREE.TorusGeometry(.27, .045, 12, 32), dark); rim.position.set(0, .48, 0); rim.rotation.x = Math.PI / 2; astro.add(rim);
+const patch = new THREE.Mesh(new THREE.PlaneGeometry(.16, .1), new THREE.MeshStandardMaterial({ color: '#3a6ad1', roughness: .7 })); patch.position.set(-.3, .3, .1); patch.rotation.y = -1.2; astro.add(patch);
+const arms = [limb(-.38, .35, -2.1, .62), limb(.38, .35, 2.1, .62)], legs = [limb(-.18, -.45, -.38, .78), limb(.18, -.45, .38, .78)];
+astro.rotation.x = -Math.PI / 2 + .25; // belly down toward the planet
+
+const heatGlow = glowSprite(scene, 6, 'rgba(255,200,120,.95)', 0);
+// vapour: particles that fly off the astronaut at the end
+const NP = 700, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3), pv = [];
+for (let i = 0; i < NP; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(.5 + rnd() * 2.5); v.y += 1.5 + rnd() * 2; pv.push([v, V((rnd() - .5) * .8, (rnd() - .5) * 1.6, (rnd() - .5) * .8)]); }
+pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+const vap = new THREE.Points(pg, new THREE.PointsMaterial({ color: '#ffd9a0', size: 7, sizeAttenuation: false, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); scene.add(vap);
+// streaks
+const NS = 220, sg = new THREE.BufferGeometry(), sp = new Float32Array(NS * 6), seeds = [];
+for (let i = 0; i < NS; i++) seeds.push([(rnd() - .5) * 40, rnd() * 80, (rnd() - .5) * 40, 1.5 + rnd() * 4]);
+sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const streaks = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: '#ffe2b0', transparent: true, opacity: 0, depthWrite: false })); scene.add(streaks);
+// altitude above the photosphere (units)
+const alt = t => 60 + 1700 * Math.pow(1 - eio(ramp(t, 0, 5.6)), 1.6);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [{ el: E('pA'), t0: .9, t1: 3.6, at: () => [0, .9, 0], pos: (x, y) => [cl(x + 250, 260, 820), y - 170], col: '#ffb547' }]);
+function render(t) { t = cl(t, 0, DUR);
+  const a = alt(t);
+  sun.position.set(0, -RS - a, 0); sun.rotation.set(Math.PI / 2, 0, .3 + t * .03); sunL.position.set(0, -a + 20, 0);
+  glow.position.copy(sun.position); glow.scale.setScalar(RS * 2.75); glow.material.opacity = .55;
+  proms.forEach((m, i) => { m.visible = false; m.position.copy(sun.position); m.material.opacity = .55 + .25 * Math.sin(t * 2 + i); });
+  ST.material.opacity = cl(a / 900);
+  const wob = .5 + .5 * sm(ramp(t, 2, 4));
+  astro.rotation.z = Math.sin(t * 1.7) * .08 * wob; astro.rotation.y = Math.sin(t * 1.1) * .1 * wob;
+  arms.forEach((g, i) => g.rotation.z = (i ? 2.1 : -2.1) + Math.sin(t * 9 + i) * .06 * wob);
+  legs.forEach((g, i) => g.rotation.z = (i ? .38 : -.38) + Math.sin(t * 8 + i * 2) * .05 * wob);
+  // heat: suit glows, then vaporizes (5.0 -> 6.0)
+  const heat = sm(ramp(t, 2.6, 4.9)), gone = sm(ramp(t, 4.9, 5.9));
+  suit.emissive.set('#ff5a10').lerp(new THREE.Color('#fff0c8'), heat); suit.emissiveIntensity = 2.2 * heat; dark.emissiveIntensity = 1.8 * heat;
+  astro.scale.setScalar(Math.max(.001, 1 - gone)); astro.visible = gone < .99;
+  heatGlow.material.opacity = .7 * heat * (1 - .3 * gone); heatGlow.scale.setScalar(2.2 + 1.8 * heat + 2.5 * gone); heatGlow.position.set(0, .2, 0);
+  const pa = pg.attributes.position.array, pt = ramp(t, 4.9, 6.33);
+  pv.forEach(([v, d], i) => { const k = eout(pt) * 1.0; pa.set([d.x + v.x * k * 2, d.y + v.y * k * 3, d.z + v.z * k * 2], i * 3); });
+  pg.attributes.position.needsUpdate = true; vap.material.opacity = Math.sin(Math.PI * Math.min(1, pt * 1.2)) * .95;
+  const svv = sm(ramp(t, .6, 1.6)); const sp2 = sg.attributes.position.array;
+  seeds.forEach(([x, y0, z, l], i) => { const y = ((y0 + t * 110) % 80) - 50; sp2.set([x, y, z, x, y + l * 3, z], i * 6); });
+  sg.attributes.position.needsUpdate = true; streaks.material.opacity = .45 * svv;
+  const sh = .03 + .1 * heat;
+  const push = eio(ramp(t, 0, 5));
+  camera.position.set(1.6 + Math.sin(t * 37) * sh, 10.5 - 1.2 * push + Math.cos(t * 41) * sh, 6.5 - .8 * push);
+  camera.lookAt(V(0, -14, -9 + 3 * push)); camera.updateMatrixWorld();
+  
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.1], [2.3, 4.15], [4.35, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)) * (1 - sm(ramp(t, 4.2, 4.6))); }
+await ready(render);
+</script>
+</body>
+</html>

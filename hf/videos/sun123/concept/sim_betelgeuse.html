@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Betelgeuse exploding in our night sky</title>
+<!-- sun123 r1: /simulate Betelgeuse exploding in our night sky. Night sky over dark hills with Orion; Betelgeuse (Orion's shoulder) flares
+  into a supernova, lights up the land, shines like the half Moon next to it, and stays visible as the sky turns to day.
+  Facts: NASA science.nasa.gov/universe/what-is-betelgeuse-inside-the-strange-volatile-star: "around 700 light-years away", the shoulder
+  of Orion, will "eventually, go supernova". Astronomy.com (astronomy.com/?p=36295): would "shine as bright as the half-Moon ... for more
+  than three months", visible "in the daytime sky for roughly a year", "Life on Earth will be unharmed". Orion star positions from real
+  RA/Dec (Betelgeuse, Bellatrix, Meissa, belt, Saiph, Rigel). Landscape, glow and Moon are our own drawing; Moon shown for comparison. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920"></canvas>
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Betelgeuse, <span class="hb">Orion's shoulder</span></div>
+    <div class="cap" id="c2">As bright as the <span class="hb">half Moon</span></div>
+    <div class="cap" id="c3">Seen <span class="hb">in daylight</span> for a year</div>
+    <div class="pill hot" id="pB">Betelgeuse<small>700 light-years away</small></div>
+    <div class="pill" id="pM">Half Moon</div>
+    <div id="note">simulate · too far away to harm Earth</div>
+  </div>
+</div>
+<script type="module">
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, mulberry32, injectCSS, ready, pill, leader } from './studio.js';
+import { CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), rnd = mulberry32(12301);
+// background stars (fixed)
+const BG = []; for (let i = 0; i < 900; i++) BG.push([rnd() * 1400 - 160, rnd() * 1700 - 100, rnd() ** 3 * 2.4 + .4, rnd()]);
+// Orion: [name, RA h, Dec deg, size, colour]
+const OR = [['Betelgeuse', 5.919, 7.41, 13, '#ff8a4a'], ['Bellatrix', 5.419, 6.35, 6.5, '#cfe0ff'], ['Meissa', 5.585, 9.93, 4.5, '#d8e4ff'],
+  ['Alnitak', 5.679, -1.94, 6, '#d6e4ff'], ['Alnilam', 5.604, -1.20, 6.5, '#d6e4ff'], ['Mintaka', 5.533, -0.30, 6, '#d6e4ff'],
+  ['Saiph', 5.796, -9.67, 6, '#cfe0ff'], ['Rigel', 5.242, -8.20, 8.5, '#bfd6ff']];
+const PX = 58, CX = 610, CY = 900;
+const pos = ([n, ra, de]) => [CX - (ra - 5.6) * 15 * Math.cos(de * Math.PI / 180) * PX, CY - de * PX];
+const ST = OR.map(s => [...pos(s), s[3], s[4]]);
+const LINES = [[0, 2], [2, 1], [0, 3], [1, 5], [3, 4], [4, 5], [3, 6], [5, 7]];
+// hills silhouette
+const HILL = []; for (let x = -40; x <= 1120; x += 20) HILL.push([x, 1520 + 70 * Math.sin(x * .006 + 1) + 35 * Math.sin(x * .019) + 12 * Math.sin(x * .07)]);
+const TREES = []; for (let i = 0; i < 70; i++) { const x = rnd() * 1080; TREES.push([x, 30 + rnd() * 60, 10 + rnd() * 14]); }
+const MOON = [860, 1290, 52];
+const BX = ST[0][0], BY = ST[0][1];
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const rgb = c => `rgb(${c.map(v => v | 0).join(',')})`;
+const E = id => document.getElementById(id);
+function hillY(x) { const i = cl(Math.floor((x + 40) / 20), 0, HILL.length - 2), u = ((x + 40) % 20) / 20; return HILL[i][1] + (HILL[i + 1][1] - HILL[i][1]) * u; }
+function render(t) { t = cl(t, 0, DUR);
+  const boom = eout(ramp(t, 1.75, 2.15)), settle = sm(ramp(t, 2.15, 3.2)), day = sm(ramp(t, 3.8, 4.9));
+  const flash = Math.exp(-Math.max(0, t - 1.9) * 3.2) * sm(ramp(t, 1.75, 1.92));
+  // camera: slow push toward Betelgeuse, then pull back a bit for the day
+  const z = 1 + .1 * eio(ramp(t, 0, 1.9)) - .12 * eio(ramp(t, 3.6, 5.6)), fx = BX + (CX - BX) * .4, fy = BY + 300;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  // sky
+  const top = mix(mix([2, 4, 14], [10, 18, 48], settle * .6), [46, 110, 196], day), bot = mix(mix([14, 18, 40], [40, 46, 90], settle * .7), [150, 196, 236], day);
+  const sg = g.createLinearGradient(0, 0, 0, 1600); sg.addColorStop(0, rgb(top)); sg.addColorStop(1, rgb(bot)); g.fillStyle = sg; g.fillRect(0, 0, W, H);
+  g.setTransform(z, 0, 0, z, fx - fx * z, fy - fy * z);
+  // background stars fade in daylight
+  for (const [x, y, r, tw] of BG) { g.globalAlpha = (.35 + .5 * tw) * (1 - day) * (1 - .4 * settle); g.fillStyle = '#e6ecff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  // constellation lines
+  g.globalAlpha = .28 * (1 - sm(ramp(t, 1.7, 2.2))) * sm(ramp(t, .2, .8)); g.strokeStyle = '#9fc4ff'; g.lineWidth = 2.5; g.setLineDash([10, 10]);
+  for (const [a, b] of LINES) { g.beginPath(); g.moveTo(ST[a][0], ST[a][1]); g.lineTo(ST[b][0], ST[b][1]); g.stroke(); } g.setLineDash([]);
+  // Orion stars
+  ST.forEach(([x, y, r, c], i) => { if (i === 0) return; g.globalAlpha = 1 - day * .9; const gr = g.createRadialGradient(x, y, 0, x, y, r * 4.4); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 4.4, 0, 7); g.fill(); });
+  // Betelgeuse: red giant -> supernova
+  g.globalAlpha = 1;
+  const pre = 1 + .25 * Math.sin(t * 9) * (1 - boom) + .6 * sm(ramp(t, 1.2, 1.75));
+  const R = 14 * pre + 60 * boom - 18 * settle;
+  const halo = 30 + 900 * flash + 220 * boom * (1 - .45 * settle);
+  let gr = g.createRadialGradient(BX, BY, 0, BX, BY, halo); gr.addColorStop(0, `rgba(255,255,255,${.95})`); gr.addColorStop(.08, boom > 0 ? 'rgba(220,235,255,.85)' : 'rgba(255,150,100,.6)'); gr.addColorStop(.35, `rgba(150,190,255,${.25 * boom + .1})`); gr.addColorStop(1, 'rgba(120,160,255,0)');
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.beginPath(); g.arc(BX, BY, halo, 0, 7); g.fill();
+  // diffraction spikes
+  const sp = (120 + 700 * flash) * boom; g.strokeStyle = 'rgba(230,240,255,.7)';
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + .2; g.lineWidth = k % 2 ? 2 : 4; g.beginPath(); g.moveTo(BX - Math.cos(a) * sp, BY - Math.sin(a) * sp); g.lineTo(BX + Math.cos(a) * sp, BY + Math.sin(a) * sp); g.stroke(); }
+  gr = g.createRadialGradient(BX, BY, 0, BX, BY, R); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.6, boom > .1 ? '#eef4ff' : '#ff9a5a'); gr.addColorStop(1, boom > .1 ? 'rgba(200,220,255,0)' : 'rgba(255,120,70,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(BX, BY, R, 0, 7); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  // half Moon (comparison)
+  const ma = sm(ramp(t, 2.4, 2.9)); if (ma > 0) { const [mx, my, mr] = MOON; g.globalAlpha = ma;
+    g.globalCompositeOperation = 'lighter'; const mg = g.createRadialGradient(mx, my, mr, mx, my, mr * 4); mg.addColorStop(0, 'rgba(220,230,255,.35)'); mg.addColorStop(1, 'rgba(220,230,255,0)'); g.fillStyle = mg; g.beginPath(); g.arc(mx, my, mr * 4, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over';
+    g.save(); g.beginPath(); g.arc(mx, my, mr, -Math.PI / 2, Math.PI / 2); g.closePath(); g.fillStyle = '#f2efe6'; g.fill();
+    g.fillStyle = 'rgba(160,155,145,.35)'; [[12, -18, 10], [22, 14, 8], [8, 30, 6], [30, -4, 6]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(mx + dx, my + dy, r, 0, 7); g.fill(); }); g.restore(); g.globalAlpha = 1; }
+  // land: lit by the flash
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const lit = Math.min(1, flash * 1.2 + .25 * boom * (1 - day));
+  const land = mix(mix([6, 8, 14], [52, 64, 96], lit), [40, 70, 50], day);
+  g.fillStyle = rgb(land); g.beginPath(); g.moveTo(-40, 1920); HILL.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(1120, 1920); g.fill();
+  g.fillStyle = rgb(mix(land, [0, 0, 0], .35));
+  for (const [x, h, w] of TREES) { const y = hillY(x) + 6; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x, y - h); g.lineTo(x + w, y); g.fill(); }
+  // cabin with a lit window
+  const hx = 300, hy = hillY(300) + 4; g.fillStyle = rgb(mix(land, [0, 0, 0], .5)); g.fillRect(hx - 50, hy - 46, 100, 46); g.beginPath(); g.moveTo(hx - 62, hy - 44); g.lineTo(hx, hy - 86); g.lineTo(hx + 62, hy - 44); g.fill();
+  g.fillStyle = `rgba(255,200,110,${1 - day})`; g.fillRect(hx - 30, hy - 34, 18, 16);
+  // flash whiteout
+  if (flash > .01) { g.fillStyle = `rgba(235,242,255,${.75 * flash})`; g.fillRect(0, 0, W, H); }
+  // labels
+  const bx = (BX - fx) * z + fx, by = (BY - fy) * z + fy;
+  const aB = sm(ramp(t, .3, .7)) * (1 - sm(ramp(t, 1.6, 1.8))) + sm(ramp(t, 2.9, 3.2)) * (1 - sm(ramp(t, 3.6, 3.85)));
+  const [mx, my] = [(MOON[0] - fx) * z + fx, (MOON[1] - fy) * z + fy];
+  const aM = sm(ramp(t, 2.8, 3.1)) * (1 - sm(ramp(t, 3.6, 3.85)));
+  pill(E('pB'), cl(bx + 170, 270, 810), by + 200, aB, 1); pill(E('pM'), mx - 40, my + 150, aM, 1);
+  document.getElementById('lines').innerHTML = leader(cl(bx + 170, 270, 810) - 60, by + 140, bx + 4, by + 12, aB, '#ffb547') + leader(mx - 40, my + 105, mx, my + 56, aM, '#7fd4ff');
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 1.75], [2.35, 3.7], [3.85, null]]);
+  E('note').style.opacity = sm(ramp(t, 2.6, 3.0)); }
+await ready(render);
+</script>
+</body>
+</html>
