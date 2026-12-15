@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DMS';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'DMS';font-style:italic;src:url(dm-serif-display-latin-400-italic.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;background:#121212;overflow:hidden;font-family:Inter,sans-serif;color:#fff}
+.s{position:absolute;inset:0;display:none;background:radial-gradient(90% 55% at 50% 38%,#2a1a14 0%,#121212 65%)}
+.s.on{display:block}
+.handle{position:absolute;left:0;right:0;top:150px;text-align:center}
+.handle span{background:#ff4b1f;color:#fff;font-weight:700;font-size:34px;padding:12px 30px;border-radius:999px}
+.k{position:absolute;left:0;right:0;text-align:center}
+.big{font-weight:900;letter-spacing:-.05em;line-height:.9}
+.acc{color:#ff4b1f}
+.bar{position:absolute;left:110px;right:110px;height:44px;border-radius:22px;background:#2a2a2a;overflow:hidden;box-shadow:inset 0 0 0 2px #3a3a3a}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff7a3d,#ff4b1f);border-radius:22px}
+.ticks{position:absolute;left:110px;right:110px;display:flex;justify-content:space-between;font-weight:700;font-size:30px;color:#9a9a9a}
+.arrow{position:absolute;left:0;right:0;top:1420px;text-align:center;font-weight:800;font-size:44px;color:#fff}
+.arrow b{display:block;font-size:90px;line-height:1;color:#ff4b1f;margin-top:6px}
+.card{position:absolute;width:330px;height:587px;border-radius:30px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.7),0 0 0 3px #2f2f2f}
+.card img{width:100%;height:100%;object-fit:cover}
+.chip{display:inline-block;background:#232323;border:2px solid #333;border-radius:999px;padding:14px 28px;font-weight:700;font-size:34px;margin:8px}
+.row{position:absolute;left:90px;right:90px;display:flex;align-items:center;gap:30px;background:#1d1d1d;border:2px solid #2c2c2c;border-radius:34px;padding:34px 40px}
+.row .ic{flex:none;width:86px;height:86px;border-radius:50%;background:#2a1a14;border:3px solid #ff4b1f;display:flex;align-items:center;justify-content:center;font-size:44px}
+.row h3{font-size:50px;font-weight:800;letter-spacing:-.02em}.row p{font-size:32px;color:#b5b5b5;margin-top:6px}
+.serif{font-family:'DMS',serif;font-style:italic;font-weight:400}
+</style></head><body>
+<!-- story 1: scarcity -->
+<div class="s" id="s1">
+ <div class="handle"><span>@theaitoolfinds</span></div>
+ <div class="k" style="top:330px;font-size:64px;font-weight:800">Launch price: first 50 buyers</div>
+ <div class="k big" style="top:450px;font-size:420px"><span class="acc" id="n">16</span></div>
+ <div class="k" style="top:850px;font-size:80px;font-weight:900;letter-spacing:-.03em">spots left at <span class="acc">$19</span></div>
+ <div class="bar" style="top:1010px"><i id="fill" style="width:68%"></i></div>
+ <div class="ticks" style="top:1075px"><span id="tk">34 of 50 taken</span><span>then $29</span></div>
+ <div class="k" style="top:1190px;font-size:44px;color:#cfcfcf;line-height:1.35">The exact system behind this account.<br><span class="serif" style="font-size:52px;color:#fff">Type a topic. Get a finished video.</span></div>
+ <div class="arrow">Tap the link<b>↓</b></div>
+</div>
+<!-- story 2: proof -->
+<div class="s" id="s2">
+ <div class="handle"><span>@theaitoolfinds</span></div>
+ <div class="k" style="top:300px;font-size:84px;font-weight:900;letter-spacing:-.03em;line-height:1.05">You type one line.<br><span class="acc">It makes the video.</span></div>
+ <div class="card" style="left:60px;top:620px;transform:rotate(-7deg)"><img src="f.jpg"></div>
+ <div class="card" style="left:375px;top:580px;transform:rotate(0deg);z-index:2"><img src="b.jpg"></div>
+ <div class="card" style="left:690px;top:620px;transform:rotate(7deg)"><img src="g.jpg"></div>
+ <div class="k" style="top:1255px"><span class="chip">12 viral styles</span><span class="chip">voice + captions</span><br><span class="chip">works in the Claude app on your phone</span></div>
+ <div class="arrow" style="top:1480px"><span class="acc" id="n2">16</span> left at $19 · tap the link<b>↓</b></div>
+</div>
+<!-- story 3: objections -->
+<div class="s" id="s3">
+ <div class="handle"><span>@theaitoolfinds</span></div>
+ <div class="k" style="top:300px;font-size:84px;font-weight:900;letter-spacing:-.03em;line-height:1.05">Before you buy,<br><span class="acc">straight answers.</span></div>
+ <div class="row" style="top:560px"><div class="ic">💵</div><div><h3>$19 once</h3><p>No subscription. The files are yours.</p></div></div>
+ <div class="row" style="top:765px"><div class="ic">↩︎</div><div><h3>7-day money-back</h3><p>Not for you? Message me, full refund.</p></div></div>
+ <div class="row" style="top:970px"><div class="ic">📱</div><div><h3>Phone is enough</h3><p>Runs in Claude Pro ($20/mo, paid to Anthropic)</p></div></div>
+ <div class="row" style="top:1215px"><div class="ic">🎬</div><div><h3>No editing, no face</h3><p>Script, animation and captions done for you</p></div></div>
+ <div class="arrow" style="top:1480px"><span class="acc" id="n3">16</span> spots left at $19<b>↓</b></div>
+</div>
+<script>
+const P=new URLSearchParams(location.search), LEFT=+(P.get('left')||16), TOTAL=50, TAKEN=TOTAL-LEFT;
+for(const id of ['n','n2','n3']) document.getElementById(id).textContent=LEFT;
+document.getElementById('tk').textContent=TAKEN+' of '+TOTAL+' taken';
+document.getElementById('s'+(P.get('s')||1)).classList.add('on');
+const E=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,4);
+window.setT=(t)=>{ // story-1 animation: count down 50 -> LEFT, bar fills, pulse
+  const u=E((t-0.3)/1.8); const v=Math.round(TOTAL-(TOTAL-LEFT)*u);
+  document.getElementById('n').textContent=v; document.getElementById('fill').style.width=((TOTAL-v)/TOTAL*100)+'%';
+  document.getElementById('tk').textContent=(TOTAL-v)+' of '+TOTAL+' taken';
+  const p=t>2.1?1+0.05*Math.sin((t-2.1)*5)*Math.exp(-(t-2.1)*0.4):1; document.getElementById('n').style.display='inline-block'; document.getElementById('n').style.transform='scale('+p+')';
+  document.querySelector('#s1 .arrow').style.transform='translateY('+(Math.sin(t*4)*10)+'px)'; };
+document.title='ok';
+</script></body></html>
