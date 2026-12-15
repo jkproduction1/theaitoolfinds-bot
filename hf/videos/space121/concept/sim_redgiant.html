@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Sun swelling into a red giant</title>
+<!-- space121 r1: /simulate the Sun swelling into a red giant. Inner Solar System seen from just behind Earth; the Sun swells and reddens,
+  Mercury and Venus are swallowed, the red surface arrives at Earth's orbit and Earth glows red-hot.
+  Facts (NASA, science.nasa.gov/exoplanets/resources/life-and-death/chapter-6): red giant phase "some 6 billion years from now";
+  "I am confident that the Sun will swallow Mercury and Venus ... the fate of the Earth ... is less clear"; "Recent modeling suggests
+  Earth probably won't make it out intact". Orbit radii to scale (0.39 / 0.72 / 1 AU); Sun and planets drawn enlarged (note says so). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">The Sun, <span class="hb">6 billion years</span> from now</div>
+    <div class="cap" id="c2">It swells into a <span class="hb">red giant</span></div>
+    <div class="cap" id="c3">Mercury and Venus: <span class="hb">swallowed</span></div>
+    <div class="cap" id="c4">Earth probably <span class="hb">won't survive</span></div>
+    <div class="pill" id="pE">Earth</div>
+    <div class="pill" id="pV">Venus</div>
+    <div class="pill" id="pM">Mercury</div>
+    <div class="pill hot" id="pS">Sun</div>
+    <div id="note">simulate · orbits to scale, sizes enlarged</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { stars, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(40, [.003, .003, .008], [.02, .015, .03]);
+camera.far = 5000; camera.updateProjectionMatrix();
+const rnd = mulberry32(12101);
+const ST = stars(scene, rnd, 2600, 1300, 2.0);
+function surfTex(layers) { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = 'rgb(150,150,150)'; g.fillRect(0, 0, 2048, 1024);
+  for (const [n, rmin, rmax, amp] of layers) for (let i = 0; i < n; i++) {
+    const x = rnd() * 2048, y = 60 + rnd() * 904, r = rmin + rnd() * (rmax - rmin), v = rnd() < .62 ? 255 : 0, a = amp * (.4 + rnd() * .6);
+    for (const dx of [0, -2048, 2048]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+      gr.addColorStop(0, `rgba(${v},${v},${v},${a})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(x + dx - r, y - r, 2 * r, 2 * r); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; }
+const C = s => new THREE.Color(s);
+const sunMat = new THREE.ShaderMaterial({ toneMapped: false,
+  uniforms: { map: { value: surfTex([[60, 120, 300, .6], [900, 25, 80, .4], [12000, 4, 12, .3]]) }, uHot: { value: C('#fff6d8') }, uMid: { value: C('#ffc24a') }, uCool: { value: C('#e0700f') }, uLimb: { value: .55 } },
+  vertexShader: `varying vec2 vUv; varying vec3 vN; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D map; uniform vec3 uHot,uMid,uCool; uniform float uLimb; varying vec2 vUv; varying vec3 vN;
+    void main(){ float mu=clamp(vN.z,0.0,1.0); float s=texture2D(map,vUv).r; float b=(s-.59)*2.2;
+      vec3 c = b>0.0 ? mix(uMid,uHot,clamp(b,0.0,1.0)) : mix(uMid,uCool,clamp(-b,0.0,1.0));
+      c *= 1.0 - uLimb*(1.0-pow(mu,.55)); c = mix(c, uCool*.55, pow(1.0-mu,3.0)*.6); gl_FragColor=vec4(c,1.0); }` });
+const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 120), sunMat); scene.add(sun);
+function glowTex() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.36, 'rgba(255,255,255,.9)'); r.addColorStop(.42, 'rgba(255,255,255,.45)'); r.addColorStop(.6, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#ffb84a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9, toneMapped: false })); scene.add(glow);
+const plight = new THREE.PointLight('#fff1d6', 4, 0, 0); scene.add(plight); scene.add(new THREE.HemisphereLight('#6a7aa8', '#05060c', .18));
+// orbits (to scale: 1 AU = 100 units)
+const AU = 100, orb = [[.387, '#9fb4d8'], [.723, '#9fb4d8'], [1, '#7fd4ff']].map(([r, col]) => {
+  const pts = []; for (let i = 0; i <= 256; i++) { const a = i / 256 * Math.PI * 2; pts.push(V(Math.cos(a) * r * AU, 0, Math.sin(a) * r * AU)); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .35, depthWrite: false })); scene.add(l); return l; });
+function globeTex() { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#2f6fb0'; g.fillRect(0, 0, 2048, 1024); const pr = d3.geoEquirectangular().fitSize([2048, 1024], { type: 'Sphere' });
+  g.beginPath(); d3.geoPath(pr, g)(topojson.feature(LAND_50M, LAND_50M.objects.land)); g.fillStyle = '#7fbf6a'; g.fill();
+  for (let i = 0; i < 500; i++) { g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(rnd() * 2048, 100 + rnd() * 824, 20 + rnd() * 60, 6 + rnd() * 12, 0, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const at = (r, a) => V(Math.cos(a) * r * AU, 0, Math.sin(a) * r * AU);
+const PE = at(1, 1.68), PV = at(.723, 1.3), PM = at(.387, 2.25);
+const earthMat = new THREE.MeshStandardMaterial({ map: globeTex(), roughness: .75, emissive: '#ff3a10', emissiveIntensity: 0 });
+const earth = new THREE.Mesh(new THREE.SphereGeometry(4.6, 96, 64), earthMat); earth.position.copy(PE); earth.rotation.set(.4, 2.6, 0); scene.add(earth);
+const rockMat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .9 });
+const venus = new THREE.Mesh(new THREE.SphereGeometry(3.6, 64, 48), rockMat('#e6c98f')); venus.position.copy(PV); scene.add(venus);
+const merc = new THREE.Mesh(new THREE.SphereGeometry(2.4, 48, 32), rockMat('#a59d94')); merc.position.copy(PM); scene.add(merc);
+// flashes when a planet is swallowed
+const flash = (p) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#ffd28a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, toneMapped: false })); s.position.copy(p); scene.add(s); return s; };
+const fV = flash(PV), fM = flash(PM);
+// Sun radius over time (log interpolation, ends with the surface at Earth's orbit)
+const R0 = 3.2, R1 = 99;
+const Rs = t => Math.exp(Math.log(R0) + (Math.log(R1) - Math.log(R0)) * eio(ramp(t, 1.55, 5.7)));
+const tHit = r => { let a = 1.55, b = 5.7; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (Rs(m) < r) a = m; else b = m; } return a; };
+const tM = tHit(.387 * AU - 1.5), tV = tHit(.723 * AU - 2.3);
+const sunCols = [['#fff6d8', '#ffc24a', '#e0700f'], ['#ffb070', '#ef5a22', '#7a1306']].map(a => a.map(C));
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pS'), t0: .35, t1: 1.6, at: () => [0, Rs(.3) * 1.1, 0], pos: (x, y) => [x, y - 150], col: '#ffb547' },
+  { el: E('pM'), t0: .55, t1: tM - .3, at: () => [PM.x, PM.y + 2.6, PM.z], pos: (x, y) => [cl(x - 140, 190, 890), y - 120], col: '#9fb4d8' },
+  { el: E('pV'), t0: .7, t1: tV - .3, at: () => [PV.x, PV.y + 3.8, PV.z], pos: (x, y) => [cl(x + 120, 190, 890), y - 130], col: '#9fb4d8' },
+  { el: E('pE'), t0: .85, at: () => [PE.x, PE.y - 4.8, PE.z], pos: (x, y) => [cl(x, 190, 890), cl(y + 140, 0, 1560)], col: '#7fd4ff' },
+]);
+function render(t) { t = cl(t, 0, DUR);
+  const R = Rs(t), k = sm(ramp(t, 2.0, 5.2));
+  sun.scale.setScalar(R); sun.rotation.y = t * .05;
+  ['uHot', 'uMid', 'uCool'].forEach((u, i) => sunMat.uniforms[u].value.copy(sunCols[0][i]).lerp(sunCols[1][i], k));
+  sunMat.uniforms.uLimb.value = .55 + .17 * k;
+  glow.scale.setScalar(R * 2.9 + 10 * (1 - k)); glow.material.color.set('#ffb84a').lerp(C('#ff4a1e'), k); glow.material.opacity = .85;
+  plight.color.set('#fff1d6').lerp(C('#ff8a50'), k); plight.intensity = 4 + 3 * k;
+  // swallowed planets: shrink into the surface with a flash
+  [[merc, fM, tM, 0], [venus, fV, tV, 1]].forEach(([m, f, th, i]) => { const g = ramp(t, th - .05, th + .25);
+    m.visible = g < 1; m.scale.setScalar(1 - .6 * g); f.material.opacity = Math.sin(Math.PI * ramp(t, th - .05, th + .5)) * .9; f.scale.setScalar(18 + 20 * ramp(t, th, th + .5));
+    orb[i].material.opacity = .35 * (1 - sm(ramp(t, th, th + .4))); });
+  // Earth heats up as the surface arrives
+  const heat = sm(ramp(t, 4.4, 5.9)); earthMat.emissiveIntensity = 1.6 * heat; earthMat.color.set('#ffffff').lerp(C('#4a2a1e'), heat * .8);
+  earth.rotation.y = 2.6 + t * .3;
+  // camera: just behind and above Earth, looking at the Sun; drifts back and up as the Sun swells
+  const b = eio(ramp(t, 0, DUR));
+  const cp = PE.clone().multiplyScalar(2.25 + .75 * b); cp.y = 62 + 48 * b; cp.x += 14;
+  camera.position.copy(cp); camera.lookAt(V(PE.x * .42, -6, PE.z * .42)); camera.updateMatrixWorld();
+  ST.material.opacity = 1 - .6 * k;
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3', 'c4'], [[.1, 1.6], [1.8, tM - .15], [tM, 4.85], [5.05, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)); }
+await ready(render);
+</script>
+</body>
+</html>

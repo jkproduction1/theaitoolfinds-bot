@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if you fell into Jupiter</title>
+<!-- space121 r0: /zack-d-films what if you fell into Jupiter. An astronaut free-falls toward Jupiter (seen from behind and above),
+  hits the cloud tops and sinks into darker, hotter, denser layers until the suit glows.
+  Facts (NASA Jupiter fact sheet, nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html): escape velocity 59.5 km/s = the speed
+  something falling in from far away reaches at the cloud tops (~60 km/s, ~133,000 mph); Jupiter is a gas giant with no solid surface
+  (fact sheet gives only atmospheric pressure ">>1000 bars"); pressure and temperature rise with depth. Astronaut, clouds and texture are our own drawing. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Jupiter has <span class="hb">no ground</span></div>
+    <div class="cap" id="c2">You'd hit the clouds at <span class="hb">60 km/s</span></div>
+    <div class="cap" id="c3">Then the air <span class="hb">crushes and cooks</span> you</div>
+    <div class="pill hot" id="pA">You<small>133,000 mph</small></div>
+    <div id="note">what-if · no solid surface, ever</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { jupiterTex, jupiterCanvas, stars, glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(50, [.004, .006, .015], [.03, .035, .07]);
+camera.far = 6000; camera.updateProjectionMatrix();
+const rnd = mulberry32(12100);
+const ST = stars(scene, rnd, 2600, 1300, 2.0);
+// ---- Jupiter below us
+const RJ = 420;
+const jup = new THREE.Mesh(new THREE.SphereGeometry(RJ, 160, 120), new THREE.MeshStandardMaterial({ map: jupiterTex(), roughness: .95, metalness: 0, envMapIntensity: 0, emissive: '#1a0f08', emissiveIntensity: .15 }));
+jup.rotation.set(1.25, .4, .1); scene.add(jup);
+const atm = new THREE.Mesh(new THREE.SphereGeometry(RJ * 1.03, 96, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `varying vec3 vN; void main(){ float r=pow(1.0-abs(vN.z),3.0); gl_FragColor=vec4(vec3(1.0,.78,.5)*r*.8,r); }` })); scene.add(atm);
+const sun = new THREE.DirectionalLight('#fff1dc', 3.0); sun.position.set(-300, 500, 260); scene.add(sun); scene.add(sun.target);
+scene.add(new THREE.HemisphereLight('#4a5a8a', '#2a160a', .35));
+// ---- astronaut (simple suit, gold visor), falling spread-eagle, seen from behind
+const suit = new THREE.MeshStandardMaterial({ color: '#eceae4', roughness: .55, emissive: '#ff3a0a', emissiveIntensity: 0 });
+const dark = new THREE.MeshStandardMaterial({ color: '#3a3d44', roughness: .6, emissive: '#ff3a0a', emissiveIntensity: 0 });
+const gold = new THREE.MeshStandardMaterial({ color: '#d9a441', metalness: 1, roughness: .25 });
+const astro = new THREE.Group(); scene.add(astro);
+const cap = (r, l, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 8, 16), m);
+const torso = cap(.36, .55, suit); astro.add(torso);
+const pack = new THREE.Mesh(new THREE.BoxGeometry(.62, .7, .3), suit); pack.position.set(0, .05, .36); astro.add(pack);
+const packD = new THREE.Mesh(new THREE.BoxGeometry(.5, .14, .31), dark); packD.position.set(0, -.18, .38); astro.add(packD);
+const helm = new THREE.Mesh(new THREE.SphereGeometry(.3, 32, 24), suit); helm.position.set(0, .7, 0); astro.add(helm);
+const visor = new THREE.Mesh(new THREE.SphereGeometry(.24, 32, 24, 0, Math.PI * 2, 0, Math.PI * .55), gold); visor.position.set(0, .7, -.12); visor.rotation.x = -Math.PI / 2 + .3; astro.add(visor);
+const limb = (x, y, rz, l) => { const g = new THREE.Group(); const c = cap(.13, l, suit); c.position.y = -l / 2 - .1; g.add(c);
+  const h = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), dark); h.position.y = -l - .22; g.add(h); g.position.set(x, y, 0); g.rotation.z = rz; astro.add(g); return g; };
+const arms = [limb(-.38, .35, -2.1, .62), limb(.38, .35, 2.1, .62)], legs = [limb(-.18, -.45, -.38, .78), limb(.18, -.45, .38, .78)];
+astro.rotation.x = -Math.PI / 2 + .25; // belly down toward the planet
+const heatGlow = glowSprite(scene, 6, 'rgba(255,120,40,.9)', 0);
+const redLight = new THREE.PointLight('#ff5a1a', 0, 40, 1.5); scene.add(redLight);
+// ---- cloud decks (inside the atmosphere): textured planes that rush up past us
+const ccan = jupiterCanvas(); const cloudT = new THREE.CanvasTexture(ccan); cloudT.colorSpace = THREE.SRGBColorSpace; cloudT.wrapS = cloudT.wrapT = THREE.RepeatWrapping; cloudT.repeat.set(1.5, 2.6);
+function puffTex(seed) { const r = mulberry32(seed), c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  for (let i = 0; i < 140; i++) { const x = r() * 512, y = r() * 512, rr = 20 + r() * 90, a = .08 + r() * .14; const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+const decks = []; const NDK = 14, GAP = 14;
+for (let i = 0; i < NDK; i++) { const m = new THREE.MeshBasicMaterial({ map: cloudT.clone(), alphaMap: puffTex(i + 1), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, color: '#ffffff', fog: true });
+  m.map.needsUpdate = true; m.map.offset.set(rnd(), rnd()); m.alphaMap.repeat.set(2, 2);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), m); p.rotation.x = -Math.PI / 2; scene.add(p); decks.push(p); }
+scene.fog = new THREE.FogExp2('#c9a57c', 0);
+// speed streaks around the faller
+const NS = 260, sg = new THREE.BufferGeometry(), sp = new Float32Array(NS * 6), seeds = [];
+for (let i = 0; i < NS; i++) seeds.push([(rnd() - .5) * 40, rnd() * 80, (rnd() - .5) * 40, 1.5 + rnd() * 4]);
+sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const streaks = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: '#fff4e0', transparent: true, opacity: 0, depthWrite: false, fog: false })); scene.add(streaks);
+// altitude of the faller above the cloud tops (units), negative = inside
+const alt = t => t < 2.35 ? 700 * Math.pow(1 - t / 2.35, 1.25) : -(t - 2.35) * 52;
+const E = id => document.getElementById(id);
+const lab = labels(camera, [{ el: E('pA'), t0: 2.4, t1: 4.0, at: () => [0, .9, 0], pos: (x, y) => [cl(x + 250, 260, 820), y - 170], col: '#ffb547' }]);
+const fogCol = [[0, '#d8bd94'], [.35, '#b07a4c'], [.7, '#6a2e16'], [1, '#3a0e06']];
+function fogAt(u) { for (let i = 0; i < fogCol.length - 1; i++) { const [a, ca] = fogCol[i], [b, cb] = fogCol[i + 1]; if (u <= b) return new THREE.Color(ca).lerp(new THREE.Color(cb), (u - a) / (b - a)); } return new THREE.Color(fogCol[3][1]); }
+function render(t) { t = cl(t, 0, DUR);
+  const a = alt(t), inside = a < 0, depth = cl(-a / 200);
+  jup.position.set(0, -RJ - Math.max(a, 0) - 2, 0); atm.position.copy(jup.position);
+  jup.visible = atm.visible = a > -6; ST.visible = a > 40;
+  jup.rotation.y = .4 + t * .02;
+  // tumbling a little in the airflow
+  const wob = inside ? 1 : .4;
+  astro.rotation.z = Math.sin(t * 1.7) * .08 * wob; astro.rotation.y = Math.sin(t * 1.1) * .1 * wob;
+  arms.forEach((g, i) => g.rotation.z = (i ? 2.1 : -2.1) + Math.sin(t * 9 + i) * .06 * wob);
+  legs.forEach((g, i) => g.rotation.z = (i ? .38 : -.38) + Math.sin(t * 8 + i * 2) * .05 * wob);
+  // clouds rush up past us once inside; deck i sits GAP*i below the cloud tops
+  decks.forEach((p, i) => { const y = -Math.max(a, 0) - 2 - i * GAP + (inside ? -a : 0); p.position.set(0, y - 6, 0);
+    const vis = inside ? sm(ramp(y, 60, 8)) * sm(ramp(-y, -40, 30)) : sm(ramp(t, 1.9, 2.35)) * (i < 3 ? 1 : 0);
+    p.material.opacity = .75 * vis; p.material.color.copy(fogAt(cl((i * GAP - a) / 220))).lerp(new THREE.Color('#ffffff'), .25); });
+  // fog thickens and darkens with depth
+  scene.fog.color.copy(fogAt(depth)); scene.fog.density = inside ? .004 + .03 * depth : 0;
+  scene.background = null;
+  // heat: suit starts to glow deep down
+  const heat = sm(ramp(t, 4.3, 6.0)); suit.emissiveIntensity = 1.4 * heat; dark.emissiveIntensity = 1.2 * heat;
+  heatGlow.material.opacity = .85 * heat; heatGlow.scale.setScalar(4 + 3 * heat); heatGlow.position.set(0, -.2, 0);
+  redLight.intensity = 30 * sm(ramp(t, 3.0, 5.5)); redLight.position.set(0, -8, 0);
+  sun.intensity = 3 * (1 - .8 * depth);
+  // streaks: only while moving fast
+  const sp2 = sg.attributes.position.array, sv = sm(ramp(t, 1.6, 2.3)) * (1 - .5 * heat);
+  seeds.forEach(([x, y0, z, l], i) => { const y = ((y0 + t * 95) % 80) - 50; sp2.set([x, y, z, x, y + l * (1 + 2 * sv), z], i * 6); });
+  sg.attributes.position.needsUpdate = true; streaks.material.opacity = .5 * sv; streaks.material.color.copy(fogAt(depth)).lerp(new THREE.Color('#ffffff'), .5);
+  // camera behind and above, looking down past the astronaut at the planet; shakes once inside
+  const sh = inside ? .05 + .12 * depth : 0;
+  const push = eio(ramp(t, 0, 2.4));
+  camera.position.set(1.6 + Math.sin(t * 37) * sh, 10.5 - 2.5 * push + Math.cos(t * 41) * sh, 6.5 - 1.5 * push);
+  camera.lookAt(V(0, -14, -9 + 3 * push)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.1], [2.3, 4.15], [4.35, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)) * (1 - sm(ramp(t, 4.2, 4.6))); }
+await ready(render);
+</script>
+</body>
+</html>
