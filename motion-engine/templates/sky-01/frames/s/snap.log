@@ -1,0 +1,16 @@
+◆  Capturing 2 frames at [0.5s, 1.5s] from s
+[INFO] [Compiler] Injected deterministic @font-face rules for 1 requested font families
+[hyperframes] browserGpuMode probe → software (WebGL renderer vendor="Google Inc. (Mesa)" renderer="ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)")
+
+   ⚠ Runtime did not become render-ready within 5000ms — snapshots may be inaccurate
+
+   Fonts: 2 loaded, 3 unused
+   Note: added an end-of-timeline frame at 1.94s. Short beats between your --at times may still be skipped — pass them explicitly.
+   Revision: none (inputs-changed)
+   State: /home/claude/theaitoolfinds-bot/motion-engine/templates/sky-01/frames/s/.hyperframes/video-state.json
+
+◇  3 snapshots saved to /home/claude/theaitoolfinds-bot/motion-engine/templates/sky-01/frames/s/.hyperframes/artifacts/snapshots/3f2e64b0-5a5b-4ff5-9a0a-8d6e9d98fd16
+   .hyperframes/artifacts/snapshots/3f2e64b0-5a5b-4ff5-9a0a-8d6e9d98fd16/frame-00-at-0.5s.png
+   .hyperframes/artifacts/snapshots/3f2e64b0-5a5b-4ff5-9a0a-8d6e9d98fd16/frame-01-at-1.5s.png
+   .hyperframes/artifacts/snapshots/3f2e64b0-5a5b-4ff5-9a0a-8d6e9d98fd16/frame-02-at-1.94s.png
+   /home/claude/theaitoolfinds-bot/motion-engine/templates/sky-01/frames/s/.hyperframes/artifacts/snapshots/3f2e64b0-5a5b-4ff5-9a0a-8d6e9d98fd16/contact-sheet.jpg (grid view for AI review)
