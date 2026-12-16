@@ -1,11 +1,21 @@
-# Motion Engine · Style recipe: "Motion" (draft v0.1, 2026-12-16)
+# Motion Engine · Style "Motion" · BASE rules (v0.2, 2026-12-16)
 
-AE-level 2D/2.5D motion design for apps, SaaS and services, built in HyperFrames (HTML + CSS + GSAP → MP4).
-Reference studied: DrillUp "Orbita" product film (1:1, 9.8 s, 30 fps). We copy PRINCIPLES, never its scenes, colours,
-copy or layout. Every rule below must be visible in the result; if a rule can't be met, say so instead of skipping it.
+Default style of Motion Engine: AE-level 2D/2.5D motion design, built in HyperFrames (HTML + CSS + GSAP → MP4).
+These rules apply to EVERY Motion sub-style (saas, app, brand). The sub-style file adds only its story, layout and timing.
+Every rule must be visible in the result; if a rule can't be met, say so instead of skipping it.
+
+## Customer flow (keep it this simple)
+1. Customer types `/motion <url or product name>` (optional: `· saas|app|brand · 1:1|9:16|16:9 · 10s|15s|20s`).
+2. Read the site: name, what it does, who for, the one pain, 2–3 real features, a real proof number, logo, brand colour, font.
+   Ask at most ONE short question, only if something essential is missing.
+3. Pick the sub-style automatically if not given (web service → saas, mobile app → app, no UI / brand film → brand).
+4. Write motif + hero object + 3-sentence story, render 3 key stills, show them: the ONLY approval step.
+5. Build, render, check every frame against the checklist, fix, re-check. The customer never sees a first attempt.
+6. Deliver MP4 with sound. Defaults: 15 s, 1:1, music + sfx, no VO.
 
 ## 0. What the viewer must feel
 "That's exactly my problem… oh, this fixes it… I want it." Calm, premium, effortless. Never loud, never busy.
+
 
 ## 1. Inputs (from the customer or read from their site)
 - Product name, one-line what it does, who it's for, the ONE pain it removes, 2–3 real features, a real proof number if any.
@@ -13,19 +23,17 @@ copy or layout. Every rule below must be visible in the result; if a rule can't 
 - Format: 1:1 (default for feed), 9:16, 16:9. Length: 15 s (customer default), 10 s (our showcase videos), 20 s.
 - Missing inputs → ask once, briefly. Never invent features, numbers, customers or testimonials.
 
-## 2. The concept (decide BEFORE any code)
+
+## 1b. Concept rules shared by all sub-styles (decide BEFORE any code)
 1. **One visual motif from the name or the mechanic.** Orbit app → orbits; a delivery app → a route line; a finance app →
    a rising line; a notes app → a page fold. The motif lives in the background from frame 0 and becomes the logo lockup at
    the end. Write it down in one sentence.
 2. **One hero object** that travels through the whole film and changes state (a card, a dot, a ring, a chip). The viewer's eye
    follows it; it is never replaced by a different object.
-3. **Story in 3 acts** (each act has ONE job):
-   - Act 1 · Pain (≈35 %): a specific, relatable moment with a time/number in it ("until it's 9 p.m. and you have nothing ready").
-   - Act 2 · Fix (≈40 %): the product does 2–3 things, each shown as the hero object changing state, each with its own verb
-     ("plans… picks… publishes…").
-   - Act 3 · Brand (≈25 %): logo lockup grown from the motif + 2–5 word promise + one small real proof line + URL.
+3. **Story:** defined by the sub-style file.
 4. Write the VO/caption copy: max 3 sentences, ≤ 30 words for 10 s. Plain words. Every sentence starts a new visual state.
 5. Pick 1–2 key words per sentence (the ones that carry meaning) → they get the hand-drawn highlight.
+
 
 ## 3. Composition & layout
 - Safe margins 7 % of width on all sides; nothing important outside.
@@ -34,12 +42,14 @@ copy or layout. Every rule below must be visible in the result; if a rule can't 
 - Depth: 3 layers always (background motif, mid UI, foreground floating chips/particles), slight parallax between them.
 - Never empty frames; never more than 3 UI elements fully readable at once.
 
+
 ## 4. Colour
 - Exactly 3 named colours + neutrals, written at the top of the scene file and never changed per scene:
   `bg` (soft gradient of 2 close tints of the brand hue, with a faint radial glow and 2–3 % noise),
   `ink` (very dark tint of the brand hue, never pure black), `accent` (one warm or complementary colour for highlights,
   the alert state and the hero dot). UI cards are near-white with the brand hue at 3–6 % tint.
 - Pastel icon tiles may use 3–4 desaturated tints of the palette; never rainbow, never pure saturated primaries.
+
 
 ## 5. Typography
 - One sans family (customer font or Inter/Manrope/Plus Jakarta), weights 600 for headline, 400–500 for UI.
@@ -50,12 +60,14 @@ copy or layout. Every rule below must be visible in the result; if a rule can't 
   start and end don't meet), drawn with `strokeDashoffset` in 0.45 s `power2.inOut`, 0.1 s after the word lands.
 - When a sentence ends, the whole line blurs out (0.25 s) while the next first word is already arriving (overlap 0.1 s).
 
+
 ## 6. UI design (must look like a real, well-designed product)
 - Cards: radius 18–24 px (at 1080 px), 1 px inner border at 6 % ink, 2-layer shadow
   (`0 2px 6px rgba(ink,.06), 0 24px 48px -12px rgba(ink,.18)`). Real-looking content: dates, times, labels, small avatars
   as initials. No lorem ipsum, no fake brand logos of other companies.
 - Use real UI screenshots of the customer's product when supplied; otherwise build UI in HTML/CSS (never images of UI).
 - Icons: simple 2 px line icons on soft tiles. Numbers in tabular figures.
+
 
 ## 7. Motion rules (the AE part)
 - **Nothing ever stands still.** Background motif drifts (rotation 2–4°/s or slow parallax); the whole stage has a slow
@@ -71,14 +83,6 @@ copy or layout. Every rule below must be visible in the result; if a rule can't 
 - Motion blur feel: fast moves get a temporary blur(4–8px) in the travel direction during the fastest 30 % of the tween.
 - Render at 30 fps (60 fps for 16:9 hero films if asked), no frame blending.
 
-## 8. Timing (10 s template; scale proportionally)
-| t (s) | beat |
-|---|---|
-| 0.0 | motif + hero object already on screen, first word arriving at 0.1 s (no empty first frame) |
-| 0.0–3.5 | Act 1 pain: the "normal day" state progresses, then the pain moment (alert state) at ~2.5 s, hold 0.8 s |
-| 3.5–6.6 | Act 2 fix: 3 states of the hero object, ~1 s each, each with its verb |
-| 6.6–7.2 | motif tightens into the logo lockup (logo builds from the motif, not a fade) |
-| 7.2–9.8 | promise line word by word + highlight, proof line, URL; everything keeps moving slowly; end 0.6 s after the last element lands |
 
 ## 9. Sound (planned per event; the model can't hear, so write it down)
 - Music: one soft, modern bed (no vocals), ducked −8 dB under VO if there is VO; −14 LUFS integrated final mix, TP −1 dB.
@@ -86,12 +90,14 @@ copy or layout. Every rule below must be visible in the result; if a rule can't 
   on hero-object flights, a gentle "chime" on the logo lockup. No clicks on every word.
 - VO optional (ElevenLabs): calm, confident; captions are always the on-screen headline, never a second caption track.
 
+
 ## 10. Never (instant fail)
 - Centred text on a flat background ("PowerPoint"). Hard cuts between unrelated layouts. Linear easing.
 - More than 3 colours + neutrals; neon on pastel; drop shadows that are grey instead of tinted.
 - Elements that pop in without easing or stop dead; anything still for > 0.5 s.
 - Generic stock-like icons in random colours; emoji; fake reviews, fake numbers, logos of other companies.
 - Slow outro or a logo that sits alone for > 1.2 s.
+
 
 ## 11. Done checklist (check on rendered frames, every 0.25 s + every transition)
 - [ ] Motif visible at frame 0 and becomes the logo lockup.
@@ -103,7 +109,7 @@ copy or layout. Every rule below must be visible in the result; if a rule can't 
 - [ ] Mix −14 LUFS, TP ≤ −1 dB; sfx subtle.
 - [ ] Length within ±0.3 s of the target; ends ≤ 0.6 s after the last element lands.
 
+
 ## Open questions for Jan
-1. Do we want VO by default, or silent + music (Orbita is silent)?
-2. (decided: 15 s for customers, 10 s for our showcases)
-3. Anything from your AE practice to add (your easing curves, typical durations, how you do the blur-in, motion blur)?
+1. VO by default, or silent + music? (current default: no VO)
+2. Anything from your AE practice to add (easing curves, typical durations, blur-in, motion blur)?
