@@ -1,16 +1,19 @@
-◆  Capturing 3 frames at [0.5s, 1.5s, 2.5s] from s
+◆  Capturing 6 frames at [0.5s, 1.5s, 2.5s, 3.5s, 4.5s, 5.5s] from s
 [hyperframes] browserGpuMode probe → software (WebGL renderer vendor="Google Inc. (Mesa)" renderer="ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)")
 
    ⚠ Runtime did not become render-ready within 5000ms — snapshots may be inaccurate
 
    Fonts: 2 loaded
-   Note: added an end-of-timeline frame at 2.91s. Short beats between your --at times may still be skipped — pass them explicitly.
+   Note: added an end-of-timeline frame at 5.82s. Short beats between your --at times may still be skipped — pass them explicitly.
    Revision: none (inputs-changed)
    State: /home/claude/theaitoolfinds-bot/motion-engine/templates/chat-01/frames/s/.hyperframes/video-state.json
 
-◇  4 snapshots saved to /home/claude/theaitoolfinds-bot/motion-engine/templates/chat-01/frames/s/.hyperframes/artifacts/snapshots/2404081d-89cf-43ab-a08b-b55d1b71e3a6
-   .hyperframes/artifacts/snapshots/2404081d-89cf-43ab-a08b-b55d1b71e3a6/frame-00-at-0.5s.png
-   .hyperframes/artifacts/snapshots/2404081d-89cf-43ab-a08b-b55d1b71e3a6/frame-01-at-1.5s.png
-   .hyperframes/artifacts/snapshots/2404081d-89cf-43ab-a08b-b55d1b71e3a6/frame-02-at-2.5s.png
-   .hyperframes/artifacts/snapshots/2404081d-89cf-43ab-a08b-b55d1b71e3a6/frame-03-at-2.91s.png
-   /home/claude/theaitoolfinds-bot/motion-engine/templates/chat-01/frames/s/.hyperframes/artifacts/snapshots/2404081d-89cf-43ab-a08b-b55d1b71e3a6/contact-sheet.jpg (grid view for AI review)
+◇  7 snapshots saved to /home/claude/theaitoolfinds-bot/motion-engine/templates/chat-01/frames/s/.hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc
+   .hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc/frame-00-at-0.5s.png
+   .hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc/frame-01-at-1.5s.png
+   .hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc/frame-02-at-2.5s.png
+   .hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc/frame-03-at-3.5s.png
+   .hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc/frame-04-at-4.5s.png
+   .hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc/frame-05-at-5.5s.png
+   .hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc/frame-06-at-5.82s.png
+   /home/claude/theaitoolfinds-bot/motion-engine/templates/chat-01/frames/s/.hyperframes/artifacts/snapshots/bbfdff49-4f54-4de4-a8c7-f628c00750dc/contact-sheet.jpg (grid view for AI review)

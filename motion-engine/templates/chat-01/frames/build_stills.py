@@ -11,25 +11,21 @@ for w in (400, 500):
     b = base64.b64encode((here/f's/assets/geist-latin-{w}-normal.woff2').read_bytes()).decode()
     faces += f"@font-face{{font-family:'Geist';font-weight:{w};src:url(data:font/woff2;base64,{b}) format('woff2')}}"
 CSS = faces + """
-html,body{margin:0;background:#06050C}
-#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#06050C;font-family:Geist}
+html,body{margin:0;background:#0A0507}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0A0507;font-family:Geist}
 canvas.sh{position:absolute;inset:0;width:1080px;height:1920px}
 #grain{position:absolute;inset:0;width:1080px;height:1920px;opacity:.055;mix-blend-mode:overlay;pointer-events:none}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%);pointer-events:none}
 .pre{position:absolute;opacity:0;font-family:Geist}
 """
-scenes = ''.join(f'<canvas class="sh" id="c{i}" width="1080" height="1920"></canvas>' for i in (1, 2, 3))
+scenes = ''.join(f'<canvas class="sh" id="c{i}" width="1080" height="1920"></canvas>' for i in range(1, 7))
 scenes += '<canvas id="grain" width="1080" height="1920"></canvas><div id="vig"></div>'
 scenes += '<span class="pre" style="font-weight:400">a</span><span class="pre" style="font-weight:500">a</span>'
-JS = """
-const tl=gsap.timeline({paused:true});
-tl.set('#c1',{opacity:1},0).set('#c2',{opacity:0},0).set('#c3',{opacity:0},0);
-tl.set('#c1',{opacity:0},1).set('#c2',{opacity:1},1);
-tl.set('#c2',{opacity:0},2).set('#c3',{opacity:1},2);
-tl.to({}, {duration:1}, 2);
-window.__timelines=window.__timelines||{};window.__timelines['main']=tl;tl.seek(0);
-"""
-N = 3
+N = 6
+JS = "const tl=gsap.timeline({paused:true});" + "".join(
+    f"tl.set('#c{i}',{{opacity:{1 if i==1 else 0}}},0);" for i in range(1, N+1)) + "".join(
+    f"tl.set('#c{i}',{{opacity:0}},{i});tl.set('#c{i+1}',{{opacity:1}},{i});" for i in range(1, N)) + (
+    f"tl.to({{}},{{duration:1}},{N-1});window.__timelines=window.__timelines||{{}};window.__timelines['main']=tl;tl.seek(0);")
 html = ('<!doctype html><html lang="en" data-resolution="portrait"><head><meta charset="UTF-8">'
         '<meta name="viewport" content="width=1080, height=1920"><script src="assets/gsap.min.js"></script>'
         '<style>'+CSS+'</style></head><body>'
