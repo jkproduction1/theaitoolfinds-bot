@@ -1,0 +1,19 @@
+◆  Capturing 6 frames at [0.5s, 1.5s, 2.5s, 3.5s, 4.5s, 5.5s] from g
+[StaticGuard] Invalid HyperFrame contract: Full-frame overlay "#s0" starts visible before its first GSAP opacity tween at 0.00s. It will cover earlier render frames, often as a blank/white video.
+[INFO] [Compiler] Injected deterministic @font-face rules for 1 requested font families
+[hyperframes] browserGpuMode probe → software (WebGL renderer vendor="Google Inc. (Mesa)" renderer="ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)")
+
+   Fonts: 4 loaded, 2 unused
+   Note: added an end-of-timeline frame at 5.82s. Short beats between your --at times may still be skipped — pass them explicitly.
+   Revision: none (inputs-changed)
+   State: /home/claude/theaitoolfinds-bot/motion-engine/templates/prompt-01/frames/g/.hyperframes/video-state.json
+
+◇  7 snapshots saved to /home/claude/theaitoolfinds-bot/motion-engine/templates/prompt-01/frames/g/.hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192
+   .hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192/frame-00-at-0.5s.png
+   .hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192/frame-01-at-1.5s.png
+   .hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192/frame-02-at-2.5s.png
+   .hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192/frame-03-at-3.5s.png
+   .hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192/frame-04-at-4.5s.png
+   .hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192/frame-05-at-5.5s.png
+   .hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192/frame-06-at-5.82s.png
+   /home/claude/theaitoolfinds-bot/motion-engine/templates/prompt-01/frames/g/.hyperframes/artifacts/snapshots/09f1fb8e-d0a2-4852-aefc-c7b8786ae192/contact-sheet.jpg (grid view for AI review)
