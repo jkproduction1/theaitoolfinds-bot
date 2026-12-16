@@ -1,0 +1,27 @@
+{
+ "note": "Jan-approved SFX set (2026-12-16). Files on the videos branch under sfx/notion/<name>.mp3. Everything else from rounds 1-2 is rejected.",
+ "approved": [
+  "whoosh_soft_a",
+  "word_flick",
+  "pop_soft_1",
+  "pop_soft_2",
+  "click_soft",
+  "snap_soft",
+  "ping_done",
+  "typing_soft",
+  "ambience_loop"
+ ],
+ "adjust": {
+  "typing_soft": "louder (Jan: too quiet)"
+ },
+ "rejected": [
+  "whoosh_soft_b",
+  "notif_flurry",
+  "tension_drone",
+  "riser_soft",
+  "chime_logo",
+  "clock_tick",
+  "paper_slide",
+  "all *2_v1/*2_v2 from round 2"
+ ]
+}
