@@ -113,3 +113,18 @@ Goal: the film feels like ONE continuous move. A transition is motion with a rea
 - Smashing Magazine (2015), dominance, focal points and hierarchy
 - Meta/Facebook video ad tips (via Search Engine Journal, 2021); Facebook/Nielsen first-3-s figure (via Smart Insights, 2017)
 - BBC R&D (2015), "How fast should subtitles be?"
+
+## F. Sound taste (Jan, 2026-12-16, after Notion v1 = 5/10)
+- SFX are SOFT and SUBTLE: rounded, low-passed (most energy < 4 kHz), no hissy white-noise "pssh" whooshes, no hard
+  transients. Typing = barely audible soft taps (not a typewriter). Whooshes = smooth air with a gentle filter sweep,
+  short, quiet. Pops = round and muted. If a sound draws attention to itself, it's too loud or too bright.
+- Every event still gets a sound, but at "felt, not heard" level, except 2–3 hero moments (brand reveal, end) which may be
+  clearly audible.
+
+## G. Pacing & energy (Jan, same review)
+- Fast word swaps beat slow phrase rolls: a series of parallel items (Docs / Tasks / Notes) = ONE line with a word slot
+  that swaps 3× in ~1.5 s ("vzum vzum vzum"), the icon morphing in place with it.
+- "Gentle zoom in + fly away / fly in" on everything reads cheap and static. Elements must really MOVE: travel across
+  the frame on arcs, scale from far depth, rotate in 3D (perspective), parallax layers at different speeds, camera moves
+  with intent. Vary the motion type between beats.
+- Zero jerks: any transition with a visible jump, seam or speed hiccup fails review (check per-frame displacement).
