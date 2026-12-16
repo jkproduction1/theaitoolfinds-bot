@@ -1,20 +1,17 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
-.bgc{position:absolute;inset:0;background:radial-gradient(55% 32% at 50% 50%,#FFFFFF 0%,rgba(255,255,255,0) 75%),var(--paper)}
-.meet{position:absolute;left:0;right:0;top:640px;text-align:center;font-size:72px;font-weight:600;letter-spacing:-.02em;color:var(--ink);filter:blur(5px);opacity:.55;transform:translateY(-14px)}
-.logo{position:absolute;left:540px;top:900px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:64px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(25,25,25,.06),0 4px 10px rgba(25,25,25,.08),0 50px 90px -24px rgba(25,25,25,.32);transform:rotate(-3deg)}
-.logo img{width:184px;height:184px}
-.lsh{position:absolute;left:540px;top:1020px;width:300px;height:60px;margin-left:-150px;border-radius:50%;background:rgba(25,25,25,.16);filter:blur(28px)}
-.word{position:absolute;left:0;right:0;top:1100px;text-align:center;font-size:136px;font-weight:600;letter-spacing:-.04em}
-.word span{display:inline-block}
+.bgc{position:absolute;inset:0;background:radial-gradient(60% 30% at 50% 50%,#FFFFFF 0%,rgba(255,255,255,0) 75%),var(--paper)}
+.row{position:absolute;left:0;right:0;top:960px;height:0;display:flex;justify-content:center;align-items:center}
+.lock{display:flex;align-items:center;gap:30px;transform:translate(-6px,-50%)}
+.t{font-size:116px;font-weight:600;letter-spacing:-.045em;line-height:1;display:block;transform:translateY(-4px)}
+.meet{color:rgba(25,25,25,.62)}
+.logo{flex:none;width:136px;height:136px;border-radius:34px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(25,25,25,.06),0 3px 8px rgba(25,25,25,.07),0 34px 64px -20px rgba(25,25,25,.34);transform:rotate(-2deg)}
+.logo img{width:98px;height:98px}
 .p{position:absolute;border-radius:50%;background:var(--ink)}
+.blur{display:inline-block;filter:blur(1.3px);opacity:.9;transform:translateX(2px)}
 </style></head><body><div class="stage"><div class="bgc"></div>
-<div class="lsh"></div>
-<div class="meet">Meet</div>
-<div class="logo"><img src="../brand-notion/notion.svg" alt=""></div>
-<div class="word"><span>Noti</span><span style="filter:blur(4px);opacity:.55;transform:translateX(5px)">on</span></div>
-<div class="p" style="left:230px;top:700px;width:8px;height:8px;opacity:.12;filter:blur(1px)"></div>
-<div class="p" style="left:840px;top:820px;width:12px;height:12px;opacity:.08;filter:blur(3px)"></div>
-<div class="p" style="left:300px;top:1380px;width:10px;height:10px;opacity:.1;filter:blur(2px)"></div>
-<div class="p" style="left:780px;top:1450px;width:6px;height:6px;opacity:.14"></div>
-<div class="p" style="left:160px;top:1020px;width:16px;height:16px;opacity:.06;filter:blur(5px)"></div>
+<div class="row"><div class="lock"><span class="t meet">Meet</span><span class="logo"><img src="../brand-notion/notion.svg" alt=""></span><span class="t">Noti<span class="blur">on</span></span></div></div>
+<div class="p" style="left:230px;top:760px;width:8px;height:8px;opacity:.10;filter:blur(1px)"></div>
+<div class="p" style="left:860px;top:820px;width:12px;height:12px;opacity:.07;filter:blur(3px)"></div>
+<div class="p" style="left:300px;top:1180px;width:10px;height:10px;opacity:.08;filter:blur(2px)"></div>
+<div class="p" style="left:790px;top:1150px;width:6px;height:6px;opacity:.12"></div>
 <div class="noise"></div></div></body></html>

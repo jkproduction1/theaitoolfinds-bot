@@ -11,7 +11,7 @@
 .cbox{display:flex;align-items:center;gap:16px;padding:14px 26px;font-size:24px;color:#555}
 .cbox span.c{width:28px;height:28px;border-radius:8px;border:2px solid #C9C6C0}
 .far{filter:blur(7px);opacity:.5}
-.near{filter:blur(16px)}
+.near{filter:blur(14px);box-shadow:0 0 0 1px rgba(25,25,25,.08),0 40px 80px -20px rgba(25,25,25,.45)!important}
 .streak{position:absolute;inset:0}
 </style></head><body><div class="stage"><div class="bgc"></div>
 <!-- far layer: small, blurred, close to centre -->
@@ -31,7 +31,7 @@
 <div class="win" style="left:70px;top:1270px;width:300px;height:280px;transform:rotate(-14deg);background:#FBF6E4;border-radius:6px;box-shadow:0 0 0 1px rgba(25,25,25,.05),0 26px 44px -18px rgba(25,25,25,.3);filter:blur(3px)">
  <div style="padding:30px 28px;font-size:24px;line-height:1.45;color:#4b473f">call w/ Sam<br>→ pricing?<br>→ where did we<br>&nbsp;&nbsp;&nbsp;save the deck??</div></div>
 <div class="win" style="left:110px;top:1240px;width:300px;height:280px;transform:rotate(-12deg);background:#FBF6E4;border-radius:6px;opacity:.3;filter:blur(9px)"></div>
-<div class="tab" style="left:90px;top:520px;transform:rotate(-9deg);filter:blur(2.5px)"><span data-ic="note"></span>Meeting notes (3)<div class="badge">9</div></div>
+<div class="tab" style="left:90px;top:520px;transform:rotate(-9deg);filter:blur(3px)"><span data-ic="note"></span>Meeting notes (3)<div class="badge">9</div></div>
 <div class="tab" style="left:610px;top:1330px;transform:rotate(7deg);filter:blur(2.5px)"><span data-ic="task"></span>Sprint 14</div>
 
 <!-- radial motion trails (ghosts toward centre) -->
@@ -45,4 +45,11 @@
 <div class="win card near" style="left:-160px;top:120px;width:520px;height:380px;transform:rotate(-16deg)"></div>
 <div class="win card near" style="left:760px;top:1520px;width:520px;height:420px;transform:rotate(14deg)"></div>
 <div class="tab near" style="left:700px;top:60px;height:110px;padding:0 44px;font-size:40px;transform:rotate(10deg)"><span data-ic="doc"></span>Wiki — old</div>
+
+<!-- extra close-to-camera elements at the edges -->
+<div class="win card near" style="left:-260px;top:880px;width:420px;height:560px;transform:rotate(-22deg)"></div>
+<div class="tab near" style="left:820px;top:860px;height:130px;padding:0 50px;font-size:46px;transform:rotate(18deg);color:#3c3b38"><span data-ic="note"></span>Notes</div>
+<div class="win near" style="left:-60px;top:1700px;width:460px;height:420px;transform:rotate(-8deg);background:#FBF6E4;border-radius:8px;filter:blur(18px)"></div>
+<!-- trails for the tasks window (outward motion) -->
+<div class="win card" style="left:520px;top:470px;width:380px;height:300px;transform:rotate(8deg);opacity:.09;filter:blur(18px)"></div>
 <div class="noise"></div></div><script src="icons.js"></script></body></html>
