@@ -136,6 +136,9 @@ Goal: the film feels like ONE continuous move. A transition is motion with a rea
   clearly audible.
 
 ## G. Pacing & energy (Jan, same review)
+- Text layout (Jan): ONE line whenever possible, with the changing parts swapping inside it; max 2 lines if stacking is
+  unavoidable; 3 stacked lines read cheap. Every text block and every lockup (logo + name) is centred as a unit — measure
+  it, never eyeball.
 - Fast word swaps beat slow phrase rolls: a series of parallel items (Docs / Tasks / Notes) = ONE line with a word slot
   that swaps 3× in ~1.5 s ("vzum vzum vzum"), the icon morphing in place with it.
 - "Gentle zoom in + fly away / fly in" on everything reads cheap and static. Elements must really MOVE: travel across
