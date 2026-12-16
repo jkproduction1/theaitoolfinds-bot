@@ -1,0 +1,23 @@
+◆  Capturing 9 frames at [0.5s, 1.5s, 2.5s, 3.5s, 4.5s, 5.5s, 6.5s, 7.5s, 8.5s] from v2
+[StaticGuard] Invalid HyperFrame contract: Full-frame overlay "#s0" starts visible before its first GSAP opacity tween at 0.00s. It will cover earlier render frames, often as a blank/white video.
+[INFO] [Compiler] Injected deterministic @font-face rules for 1 requested font families
+[hyperframes] browserGpuMode probe → software (WebGL renderer vendor="Google Inc. (Mesa)" renderer="ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)")
+
+   Fonts: 3 loaded, 3 unused
+   Note: added an end-of-timeline frame at 8.73s. Short beats between your --at times may still be skipped — pass them explicitly.
+   Revision: none (inputs-changed)
+   State: /home/claude/theaitoolfinds-bot/motion-engine/templates/sky-01/frames/v2/.hyperframes/video-state.json
+
+◇  10 snapshots saved to /home/claude/theaitoolfinds-bot/motion-engine/templates/sky-01/frames/v2/.hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-00-at-0.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-01-at-1.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-02-at-2.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-03-at-3.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-04-at-4.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-05-at-5.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-06-at-6.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-07-at-7.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-08-at-8.5s.png
+   .hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/frame-09-at-8.73s.png
+   /home/claude/theaitoolfinds-bot/motion-engine/templates/sky-01/frames/v2/.hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/contact-sheet-1.jpg (grid view for AI review)
+   /home/claude/theaitoolfinds-bot/motion-engine/templates/sky-01/frames/v2/.hyperframes/artifacts/snapshots/4a8adfe4-c475-4383-b9b2-d481cfb46d6d/contact-sheet-2.jpg (grid view for AI review)
