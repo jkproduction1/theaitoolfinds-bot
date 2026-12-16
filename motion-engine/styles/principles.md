@@ -145,3 +145,20 @@ Goal: the film feels like ONE continuous move. A transition is motion with a rea
   the frame on arcs, scale from far depth, rotate in 3D (perspective), parallax layers at different speeds, camera moves
   with intent. Vary the motion type between beats.
 - Zero jerks: any transition with a visible jump, seam or speed hiccup fails review (check per-frame displacement).
+
+## H. Premium look (Jan, 2026-12-16, after Airbnb stills v1 = "PowerPoint, yuck")
+References: ChatGPT/Claude-style product films (black + one intense colour glow), glowing search-bar key visual.
+- **Dark, glowing world:** near-black backgrounds with ONE brand-colour light source (aurora/mesh gradient, glow rings,
+  light streaks, a glowing horizon) that slowly MOVES the whole time. No flat light backgrounds as the main look; light
+  sections only as a short contrast beat, if at all.
+- **Light is the storyteller:** a light streak/glow travels, morphs and becomes the next thing (a ring becomes the logo,
+  a streak becomes a line of text, a glow becomes the UI's edge).
+- **Glass UI (glassmorphism) where it fits:** dark translucent panels, 1 px light inner border, backdrop blur, the glow
+  showing through. Never white boxes on dark.
+- **No illustrations or infographics:** no clip-art scenes, no comparison grids or bullet lists in cards. UI shows only
+  the 1–2 things the beat is about (a prompt, a word, a price, a check).
+- **Camera does the cutting:** start wide (UI in its glow), then cut/push to an EXTREME close-up of the detail being typed or
+  chosen (a match cut on the cursor/word), then back out. Close-ups fill the frame.
+- **Minimal premium type:** one refined family (a clean neo-grotesk or an elegant serif for the brand moment), regular/medium
+  weights, big sizes, tight tracking; bold only for the single key word. Text can glow softly.
+- **High contrast:** text white on near-black, accent only in the glow and 1 key word.
