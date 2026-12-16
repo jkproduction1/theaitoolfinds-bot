@@ -1,0 +1,32 @@
+frames 384 dur 12.80 mean diff 1.592 min 0.1116 max 16.17 at 0.0
+longest run with diff<0.02: 0.00 s
+longest run with diff<0.05: 0.00 s
+isolated spikes: []
+top 6 diffs: [(np.float64(0.0), np.float64(16.17)), (np.float64(0.7), np.float64(15.51)), (np.float64(0.67), np.float64(15.3)), (np.float64(9.47), np.float64(14.31)), (np.float64(9.5), np.float64(13.72)), (np.float64(0.63), np.float64(13.5))]
+
+word        spoken  on-screen  d(frames)
+Music         0.35    0.07     -8   (opening frame: on screen from the start by design)
+for           0.90    0.90     +0
+every         1.14    1.13     +0
+mood          1.54    1.57     +1
+Podcasts      2.05    2.07     +1
+for           2.81    2.83     +1
+every         3.01    3.03     +1
+question      3.33    3.37     +1
+Audiobooks    4.02    4.07     +1
+for           4.82    4.87     +1
+every         5.02    5.07     +1
+commute       5.38    5.43     +2
+7 (1st)       6.06    6.07     +0
+7 (2nd)       6.78    6.77     +0
+7 (3rd)       7.18    7.10     -2
+million       7.66    7.63     -1
+people        8.06    8.10     +1
+already       8.82    8.87     +1
+pressed       9.18    9.17     +0
+play          9.50    9.57     +2
+Now          10.23   10.23     +0
+it's         10.43   10.50     +2
+your         10.63   10.63     +0
+turn         10.87   10.90     +1
+worst |d| (after the opening word) = 2 frames
