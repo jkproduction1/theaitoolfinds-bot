@@ -61,11 +61,20 @@ Goal: the film feels like ONE continuous move. A transition is motion with a rea
    directional motion blur 8–24 px); the incoming layer arrives in the SAME direction at the same speed and decelerates
    long (`expo.out`, 0.5–0.9 s). Velocity must match across the handover — that's what makes it invisible.
    Default ramp for a whole move: `expo.inOut` / CustomEase "0.7,0,0.15,1"; never symmetric sine for hero moves.
-3. **Transition vocabulary** (each template picks 3–4, never all):
+3. **Transition vocabulary** (each template picks 3–4, never all). BANNED (Jan): zoom-through / "camera flies into the
+   picture and cuts" — reads cheap. Preferred SaaS transitions (Material motion patterns + Cuddle product-video breakdown +
+   our references Listen Together / Orbita / Flowz):
+   - **Container transform:** a UI element (button, card, chip) expands into the next screen/state; the container is the
+     shared element the eye follows.
+   - **Shared element / match cut:** the same object (dot, card, logo, word) keeps its place while everything around it
+     changes; or a different object with the same shape/position/colour replaces it.
+   - **Shared axis:** old and new slide together along one axis (x, y or depth z) with a short fade + blur, same velocity.
+   - **Click-triggered state change:** the cursor clicks and the UI reacts (expands, flips, fills); the click motivates the cut.
+   - **Word-slot swap:** one word in a line rolls to the next (Docs → Tasks → Notes) while the rest of the line stays.
+   - **Layout reflow:** existing elements move to make room while new ones arrive (positions change, nothing jumps).
+   - **Dolly-out reveal:** camera pulls back to reveal that the feature is part of the whole app/page.
    - **Morph:** the hero object changes shape/size/radius/colour into the next state (button → pill → player → logo);
      FLIP tweens for boxes, SVG path morph for shapes; keep the centre of mass on the eye's position.
-   - **Zoom-through:** push into an element until it fills the frame and becomes the next background (scale 1 → 8–20,
-     blur ramps up at the peak).
    - **Whip:** fast lateral push with directional blur; the next scene enters from the same side.
    - **Match cut:** same shape/colour/position before and after (a dot becomes a dot, a circle becomes a circle).
    - **Mask / wipe from the object:** the next scene grows out of the hero (circle reveal from a button, clip-path from a card).
@@ -115,6 +124,11 @@ Goal: the film feels like ONE continuous move. A transition is motion with a rea
 - BBC R&D (2015), "How fast should subtitles be?"
 
 ## F. Sound taste (Jan, 2026-12-16, after Notion v1 = 5/10)
+- NO procedural/synthesised SFX (they sound like every other Claude video). Use a real recorded SFX library: for our own
+  showcases Epidemic Sound (via Jan's Higgsfield connector, with his OK); for customers a licensed/CC0 pack shipped with the
+  product (licence verified before shipping).
+- Never a silent gap: a continuous sound layer (music + ambient/UI sfx chain) from frame 0 to the end.
+- Voiceover with emotion is welcome (ElevenLabs; voice chosen per film, per-job voice_id in data/voice_queue.json).
 - SFX are SOFT and SUBTLE: rounded, low-passed (most energy < 4 kHz), no hissy white-noise "pssh" whooshes, no hard
   transients. Typing = barely audible soft taps (not a typewriter). Whooshes = smooth air with a gentle filter sweep,
   short, quiet. Pops = round and muted. If a sound draws attention to itself, it's too loud or too bright.
