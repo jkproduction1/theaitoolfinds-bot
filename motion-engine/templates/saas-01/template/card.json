@@ -1,0 +1,23 @@
+{
+  "id": "motion-saas-01",
+  "title": "Motion · SaaS #1 — One place",
+  "style": "Motion",
+  "substyle": "SaaS",
+  "story": "Scattered tools (3 items flicker past) -> 'Meet <Brand>' logo lockup -> one page that holds everything -> the product's agent/automation fills the page by itself -> end lockup with tagline + URL.",
+  "for": "Web SaaS whose product is a workspace UI: docs, tasks, notes, projects, databases, CRM, workflow or all-in-one tools. Best when the pitch is 'stop juggling apps, it's all here' plus one feature that does work for you (AI agent, automation, auto-fill).",
+  "not_for": ["mobile-first apps (use Motion · App)", "physical products", "brands with a dark-only identity (neutrals are warm light grey)", "products with no workspace/page-like UI"],
+  "customer_needs": {
+    "required": ["company name", "logo (SVG preferred, PNG ok)", "3 things users juggle today (noun + where it lives)", "one feature that does the work for you", "website URL"],
+    "optional": ["brand colours (paper / ink / accent)", "tagline", "example page content (title, columns, rows)", "voice (female Sarah default)", "music (t2 default)"],
+    "defaults_if_missing": "agent fills every slot from the website and shows stills first; all open choices are asked once, together, with defaults pre-selected"
+  },
+  "mood": "calm, premium, editorial; soft paper background, ink type, one accent; smooth speed-ramped container transforms, no zoom-through; soft real SFX bed, female VO",
+  "formats": ["1080x1920 (9:16)"],
+  "planned_formats": ["1080x1080", "1920x1080"],
+  "length_s": {"min": 10, "default": 12.5, "max": 15},
+  "fps": 30,
+  "vo_words": [16, 30],
+  "preview_video": "motion-engine/templates/saas-01/film/renders/notion_v3_1.mp4",
+  "reference_brand": "brands/notion.json",
+  "status": "launch template 1 of ~10"
+}

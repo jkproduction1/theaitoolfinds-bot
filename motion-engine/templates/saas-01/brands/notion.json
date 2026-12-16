@@ -1,0 +1,104 @@
+{
+  "name": "Notion",
+  "logo": "notion.svg",
+  "colors": {
+    "paper": "#F7F6F3",
+    "ink": "#191919",
+    "accent": "#EB5A3C"
+  },
+  "font": "Inter",
+  "voice_id": "EXAVITQu4vr4xnSDxMaL",
+  "music": "t2",
+  "items": [
+    {
+      "noun": "Docs",
+      "phrase": "here.",
+      "icon": "doc"
+    },
+    {
+      "noun": "Tasks",
+      "phrase": "there.",
+      "icon": "task"
+    },
+    {
+      "noun": "Notes",
+      "phrase": "somewhere else.",
+      "icon": "note",
+      "tint": "#FBF3D6"
+    }
+  ],
+  "intro_word": "Meet",
+  "beat3_headline": [
+    [
+      "One",
+      "page"
+    ],
+    [
+      "for",
+      "everything."
+    ]
+  ],
+  "beat4_headline": [
+    [
+      "Your",
+      "Agent"
+    ],
+    [
+      "does",
+      "the",
+      "busywork."
+    ]
+  ],
+  "beat4_highlight": "Agent",
+  "beat5_headline": [
+    "All",
+    "in",
+    "one",
+    "place."
+  ],
+  "page": {
+    "workspace": "Acme Team",
+    "breadcrumb": "/ Launch",
+    "title": "Launch wiki",
+    "subtitle": "Everything for Monday’s launch",
+    "db_title": "Launch tasks",
+    "columns": [
+      "Task",
+      "Owner",
+      "Status"
+    ],
+    "done_rows": [
+      [
+        "Write release notes",
+        "MK"
+      ],
+      [
+        "Update pricing page",
+        "JS"
+      ]
+    ],
+    "agent_rows": [
+      "Send recap to sales",
+      "Book launch review",
+      "Share demo video"
+    ],
+    "status_todo": "Not started",
+    "status_done": "Done"
+  },
+  "agent": {
+    "label": "Agent",
+    "avatar": "A"
+  },
+  "tagline": {
+    "text": "One tool to run your company.",
+    "underline_words": 2
+  },
+  "url": "notion.com",
+  "disclaimer": "Unofficial spec ad · not affiliated with Notion",
+  "pause_targets": [
+    0.225,
+    0.25,
+    0.23,
+    0.24
+  ]
+}
