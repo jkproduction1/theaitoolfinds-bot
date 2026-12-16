@@ -7,11 +7,18 @@ Every rule must be visible in the result; if a rule can't be met, say so instead
 ## Customer flow (keep it this simple)
 1. Customer types `/motion <url or product name>` (optional: `· saas|app|brand · 1:1|9:16|16:9 · 10s|15s|20s`).
 2. Read the site: name, what it does, who for, the one pain, 2–3 real features, a real proof number, logo, brand colour, font.
-   Ask at most ONE short question, only if something essential is missing.
+   If the customer gave no parameters, ask ALL of them at once in ONE short message, each with a pre-filled default they can
+   just accept (Jan): length (15 s), format (9:16 / 1:1 / 16:9), sub-style (suggested), voiceover yes/no, music mood,
+   CTA/URL, anything that must or must not appear, logo file + brand colour if not on the site.
 3. Pick the sub-style automatically if not given (web service → saas, mobile app → app, no UI / brand film → brand).
 4. Write motif + hero object + 3-sentence story, render 3 key stills, show them: the ONLY approval step.
 5. Build, render, check every frame against the checklist, fix, re-check. The customer never sees a first attempt.
 6. Deliver MP4 with sound. Defaults: 15 s, 1:1, music + sfx, no VO.
+
+## 0a. Density (Jan)
+A 15 s film is a whole STORY with tension → turn → release, and something changes every 0.5–0.9 s (≈ 16–22 states
+in 15 s, like the references). Slow pacing with few beats = boring = fail. Use a time/progress device (a clock, a counter,
+a deadline) to give the story drive.
 
 ## 0. What the viewer must feel
 "That's exactly my problem… oh, this fixes it… I want it." Calm, premium, effortless. Never loud, never busy.
