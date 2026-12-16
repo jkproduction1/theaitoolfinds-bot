@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if every human vanished tomorrow</title>
+<!-- vanish126 r0: /zack-d-films what if every human vanished tomorrow. A generic night city (our own procedural blocks + river, no real map)
+  seen from above: the lights go out block by block. Cut to a cut-away of a subway tunnel under the street: the pump stops and water rises.
+  Fact: "On a typical day, MTA crews pump 14 million gallons of water from the subway system." (MTA storm/flood service guide,
+  mta.info/guides/weather-service-guide/storm-flood-hurricane-service). 14,000,000 gal x 3.785 L = ~53 million liters.
+  No timeline is claimed (no source gives one). City, tunnel and pump are our own drawing. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Every light <span class="hb">goes out</span></div>
+    <div class="cap" id="c2">NYC pumps out <span class="hb">14 million gallons</span> a day<div class="sub">(53 million liters) · MTA</div></div>
+    <div class="cap" id="c3">The tunnels <span class="hb">start to flood</span></div>
+    <div class="pill" id="pC">New York<small>no one left</small></div>
+    <div class="pill red" id="pP">Subway pumps stop</div>
+    <div id="note">what-if · nobody left to run the pumps</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS + `<style>.cap .sub{font-size:38px;font-weight:600;color:#cfd6e0;margin-top:10px;letter-spacing:0}</style>`);
+const { renderer, scene, camera, bgU } = setup(34, [.004, .007, .016], [.03, .045, .08]);
+camera.far = 5000; camera.updateProjectionMatrix();
+renderer.toneMappingExposure = 1.15;
+const rnd = mulberry32(12601);
+
+// ---------- window texture (dark texel at 0,0 for roofs) ----------
+function winTex(seed) { const r = mulberry32(seed), c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#07080b'; g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 8; x++) { if (x === 0 && y === 15) continue;
+    const on = r() < .62; const k = r(); g.fillStyle = on ? (k < .55 ? '#ffc874' : k < .85 ? '#ffe3b0' : '#bfe0ff') : '#14161c';
+    g.globalAlpha = on ? .75 + r() * .25 : 1; g.fillRect(x * 32 + 7, y * 16 + 4, 18, 9); }
+  g.globalAlpha = 1; g.fillStyle = '#07080b'; g.fillRect(0, 240, 32, 16);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const WT = [winTex(1), winTex(2), winTex(3)];
+// merge boxes of one block into a single geometry (non-indexed), roofs mapped to the dark texel
+function mergeBoxes(list) { const pos = [], nor = [], uv = [];
+  for (const [x, z, w, d, h] of list) { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.translate(x, h / 2, z);
+    const p = g.attributes.position.array, n = g.attributes.normal.array, u = g.attributes.uv.array;
+    for (let i = 0; i < p.length / 3; i++) { pos.push(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]); nor.push(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]);
+      const face = Math.floor(i / 6); let uu = u[i * 2], vv = u[i * 2 + 1];
+      if (face === 2 || face === 3) { uu = .02; vv = .02; } else { const span = face < 2 ? d : w; uu *= span / 16; vv *= h / 9; }
+      uv.push(uu, vv); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return g; }
+
+// ---------- city ----------
+const city = new THREE.Group(); scene.add(city);
+const NX = 13, NZ = 17, BS = 26, ST = 9, PITCH = BS + ST, RIVZ = 5; // river replaces block row RIVZ
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ color: '#0b0d12', roughness: .95 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -.05; city.add(ground);
+const ox = -(NX - 1) * PITCH / 2, oz = -(NZ - 1) * PITCH / 2;
+const river = new THREE.Mesh(new THREE.PlaneGeometry(1400, PITCH + 10), new THREE.MeshStandardMaterial({ color: '#0d1a2a', roughness: .12, metalness: .6, emissive: '#0a1626', emissiveIntensity: .6 }));
+river.rotation.x = -Math.PI / 2; river.position.set(0, .05, oz + RIVZ * PITCH); city.add(river);
+const blocks = []; const CEN = V(ox + 6 * PITCH, 0, oz + 9 * PITCH);
+for (let ix = 0; ix < NX; ix++) for (let iz = 0; iz < NZ; iz++) { if (iz === RIVZ) continue;
+  const cx = ox + ix * PITCH, cz = oz + iz * PITCH; const list = []; const n = 1 + Math.floor(rnd() * 3);
+  const dc = Math.hypot(cx - CEN.x, cz - CEN.z); const tall = Math.max(.25, 1 - dc / 320);
+  if (n === 1) list.push([cx, cz, BS * .9, BS * .9, 8 + rnd() * 70 * tall]);
+  else for (let k = 0; k < 4; k++) { if (rnd() < .2) continue; const sx = (k % 2 ? 1 : -1) * BS / 4, sz = (k < 2 ? 1 : -1) * BS / 4;
+    list.push([cx + sx, cz + sz, BS / 2 - 1.5, BS / 2 - 1.5, 6 + rnd() * 55 * tall * tall + rnd() * 10]); }
+  const mat = new THREE.MeshStandardMaterial({ color: '#1a1e27', map: WT[(ix + iz) % 3], emissiveMap: WT[(ix + iz) % 3], emissive: '#ffffff', emissiveIntensity: 1.1, roughness: .7, metalness: .2 });
+  const m = new THREE.Mesh(mergeBoxes(list), mat); city.add(m);
+  // wave from the river's west end across the city; a few holdouts
+  const delay = .35 + 1.55 * cl(((cx - ox) + .5 * Math.abs(cz - CEN.z)) / (NX * PITCH + 160)) + (rnd() - .5) * .18 + (rnd() < .07 ? .55 : 0);
+  blocks.push({ m, delay }); }
+// street lights: points along the streets
+const SL = []; for (let ix = 0; ix < NX; ix++) for (let iz = 0; iz < NZ; iz++) { if (iz === RIVZ || iz === RIVZ - 1) continue; const x = ox + ix * PITCH + PITCH / 2, z = oz + iz * PITCH + PITCH / 2; SL.push(x, 1.2, z, x - PITCH / 2, 1.2, z, x, 1.2, z - PITCH / 2); }
+const slg = new THREE.BufferGeometry(); slg.setAttribute('position', new THREE.Float32BufferAttribute(SL, 3));
+const slCol = new Float32Array(SL.length); slg.setAttribute('color', new THREE.BufferAttribute(slCol, 3));
+const streetPts = new THREE.Points(slg, new THREE.PointsMaterial({ size: 7, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false })); city.add(streetPts);
+const moon = new THREE.DirectionalLight('#9fb7e6', .55); moon.position.set(-200, 300, 120); scene.add(moon);
+const hemi = new THREE.HemisphereLight('#3a4f7a', '#080a10', .35); scene.add(hemi);
+
+// ---------- subway tunnel cut-away (lives far below the city, own group) ----------
+const tun = new THREE.Group(); tun.position.set(0, -2000, 0); scene.add(tun);
+const L = 120; // tunnel length along x
+const soil = new THREE.MeshStandardMaterial({ color: '#3a2e24', roughness: 1 });
+const soil2 = new THREE.MeshStandardMaterial({ color: '#4a3b2c', roughness: 1 });
+const conc = new THREE.MeshStandardMaterial({ color: '#5a5852', roughness: .9 });
+const asph = new THREE.MeshStandardMaterial({ color: '#1b1c20', roughness: .9 });
+// earth block with the tunnel carved out = slab behind + floor + roof layers (simple cut-away seen from the side)
+const back = new THREE.Mesh(new THREE.BoxGeometry(500, 300, 4), soil); back.position.set(0, 0, -12); tun.add(back);
+const layerTop = new THREE.Mesh(new THREE.BoxGeometry(500, 9, 24), soil2); layerTop.position.set(0, 17.5, 0); tun.add(layerTop);
+const road = new THREE.Mesh(new THREE.BoxGeometry(500, 1.2, 24), asph); road.position.set(0, 22.6, 0); tun.add(road);
+const skyline = new THREE.Mesh(new THREE.BoxGeometry(500, 80, 2), new THREE.MeshStandardMaterial({ color: '#0c0e14', roughness: 1 })); skyline.position.set(0, 63, -11); tun.add(skyline);
+const bottom = new THREE.Mesh(new THREE.BoxGeometry(500, 60, 24), soil); bottom.position.set(0, -40, 0); tun.add(bottom);
+// tunnel box: walls, ceiling, floor (cut open toward the camera)
+const ceil = new THREE.Mesh(new THREE.BoxGeometry(L, 1.6, 20), conc); ceil.position.set(0, 12.2, -1); tun.add(ceil);
+const floor = new THREE.Mesh(new THREE.BoxGeometry(L, 1.6, 20), conc); floor.position.set(0, -9.2, -1); tun.add(floor);
+const wallB = new THREE.Mesh(new THREE.BoxGeometry(L, 22, 1.4), conc); wallB.position.set(0, 1.5, -10.4); tun.add(wallB);
+// tiles strip and dashes on the wall
+const tileM = new THREE.MeshStandardMaterial({ color: '#8f8a7c', roughness: .5 }); const tile = new THREE.Mesh(new THREE.BoxGeometry(L, 3, .2), tileM); tile.position.set(0, 2, -9.6); tun.add(tile);
+// tracks
+const railM = new THREE.MeshStandardMaterial({ color: '#9aa0a8', metalness: .9, roughness: .3 });
+[-2.2, 2.2].forEach(z => { const r = new THREE.Mesh(new THREE.BoxGeometry(L, .5, .35), railM); r.position.set(0, -8.1, z - 1); tun.add(r); });
+for (let i = 0; i < 40; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(1, .4, 7), new THREE.MeshStandardMaterial({ color: '#4a3a2c', roughness: 1 })); s.position.set(-L / 2 + 1.5 + i * 3, -8.3, -1); tun.add(s); }
+// ceiling lamps
+const lamps = []; for (let i = 0; i < 6; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(5, .5, 1), new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#d8ecff', emissiveIntensity: 2 })); l.position.set(-40 + i * 16, 11.1, -4); tun.add(l); lamps.push(l); }
+const tl1 = new THREE.PointLight('#cfe4ff', 600, 140, 1.6); tl1.position.set(-10, 8, 4); tun.add(tl1);
+const tl2 = new THREE.PointLight('#cfe4ff', 380, 140, 1.6); tl2.position.set(25, 8, 4); tun.add(tl2);
+const emer = new THREE.PointLight('#ff3b2a', 0, 120, 1.6); emer.position.set(-30, 9, 2); tun.add(emer);
+const fill = new THREE.DirectionalLight('#8aa6d8', .35); fill.position.set(10, 30, 60); tun.add(fill); tun.add(fill.target);
+// pump: housing + motor + pipe up to the street + status light
+const pumpG = new THREE.Group(); pumpG.position.set(-6, -7.6, -6.5); tun.add(pumpG);
+const pBody = new THREE.Mesh(new THREE.BoxGeometry(6, 4.2, 4), new THREE.MeshStandardMaterial({ color: '#2f6fd6', roughness: .45, metalness: .3 })); pBody.position.y = 2.1; pumpG.add(pBody);
+const pMot = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 4, 24), new THREE.MeshStandardMaterial({ color: '#3b3f47', roughness: .4, metalness: .6 })); pMot.rotation.z = Math.PI / 2; pMot.position.set(4.6, 1.9, 0); pumpG.add(pMot);
+const fan = new THREE.Mesh(new THREE.BoxGeometry(.3, 2.6, .5), new THREE.MeshStandardMaterial({ color: '#cfd3da', metalness: .8, roughness: .3 })); fan.position.set(6.7, 1.9, 0); pumpG.add(fan);
+const pipeM = new THREE.MeshStandardMaterial({ color: '#7d8590', metalness: .7, roughness: .35 });
+const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 28, 16), pipeM); pipe.position.set(-1.6, 18, 0); pumpG.add(pipe);
+const led = new THREE.Mesh(new THREE.SphereGeometry(.55, 16, 12), new THREE.MeshStandardMaterial({ color: '#111', emissive: '#28ff6a', emissiveIntensity: 3 })); led.position.set(1.4, 3.3, 2.05); pumpG.add(led);
+// outflow water in the pipe end (gush on the street drain): small stream while running
+const gush = new THREE.Mesh(new THREE.CylinderGeometry(.35, .5, 3.2, 12), new THREE.MeshStandardMaterial({ color: '#7fb6e0', transparent: true, opacity: .8, emissive: '#2a5d8a', emissiveIntensity: .4 })); gush.position.set(-1.6, -.4, 2.6); pumpG.add(gush);
+// water inside the tunnel
+const waterM = new THREE.MeshStandardMaterial({ color: '#1f5a78', transparent: true, opacity: .78, roughness: .08, metalness: .25, emissive: '#0b2a3d', emissiveIntensity: .5 });
+const water = new THREE.Mesh(new THREE.BoxGeometry(L - .2, 1, 19.6), waterM); tun.add(water);
+const wTopG = new THREE.PlaneGeometry(L - .2, 19.6, 60, 12); const wTop = new THREE.Mesh(wTopG, new THREE.MeshStandardMaterial({ color: '#5aa0c8', transparent: true, opacity: .55, roughness: .05, metalness: .4 }));
+wTop.rotation.x = -Math.PI / 2; tun.add(wTop); const wBase = wTopG.attributes.position.array.slice();
+// seep streaks down the back wall
+const drips = []; for (let i = 0; i < 14; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(.25, 1, .1), new THREE.MeshStandardMaterial({ color: '#8fc4e6', transparent: true, opacity: 0, emissive: '#3a7fb0', emissiveIntensity: .5 })); d.position.set(-48 + rnd() * 96, 0, -9.55); d.userData = { s: rnd(), x: d.position.x }; tun.add(d); drips.push(d); }
+
+// ---------- labels ----------
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pC'), t0: .35, t1: 2.15, at: () => [CEN.x - 40, 30, CEN.z - 60], pos: (x, y) => [cl(x, 300, 780), cl(y - 260, 520, 1200)], col: '#7fd4ff' },
+  { el: E('pP'), t0: 2.95, t1: null, at: () => [-6 + tun.position.x, tun.position.y - 3.2, -6.5], pos: (x, y) => [cl(x + 60, 300, 780), cl(y + 330, 700, 1450)], col: '#ff4a4a' }]);
+
+function render(t) { t = cl(t, 0, DUR);
+  const TC = 2.55, inT = t >= TC;
+  city.visible = !inT; tun.visible = inT;
+  if (!inT) {
+    // lights off, block by block (with a quick flicker)
+    blocks.forEach(b => { const u = ramp(t, b.delay, b.delay + .22); const fl = u > 0 && u < 1 ? (Math.sin(t * 90 + b.delay * 50) > 0 ? 1 : .35) : 1; b.m.material.emissiveIntensity = 1.1 * (1 - sm(u)) * fl + .015; });
+    const dark = sm(ramp(t, .4, 2.2));
+    for (let i = 0; i < SL.length / 3; i++) { const x = SL[i * 3]; const d = .35 + 1.55 * cl((x - ox) / (NX * PITCH + 160)) + .08; const v = 1 - sm(ramp(t, d, d + .2)); slCol.set([1 * v, .62 * v, .25 * v], i * 3); }
+    slg.attributes.color.needsUpdate = true;
+    river.material.emissiveIntensity = .6 * (1 - .7 * dark);
+    // camera: low over the avenue, slow pull back + rise
+    const u = eio(ramp(t, 0, 2.55));
+    const cp = V(CEN.x - 120 + 50 * u, 190 + 160 * u, CEN.z + 300 + 110 * u);
+    camera.position.copy(cp); camera.lookAt(V(CEN.x - 10, 0, CEN.z - 40 - 30 * u));
+  } else {
+    const k = t - TC;
+    // power drop + pump stop
+    const off = sm(ramp(t, 2.85, 3.05)); const fl = t > 2.85 && t < 3.15 ? (Math.sin(t * 120) > 0 ? 1 : .3) : 1;
+    lamps.forEach(l => l.material.emissiveIntensity = (2 - 1.7 * off) * fl);
+    tl1.intensity = (600 - 470 * off) * fl; tl2.intensity = (380 - 300 * off) * fl; emer.intensity = 260 * off;
+    led.material.emissive.set(off > .5 ? '#ff2a2a' : '#28ff6a'); led.material.emissiveIntensity = off > .5 ? 2 + 1.5 * (Math.sin(t * 14) > 0 ? 1 : 0) : 3;
+    pBody.material.color.set(new THREE.Color('#2f6fd6').lerp(new THREE.Color('#4a4f58'), off));
+    fan.rotation.x = t < 3 ? t * 40 : 120 + 40 * (3 - Math.max(3, Math.min(t, 3.6))) ; // spins, then stops
+    gush.visible = t < 3.05; gush.scale.y = .9 + .2 * Math.sin(t * 40);
+    // water rises
+    const h = -8.3 + 9.5 * eout(ramp(t, 3.25, 6.3)) * sm(ramp(t, 3.2, 3.8));
+    const wh = Math.max(.05, h + 8.4); water.scale.y = wh; water.position.set(0, -8.4 + wh / 2, -1); water.visible = wh > .1;
+    const ar = wTopG.attributes.position.array; for (let i = 0; i < ar.length / 3; i++) { const x = wBase[i * 3], y = wBase[i * 3 + 1]; ar[i * 3 + 2] = .12 * Math.sin(x * .35 + t * 3.2) + .08 * Math.cos(y * .9 - t * 2.4); }
+    wTopG.attributes.position.needsUpdate = true; wTop.position.set(0, h + .02, -1); wTop.visible = wh > .1;
+    drips.forEach(d => { const s = d.userData.s; const ph = ((t * 1.3 + s * 3) % 1); d.material.opacity = .7 * sm(ramp(t, 3.3, 3.8)); d.scale.y = 3 + 4 * ph; d.position.y = 9 - 12 * ph; });
+    // camera: close on the pump, then slow pull back to show the flooding tunnel
+    const u = eio(ramp(k, 0, 3.75));
+    camera.position.set(tun.position.x + 8 - 12 * u, tun.position.y + 4 + 6 * u, 62 + 24 * u);
+    camera.lookAt(V(tun.position.x - 4 + 3 * u, tun.position.y + 2 + 2 * u, -4));
+  }
+  camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.15, 2.4], [3.4, 5.05], [5.2, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)); }
+await ready(render);
+</script>
+</body>
+</html>

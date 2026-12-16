@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our Sun versus Sirius</title>
+<!-- vanish126 r2: /scale our Sun versus Sirius. Our yellow Sun, then Sirius A slides in beside it and outshines it; camera pulls back,
+  tiny white-dwarf companion Sirius B appears. Facts: NASA APOD 2000-06-11 (science.nasa.gov/image-article/apod-2000-june-11-sirius-the-brightest-star-in-the-night/):
+  "Sirius is the brightest star in the night sky"; "Intrinsically, Sirius is over 20 times brighter than our Sun and over twice as massive";
+  Sky & Telescope "Meet Sirius" (skyandtelescope.org/astronomy-news/meet-sirius-brightest-star/): "At a distance of only 8.6 light-years away";
+  companion Sirius B "a tiny (smaller than Earth!) white dwarf". Sirius A's radius could NOT be confirmed from an official source in this run,
+  so Sirius is drawn clearly bigger with NO size number on screen (do not add one without a source). Sizes not to scale for Sirius B (marked tiny). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>
+@font-face{font-family:"Inter";font-weight:400;src:url(inter-latin-400-normal.woff2)}
+@font-face{font-family:"Inter";font-weight:600;src:url(inter-latin-600-normal.woff2)}
+@font-face{font-family:"Inter";font-weight:800;src:url(inter-latin-800-normal.woff2)}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(jetbrains-mono-latin-400-normal.woff2)}
+.pill.blue{border-color:#bfe2ff;box-shadow:0 0 34px rgba(160,210,255,.6),0 8px 30px rgba(0,0,0,.45)}
+.pill.sm{font-size:36px;padding:8px 22px 11px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Our Sun vs <span class="hb">Sirius</span></div>
+    <div class="cap" id="c2">Over <span class="hb">2×</span> the Sun's mass</div>
+    <div class="cap" id="c3">Over <span class="hb">20× brighter</span></div>
+    <div class="cap" id="c4"><span class="hb">8.6 light-years</span> away<br><span style="font-size:46px;font-weight:600">the brightest star in our night sky</span></div>
+    <div class="pill hot" id="pS">our Sun</div>
+    <div class="pill blue" id="pA">Sirius A</div>
+    <div class="pill sm" id="pB">Sirius B<small>white dwarf, smaller than Earth</small></div>
+    <div id="note">scale · Sirius B enlarged so you can see it</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { stars, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(34, [.004, .004, .010], [.025, .02, .045]);
+camera.far = 5000; camera.updateProjectionMatrix();
+const rnd = mulberry32(12601);
+const ST = stars(scene, rnd, 2800, 1300, 2.0);
+function surfTex(layers, seed) { const r = mulberry32(seed); const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = 'rgb(150,150,150)'; g.fillRect(0, 0, 2048, 1024);
+  for (const [n, rmin, rmax, amp] of layers) for (let i = 0; i < n; i++) {
+    const x = r() * 2048, y = 60 + r() * 904, rr = rmin + r() * (rmax - rmin), v = r() < .62 ? 255 : 0, a = amp * (.4 + r() * .6);
+    for (const dx of [0, -2048, 2048]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, rr);
+      gr.addColorStop(0, `rgba(${v},${v},${v},${a})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(x + dx - rr, y - rr, 2 * rr, 2 * rr); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; }
+const C = s => new THREE.Color(s);
+function starMat(hot, mid, cool, limb, seed) { return new THREE.ShaderMaterial({ toneMapped: false,
+  uniforms: { map: { value: surfTex([[60, 120, 300, .6], [900, 25, 80, .4], [12000, 4, 12, .3]], seed) }, uHot: { value: C(hot) }, uMid: { value: C(mid) }, uCool: { value: C(cool) }, uLimb: { value: limb }, uGain: { value: 1 } },
+  vertexShader: `varying vec2 vUv; varying vec3 vN; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D map; uniform vec3 uHot,uMid,uCool; uniform float uLimb,uGain; varying vec2 vUv; varying vec3 vN;
+    void main(){ float mu=clamp(vN.z,0.0,1.0); float s=texture2D(map,vUv).r; float b=(s-.59)*2.2;
+      vec3 c = b>0.0 ? mix(uMid,uHot,clamp(b,0.0,1.0)) : mix(uMid,uCool,clamp(-b,0.0,1.0));
+      c *= 1.0 - uLimb*(1.0-pow(mu,.55)); c = mix(c, uCool*.55, pow(1.0-mu,3.0)*.6); gl_FragColor=vec4(c*uGain,1.0); }` }); }
+function glowTex() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const r = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.36, 'rgba(255,255,255,.9)'); r.addColorStop(.42, 'rgba(255,255,255,.45)'); r.addColorStop(.6, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const GT = glowTex();
+const mkGlow = col => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GT, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9, toneMapped: false })); scene.add(s); return s; };
+// Our Sun (radius 1), Sirius A (drawn clearly bigger; no ratio claimed), Sirius B (tiny, enlarged)
+const sunM = starMat('#fff6d8', '#ffc24a', '#e0700f', .55, 3);
+const sun = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 120), sunM); scene.add(sun);
+const sunG = mkGlow('#ffb84a');
+const sirM = starMat('#ffffff', '#dcebff', '#7fa8ff', .45, 7);
+const sir = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 120), sirM); scene.add(sir);
+const sirG = mkGlow('#bcd8ff'), sirG2 = mkGlow('#7fb0ff');
+const bM = new THREE.MeshBasicMaterial({ color: '#eef4ff', toneMapped: false });
+const sB = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), bM); scene.add(sB); const bG = mkGlow('#cfe2ff');
+// spikes (diffraction-like) on Sirius for the "outshines" beat
+function spikeTex() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  for (const a of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) { g.save(); g.translate(256, 256); g.rotate(a); const w = a % (Math.PI / 2) ? 3 : 6;
+    const gr = g.createLinearGradient(-256, 0, 256, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(-256, -w / 2, 512, w); g.restore(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const spk = new THREE.Sprite(new THREE.SpriteMaterial({ map: spikeTex(), color: '#d8e8ff', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, toneMapped: false })); scene.add(spk);
+scene.add(new THREE.HemisphereLight('#6a7aa8', '#05060c', .18));
+const RS = 1.0, RA = 1.75;
+const E = id => document.getElementById(id);
+// positions over time
+const sunX = t => -1.2 * eio(ramp(t, .9, 2.4));
+const sirX = t => 3.0 + 9 * (1 - eout(ramp(t, .95, 2.35)));
+const BPOS = V(4.75, 2.55, -.4);
+const lab = labels(camera, [
+  { el: E('pS'), t0: .35, at: () => [sunX(nowT), -RS * .92, 0], pos: (x, y) => [cl(x, 190, 890), y + 190], col: '#ffb547' },
+  { el: E('pA'), t0: 2.05, at: () => [sirX(nowT) - .3, -RA * .95, 0], pos: (x, y) => [cl(x + 40, 190, 890), y + 170], col: '#bfe2ff' },
+  { el: E('pB'), t0: 4.15, at: () => [BPOS.x, BPOS.y + .12, BPOS.z], pos: (x, y) => [cl(x - 160, 260, 730), y - 140], col: '#cfe2ff' },
+]);
+let nowT = 0;
+function render(t) { t = cl(t, 0, DUR); nowT = t;
+  const pa = popS(ramp(t, .02, .6));
+  sun.scale.setScalar(RS * Math.max(.001, pa)); sun.position.set(sunX(t), 0, 0); sun.rotation.y = t * .06;
+  sunG.position.copy(sun.position); sunG.scale.setScalar(RS * 3.1 * Math.max(.001, pa)); sunG.material.opacity = .85;
+  const sa = ramp(t, .95, 1.4);
+  sir.visible = sa > 0; sir.scale.setScalar(RA); sir.position.set(sirX(t), 0, 0); sir.rotation.y = .4 + t * .05;
+  // Sirius gets brighter (outshines) 2.6 -> 4.0
+  const bright = sm(ramp(t, 2.6, 3.9));
+  sirM.uniforms.uGain.value = 1 + .35 * bright;
+  sirG.position.copy(sir.position); sirG.scale.setScalar(RA * (3.2 + 1.6 * bright)); sirG.material.opacity = sa * (.9);
+  sirG2.position.copy(sir.position); sirG2.scale.setScalar(RA * (4.5 + 3 * bright)); sirG2.material.opacity = sa * .35 * (.4 + bright);
+  spk.position.copy(sir.position); spk.position.z += .5; spk.scale.setScalar(RA * (3 + 3.5 * bright)); spk.material.opacity = .35 * bright;
+  // Sun dims slightly next to it
+  sunM.uniforms.uGain.value = 1 - .18 * bright; sunG.material.opacity = .85 - .3 * bright;
+  // Sirius B
+  const ba = popS(ramp(t, 4.0, 4.5)); sB.visible = ba > .01; sB.scale.setScalar(.09 * Math.max(.01, ba)); sB.position.copy(BPOS);
+  bG.position.copy(BPOS); bG.scale.setScalar(.7 * Math.max(.01, ba)); bG.material.opacity = .9;
+  // camera: close on the Sun, then pulls back to frame both (and B)
+  const b = eio(ramp(t, .5, 3.4)), b2 = sm(ramp(t, 3.4, 6.33));
+  const cx = 1.27 * b, cz = 9.5 + 12.5 * b + 1.6 * b2, cy = .6 + 1.0 * b;
+  camera.position.set(cx, cy, cz); camera.lookAt(V(cx, .25 + .35 * b, 0)); camera.updateMatrixWorld();
+  ST.rotation.y = t * .004;
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3', 'c4'], [[.1, 2.45], [2.6, 3.65], [3.8, 4.85], [5.0, null]]);
+  E('note').style.opacity = sm(ramp(t, 4.2, 4.6)); }
+await ready(render);
+</script>
+</body>
+</html>

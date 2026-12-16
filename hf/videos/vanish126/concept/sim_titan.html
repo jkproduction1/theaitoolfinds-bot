@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A day on Saturn's moon Titan</title>
+<!-- vanish126 r1: /simulate a day on Saturn's moon Titan. Standing on an icy shore of a methane lake under golden haze, methane rain,
+  Saturn faint through the haze. Facts: NASA science.nasa.gov/saturn/moons/titan/facts/ ("-290 degrees Fahrenheit or -179 degrees Celsius";
+  "atmospheric pressure is about 60 percent greater than on Earth"; "clouds, rain, rivers, lakes and seas of liquid hydrocarbons like methane
+  and ethane"; "15 days and 22 hours to complete a full orbit of Saturn", tidally locked -> one Titan day ~16 Earth days; ESA: "Orbital period
+  (Titanic day) 15.95 Earth days"; "golden hazy atmosphere"; "larger than even the planet Mercury"). Saturn's apparent size exaggerated
+  (it is hidden by haze from the real surface) - note says "artist's view". Own drawing, no NASA imagery. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Saturn's moon Titan:<br><span class="hb">−290 °F (−179 °C)</span></div>
+    <div class="cap" id="c2">It rains <span class="hb">liquid methane</span><br>into methane lakes</div>
+    <div class="cap" id="c3">The air is <span class="hb">~60% thicker</span><br>than on Earth</div>
+    <div class="cap" id="c4">1 Titan day ≈<br><span class="hb">16 Earth days</span></div>
+    <div class="pill hot" id="pL">methane lake</div>
+    <div class="pill hot" id="pR">methane rain</div>
+    <div class="pill" id="pS">Saturn</div>
+    <div id="note">simulate · artist's view · NASA / ESA data</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+document.head.insertAdjacentHTML('beforeend', `<style>.pill{font-size:44px}.cap{top:240px}</style>`);
+const { renderer, scene, camera, bgU } = setup(52, [.30, .16, .05], [.86, .55, .22]);
+renderer.toneMappingExposure = 1.05;
+camera.far = 2000; camera.updateProjectionMatrix();
+const HAZE = new THREE.Color('#c9853a');
+scene.fog = new THREE.FogExp2(HAZE, .022);
+const rnd = mulberry32(126);
+const E = id => document.getElementById(id);
+
+// ---- sky dome: golden haze gradient (brighter near horizon, darker brown overhead)
+const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { uTop: { value: new THREE.Color('#5a3410') }, uHor: { value: new THREE.Color('#e0a25a') }, uSunDir: { value: V(-.4, .35, -1).normalize() } },
+  vertexShader: `varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform vec3 uTop,uHor,uSunDir; varying vec3 vP; void main(){ float h=clamp(vP.y,0.0,1.0);
+    vec3 c=mix(uHor,uTop,pow(h,.55)); float s=max(dot(vP,uSunDir),0.0); c+=vec3(.35,.22,.08)*pow(s,6.0); gl_FragColor=vec4(c,1.0);} ` }));
+sky.renderOrder = -9; scene.add(sky);
+
+// ---- Saturn: faint ringed disc through the haze (sprite canvas)
+function saturnTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  g.translate(512, 256);
+  const ring = (r0, r1, a) => { g.save(); g.scale(1, .22); g.beginPath(); g.arc(0, 0, r1, 0, 7); g.arc(0, 0, r0, 0, 7, true); g.fillStyle = `rgba(255,236,200,${a})`; g.fill('evenodd'); g.restore(); };
+  // back half of rings
+  g.save(); g.beginPath(); g.rect(-512, -256, 1024, 256); g.clip(); ring(250, 330, .5); ring(340, 410, .38); g.restore();
+  const b = g.createLinearGradient(0, -170, 0, 170); b.addColorStop(0, '#f6dfae'); b.addColorStop(.35, '#e8c587'); b.addColorStop(.5, '#f3dca8'); b.addColorStop(.7, '#d9b06c'); b.addColorStop(1, '#b98d52');
+  g.beginPath(); g.arc(0, 0, 170, 0, 7); g.fillStyle = b; g.fill();
+  const sh = g.createRadialGradient(-60, -60, 40, 0, 0, 180); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,30,5,.55)'); g.fillStyle = sh; g.fill();
+  g.save(); g.beginPath(); g.rect(-512, 0, 1024, 256); g.clip(); ring(250, 330, .55); ring(340, 410, .42); g.restore();
+  // front ring over the planet
+  g.save(); g.beginPath(); g.rect(-512, -6, 1024, 262); g.clip(); g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const saturn = new THREE.Sprite(new THREE.SpriteMaterial({ map: saturnTex(), transparent: true, opacity: .5, depthWrite: false, fog: false }));
+saturn.scale.set(170, 85, 1); saturn.position.set(-130, 80, -700); scene.add(saturn);
+
+// ---- ground: icy pebbly plain with gentle dunes, shoreline curving into a dark methane lake
+function noiseTex(n, seed, cols) { const R = mulberry32(seed); const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = cols[0]; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < n; i++) { const x = R() * 1024, y = R() * 1024, r = 1 + R() * 5; g.fillStyle = cols[1 + (R() * (cols.length - 1) | 0)]; g.globalAlpha = .35 + R() * .5;
+    g.beginPath(); g.ellipse(x, y, r, r * (.6 + R() * .4), R() * 3, 0, 7); g.fill(); }
+  g.globalAlpha = 1; const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
+const gTex = noiseTex(60000, 7, ['#937252', '#a3815a', '#86664a', '#b08c64', '#7a5c40']); gTex.repeat.set(40, 40);
+const shore = x => 6 + 4 * Math.sin(x * .045) + 2 * Math.sin(x * .13 + 1);   // z of the shoreline at x (lake is z < shore)
+const GG = new THREE.PlaneGeometry(400, 400, 260, 260); GG.rotateX(-Math.PI / 2);
+{ const p = GG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); const d = z - shore(x);
+    let y = .55 * Math.sin(x * .09) * Math.sin(z * .07) + .25 * Math.sin(x * .31 + z * .23) + .08 * Math.sin(x * 1.7) * Math.sin(z * 1.3);
+    y += .9 * sm(cl(d / 9)) - .6 * (1 - sm(cl((d + 3) / 3)));  // slope down into the lake
+    if (z > 20) y += (z - 20) * .02; p.setY(i, y); } GG.computeVertexNormals(); }
+const ground = new THREE.Mesh(GG, new THREE.MeshStandardMaterial({ map: gTex, roughness: .92, metalness: 0, color: '#d9b48a' })); scene.add(ground);
+// pebbles / ice blocks (rounded, scattered near camera path)
+const PG = new THREE.IcosahedronGeometry(1, 3); { const p = PG.attributes.position; const R = mulberry32(3); for (let i = 0; i < p.count; i++) { const k = .8 + R() * .35; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .7, p.getZ(i) * k); } PG.computeVertexNormals(); }
+const NP = 900, peb = new THREE.InstancedMesh(PG, new THREE.MeshStandardMaterial({ color: '#cfae86', roughness: .55, metalness: .05 }), NP);
+{ const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), e = new THREE.Euler(); let k = 0;
+  while (k < NP) { const x = -30 + rnd() * 60, z = -10 + rnd() * 70; if (z < shore(x) + 1.2) continue; const sc = .02 + Math.pow(rnd(), 4) * .14;
+    e.set(rnd() * 3, rnd() * 3, rnd() * 3); q.setFromEuler(e); s.set(sc, sc, sc);
+    const y = .55 * Math.sin(x * .09) * Math.sin(z * .07) + .25 * Math.sin(x * .31 + z * .23) + .9 * sm(cl((z - shore(x)) / 9)) - .6 * (1 - sm(cl((z - shore(x) + 3) / 3)));
+    m.compose(V(x, y + sc * .25, z), q, s); peb.setMatrixAt(k, m); peb.setColorAt(k, new THREE.Color().setHSL(.08, .3, .45 + rnd() * .3)); k++; } }
+scene.add(peb);
+
+// ---- methane lake: dark glassy surface with live ripples (shader)
+const MAXR = 48, drops = []; for (let i = 0; i < MAXR; i++) drops.push({ x: -16 + rnd() * 32, z: -40 + rnd() * 44, t: rnd() * DUR });
+const lakeU = { uT: { value: 0 }, uD: { value: drops.map(d => V(d.x, d.z, d.t)) }, uSky: { value: new THREE.Color('#d39350') }, uDeep: { value: new THREE.Color('#1c0f06') }, fogColor: { value: HAZE }, fogDensity: { value: .022 } };
+const lake = new THREE.Mesh(new THREE.PlaneGeometry(600, 400, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, -194), new THREE.ShaderMaterial({ uniforms: lakeU, fog: true,
+  vertexShader: `varying vec3 vW; varying float vFogDepth; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vec4 mv=viewMatrix*w; vFogDepth=-mv.z; gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `uniform float uT; uniform vec3 uD[${MAXR}]; uniform vec3 uSky,uDeep,fogColor; uniform float fogDensity; varying vec3 vW; varying float vFogDepth;
+    void main(){ vec2 p=vW.xz; float h=0.0;
+      for(int i=0;i<${MAXR};i++){ float age=mod(uT-uD[i].z+6.33,1.6); float r=age*1.6; float d=length(p-uD[i].xy);
+        float w=exp(-pow((d-r)*4.0,2.0))*(1.0-age/1.6); h+=w*1.6; }
+      h+=.08*sin(p.x*.7+uT*.6)*sin(p.y*.5-uT*.4);
+      vec3 V=normalize(cameraPosition-vW); float fres=pow(1.0-clamp(V.y,0.0,1.0),3.0);
+      vec3 c=mix(uDeep,uSky,clamp(.18+fres*.75+h*.35,0.0,1.0));
+      float f=1.0-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor=vec4(mix(c,fogColor,f),1.0);} ` }));
+lake.position.y = -.35; scene.add(lake);
+
+// ---- methane rain: long slow streaks (instanced thin boxes)
+const NR = 1400, RG = new THREE.BoxGeometry(.018, .55, .018);
+const rain = new THREE.InstancedMesh(RG, new THREE.MeshBasicMaterial({ color: '#ffe2b0', transparent: true, opacity: .55, depthWrite: false }), NR);
+const RD = []; for (let i = 0; i < NR; i++) RD.push({ x: -25 + rnd() * 50, z: -40 + rnd() * 70, y0: rnd() * 22, v: 1.4 + rnd() * .8 });
+scene.add(rain);
+const rm = new THREE.Matrix4(), rq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .12));
+
+// ---- light: dim diffuse sunlight through haze
+scene.add(new THREE.HemisphereLight('#f3c07a', '#3a2410', 1.1));
+const sun = new THREE.DirectionalLight('#ffd9a0', 1.3); sun.position.set(-40, 50, -60); scene.add(sun);
+
+// ---- labels
+const lab = labels(camera, [
+  { el: E('pS'), t0: .6, t1: 2.2, at: () => [saturn.position.x + 25, saturn.position.y - 25, saturn.position.z], pos: (x, y) => [cl(x + 220, 220, 860), y + 150], col: '#7fd4ff' },
+  { el: E('pL'), t0: 1.75, t1: 4.0, at: () => [-2, -.3, -8], pos: (x, y) => [cl(x - 60, 250, 830), cl(y + 190, 700, 1450)], col: '#ffb547' },
+  { el: E('pR'), t0: 2.1, t1: 4.0, at: () => [2.0, 3.6, camZ(2.6) - 9], pos: (x, y) => [780, 520], col: '#ffb547' },
+]);
+function camZ(t) { return 26 - 9 * eio(ramp(t, 0, DUR)); }
+function render(t) { t = cl(t, 0, DUR);
+  // camera: slow push along the shore, gentle look drift toward the lake
+  const z = camZ(t), x = 2.5 - 3 * eio(ramp(t, 0, DUR));
+  camera.position.set(x, 3.0 + .2 * Math.sin(t * .6), z); camera.lookAt(x - 2.5 + 1.5 * sm(ramp(t, 0, DUR)), -1.2, z - 30); camera.updateMatrixWorld();
+  lakeU.uT.value = t;
+  for (let i = 0; i < NR; i++) { const d = RD[i]; let y = d.y0 - (t * d.v) % 22; if (y < -.3) y += 22; rm.compose(V(d.x, y, d.z), rq, V(1, 1, 1)); rain.setMatrixAt(i, rm); }
+  rain.instanceMatrix.needsUpdate = true; rain.material.opacity = .5 * sm(ramp(t, .2, 1.2));
+  saturn.material.opacity = .42 + .12 * Math.sin(t * .8);
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3', 'c4'], [[.05, 1.6], [1.75, 3.25], [3.4, 4.75], [4.9, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)); }
+await ready(render);
+</script>
+</body>
+</html>
