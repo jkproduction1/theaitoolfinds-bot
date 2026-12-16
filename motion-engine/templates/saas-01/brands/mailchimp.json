@@ -1,13 +1,13 @@
 {
  "name": "Mailchimp",
- "logo": "mailchimp.svg",
+ "logo": "mailchimp_logo.png",
  "logo_fallback": "mailchimp_placeholder.svg",
  "colors": {
-  "paper": "#F8F6F1",
+  "paper": "#FBF8EE",
   "ink": "#241C15",
   "accent": "#FFE01B",
   "accent_text": "#241C15",
-  "accent_stroke": "#C29400"
+  "accent_stroke": "#241C15"
  },
  "font": "Inter",
  "voice_id": "EXAVITQu4vr4xnSDxMaL",
@@ -27,7 +27,7 @@
    "noun": "Ads",
    "phrase": "somewhere else.",
    "icon": "megaphone",
-   "tint": "#FFF4B8"
+   "tint": "#FFE01B"
   }
  ],
  "intro_word": "Meet",
@@ -125,5 +125,33 @@
   0.25,
   0.23,
   0.24
- ]
+ ],
+ "look": {
+  "name": "solid-playful",
+  "surfaces": "solid-brand",
+  "energy": "playful",
+  "beat1": "pile",
+  "reveal": "wipe",
+  "motif": "envelope",
+  "logo_layout": "vertical",
+  "type": {
+   "family": "Nunito",
+   "files": {
+    "400": "nunito-latin-400-normal",
+    "700": "nunito-latin-700-normal",
+    "800": "nunito-latin-800-normal",
+    "900": "nunito-latin-900-normal"
+   },
+   "w_word": 900,
+   "w_head": 900,
+   "w_ui": 700,
+   "tracking_word": -0.025,
+   "tracking_head": -0.02
+  },
+  "ui": {
+   "radius": 1.4,
+   "border": 4,
+   "shadow": "hard"
+  }
+ }
 }
