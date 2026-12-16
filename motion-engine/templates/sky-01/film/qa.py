@@ -16,7 +16,7 @@ sp = [(round(i / FPS, 2), round(d[i], 2)) for i in range(1, len(d) - 1) if d[i] 
 print('isolated spikes:', sp)
 print('top 8 diffs:', [(round(i / FPS, 2), round(d[i], 2)) for i in np.argsort(d)[::-1][:8]])
 S = {x['w'].lower(): x['s'] for x in P['words']}
-rows = [('Open', S['open'], 'k1 "Open" in', S['open'] - .05), ('Framer', S['framer'], 'k1 "Framer." in / cursor lands', T['land']), ('Describe', S['describe'], 'pill open, typing starts', T['type0']),
+rows = [('Open', S['open'], 'k1 "Open" in', S['open'] - .05), ('Framer', S['framer'], 'cursor lands on the Framer icon', T['land']), ('Describe', S['describe'], 'pill open, typing starts', T['type0']),
         ('site', S['site'], 'k2 "site." in', S['site'] - .05), ('Agents', S['agents'], 'carousel fans out', T['fan']), ('it', S['it'], 'k3 "it." in', S['it'] - .05),
         ('Live', S['live'], 'Publish -> Live morph', T['live']), ('seconds', S['seconds'], 'URL in', T['url'])]
 for wd, ws, ev, et in rows: print(f'{wd:9s} {ws:6.2f}  {ev:32s} {et:6.2f}  d={et - ws:+.2f}')

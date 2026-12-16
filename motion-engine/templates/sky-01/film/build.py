@@ -57,25 +57,25 @@ def put(pi, t_first):
 
 
 Q = "Build a site for my coffee shop"
-ROT = 2.05
+ROT = 1.05
 T["rise"] = 0.0
 e0 = put(0, 0.70)                                  # "Open Framer."
-T["land"] = round(S["framer"] + 0.36, 3)           # cursor lands on the Framer icon
-T["curIn"] = round(T["land"] - 1.20, 3)
+T["land"] = round(S["framer"] + 0.02, 3)           # cursor arrives ON her "Framer"           # cursor lands on the Framer icon
+T["curIn"] = round(max(0.05, T["land"] - 1.05), 3)
 T["click"] = round(T["land"] + 0.10, 3)
 T["morph"] = round(T["click"] + 0.18, 3)           # icon -> prompt pill (container transform)
 e1 = put(1, max(e0 + 0.30, T["morph"] + 0.42))     # "Describe your site."
 T["type0"] = round(S["describe"] + 0.05, 3)
-T["type1"] = round(T["type0"] + 1.35, 3)
-T["sclick"] = round(T["type1"] + 0.32, 3)          # click send
-T["cond"] = round(T["sclick"] + 0.18, 3)           # pill condenses into the front chip
-T["fan"] = round(T["cond"] + 0.46, 3)              # hero -> chips hand-over, carousel fans out
-e2 = put(2, max(e1 + 0.28, T["cond"] + 0.50))      # "Agents build it."
-T["rot0"] = round(max(S["agents"] + 0.06, T["fan"] + 0.06), 3)
-T["coll"] = round(T["rot0"] + ROT - 0.12, 3)       # carousel collapses behind the last chip
-T["pubm"] = round(T["coll"] + 0.34, 3)             # chip -> Publish pill
-T["pclick"] = round(T["pubm"] + 0.66, 3)
-T["live"] = round(T["pclick"] + 0.12, 3)           # Publish -> Live
+T["type1"] = round(T["type0"] + 1.10, 3)
+T["sclick"] = round(T["type1"] + 0.22, 3)          # click send
+T["cond"] = round(T["sclick"] + 0.12, 3)           # pill condenses into the front chip
+T["fan"] = round(T["cond"] + 0.40, 3)              # hero -> chips hand-over, carousel fans out
+e2 = put(2, max(e1 + 0.28, T["cond"] + 0.34))      # "Agents build it."
+T["rot0"] = round(max(S["agents"] + 0.06, T["fan"] + 0.04), 3)
+T["coll"] = round(T["rot0"] + ROT - 0.08, 3)       # carousel collapses behind the last chip
+T["pubm"] = round(T["coll"] + 0.20, 3)             # chip -> Publish pill
+T["pclick"] = round(T["pubm"] + 0.44, 3)
+T["live"] = round(T["pclick"] + 0.10, 3)           # Publish -> Live
 e3 = put(3, max(e2 + 0.28, T["live"] + 0.02))      # "Live in seconds."
 T["url"] = round(S["seconds"] + 0.05, 3)
 T["endm"] = round(e3 + 0.42, 3)                    # Live pill -> Framer icon
@@ -107,8 +107,8 @@ PC = (716.0, 1096.0)                                    # click point on Publish
 SEGS = [[T["curIn"], T["land"], [-90, 1330], [230, 1075], list(CF)],
         [T["morph"] + 0.04, T["morph"] + 0.80, list(CF), [800, 1150], [884, 1300]],
         [T["type1"] - 0.34, T["sclick"] - 0.08, [884, 1300], [985, 1180], list(SC)],
-        [T["sclick"] + 0.14, T["sclick"] + 0.95, list(SC), [1000, 1200], [872, 1356]],
-        [T["pubm"] + 0.10, T["pclick"] - 0.08, [872, 1356], [880, 1200], list(PC)],
+        [T["sclick"] + 0.12, T["sclick"] + 0.85, list(SC), [1000, 1200], [872, 1356]],
+        [T["coll"], T["pclick"] - 0.06, [872, 1356], [880, 1200], list(PC)],
         [T["live"] + 0.42, T["live"] + 1.45, list(PC), [880, 1250], [1010, 1470]]]
 
 
@@ -145,7 +145,7 @@ def when(fn, target, lo, hi):
     return round((lo + hi) / 2, 3)
 
 
-TICK = [when(lambda t: 4 * EE((t - T["rot0"]) / ROT), k - 0.5 + 0.5, T["rot0"], T["rot0"] + ROT) for k in (1, 2, 3)] + [round(T["rot0"] + ROT - 0.22, 3)]
+TICK = [when(lambda t: 4 * EE((t - T["rot0"]) / ROT), k - 0.5 + 0.5, T["rot0"], T["rot0"] + ROT) for k in (1, 2, 3)] + [round(T["rot0"] + ROT - 0.14, 3)]
 cx0 = 540 - (5 * BASE + 4 * GAP) / 2 + BASE / 2
 PASS = [when(lambda t: cur(t)[0] - FOC, cx0 + i * (BASE + GAP), T["curIn"], T["land"]) for i in (0, 1)]
 T["tick"] = TICK; T["pass"] = PASS
@@ -161,14 +161,14 @@ EV = [[0.03, "whoosh_soft_a", -6, -3, 0.0],
       [T["type0"], "typing_soft", 12, 0, -0.05, round(T["type1"] - T["type0"] + 0.06, 2)],
       [T["sclick"] - 0.42, "whoosh_soft_a", -14, 5, 0.3],
       [T["sclick"], "click_soft", -7, 2, 0.3],
-      [T["cond"] + 0.02, "whoosh_soft_a", -8, -1, 0.0], [T["cond"] + 0.36, "snap_soft", -12, 1, 0.0],
+      [T["cond"] + 0.02, "whoosh_soft_a", -8, -1, 0.0], [T["cond"] + 0.30, "snap_soft", -12, 1, 0.0],
       [T["fan"] + 0.12, "pop_soft_1", -17, 3, 0.0]]
 for i, tk in enumerate(TICK):
     EV.append([tk, "click_soft", -13 - (0 if i < 3 else 1), [3, 5, 7, 10][i], [-.2, .15, -.1, .1][i]])
     EV.append([tk + 0.01, ["pop_soft_2", "pop_soft_1"][i % 2], -19, [1, 3, 5, 8][i], [.2, -.15, .1, -.1][i]])
 EV += [[T["rot0"] + 0.1, "whoosh_soft_a", -13, 4, -0.2],
        [T["coll"], "whoosh_soft_a", -10, 1, 0.0],
-       [T["pubm"] + 0.38, "snap_soft", -11, -1, 0.0],
+       [T["pubm"] + 0.30, "snap_soft", -11, -1, 0.0],
        [T["pclick"] - 0.45, "whoosh_soft_a", -15, 6, 0.3],
        [T["pclick"], "click_soft", -7, -1, 0.15],
        [T["live"] + 0.10, "ping_done", -10, 0, 0.0], [T["live"] + 0.16, "pop_soft_1", -15, 4, -0.1],
@@ -254,9 +254,9 @@ CSS = V4.CSS + f"""
 #curp{{position:absolute;left:0;top:0;width:0;height:0;z-index:9}} #cur{{transform:rotate(-8deg)}}
 .tap{{opacity:0;box-shadow:inset 0 0 0 3px rgba(0,153,255,.6)}} #tapw{{box-shadow:inset 0 0 0 2px rgba(0,153,255,.35)}}
 #chips{{position:absolute;inset:0;opacity:0}}
-.chip{{will-change:transform}} .chip .cf{{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#fff,rgba(255,255,255,.94));
+.chip{{will-change:transform}} .chip .cf{{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#fff,#F6FAFF);
  box-shadow:inset 0 0 0 1.5px #fff,inset 0 2px 0 #fff,0 2px 6px rgba(30,70,140,.10),0 22px 40px -18px rgba(0,153,255,.34),0 60px 100px -34px rgba(30,80,170,.5)}}
-.ci{{position:relative;width:60px;height:60px;flex:none;z-index:1}} .ci svg{{position:absolute;left:0;top:0}} .cn{{position:relative;z-index:1}}
+.chip .ci,.chip .cn{{opacity:var(--lo,1)}} .ci{{position:relative;width:60px;height:60px;flex:none;z-index:1}} .ci svg{{position:absolute;left:0;top:0}} .cn{{position:relative;z-index:1}}
 .chipc{{position:absolute;inset:0;box-sizing:border-box;display:flex;align-items:center;gap:30px;padding:0 52px;font-size:80px;font-weight:500;letter-spacing:-.035em;color:{INK};opacity:0;white-space:nowrap}}
 #hw{{position:absolute;opacity:0;transform-origin:50% 50%}}
 #hw .sh{{position:absolute;inset:0;border-radius:inherit;opacity:0}}
@@ -295,7 +295,7 @@ const cl=u=>Math.min(1,Math.max(0,u)), mj=u=>{u=cl(u);return u*u*u*(10-15*u+6*u*
 // ---------------- procedural motion = pure functions of time
 function curAt(t){ let p=SEGS[0][2]; for(const [t0,t1,p0,c,p1] of SEGS){ if(t<t0)break; const u=mj((t-t0)/(t1-t0)); p=[0,1].map(k=>(1-u)*(1-u)*p0[k]+2*u*(1-u)*c[k]+u*u*p1[k]); }
   return [p[0]+2.5*Math.sin(1.7*t), p[1]+3*Math.sin(2.3*t+1)]; }
-function dockAt(t){ const c=curAt(t), fx=c[0]-FOC, prox=sm((1345-c[1])/170), n=5, bw=n*BASE+(n-1)*GAP; let sizes=[],tot=(n-1)*GAP;
+function dockAt(t){ const c=curAt(Math.min(t,T.click)), fx=c[0]-FOC, prox=sm((1345-c[1])/170)*(1-mj((t-T.morph)/.5)), n=5, bw=n*BASE+(n-1)*GAP; let sizes=[],tot=(n-1)*GAP;
   for(let i=0;i<n;i++){ const cx=540-bw/2+BASE/2+i*(BASE+GAP); const s=BASE+(MAXS-BASE)*Math.exp(-Math.pow((cx-fx)/SIG,2))*prox; sizes.push(s); tot+=s; }
   let x=540-tot/2; const r=[]; for(let i=0;i<n;i++){ r.push({l:x,t:DB-PAD-sizes[i],s:sizes[i]}); x+=sizes[i]+GAP; } return {r,tot}; }
 function EE(u){ u=cl(u); const tot=1-AR/2-BR/2; let f; if(u<AR) f=u/2-AR/(2*Math.PI)*Math.sin(Math.PI*u/AR); else if(u<=1-BR) f=AR/2+(u-AR);
@@ -308,10 +308,10 @@ function render(t){
   if(t<T.morph+1.2){ const d=dockAt(t); d.r.forEach((q,i)=>{ const s=dic[i].style; s.left=q.l.toFixed(2)+'px'; s.top=q.t.toFixed(2)+'px'; s.width=s.height=q.s.toFixed(2)+'px'; });
     const bwid=d.tot+2*PAD; dbar.style.left=(540-bwid/2).toFixed(2)+'px'; dbar.style.width=bwid.toFixed(2)+'px'; dsh.style.left=(540-bwid/2+40).toFixed(2)+'px'; dsh.style.width=(bwid-80).toFixed(2)+'px';
     ddot.style.left=(d.r[2].l+d.r[2].s/2-5).toFixed(2)+'px'; }
-  if(t>T.fan-.05 && t<T.pubm+.05){ const p=4*EE((t-T.rot0)/ROT), spread=Math.min(mj((t-T.fan)/.5), 1-mj((t-T.coll)/.34)), top=Math.round(p);
+  if(t>T.fan-.05 && t<T.pubm+.05){ const p=4*EE((t-T.rot0)/ROT), spread=Math.min(mj((t-T.fan)/.4), 1-mj((t-T.coll)/.2)), top=Math.round(p), lo=sm((spread-.55)/.4);
     for(let k=0;k<5;k++){ const a=(k-p)*34*spread, r=a*Math.PI/180, z=Math.max(0,Math.cos(r)), s=chip[k].style;
       if(Math.abs(a)>89){ s.opacity=0; continue; }
-      const f=sm(1.15-Math.abs(k-p)*34/18), sc=.56+.44*Math.pow(z,1.6), op=cl(.12+.88*Math.pow(z,2.2))*(k===top?1:sm(spread*1.6));
+      const f=sm(1.15-Math.abs(k-p)*34/18), sc=.56+.44*Math.pow(z,1.6), op=cl(.12+.88*Math.pow(z,2.2))*(k===top?1:sm(spread*1.6)); s.setProperty('--lo',k===top?1:lo.toFixed(3));
       s.opacity=op.toFixed(3); s.zIndex=(k===top?200:Math.round(z*100)-Math.abs(k-top)); s.filter=`blur(${((1-z)*9).toFixed(2)}px)`;
       s.transform=`translateY(${(Math.sin(r)*280).toFixed(2)}px) perspective(1100px) rotateX(${(-a*.9).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
       s.color=`rgb(${lerp(59,14,f)},${lerp(74,23,f)},${lerp(99,38,f)})`; cfs[k].style.opacity=f.toFixed(3); cibs[k].style.opacity=f.toFixed(3); } }
@@ -335,7 +335,7 @@ const lOut=(id,to,at,d)=>tl.to(id+' span',Object.assign({opacity:0,duration:d||.
 const life=(id,a,b)=>F2(id,{y:0},{y:-12,duration:b-a+.4,ease:'sine.inOut'},a);
 // 1 rises from below
 wIn('#k1w0',{y:60,filter:'blur(14px)'},W.open); wIn('#k1w1',{y:60,filter:'blur(14px)'},W.framer,.6); life('#k1',W.open,T.morph);
-lOut('#k1',{y:-50,filter:'blur(12px)'},T.morph-.04);
+lOut('#k1',{y:-50,filter:'blur(12px)'},W.describe-.3,.26);
 // 2 slides in from the left (follows the pill opening sideways)
 ['#k2w0','#k2w1','#k2w2'].forEach((w,i)=>wIn(w,{x:-90,filter:'blur(14px)'},[W.describe,W.your,W.site][i])); life('#k2',W.describe,T.cond);
 lOut('#k2',{x:70,filter:'blur(12px)'},T.cond-.06,.28);
@@ -380,21 +380,20 @@ press(T.sclick); ring(T.sclick,926,1015,'0,153,255');
 F2('#send',{scale:1},{scale:.9,duration:.09,ease:'sine.inOut'},T.sclick-.04); F2('#send',{scale:.9},{scale:1,duration:.3,ease:SP},T.sclick+.05);
 F2('#sendb',{opacity:0},{opacity:1,duration:.1,ease:'power1.out'},T.sclick-.02);
 // ---------------- 3 pill condenses into the front chip, carousel fans out and turns (procedural)
-const C=T.cond, CD=.5;
-F2('#pc',{opacity:1,x:0,filter:'blur(0px)'},{opacity:0,x:60,filter:'blur(10px)',duration:.2,ease:'power2.in'},C-.02);
+const C=T.cond, CD=.36;
+F2('#pc',{opacity:1,x:0,filter:'blur(0px)'},{opacity:0,x:60,filter:'blur(10px)',duration:.16,ease:'power2.in'},C-.02);
 F2('#hic',{opacity:1,scale:1},{opacity:0,scale:.7,duration:.18,ease:'power2.in'},C);
 F2('#hw',g(PILL),Object.assign(g(CHIP),{duration:CD,ease:SP}),C); F2('#hw',{borderRadius:PILL.r},{borderRadius:CHIP.r,duration:CD,ease:SP},C+.04);
-F2('#hc0',{opacity:0,y:26,filter:'blur(10px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.3,ease:'power2.out'},C+.2);
+F2('#hc0',{opacity:0,y:26,filter:'blur(10px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.24,ease:'power2.out'},C+.14);
 tl.set('#chips',{opacity:1},T.fan); tl.set('#hw',{opacity:0},T.fan);
 F2('#chips',{y:0},{y:-8,duration:(T.coll-T.fan)/2,ease:'sine.inOut',yoyo:true,repeat:1},T.fan);
 // ---------------- 4 carousel collapses behind the last chip -> Publish pill -> click -> Live
-const P=T.pubm, PD=.5;
+const P=T.pubm, PD=.38;
 tl.set('#hw',Object.assign(g(CHIP),{borderRadius:CHIP.r,opacity:1,scale:1,y:0}),P); tl.set('#hc0',{opacity:0},P-.2); tl.set('#hc4',{opacity:1},P-.2); tl.set('#chips',{opacity:0},P);
-F2('#hc4',{opacity:1,scale:1,filter:'blur(0px)'},{opacity:0,scale:.8,filter:'blur(10px)',duration:.2,ease:'power2.in'},P);
+F2('#hc4',{opacity:1,scale:1},{opacity:0,scale:.9,duration:.2,ease:'power2.in'},P+.02);
 F2('#hw',g(CHIP),Object.assign(g(PUB),{duration:PD,ease:SP}),P); F2('#hw',{borderRadius:CHIP.r},{borderRadius:PUB.r,duration:PD,ease:SP},P+.04);
-F2('#fPub',{opacity:0},{opacity:1,duration:.3,ease:'power2.inOut'},P+.08); F2('#shD',{opacity:0},{opacity:1,duration:.3},P+.08); tl.to('#shP',{opacity:0,duration:.3},P+.08);
-F2('#plb',{opacity:0,y:18,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.28,ease:'power2.out'},P+.26);
-F2('#hw',{scale:1},{scale:1.02,duration:(T.pclick-P-PD)/2,ease:'sine.inOut',yoyo:true,repeat:1},P+PD);
+F2('#fPub',{clipPath:'circle(0% at 50% 50%)',opacity:1},{clipPath:'circle(85% at 50% 50%)',opacity:1,duration:.32,ease:'power2.inOut'},P+.02); F2('#shD',{opacity:0},{opacity:1,duration:.3},P+.08); tl.to('#shP',{opacity:0,duration:.3},P+.08);
+F2('#plb',{opacity:0,scale:.8},{opacity:1,scale:1,duration:.24,ease:'power2.out'},P+.08);
 press(T.pclick); ring(T.pclick,SEGS[4][4][0]-14,SEGS[4][4][1]-16,'22,179,100');
 F2('#hw',{scale:1},{scale:.94,duration:.1,ease:'sine.inOut'},T.pclick-.04); F2('#hw',{scale:.94},{scale:1,duration:.4,ease:SP},T.pclick+.06);
 const L=T.live;
