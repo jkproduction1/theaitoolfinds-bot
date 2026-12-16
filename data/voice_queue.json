@@ -1,22 +1,52 @@
 [
  {
-  "name": "chatvo_her_jessica",
-  "text": "Yes! Seven? ... Where? ... Italian? ... Sushi? ... Wait. Got one. ... OpenTable.",
+  "name": "chat_01_him",
+  "text": "Dinner tonight?",
+  "voice_id": "bIHbv24MWmeRgasZH58o"
+ },
+ {
+  "name": "chat_02_her",
+  "text": "Yes! Seven?",
   "voice_id": "cgSgspJ2msm6clMCkdW9"
  },
  {
-  "name": "chatvo_her_laura",
-  "text": "Yes! Seven? ... Where? ... Italian? ... Sushi? ... Wait. Got one. ... OpenTable.",
-  "voice_id": "FGY2WhTYpPnrIDTdsKH5"
- },
- {
-  "name": "chatvo_him_liam",
-  "text": "Dinner tonight? ... Anywhere. ... Fully booked. ... Also full. ... You're the best.",
-  "voice_id": "TX3LPaxmHKxFdv7VOQHJ"
- },
- {
-  "name": "chatvo_him_will",
-  "text": "Dinner tonight? ... Anywhere. ... Fully booked. ... Also full. ... You're the best.",
+  "name": "chat_03_him",
+  "text": "Where?",
   "voice_id": "bIHbv24MWmeRgasZH58o"
+ },
+ {
+  "name": "chat_04_her",
+  "text": "Italian?",
+  "voice_id": "cgSgspJ2msm6clMCkdW9"
+ },
+ {
+  "name": "chat_05_him",
+  "text": "Fully booked.",
+  "voice_id": "bIHbv24MWmeRgasZH58o"
+ },
+ {
+  "name": "chat_06_her",
+  "text": "Sushi?",
+  "voice_id": "cgSgspJ2msm6clMCkdW9"
+ },
+ {
+  "name": "chat_07_him",
+  "text": "Also full...",
+  "voice_id": "bIHbv24MWmeRgasZH58o"
+ },
+ {
+  "name": "chat_08_her",
+  "text": "Wait. Got one.",
+  "voice_id": "cgSgspJ2msm6clMCkdW9"
+ },
+ {
+  "name": "chat_09_him",
+  "text": "You're the best.",
+  "voice_id": "bIHbv24MWmeRgasZH58o"
+ },
+ {
+  "name": "chat_10_her",
+  "text": "OpenTable.",
+  "voice_id": "cgSgspJ2msm6clMCkdW9"
  }
 ]
