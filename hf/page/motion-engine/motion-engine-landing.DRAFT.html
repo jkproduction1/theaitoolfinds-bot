@@ -18,7 +18,7 @@
   --s:"Instrument Serif",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{background:transparent;color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.55;overflow-x:hidden;
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.55;overflow-x:hidden;
   -webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
@@ -34,15 +34,13 @@ a{color:inherit}
 .btn:hover{transform:translateY(-1px)}
 .btn.sm{min-height:40px;padding:0 16px;font-size:15px}
 .hero{position:relative;padding:64px 0 40px;text-align:center;overflow:hidden;isolation:isolate}
-.aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1a0e14 0%,var(--bg) 60%)}
-.aurora b{position:absolute;border-radius:50%;filter:blur(60px);will-change:transform,opacity}
-.aurora b:nth-child(1){width:70vmax;height:52vmax;left:-12vmax;top:-8vmax;background:radial-gradient(circle,rgba(255,90,95,.55),rgba(255,90,95,0) 68%);animation:a1 22s ease-in-out infinite alternate}
-.aurora b:nth-child(2){width:64vmax;height:60vmax;right:-18vmax;top:10vmax;background:radial-gradient(circle,rgba(122,35,87,.75),rgba(122,35,87,0) 68%);animation:a2 27s ease-in-out infinite alternate}
-.aurora b:nth-child(3){width:46vmax;height:34vmax;left:20vmax;top:46vh;background:radial-gradient(circle,rgba(255,150,130,.32),rgba(255,150,130,0) 70%);animation:a3 31s ease-in-out infinite alternate}
-.aurora b:nth-child(4){width:58vmax;height:44vmax;left:-6vmax;bottom:-20vmax;background:radial-gradient(circle,rgba(170,40,110,.45),rgba(170,40,110,0) 70%);animation:a2 35s ease-in-out infinite alternate-reverse}
-@keyframes a1{0%{transform:translate3d(0,0,0) scale(1);opacity:.85}50%{opacity:1}100%{transform:translate3d(14vw,10vh,0) scale(1.18);opacity:.7}}
-@keyframes a2{0%{transform:translate3d(0,0,0) scale(1);opacity:.8}50%{opacity:.55}100%{transform:translate3d(-16vw,12vh,0) scale(.88);opacity:.95}}
-@keyframes a3{0%{transform:translate3d(0,0,0) scale(.9);opacity:.6}100%{transform:translate3d(-10vw,-14vh,0) scale(1.2);opacity:1}}
+.aurora{position:absolute;inset:-20% -30% auto;height:900px;z-index:-1;filter:blur(70px);opacity:.9;pointer-events:none}
+.aurora b{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform,opacity}
+.aurora b:nth-child(1){width:620px;height:420px;left:12%;top:120px;background:radial-gradient(circle,rgba(255,90,95,.75),rgba(255,90,95,0) 70%);animation:drift1 18s ease-in-out infinite alternate}
+.aurora b:nth-child(2){width:560px;height:520px;right:8%;top:60px;background:radial-gradient(circle,rgba(122,35,87,.9),rgba(122,35,87,0) 70%);animation:drift2 22s ease-in-out infinite alternate}
+.aurora b:nth-child(3){width:420px;height:300px;left:38%;top:330px;background:radial-gradient(circle,rgba(255,150,130,.45),rgba(255,150,130,0) 70%);animation:drift1 26s ease-in-out infinite alternate-reverse}
+@keyframes drift1{0%{transform:translate3d(0,0,0) scale(1);opacity:.85}100%{transform:translate3d(90px,40px,0) scale(1.12);opacity:1}}
+@keyframes drift2{0%{transform:translate3d(0,0,0) scale(1);opacity:1}100%{transform:translate3d(-110px,60px,0) scale(.92);opacity:.8}}
 @media (prefers-reduced-motion:reduce){.aurora b{animation:none}}
 .eyebrow{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);
   border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:rgba(255,255,255,.03);margin-bottom:22px}
@@ -133,13 +131,13 @@ footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--dim);fon
 <body>
 <script>(function(){var d=document.documentElement;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js');requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('go')})});setTimeout(function(){d.classList.add('go')},1200)})();</script>
 
-<div class="aurora" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
 <header class="top"><div class="wrap">
   <div class="brand"><i aria-hidden="true"></i><span>Motion Engine</span></div>
   <a class="btn sm" href="#" data-gumroad-action="buy">Get it&nbsp;·&nbsp;$79</a>
 </div></header>
 <main>
 <section class="hero" aria-labelledby="h1">
+  <div class="aurora" aria-hidden="true"><b></b><b></b><b></b></div>
   <div class="wrap">
     <h1 id="h1"><em class="w" style="--i:0">Premium</em> <span class="w" style="--i:1">motion</span> <span class="w" style="--i:2">design.</span> <span class="w" style="--i:3">One</span> <span class="w" style="--i:4">prompt.</span> <span class="w" style="--i:5">Zero</span> <span class="w" style="--i:6">skills.</span></h1>
     <p class="sub"><b>No After Effects. No animation skills.</b> Your brand, a finished ad with voice and sound.</p>
