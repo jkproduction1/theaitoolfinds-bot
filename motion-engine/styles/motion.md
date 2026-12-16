@@ -10,7 +10,7 @@ copy or layout. Every rule below must be visible in the result; if a rule can't 
 ## 1. Inputs (from the customer or read from their site)
 - Product name, one-line what it does, who it's for, the ONE pain it removes, 2–3 real features, a real proof number if any.
 - Brand: logo (SVG if possible), 1 brand colour, font if known, real UI screenshots if any.
-- Format: 1:1 (default for feed), 9:16, 16:9. Length: 10 s (default), 15 s, 20 s.
+- Format: 1:1 (default for feed), 9:16, 16:9. Length: 15 s (customer default), 10 s (our showcase videos), 20 s.
 - Missing inputs → ask once, briefly. Never invent features, numbers, customers or testimonials.
 
 ## 2. The concept (decide BEFORE any code)
@@ -105,5 +105,5 @@ copy or layout. Every rule below must be visible in the result; if a rule can't 
 
 ## Open questions for Jan
 1. Do we want VO by default, or silent + music (Orbita is silent)?
-2. Default length 10 s or 15 s?
+2. (decided: 15 s for customers, 10 s for our showcases)
 3. Anything from your AE practice to add (your easing curves, typical durations, how you do the blur-in, motion blur)?
