@@ -102,7 +102,7 @@ S.append(aurora(4, cy=980, k=1.0) + f'''
 <div class="going"><span>You’re </span><span class="ga">going.</span></div>''')
 
 # S6 — DARK end card: dark "liquid glass" tile (aurora refracting through), Belo (pixel crop, unchanged) inside
-S.append(aurora(5, cy=1180, k=.55) + '''<div class="calm2"></div><div class="hot2"></div><div class="lgu"></div>
+S.append(aurora(5, cy=1180, k=.8) + '''<div class="calm2"></div><div class="lgu"></div>
 <div class="lg"><div class="lgsheen"></div><img src="assets/airbnb_symbol.png" alt=""></div>
 <div class="disc">Unofficial spec ad · not affiliated with Airbnb</div>''')
 
@@ -121,7 +121,6 @@ html,body{{margin:0;background:{BG};width:1080px;height:1920px;overflow:hidden}}
 .rib.r2{{width:900px;height:110px;background:linear-gradient(90deg,rgba(150,30,90,0),rgba(190,50,110,.5),rgba(150,30,90,0))}}
 .grain{{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;pointer-events:none}}
 .vig{{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}}
-#s5 .vig{{background:radial-gradient(90% 65% at 50% 50%,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 100%)}}
 .glass{{position:absolute;background:linear-gradient(180deg,rgba(28,19,26,.92),rgba(18,13,18,.9));backdrop-filter:blur(40px) saturate(120%);
  -webkit-backdrop-filter:blur(34px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 2px 0 rgba(255,255,255,.12),inset 0 -40px 80px -40px rgba(255,90,95,.18),0 40px 90px -30px rgba(0,0,0,.85)}}
 .pill{{border-radius:98px;box-shadow:inset 0 0 0 1px rgba(255,190,185,.32),inset 0 2px 0 rgba(255,255,255,.14),0 0 50px rgba(255,90,95,.28),0 40px 90px -30px rgba(0,0,0,.8)}}
@@ -185,7 +184,7 @@ html,body{{margin:0;background:{BG};width:1080px;height:1920px;overflow:hidden}}
 .disc.dk{{color:rgba(40,28,32,.45)}}
 .calm{{position:absolute;inset:0;background:radial-gradient(42% 26% at 50% 50%,rgba(11,10,12,.85),rgba(11,10,12,0))}}
 .halo{{position:absolute;left:280px;top:700px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,228,.55),rgba(255,160,150,.28) 45%,rgba(255,90,95,0));filter:blur(28px)}}
-.calm2{{position:absolute;inset:0;background:radial-gradient(48% 30% at 50% 50%,rgba(6,5,7,0) 20%,rgba(6,5,7,.80) 70%,rgba(4,3,5,.96) 100%)}}
+.calm2{{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 50%,rgba(11,10,12,0) 30%,rgba(11,10,12,.55) 100%)}}
 .hot2{{position:absolute;left:300px;top:720px;width:480px;height:480px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,110,115,.95),rgba(200,40,110,.55) 50%,rgba(150,20,95,0));filter:blur(34px);mix-blend-mode:screen}}
 .lgu{{position:absolute;left:330px;top:880px;width:420px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,95,.7),rgba(255,90,95,0));filter:blur(40px)}}
 .lg{{position:absolute;left:410px;top:830px;width:260px;height:260px;border-radius:70px;overflow:hidden;display:flex;align-items:center;justify-content:center;
