@@ -75,7 +75,7 @@ html,body{margin:0;background:#0B0A0C;width:1080px;height:1920px;overflow:hidden
 #sweep{position:absolute;top:-40%;left:-60%;width:40%;height:180%;transform:rotate(22deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));opacity:0}
 #sym{position:relative;width:132px;height:auto;filter:drop-shadow(0 0 12px rgba(255,90,95,.8)) drop-shadow(0 0 28px rgba(255,90,95,.45)) brightness(1.08)}
 #disc{position:absolute;left:0;right:0;top:1700px;text-align:center;font-size:24px;color:rgba(255,255,255,.42);opacity:0}
-</style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="8.96" data-width="1080" data-height="1920" data-motion-blur="off"><div class="clip" data-start="0" data-duration="8.96" data-track-index="1" style="position:absolute;inset:0"><div id="stage">
+</style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="9.16" data-width="1080" data-height="1920" data-motion-blur="off"><div class="clip" data-start="0" data-duration="9.16" data-track-index="1" style="position:absolute;inset:0"><div id="stage">
 <div id="aur"><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div><div class="rib" id="r1"></div><div class="rib r2" id="r2"></div></div>
 <div id="wide">
  <div id="under"></div>
@@ -95,7 +95,7 @@ html,body{margin:0;background:#0B0A0C;width:1080px;height:1920px;overflow:hidden
 <div id="tilew"><div class="lgu"></div><div class="lg" id="lg"><div class="lgsheen"></div><div id="sweep"></div><img id="sym" src="assets/airbnb_symbol.png" alt=""></div></div>
 <div id="disc">Unofficial spec ad · not affiliated with Airbnb</div>
 <div class="vig"></div><svg class="grain" width="1080" height="1920"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg></div></div></div><script>
-const T={"rise": 0.0, "tap": 0.4, "type0": 0.5, "cutIn": 1.2, "type1": 1.75, "cutOut": 1.91, "morph": 2.15, "rows": 2.45, "love": 3.87, "rowtap": 4.4, "toBtn": 4.46, "press": 5.32, "badge": 5.5, "you": 6.37, "going": 6.61, "tile": 7.305, "sweep": 7.925, "disc": 7.755}, CH=[0.577, 0.667, 0.751, 0.81, 0.872, 1.005, 1.054, 1.14, 1.388, 1.448, 1.527, 1.579, 1.631, 1.689, 1.75], Q="cabin by a lake", DUR=8.96, PILL={"left": 81, "top": 880, "width": 918, "height": 196, "br": 98}, PANEL={"left": 140, "top": 530, "width": 800, "height": 860, "br": 64}, BTN={"left": 280, "top": 900, "width": 520, "height": 160, "br": 80}, ROW={"left": 168, "top": 648, "width": 744, "height": 240, "br": 40}, BADGE={"left": 430, "top": 850, "width": 220, "height": 220, "br": 110}, TILE={"left": 410, "top": 830, "width": 260, "height": 260, "br": 70};
+const T={"rise": 0.0, "tap": 0.4, "type0": 0.5, "cutIn": 1.2, "type1": 1.75, "cutOut": 1.91, "morph": 2.15, "rows": 2.45, "love": 3.87, "mph": 4.72, "cout": 4.58, "iso": 4.48, "rowtap": 4.38, "press": 5.52, "badge": 5.7, "you": 6.57, "going": 6.81, "tile": 7.505, "sweep": 8.125, "disc": 7.955}, CH=[0.577, 0.667, 0.751, 0.81, 0.872, 1.005, 1.054, 1.14, 1.388, 1.448, 1.527, 1.579, 1.631, 1.689, 1.75], Q="cabin by a lake", DUR=9.16, PILL={"left": 81, "top": 880, "width": 918, "height": 196, "br": 98}, PANEL={"left": 140, "top": 530, "width": 800, "height": 860, "br": 64}, BTN={"left": 280, "top": 900, "width": 520, "height": 160, "br": 80}, ROW={"left": 168, "top": 648, "width": 744, "height": 240, "br": 40}, BADGE={"left": 430, "top": 850, "width": 220, "height": 220, "br": 110}, TILE={"left": 410, "top": 830, "width": 260, "height": 260, "br": 70};
 const tl=gsap.timeline({paused:true});
 const NI={immediateRender:false}; const F2=(s,f,t,at)=>tl.fromTo(s,f,Object.assign({},t,NI),at);
 // typing without callbacks (seek suppresses onUpdate): one span per char, shown via tl.set(display) at its time
@@ -141,34 +141,45 @@ F2('#qline',{opacity:1},{opacity:.82,duration:MD,ease:'none'},M);
 ['#row0','#row1','#row2'].forEach((r,i)=>{ F2(r,{opacity:0,y:-36,filter:'blur(10px)'},{opacity:i<2?1:.45,y:0,filter:'blur(0px)',duration:.75,ease:'expo.out'},T.rows+i*.09); });
 // "love": Lakeside lights up + Guest favorite tag
 F2('#row0 .hotg',{opacity:0},{opacity:1,duration:.45,ease:'power2.out'},T.love);
-F2('#tag',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.45,ease:'back.out(1.5)'},T.love+.12);
-F2('#tag',{filter:'blur(6px)'},{filter:'blur(0px)',duration:.3,ease:'power2.out'},T.love+.12);
+F2('#tag',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.45,ease:'back.out(1.5)'},T.love+.08);
+F2('#tag',{filter:'blur(6px)'},{filter:'blur(0px)',duration:.3,ease:'power2.out'},T.love+.08);
 F2('#row0 .pv',{scale:1},{scale:1.04,duration:.5,ease:'sine.inOut',yoyo:true,repeat:1},T.love);
 F2('#rows',{y:0},{y:-10,duration:1.2,ease:'sine.inOut'},T.rows+.8);
-// ---- tap the lit row -> THAT row becomes the Reserve button (spring container transform)
+// ---- row -> Reserve: clean sequenced container transform (tap, isolate, content out, morph, label in)
 const g=(o)=>({left:o.left,top:o.top,width:o.width,height:o.height,borderRadius:o.br});
 const gl=(o,k)=>({left:o.left+o.width*.5-o.width*k*.5,top:o.top+o.height*.55-o.height*k*.35,width:o.width*k,height:o.height*k*.7});
+const R=T.rowtap, I=T.iso, CO=T.cout, M2=T.mph, MD2=.5;
 tl.set('#btn',g(ROW),0);
-tl.set('#tap',{left:ROW.left+ROW.width*.7-48,top:ROW.top+ROW.height*.5-48},T.rowtap-.2); tl.set('#tapw',{left:ROW.left+ROW.width*.7-80,top:ROW.top+ROW.height*.5-80},T.rowtap-.2);
-F2('#tap',{opacity:0,scale:.5},{opacity:1,scale:.86,duration:.1,ease:'power2.out'},T.rowtap-.06);
-F2('#tap',{opacity:1,scale:.86},{opacity:0,scale:1.1,duration:.3,ease:'power2.in'},T.rowtap+.06);
-F2('#tapw',{opacity:.7,scale:.6},{opacity:0,scale:1.4,duration:.5,ease:'expo.out'},T.rowtap);
-// press feedback on the row itself, then swap to the free-floating copy (identical look)
-F2('#row0',{scale:1},{scale:.97,duration:.08,ease:'power2.out'},T.rowtap-.04);
-tl.set('#btn',{opacity:1,scale:.97},T.toBtn-.01); tl.set('#row0',{opacity:0},T.toBtn-.01);
-const B=T.toBtn, BD=.62;
-F2('#btn',{scale:.97},{scale:1,duration:.3,ease:'back.out(2)'},B);
-F2('#btn',{left:ROW.left,top:ROW.top,width:ROW.width,height:ROW.height},{left:BTN.left,top:BTN.top,width:BTN.width,height:BTN.height,duration:BD,ease:'back.out(1.15)'},B);
-F2('#btn',{borderRadius:ROW.br},{borderRadius:BTN.br,duration:BD,ease:'power3.out'},B+.04);
-F2('#bc',{opacity:1,scale:1,filter:'blur(0px)'},{opacity:0,scale:.82,filter:'blur(10px)',duration:.22,ease:'power2.in'},B);
-F2('#bfill',{opacity:0},{opacity:1,duration:.34,ease:'power2.inOut'},B+.08);
-F2('#bhot',{opacity:1},{opacity:0,duration:.3,ease:'power2.inOut'},B+.1);
-F2('#blbl',{opacity:0,y:22,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.42,ease:'expo.out'},B+.22);
-F2('#btn',{boxShadow:'0 0 0px rgba(255,90,95,0),0 30px 60px -20px rgba(0,0,0,0)'},{boxShadow:'0 0 70px rgba(255,90,95,.55),0 30px 60px -20px rgba(0,0,0,.8)',duration:.5,ease:'power2.out'},B+.1);
-// the panel (other rows, query line) falls away behind with depth
-F2('#hero',{scale:1,y:0,opacity:1,filter:'blur(0px)'},{scale:.9,y:60,opacity:0,filter:'blur(14px)',duration:.42,ease:'power2.out'},B);
-F2('#under',{opacity:1},{opacity:0,duration:.4,ease:'power2.in'},B);
-F2('#bglow',Object.assign(gl(ROW,1),{opacity:0}),Object.assign(gl(BTN,1.25),{opacity:.9,duration:BD,ease:'power3.out'}),B);
+// 1) tap: swap to the identical free copy, press 0.97, stronger coral rim, tap ring
+tl.set('#btn',{opacity:1},R-.02); tl.set('#row0',{opacity:0},R-.02);
+tl.set('#tap',{left:ROW.left+ROW.width*.7-48,top:ROW.top+ROW.height*.5-48},R-.2); tl.set('#tapw',{left:ROW.left+ROW.width*.7-80,top:ROW.top+ROW.height*.5-80},R-.2);
+F2('#tap',{opacity:0,scale:.5},{opacity:1,scale:.86,duration:.08,ease:'power2.out'},R-.05);
+F2('#tap',{opacity:1,scale:.86},{opacity:0,scale:1.1,duration:.22,ease:'power2.in'},R+.04);
+F2('#tapw',{opacity:.7,scale:.6},{opacity:0,scale:1.4,duration:.45,ease:'expo.out'},R);
+F2('#btn',{scale:1},{scale:.97,duration:.08,ease:'power2.out'},R);
+F2('#bhot',{boxShadow:'inset 0 0 0 1.5px rgba(255,120,115,.7)'},{boxShadow:'inset 0 0 0 3px rgba(255,110,105,1)',duration:.12,ease:'power2.out'},R);
+// 2) isolate: selected row lifts (sharp, deeper shadow); panel parts fall away from the row outward
+F2('#btn',{scale:.97},{scale:1.03,duration:.24,ease:'power2.out'},I);
+F2('#btn',{boxShadow:'0 0 0px rgba(255,90,95,0),0 10px 20px -10px rgba(0,0,0,.4)'},{boxShadow:'0 0 60px rgba(255,90,95,.45),0 40px 70px -20px rgba(0,0,0,.9)',duration:.3,ease:'power2.out'},I);
+F2('#row1',{y:0,opacity:1},{y:30,opacity:0,duration:.18,ease:'power1.in'},I);
+F2('#qline',{y:0,opacity:.82},{y:-24,opacity:0,duration:.18,ease:'power1.in'},I+.02);
+F2('#row2',{y:0},{y:40,opacity:0,duration:.18,ease:'power1.in'},I+.05);
+F2('#hero',{scale:1,y:0,opacity:1},{scale:.92,y:40,opacity:0,duration:.24,ease:'power1.inOut'},I+.04);
+F2('#hero',{filter:'blur(0px)'},{filter:'blur(6px)',duration:.1,ease:'power1.in'},I+.18);
+F2('#under',{opacity:1},{opacity:0,duration:.25,ease:'power2.in'},I+.04);
+// 3) content out in place, before the shape moves
+F2('#bc',{opacity:1,y:0},{opacity:0,y:2,duration:.15,ease:'power1.in'},CO);
+// 4) container morph: size/position (spring <=4%), radius +40 ms, fill +80 ms, gentle arc, glow grows
+F2('#btn',{left:ROW.left,top:ROW.top,width:ROW.width,height:ROW.height},{left:BTN.left,top:BTN.top,width:BTN.width,height:BTN.height,duration:MD2,ease:'back.out(1.0)'},M2);
+F2('#btn',{borderRadius:ROW.br},{borderRadius:BTN.br,duration:MD2,ease:'back.out(1.0)'},M2+.04);
+F2('#btn',{scale:1.03},{scale:1,duration:MD2,ease:'power2.out'},M2);
+F2('#btn',{x:0},{x:-16,duration:MD2*.5,ease:'sine.inOut',yoyo:true,repeat:1},M2);
+F2('#bfill',{opacity:0},{opacity:1,duration:.3,ease:'power2.inOut'},M2+.08);
+F2('#bhot',{opacity:1},{opacity:0,duration:.3,ease:'power2.inOut'},M2+.08);
+F2('#btn',{boxShadow:'0 0 60px rgba(255,90,95,.45),0 40px 70px -20px rgba(0,0,0,.9)'},{boxShadow:'0 0 80px rgba(255,90,95,.6),0 30px 60px -20px rgba(0,0,0,.8)',duration:MD2,ease:'power2.out'},M2);
+F2('#bglow',Object.assign(gl(ROW,1),{opacity:.3}),Object.assign(gl(BTN,1.25),{opacity:.9,duration:MD2,ease:'power3.out'}),I);
+// 5) label in once the pill has settled
+F2('#blbl',{opacity:0,y:10},{opacity:1,y:0,duration:.15,ease:'power2.out'},M2+.35);
 // ---- press Reserve: anticipation dip + glow
 tl.set('#tap',{left:BTN.left+BTN.width*.62-48,top:BTN.top+BTN.height*.5-48},T.press-.2); tl.set('#tapw',{left:BTN.left+BTN.width*.62-80,top:BTN.top+BTN.height*.5-80},T.press-.2);
 F2('#tap',{opacity:0,scale:.5},{opacity:1,scale:.86,duration:.1,ease:'power2.out'},T.press-.05);

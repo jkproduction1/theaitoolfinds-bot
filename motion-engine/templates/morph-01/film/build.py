@@ -17,7 +17,7 @@ BG = "#0B0A0C"
 
 # ------------------------------------------------------------ VO: lead + breathing gaps for the visual beats
 LEAD = 0.30
-GAPS = {4: 0.60, 9: 0.55, 10: 0.55}          # after "words" (typing + match cut), after "love", after "Reserve" (press + badge)
+GAPS = {4: 0.60, 9: 0.75, 10: 0.55}          # after "words" (typing + match cut), after "love", after "Reserve" (press + badge)
 vw = json.loads((A / "vo_raw.json").read_text())
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(A / "vo_raw.mp3"), "-f", "s16le", "-ac", "1", "-ar", "44100", "-"], capture_output=True).stdout
 au = np.frombuffer(raw, np.int16).astype(float)
@@ -61,8 +61,10 @@ T["cutOut"] = round(T["type1"] + 0.16, 3)
 T["morph"] = round(S["find"] - 0.54, 3)           # pill -> panel: main move lands on "Find"
 T["rows"] = round(T["morph"] + 0.30, 3)
 T["love"] = round(S["love"] - 0.02, 3)            # Lakeside lights up on "love"
-T["rowtap"] = round(S["reserve"] - 0.62, 3)       # tap on the lit row
-T["toBtn"] = round(T["rowtap"] + 0.06, 3)         # row -> Reserve button (spring) lands on "Reserve"
+T["mph"] = round(S["reserve"] - 0.50, 3)          # 4) container morph row -> pill, lands on "Reserve"
+T["cout"] = round(T["mph"] - 0.14, 3)             # 3) row content fades out in place
+T["iso"] = round(T["cout"] - 0.10, 3)             # 2) panel + other rows fall away, row lifts
+T["rowtap"] = round(T["iso"] - 0.10, 3)           # 1) tap on the lit row
 T["press"] = round(S["reserve"] + 0.30, 3)        # press Reserve: anticipation dip + glow
 T["badge"] = round(T["press"] + 0.18, 3)          # button -> round check badge (spring)
 T["you"] = S["you're"]; T["going"] = S["going"]
@@ -88,7 +90,7 @@ EV = [[0.02, "whoosh_soft_a", -12, -2, 0.0],
 for i in range(3):
     EV.append([T["rows"] + i * 0.09, ["pop_soft_1", "pop_soft_2", "pop_soft_1"][i], -16 - 3 * i, [0, 2, 4][i], [-.2, 0, .2][i]])
 EV += [[T["love"], "ping_done", -12, 0, 0.0], [T["love"] + 0.14, "pop_soft_2", -14, 3, 0.25], [T["love"] + 0.04, "word_flick", -20, 0, 0.0],
-       [T["rowtap"], "click_soft", -8, 1, -0.1], [T["toBtn"] + 0.04, "whoosh_soft_a", -14, 0, 0.0], [T["toBtn"] + 0.12, "whoosh_soft_a", -20, -4, 0.2],
+       [T["rowtap"], "click_soft", -8, 1, -0.1], [T["iso"], "whoosh_soft_a", -17, -2, 0.0], [T["mph"] + 0.05, "whoosh_soft_a", -19, 2, 0.1],
        [S["reserve"] - 0.02, "snap_soft", -10, 1, 0.0], [S["reserve"] + 0.02, "pop_soft_2", -16, -2, 0.0],
        [T["press"], "click_soft", -7, -2, 0.0], [T["badge"] + 0.02, "whoosh_soft_a", -15, 2, 0.0], [T["badge"] + 0.34, "ping_done", -11, 2, 0.0],
        [T["badge"] + 0.38, "pop_soft_1", -15, 4, 0.0],
@@ -261,34 +263,45 @@ F2('#qline',{opacity:1},{opacity:.82,duration:MD,ease:'none'},M);
 ['#row0','#row1','#row2'].forEach((r,i)=>{ F2(r,{opacity:0,y:-36,filter:'blur(10px)'},{opacity:i<2?1:.45,y:0,filter:'blur(0px)',duration:.75,ease:'expo.out'},T.rows+i*.09); });
 // "love": Lakeside lights up + Guest favorite tag
 F2('#row0 .hotg',{opacity:0},{opacity:1,duration:.45,ease:'power2.out'},T.love);
-F2('#tag',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.45,ease:'back.out(1.5)'},T.love+.12);
-F2('#tag',{filter:'blur(6px)'},{filter:'blur(0px)',duration:.3,ease:'power2.out'},T.love+.12);
+F2('#tag',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.45,ease:'back.out(1.5)'},T.love+.08);
+F2('#tag',{filter:'blur(6px)'},{filter:'blur(0px)',duration:.3,ease:'power2.out'},T.love+.08);
 F2('#row0 .pv',{scale:1},{scale:1.04,duration:.5,ease:'sine.inOut',yoyo:true,repeat:1},T.love);
 F2('#rows',{y:0},{y:-10,duration:1.2,ease:'sine.inOut'},T.rows+.8);
-// ---- tap the lit row -> THAT row becomes the Reserve button (spring container transform)
+// ---- row -> Reserve: clean sequenced container transform (tap, isolate, content out, morph, label in)
 const g=(o)=>({left:o.left,top:o.top,width:o.width,height:o.height,borderRadius:o.br});
 const gl=(o,k)=>({left:o.left+o.width*.5-o.width*k*.5,top:o.top+o.height*.55-o.height*k*.35,width:o.width*k,height:o.height*k*.7});
+const R=T.rowtap, I=T.iso, CO=T.cout, M2=T.mph, MD2=.5;
 tl.set('#btn',g(ROW),0);
-tl.set('#tap',{left:ROW.left+ROW.width*.7-48,top:ROW.top+ROW.height*.5-48},T.rowtap-.2); tl.set('#tapw',{left:ROW.left+ROW.width*.7-80,top:ROW.top+ROW.height*.5-80},T.rowtap-.2);
-F2('#tap',{opacity:0,scale:.5},{opacity:1,scale:.86,duration:.1,ease:'power2.out'},T.rowtap-.06);
-F2('#tap',{opacity:1,scale:.86},{opacity:0,scale:1.1,duration:.3,ease:'power2.in'},T.rowtap+.06);
-F2('#tapw',{opacity:.7,scale:.6},{opacity:0,scale:1.4,duration:.5,ease:'expo.out'},T.rowtap);
-// press feedback on the row itself, then swap to the free-floating copy (identical look)
-F2('#row0',{scale:1},{scale:.97,duration:.08,ease:'power2.out'},T.rowtap-.04);
-tl.set('#btn',{opacity:1,scale:.97},T.toBtn-.01); tl.set('#row0',{opacity:0},T.toBtn-.01);
-const B=T.toBtn, BD=.62;
-F2('#btn',{scale:.97},{scale:1,duration:.3,ease:'back.out(2)'},B);
-F2('#btn',{left:ROW.left,top:ROW.top,width:ROW.width,height:ROW.height},{left:BTN.left,top:BTN.top,width:BTN.width,height:BTN.height,duration:BD,ease:'back.out(1.15)'},B);
-F2('#btn',{borderRadius:ROW.br},{borderRadius:BTN.br,duration:BD,ease:'power3.out'},B+.04);
-F2('#bc',{opacity:1,scale:1,filter:'blur(0px)'},{opacity:0,scale:.82,filter:'blur(10px)',duration:.22,ease:'power2.in'},B);
-F2('#bfill',{opacity:0},{opacity:1,duration:.34,ease:'power2.inOut'},B+.08);
-F2('#bhot',{opacity:1},{opacity:0,duration:.3,ease:'power2.inOut'},B+.1);
-F2('#blbl',{opacity:0,y:22,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.42,ease:'expo.out'},B+.22);
-F2('#btn',{boxShadow:'0 0 0px rgba(255,90,95,0),0 30px 60px -20px rgba(0,0,0,0)'},{boxShadow:'0 0 70px rgba(255,90,95,.55),0 30px 60px -20px rgba(0,0,0,.8)',duration:.5,ease:'power2.out'},B+.1);
-// the panel (other rows, query line) falls away behind with depth
-F2('#hero',{scale:1,y:0,opacity:1,filter:'blur(0px)'},{scale:.9,y:60,opacity:0,filter:'blur(14px)',duration:.42,ease:'power2.out'},B);
-F2('#under',{opacity:1},{opacity:0,duration:.4,ease:'power2.in'},B);
-F2('#bglow',Object.assign(gl(ROW,1),{opacity:0}),Object.assign(gl(BTN,1.25),{opacity:.9,duration:BD,ease:'power3.out'}),B);
+// 1) tap: swap to the identical free copy, press 0.97, stronger coral rim, tap ring
+tl.set('#btn',{opacity:1},R-.02); tl.set('#row0',{opacity:0},R-.02);
+tl.set('#tap',{left:ROW.left+ROW.width*.7-48,top:ROW.top+ROW.height*.5-48},R-.2); tl.set('#tapw',{left:ROW.left+ROW.width*.7-80,top:ROW.top+ROW.height*.5-80},R-.2);
+F2('#tap',{opacity:0,scale:.5},{opacity:1,scale:.86,duration:.08,ease:'power2.out'},R-.05);
+F2('#tap',{opacity:1,scale:.86},{opacity:0,scale:1.1,duration:.22,ease:'power2.in'},R+.04);
+F2('#tapw',{opacity:.7,scale:.6},{opacity:0,scale:1.4,duration:.45,ease:'expo.out'},R);
+F2('#btn',{scale:1},{scale:.97,duration:.08,ease:'power2.out'},R);
+F2('#bhot',{boxShadow:'inset 0 0 0 1.5px rgba(255,120,115,.7)'},{boxShadow:'inset 0 0 0 3px rgba(255,110,105,1)',duration:.12,ease:'power2.out'},R);
+// 2) isolate: selected row lifts (sharp, deeper shadow); panel parts fall away from the row outward
+F2('#btn',{scale:.97},{scale:1.03,duration:.24,ease:'power2.out'},I);
+F2('#btn',{boxShadow:'0 0 0px rgba(255,90,95,0),0 10px 20px -10px rgba(0,0,0,.4)'},{boxShadow:'0 0 60px rgba(255,90,95,.45),0 40px 70px -20px rgba(0,0,0,.9)',duration:.3,ease:'power2.out'},I);
+F2('#row1',{y:0,opacity:1},{y:30,opacity:0,duration:.18,ease:'power1.in'},I);
+F2('#qline',{y:0,opacity:.82},{y:-24,opacity:0,duration:.18,ease:'power1.in'},I+.02);
+F2('#row2',{y:0},{y:40,opacity:0,duration:.18,ease:'power1.in'},I+.05);
+F2('#hero',{scale:1,y:0,opacity:1},{scale:.92,y:40,opacity:0,duration:.24,ease:'power1.inOut'},I+.04);
+F2('#hero',{filter:'blur(0px)'},{filter:'blur(6px)',duration:.1,ease:'power1.in'},I+.18);
+F2('#under',{opacity:1},{opacity:0,duration:.25,ease:'power2.in'},I+.04);
+// 3) content out in place, before the shape moves
+F2('#bc',{opacity:1,y:0},{opacity:0,y:2,duration:.15,ease:'power1.in'},CO);
+// 4) container morph: size/position (spring <=4%), radius +40 ms, fill +80 ms, gentle arc, glow grows
+F2('#btn',{left:ROW.left,top:ROW.top,width:ROW.width,height:ROW.height},{left:BTN.left,top:BTN.top,width:BTN.width,height:BTN.height,duration:MD2,ease:'back.out(1.0)'},M2);
+F2('#btn',{borderRadius:ROW.br},{borderRadius:BTN.br,duration:MD2,ease:'back.out(1.0)'},M2+.04);
+F2('#btn',{scale:1.03},{scale:1,duration:MD2,ease:'power2.out'},M2);
+F2('#btn',{x:0},{x:-16,duration:MD2*.5,ease:'sine.inOut',yoyo:true,repeat:1},M2);
+F2('#bfill',{opacity:0},{opacity:1,duration:.3,ease:'power2.inOut'},M2+.08);
+F2('#bhot',{opacity:1},{opacity:0,duration:.3,ease:'power2.inOut'},M2+.08);
+F2('#btn',{boxShadow:'0 0 60px rgba(255,90,95,.45),0 40px 70px -20px rgba(0,0,0,.9)'},{boxShadow:'0 0 80px rgba(255,90,95,.6),0 30px 60px -20px rgba(0,0,0,.8)',duration:MD2,ease:'power2.out'},M2);
+F2('#bglow',Object.assign(gl(ROW,1),{opacity:.3}),Object.assign(gl(BTN,1.25),{opacity:.9,duration:MD2,ease:'power3.out'}),I);
+// 5) label in once the pill has settled
+F2('#blbl',{opacity:0,y:10},{opacity:1,y:0,duration:.15,ease:'power2.out'},M2+.35);
 // ---- press Reserve: anticipation dip + glow
 tl.set('#tap',{left:BTN.left+BTN.width*.62-48,top:BTN.top+BTN.height*.5-48},T.press-.2); tl.set('#tapw',{left:BTN.left+BTN.width*.62-80,top:BTN.top+BTN.height*.5-80},T.press-.2);
 F2('#tap',{opacity:0,scale:.5},{opacity:1,scale:.86,duration:.1,ease:'power2.out'},T.press-.05);
