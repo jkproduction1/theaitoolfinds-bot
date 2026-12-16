@@ -52,6 +52,35 @@ AE level: things have weight, intention and continuity. Concretely:
 9. **Arcs & one axis at a time:** organic moves travel on arcs; UI moves translate on one axis, then the other, with a slight
    overlap (IBM).
 
+## C2. Transitions, morphing & speed ramps (from the references + Jan's spec-ad rules, BRAIN §3d)
+Goal: the film feels like ONE continuous move. A transition is motion with a reason, never a dissolve between two slides.
+1. **Every transition is motivated** by something already moving: the hero object flies, a word is pushed, the camera
+   travels, a click happens. No transition starts from a dead frame.
+2. **Speed ramp = the core of a transition:** slow → very fast → slow. Out-going layer: tiny anticipation against the
+   direction (60–100 ms), then accelerates hard (`power4.in`/`expo.in`); the cut/handover happens at peak speed (with
+   directional motion blur 8–24 px); the incoming layer arrives in the SAME direction at the same speed and decelerates
+   long (`expo.out`, 0.5–0.9 s). Velocity must match across the handover — that's what makes it invisible.
+   Default ramp for a whole move: `expo.inOut` / CustomEase "0.7,0,0.15,1"; never symmetric sine for hero moves.
+3. **Transition vocabulary** (each template picks 3–4, never all):
+   - **Morph:** the hero object changes shape/size/radius/colour into the next state (button → pill → player → logo);
+     FLIP tweens for boxes, SVG path morph for shapes; keep the centre of mass on the eye's position.
+   - **Zoom-through:** push into an element until it fills the frame and becomes the next background (scale 1 → 8–20,
+     blur ramps up at the peak).
+   - **Whip:** fast lateral push with directional blur; the next scene enters from the same side.
+   - **Match cut:** same shape/colour/position before and after (a dot becomes a dot, a circle becomes a circle).
+   - **Mask / wipe from the object:** the next scene grows out of the hero (circle reveal from a button, clip-path from a card).
+   - **Liquid/blob:** a UI element melts into a blob (radius + blur + slight scale wobble) that re-forms as the next element.
+   - **Pixel/mosaic** (tech brands only): grid of squares resolves into the next scene, staggered from the focal point.
+   - **Type push:** the last word of a line pushes the line out; the next line's first word arrives from the same direction.
+4. **Morph rules:** one object at a time; ≤ 0.6 s per morph for UI, ≤ 1 s for hero; animate radius, size and colour with
+   slightly offset timings (size first, radius 40 ms later, colour 80 ms later) so it feels organic, not interpolated.
+5. **Smooth everywhere:** no element appears or disappears in one frame (min 4–6 frames fade + blur); no transform tween
+   starts from a different value than where the previous ended (prevents twitches); never two overlapping tweens on the
+   same property; check per-frame difference for spikes and dead frames.
+6. **Nothing stands still:** during holds the dominant element keeps a micro-motion (scale 1.00→1.02, drift 4–8 px,
+   rotation ≤ 0.5°) and the background keeps a slow parallax; a "hold" is never longer than ~0.5 s without any change.
+7. **Cut on the beat:** big transitions land on the music grid; small pops on off-beats.
+
 ## D. Design that fits together
 1. **3 colours + neutrals,** one accent used ONLY for the dominant thing or the alert/CTA (NN/g contrast: reserve a colour
    for one meaning). Accent area ≤ 10 % of the frame.
