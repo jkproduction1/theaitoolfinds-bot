@@ -1,9 +1,12 @@
 """Notion spec ad v2 (Motion Engine saas-01). VO = ElevenLabs "Sarah" (Jan), SFX = Jan-approved ElevenLabs set only.
 python3 build_v2.py [--intro]   -> film/v2/index.html (+ v2/sound/plan.json, v2/assets/vo.mp3)
---intro builds only the first INTRO_DUR seconds (beats 1–2) so Jan can see them before the full render.
-Beat 1: one line, word slots swap Docs/Tasks/Notes + here/there/somewhere else, icon tile flips in place, windows build in depth.
-Beat 2: windows rush together on arcs into ONE card -> container transform into the Notion logo tile -> "Meet [logo] Notion".
-Rules: motion-engine/styles/principles.md (no zoom-through, shared axis/container transform, silky landings, no silence).
+Beat 1: ONE centred line, slots swap "[Docs ▣] here." -> "[Tasks ☑] there." -> "[Notes ▤] somewhere else." (only this phrase
+        breaks to 2 lines), the line re-centres with an animated width reflow; tool windows build pressure in 3D at the edges.
+Beat 2: windows rush on arcs into ONE card -> container transform into the logo tile -> "Meet [logo] Notion" (centred unit).
+Beat 3: the tile grows into the page (container transform), dolly-out reveal, sections slide in (shared axis).
+Beat 4: camera arcs into the tasks database; Agent cursor clicks, types 3 rows, statuses cascade to Done.
+Beat 5: page recedes on the shared axis, "All in one place." -> page shrinks into the logo tile -> end lockup + tagline.
+Rules: motion-engine/styles/principles.md (G: ONE line, max 2; no zoom-through; silky landings; no silence).
 Logo assets/notion.svg used unchanged (Jan-supplied)."""
 import json, shutil, subprocess, sys
 from pathlib import Path
@@ -19,9 +22,9 @@ for f in ["gsap.min.js", "inter-latin-400-normal.woff2", "inter-latin-600-normal
 for f in ["hyperframes.json", "meta.json", "package.json"]:
     shutil.copy(HERE / f, V2 / f)
 
-# ---------------------------------------------------------------- VO: add breathing gaps between sentences
+# ---------------------------------------------------------------- VO with breathing gaps
 LEAD = 0.30
-GAPS = {6: 0.50, 8: 0.60, 12: 0.50, 17: 1.30}          # gap AFTER word index (seconds)
+GAPS = {6: 0.50, 8: 0.60, 12: 0.50, 17: 1.45}
 vw = json.loads((A / "vo_raw.json").read_text())
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(A / "vo_raw.mp3"), "-f", "s16le", "-ac", "1", "-ar", "44100", "-"], capture_output=True).stdout
 a = np.frombuffer(raw, np.int16).astype(float)
@@ -52,48 +55,58 @@ for j, w in enumerate(vw):
     W.append({"w": w["word"], "s": round(w["start"] + shift, 3), "e": round(w["end"] + shift, 3)})
     if j in GAPS: shift += GAPS[j]
 S = [w["s"] for w in W]
-DUR_FULL = round(W[-1]["e"] + 1.9, 2)
+DUR_FULL = round(W[-1]["e"] + 1.95, 2)
 DUR = INTRO_DUR if INTRO else DUR_FULL
 
 # ---------------------------------------------------------------- times (picture + sound share these)
-T = dict(
-    docs=S[0], here=S[1], tasks=S[2], there=S[3], notes=S[4], somewhere=S[5], els=S[6],
-    meet=S[7], notion=S[8],
-)
-T["exit"] = round(W[6]["e"] - 0.02, 3)           # line leaves (shared axis up) right after "else"
-T["rush"] = round(T["exit"] + 0.06, 3)           # windows rush together
-T["merge"] = round(T["meet"] + 0.05, 3)          # card -> logo tile (container transform)
+T = dict(docs=S[0], here=S[1], tasks=S[2], there=S[3], notes=S[4], somewhere=S[5], els=S[6], meet=S[7], notion=S[8],
+         one=S[9], page=S[10], fr=S[11], everything=S[12], your=S[13], agent=S[14], does=S[15], the=S[16], busy=S[17],
+         all=S[18], inn=S[19], onew=S[20], place=S[21])
+T["exit"] = round(W[6]["e"] - 0.02, 3)
+T["rush"] = round(T["exit"] + 0.06, 3)
+T["merge"] = round(T["meet"] + 0.05, 3)
+T["grow"] = round(T["one"] - 0.45, 3)                 # tile -> page
+T["dolly"] = round(T["grow"] + 0.35, 3)
+T["toDB"] = round(T["your"] - 0.35, 3)                # camera arcs into the database
+T["cur"] = round(T["agent"] + 0.1, 3)                 # Agent cursor arrives
+T["rows"] = [round(T["busy"] - 0.15, 3), round(T["busy"] + 0.45, 3), round(T["busy"] + 0.95, 3)]
+T["typd"] = 0.42
+T["cas"] = round(T["rows"][2] + T["typd"] + 0.12, 3)  # Done cascade
+T["back"] = round(T["all"] - 0.45, 3)                 # page recedes
+T["toTile"] = round(W[21]["e"] - 0.05, 3)             # page -> logo tile
+T["end"] = round(T["toTile"] + 0.55, 3)
 T["dur"] = DUR
 
-# ---------------------------------------------------------------- windows behind the line (depth field)
-# id, kind, x, y (centre, px), z0 -> z1 (depth px), rotY, rotX, label, t_in
+# ---------------------------------------------------------------- tool windows (depth field, kept to the edges)
 WIN = [
-    ("w0", "card", 250, 420, -1100, -300, 18, -8, "Launch brief — v7 (final).doc", 0.0),
-    ("w1", "tab", 820, 560, -1200, -320, -20, 6, "Meeting notes", 0.05),
-    ("w2", "list", 840, 1460, -1000, -220, -16, -10, "Tasks", 0.18),
-    ("w3", "sticky", 210, 1420, -900, -180, 20, 8, "where's the deck??", 0.3),
-    ("w4", "tab", 300, 250, -1300, -380, 12, 10, "Q3 planning", 0.42),
-    ("w5", "card", 900, 300, -1200, -260, -24, -6, "Roadmap (old)", 0.55),
-    ("w6", "tabD", 180, 760, -1000, -150, 26, 4, "Notes v3", 0.68),
-    ("w7", "card", 870, 1100, -1100, -180, -22, 8, "Wiki — draft", 0.8),
-    ("w8", "tab", 540, 1650, -1300, -300, 4, -14, "Sprint 14", 0.92),
-    ("w9", "list", 140, 1080, -1000, -90, 28, -4, "To-do", 1.05),
-    ("w10", "tabD", 860, 820, -900, -70, -26, 6, "Slack export", 1.18),
-    ("w11", "sticky", 820, 1750, -800, -50, -18, -10, "ask Sam re pricing", 1.3),
-    ("w12", "card", 220, 1800, -760, -10, 22, -12, "Docs / final / final2", 1.45),
-    ("w13", "tab", 760, 170, -760, 0, -14, 14, "Where's the brief?", 1.6),
-    ("w14", "card", 130, 380, -600, 60, 30, 6, "Notes", 1.8),
-    ("w15", "list", 980, 1420, -600, 80, -30, -6, "Launch checklist", 2.0),
-    ("f0", "cardF", -40, 1250, -300, 330, 26, -6, "Docs — copy", 1.2),
-    ("f1", "cardF", 1120, 620, -300, 360, -28, 8, "Tasks (2)", 2.0),
-    ("f2", "cardF", 980, 1880, -300, 300, -18, -12, "Notes", 2.8),
+    ("w0", "card", 250, 380, -1100, -300, 18, -8, "Launch brief — v7 (final).doc", 0.0),
+    ("w1", "tab", 830, 520, -1200, -320, -20, 6, "Meeting notes", 0.05),
+    ("w2", "list", 850, 1500, -1000, -220, -16, -10, "Tasks", 0.18),
+    ("w3", "sticky", 200, 1470, -900, -180, 20, 8, "where's the deck??", 0.3),
+    ("w4", "tab", 300, 220, -1300, -380, 12, 10, "Q3 planning", 0.42),
+    ("w5", "card", 880, 250, -1200, -260, -24, -6, "Roadmap (old)", 0.55),
+    ("w6", "tabD", 170, 640, -1000, -150, 26, 4, "Notes v3", 0.68),
+    ("w7", "card", 890, 1330, -1100, -180, -22, 8, "Wiki — draft", 0.8),
+    ("w8", "tab", 540, 1700, -1300, -300, 4, -14, "Sprint 14", 0.92),
+    ("w9", "list", 130, 1320, -1000, -90, 28, -4, "To-do", 1.05),
+    ("w10", "tabD", 880, 660, -900, -70, -26, 6, "Slack export", 1.18),
+    ("w11", "sticky", 830, 1780, -800, -50, -18, -10, "ask Sam re pricing", 1.3),
+    ("w12", "card", 220, 1820, -760, -10, 22, -12, "Docs / final / final2", 1.45),
+    ("w13", "tab", 760, 150, -760, 0, -14, 14, "Where's the brief?", 1.6),
+    ("w14", "card", 120, 300, -600, 60, 30, 6, "Notes", 1.8),
+    ("w15", "list", 990, 1520, -600, 80, -30, -6, "Launch checklist", 2.0),
+    ("f0", "cardF", -40, 1300, -300, 330, 26, -6, "Docs — copy", 1.2),
+    ("f1", "cardF", 1120, 560, -300, 360, -28, 8, "Tasks (2)", 2.0),
+    ("f2", "cardF", 980, 1900, -300, 300, -18, -12, "Notes", 2.8),
 ]
-
 IC = {
     "doc": '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
     "task": '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
     "note": '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M9 9h6"/>',
+    "search": '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    "home": '<path d="M4 11l8-7 8 7v9H4z"/>',
 }
+svg = lambda k, c="ic": f'<svg viewBox="0 0 24 24" class="{c}">{IC[k]}</svg>'
 
 
 def win_html(wi):
@@ -109,7 +122,20 @@ def win_html(wi):
     if kind == "sticky":
         return f'<div class="wn sticky" id="{i}" style="width:300px;height:280px"><div class="stx">{lab}</div></div>'
     dark = " dark" if kind == "tabD" else ""
-    return f'<div class="wn tab{dark}" id="{i}"><svg viewBox="0 0 24 24" class="ic">{IC["doc"]}</svg>{lab}</div>'
+    return f'<div class="wn tab{dark}" id="{i}">{svg("doc")}{lab}</div>'
+
+
+ROWS = [("Write release notes", "MK", 1), ("Update pricing page", "JS", 1),
+        ("Send recap to sales", "", 0), ("Book launch review", "", 0), ("Share demo video", "", 0)]
+
+
+def db_row(k, r):
+    txt, own, done = r
+    av = f'<span class="av">{own}</span>' if own else f'<span class="av ai" id="av{k}">A</span>'
+    pill = ('<span class="pill done">Done</span>' if done else
+            f'<span class="pill ns" id="pl{k}"><b class="pa">Not started</b><b class="pb">Done</b></span>')
+    t = txt if done else f'<span class="tt" id="tt{k}"></span>'
+    return f'<div class="row" id="row{k}"><span class="tk">{t}</span><span class="ow">{av}</span><span class="st">{pill}</span></div>'
 
 
 CSS = r"""
@@ -124,8 +150,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);fon
 #bg{position:absolute;left:-240px;top:-240px;width:1560px;height:2400px;
  background:radial-gradient(40% 24% at 50% 48%,#FFFFFF 0%,rgba(255,255,255,0) 78%),radial-gradient(38% 22% at 15% 85%,#EEEBE5 0%,rgba(238,235,229,0) 70%),radial-gradient(34% 20% at 88% 12%,#EFEDE8 0%,rgba(239,237,232,0) 70%),var(--paper)}
 .noise{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.ic{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #world{position:absolute;inset:0;perspective:1500px;perspective-origin:540px 960px}
-.wn{position:absolute;left:0;top:0;will-change:transform,filter,opacity;backface-visibility:hidden}
+.wn{position:absolute;left:0;top:0;will-change:transform,opacity;backface-visibility:hidden}
 .card{background:#fff;border-radius:26px;box-shadow:0 0 0 1px rgba(25,25,25,.10),0 4px 10px rgba(25,25,25,.14),0 46px 90px -24px rgba(25,25,25,.62)}
 .fg{filter:blur(11px)}
 .bar{height:56px;display:flex;align-items:center;gap:9px;padding:0 22px;border-bottom:1px solid rgba(25,25,25,.07)}
@@ -140,150 +167,295 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);fon
 .tab{height:84px;padding:0 34px;border-radius:42px;background:#fff;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600;color:#55534f;white-space:nowrap;
  box-shadow:0 0 0 1px rgba(25,25,25,.08),0 26px 46px -16px rgba(25,25,25,.40)}
 .tab.dark{background:#191919;color:#F7F6F3}.tab .ic{width:34px;height:34px}
-.ic{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* the line */
-#halo{position:absolute;left:-20px;top:440px;width:1120px;height:1000px;border-radius:50%;
- background:radial-gradient(closest-side,rgba(247,246,243,.96),rgba(247,246,243,.80) 52%,rgba(247,246,243,0));z-index:5}
-#line{position:absolute;left:0;right:0;top:960px;z-index:6}
-.row{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:40px;height:220px}
-#r1{top:-300px}#r2{top:-70px}#r3{top:130px}
-.slot{position:relative;height:220px;overflow:visible}
-.wd{position:absolute;left:0;top:0;height:220px;line-height:220px;font-size:206px;font-weight:600;letter-spacing:-.045em;white-space:nowrap;will-change:transform,filter,opacity}
-#r2 .wd,#r3 .wd{font-size:164px;color:#191919}
-.tilew{position:relative;width:214px;height:214px;flex:none;perspective:700px}
-.tsh{position:absolute;left:16px;top:74px;width:182px;height:164px;border-radius:66px;background:rgba(25,25,25,.22);filter:blur(32px)}
-.tile{position:absolute;inset:0;border-radius:56px;background:#fff;box-shadow:0 0 0 1.5px rgba(25,25,25,.07),0 4px 10px rgba(25,25,25,.07)}
+/* kinetic words (absolutely laid out by JS) */
+#halo{position:absolute;left:-60px;top:520px;width:1200px;height:880px;border-radius:50%;
+ background:radial-gradient(closest-side,rgba(247,246,243,.9),rgba(247,246,243,.6) 55%,rgba(247,246,243,0));z-index:5}
+#K{position:absolute;inset:0;z-index:6}
+.wd{position:absolute;left:0;top:0;font-weight:600;letter-spacing:-.045em;white-space:nowrap;line-height:1;will-change:transform,filter,opacity}
+.wd.soft{color:rgba(25,25,25,.62)}
+#tile,#mtile{position:absolute;left:0;top:0;background:#fff;box-shadow:0 0 0 1.5px rgba(25,25,25,.07),0 4px 10px rgba(25,25,25,.08),0 30px 56px -18px rgba(25,25,25,.38);overflow:hidden}
+#tile{perspective:700px}
 .tic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden}
-.tic svg{width:124px;height:124px}
-/* merge + lockup */
-#merge{position:absolute;left:0;top:0;background:#fff;border-radius:40px;opacity:0;z-index:8;
- box-shadow:0 0 0 1px rgba(25,25,25,.06),0 3px 8px rgba(25,25,25,.07),0 34px 64px -20px rgba(25,25,25,.34)}
-#merge{overflow:hidden}#sweep{position:absolute;top:-20%;left:0;width:45%;height:140%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.95) 50%,rgba(255,255,255,0));transform:translateX(-160%) rotate(12deg);z-index:2}
-.chip{position:absolute;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgba(25,25,25,.08),0 18px 30px -12px rgba(25,25,25,.45);opacity:0;z-index:7}
-#merge img{position:absolute;left:50%;top:50%;width:70%;height:70%;transform:translate(-50%,-50%);opacity:0}
-#lock{position:absolute;left:0;right:0;top:960px;height:0;display:flex;justify-content:center;align-items:center;z-index:9}
-#lockin{display:flex;align-items:center;gap:26px;transform:translateY(-50%)}
-.lt{font-size:116px;font-weight:600;letter-spacing:-.045em;line-height:1;display:block}
-#meet{color:rgba(25,25,25,.62)}
-#tph{width:146px;height:146px;flex:none}
-#notion span{display:inline-block}
+.tic svg{width:58%;height:58%}
+#mtile{opacity:0;z-index:8}
+#mtile img{position:absolute;left:50%;top:50%;width:72%;height:72%;transform:translate(-50%,-50%)}
+#sweep{position:absolute;top:-20%;left:0;width:45%;height:140%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.95) 50%,rgba(255,255,255,0));transform:translateX(-160%) rotate(12deg);z-index:2}
+.chip{position:absolute;left:0;top:0;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(25,25,25,.08),0 18px 30px -12px rgba(25,25,25,.45);opacity:0;z-index:4}
+.chip svg{width:60%;height:60%;margin:20%}
+/* page */
+#cam2{position:absolute;inset:0;z-index:7}
+#page{position:absolute;left:0;top:0;background:#fff;opacity:0;overflow:hidden;
+ box-shadow:0 0 0 1px rgba(25,25,25,.07),0 4px 12px rgba(25,25,25,.07),0 70px 130px -30px rgba(25,25,25,.42)}
+#pin{position:absolute;left:0;top:0;width:900px;height:1330px}
+#phd{position:absolute;left:0;right:0;top:0;height:112px;display:flex;align-items:center;gap:18px;padding:0 40px;border-bottom:1px solid rgba(25,25,25,.07)}
+#phd img{width:56px;height:56px}
+#phd .ws{font-size:32px;font-weight:600}#phd .bc{font-size:30px;color:#8A8884}
+.sec{position:absolute;left:44px;right:44px}
+.ptitle{font-size:66px;font-weight:600;letter-spacing:-.03em}
+.psub{font-size:30px;color:#8A8884;margin-top:8px}
+.dcards{display:flex;gap:24px}
+.dc{width:256px;height:200px;border-radius:24px;background:#fff;padding:24px;display:flex;flex-direction:column;justify-content:space-between;
+ box-shadow:0 0 0 1px rgba(25,25,25,.08),0 3px 8px rgba(25,25,25,.07),0 26px 50px -22px rgba(25,25,25,.35)}
+.dc.note{background:#FBF3D6}
+.dc .stl{width:72px;height:72px;border-radius:20px;background:#F2F0EB;display:flex;align-items:center;justify-content:center}
+.dc.note .stl{background:rgba(255,255,255,.6)}
+.dc .stl svg{width:44px;height:44px}
+.dc .sl{font-size:34px;font-weight:600}
+.dbt{font-size:52px;font-weight:600;letter-spacing:-.03em}
+.row{display:flex;align-items:center;height:104px;border-bottom:1px solid rgba(25,25,25,.07);font-size:32px;position:relative}
+.row.hd{height:66px;font-size:26px;color:#8A8884}
+.tk{width:470px;flex:none;white-space:nowrap}.ow{width:110px;flex:none}.st{flex:1}
+.av{display:inline-flex;width:54px;height:54px;border-radius:50%;background:#EDEBE6;font-size:21px;font-weight:600;align-items:center;justify-content:center;color:#555}
+.av.ai{background:var(--acc);color:#fff;opacity:0}
+.pill{position:relative;display:inline-flex;align-items:center;height:48px;border-radius:24px;font-size:25px;font-weight:600;overflow:hidden;vertical-align:middle;padding:0 20px}
+.pill.done{background:var(--ink);color:#F7F6F3}
+.pill.ns{background:#EDEBE6;color:#7a7874;width:180px;padding:0}
+.pill.ns b{position:absolute;left:0;top:0;width:180px;height:48px;display:flex;align-items:center;justify-content:center}
+.pill.ns .pb{background:var(--ink);color:#F7F6F3}
+.row.hl{background:linear-gradient(90deg,rgba(235,90,60,.08),rgba(235,90,60,0) 75%)}
+.car{display:inline-block;width:3px;height:36px;background:var(--acc);vertical-align:-6px;margin-left:2px}
+#agent{position:absolute;left:0;top:0;opacity:0;display:flex;align-items:flex-start;z-index:6}
+#agent svg{width:46px;height:46px;fill:var(--acc);stroke:#fff;stroke-width:1.6}
+#agent span{margin:36px 0 0 -6px;background:var(--acc);color:#fff;font-size:26px;font-weight:600;padding:6px 14px;border-radius:12px;box-shadow:0 6px 14px -4px rgba(235,90,60,.6)}
+/* headlines */
+#H{position:absolute;inset:0;z-index:9;pointer-events:none}
+.hw{position:absolute;left:0;top:0;font-size:92px;font-weight:600;letter-spacing:-.04em;white-space:nowrap;line-height:1;opacity:0}
+.ell{position:absolute;overflow:visible;opacity:0}
+.ell path,.ul path{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+#tag{position:absolute;left:0;right:0;top:0;text-align:center;font-size:56px;font-weight:500;letter-spacing:-.02em;opacity:0;z-index:9}
+.ot{position:relative;display:inline-block;font-weight:600}
+.ul{position:absolute;left:-6px;bottom:-24px;width:calc(100% + 12px);height:34px;overflow:visible}
+#url{position:absolute;left:0;right:0;text-align:center;font-size:38px;color:#6f6d69;opacity:0;z-index:9}
+#lab{position:absolute;left:0;right:0;top:1712px;text-align:center;font-size:24px;color:#9A9894;opacity:0;z-index:9}
 """
 
-# ---------------------------------------------------------------- markup
 field = "".join(win_html(wi) for wi in WIN)
-icon = lambda k: f'<svg viewBox="0 0 24 24" class="ic">{IC[k]}</svg>'
-line = ('<div id="line">'
-        '<div class="row" id="r1"><span class="slot" id="s1"><span class="wd" id="n0">Docs</span><span class="wd" id="n1">Tasks</span><span class="wd" id="n2">Notes</span></span>'
-        '<span class="tilew" id="tw"><span class="tsh" id="tsh"></span><span class="tile" id="tile">'
-        f'<span class="tic" id="i0">{icon("doc")}</span><span class="tic" id="i1">{icon("task")}</span><span class="tic" id="i2">{icon("note")}</span></span></span></div>'
-        '<div class="row" id="r2"><span class="slot" id="s2"><span class="wd" id="a0">here.</span><span class="wd" id="a1">there.</span><span class="wd" id="a2">somewhere</span></span></div>'
-        '<div class="row" id="r3"><span class="slot" id="s3"><span class="wd" id="a3">else.</span></span></div>'
-        '</div>')
-lock = ('<div id="lock"><div id="lockin"><span class="lt" id="meet">Meet</span><span id="tph"></span>'
-        '<span class="lt" id="notion">' + "".join(f"<span>{c}</span>" for c in "Notion") + '</span></div></div>'
-        '<div id="merge"><img src="assets/notion.svg" alt=""><div id="sweep"></div></div>' + ''.join(f'<div class="chip" id="c{k}"></div>' for k in range(7)))
+WORDS = [("n0", "Docs"), ("n1", "Tasks"), ("n2", "Notes"), ("a0", "here."), ("a1", "there."), ("a2", "somewhere"), ("a3", "else."),
+         ("m0", "Meet"), ("m1", "Notion"), ("e1", "Notion")]
+kin = ('<div id="K">' + "".join(f'<span class="wd{" soft" if i == "m0" else ""}" id="{i}">{t}</span>' for i, t in WORDS) +
+       '<span id="tile"><span class="tic" id="i0">' + svg("doc") + '</span><span class="tic" id="i1">' + svg("task") +
+       '</span><span class="tic" id="i2">' + svg("note") + '</span></span>'
+       '<span id="mtile"><img src="assets/notion.svg" alt=""><span id="sweep"></span></span>'
+       + "".join(f'<span class="chip" id="c{k}">{svg(["doc", "task", "note", "search", "doc", "note", "task"][k])}</span>' for k in range(7)) + '</div>')
+dcards = "".join(f'<div class="dc{" note" if k == 2 else ""}" id="dc{k}"><span class="stl">{svg(ic)}</span><span class="sl">{lab}</span></div>'
+                 for k, (ic, lab) in enumerate([("doc", "Docs"), ("task", "Tasks"), ("note", "Notes")]))
+page = ('<div id="cam2"><div id="page"><div id="pin">'
+        '<div id="phd"><img src="assets/notion.svg" alt=""><span class="ws">Acme Team</span><span class="bc">/ Launch</span></div>'
+        '<div class="sec" id="sA" style="top:150px"><div class="ptitle">Launch wiki</div><div class="psub">Everything for Monday’s launch</div></div>'
+        f'<div class="sec dcards" id="sB" style="top:330px">{dcards}</div>'
+        '<div class="sec" id="sC" style="top:590px"><div class="dbt">Launch tasks</div>'
+        '<div class="row hd"><span class="tk">Task</span><span class="ow">Owner</span><span class="st">Status</span></div>'
+        + "".join(db_row(k, r) for k, r in enumerate(ROWS)) + '</div>'
+        '<div id="agent"><svg viewBox="0 0 24 24"><path d="M4 3l15 7.5-6.2 1.6L10 18.5z"/></svg><span>Agent</span></div>'
+        '</div></div></div>')
+HW = [("h0", "One"), ("h1", "page"), ("h2", "for"), ("h3", "everything."), ("h4", "Your"), ("h5", "Agent"), ("h6", "does"), ("h7", "the"),
+      ("h8", "busywork."), ("h9", "All"), ("h10", "in"), ("h11", "one"), ("h12", "place.")]
+heads = ('<div id="H">' + "".join(f'<span class="hw" id="{i}">{t}</span>' for i, t in HW) +
+         '<svg class="ell" id="ell" viewBox="0 0 300 120" preserveAspectRatio="none"><path id="ellp" d="M18 66 C 22 22, 270 10, 286 52 C 298 92, 120 112, 40 92 C 8 82, 10 50, 60 34"/></svg>'
+         '<div id="tag"><span class="ot">One tool<svg class="ul" viewBox="0 0 400 40" preserveAspectRatio="none"><path id="ulp" d="M6 24 C 90 12, 220 30, 392 14"/></svg></span> to run your company.</div>'
+         '<div id="url">notion.com</div><div id="lab">Unofficial spec ad · not affiliated with Notion</div></div>')
 body = (f'<div class="clip L" data-start="0" data-duration="{DUR}" data-track-index="1">'
         '<div id="bg"></div><div id="cam" class="L"><div id="world">' + field + '</div>'
-        '<div id="halo"></div>' + line + lock + '</div><div class="noise"></div></div>')
+        '<div id="halo"></div>' + page + kin + heads + '</div><div class="noise"></div></div>')
 
 JS = r"""
 window.__timelines=window.__timelines||{};
-const T=__T__, WIN=__WIN__, DUR=T.dur;
+const T=__T__, WIN=__WIN__, ROWS=__ROWS__, DUR=T.dur;
 const tl=gsap.timeline({paused:true});
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 function bez(x1,y1,x2,y2){const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
  const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
  return p=>{if(p<=0)return 0;if(p>=1)return 1;let t=p;for(let i=0;i<8;i++){const d=dX(t);if(Math.abs(d)<1e-6)break;t-=(X(t)-p)/d;t=Math.min(1,Math.max(0,t));}return Y(t);};}
-const LAND=bez(0.16,1,0.3,1), GLIDE=bez(0.42,0,0.12,1), OUT=bez(0.5,0,0.9,0.4), ARCX=bez(0.55,0,0.25,1), ARCY=bez(0.3,0,0.15,1);
+const LAND=bez(0.16,1,0.3,1), GLIDE=bez(0.42,0,0.12,1), OUT=bez(0.5,0,0.9,0.4), ARCX=bez(0.55,0,0.25,1), ARCY=bez(0.3,0,0.15,1), IO=bez(0.65,0,0.2,1);
 const set=(t,v,p)=>tl.set(t,v,p);
-const dop=z=>Math.max(.8,Math.min(1,1-(-z-200)/3000));
 function ft(t,f,to,p){to=Object.assign({immediateRender:false},to);return tl.fromTo(t,f,to,p);}
+const dop=z=>Math.max(.8,Math.min(1,1-(-z-200)/3000));
+const end=(t)=>Math.max(.4,DUR-t);
 
-// ---- camera breath + background drift (never still)
+// ===== layout engine: fit font so the widest beat-1 line is ~830 px (≈ 89 % of the safe width) =====
+const SAFE=1080*0.86, TARGET=830;
+function fsize(ids,F){ids.forEach(i=>$('#'+i).style.fontSize=F+'px');}
+const B1=['n0','n1','n2','a0','a1','a2','a3'];
+fsize(B1,100);
+const w100=i=>$('#'+i).offsetWidth;
+const GAP=0.26, TILE=1.02;
+const lineW=(ids,tile,F)=>ids.reduce((s,i)=>s+w100(i)*F/100,0)+(tile?TILE*F:0)+GAP*F*(ids.length+(tile?1:0)-1);
+const cands=[lineW(['n0','a0'],1,100),lineW(['n1','a1'],1,100),lineW(['a2','a3'],0,100),lineW(['n2'],1,100)];
+const F=Math.floor(100*TARGET/Math.max(...cands));
+fsize(B1,F);
+// baseline + x-height for Inter (measured from the font box): baseline at 0.86em with line-height 1 -> measure via probe
+function baseline(F){const p=document.createElement('span');p.className='wd';p.style.fontSize=F+'px';p.innerHTML='x<i style="display:inline-block;width:1px;height:0;vertical-align:baseline"></i>';
+  document.body.appendChild(p);const b=p.querySelector('i').getBoundingClientRect().top-p.getBoundingClientRect().top;p.remove();return b;}
+const XH=0.546;
+const bl=baseline(F);
+const ww=i=>$('#'+i).offsetWidth;
+// a "line" = items [{id,w,tile}] centred on 540; returns x per item at given centre y (baseline aligned)
+function layout(items,cy,Fs,blF){const tot=items.reduce((s,it)=>s+it.w,0)+GAP*Fs*(items.length-1);let x=540-tot/2;const out={};
+  const base=cy+XH*Fs/2;                       // x-height axis sits on cy
+  items.forEach(it=>{out[it.id]={x:x,y:it.tile?base-XH*Fs/2-it.w/2:base-blF,w:it.w};x+=it.w+GAP*Fs;});return out;}
+const TS=Math.round(TILE*F);
+const st=(arr)=>arr.map(i=>i==='tile'?{id:'tile',w:TS,tile:1}:{id:i,w:ww(i)});
+const L0=layout(st(['n0','tile','a0']),960,F,bl), L1=layout(st(['n1','tile','a1']),960,F,bl);
+const L2a=layout(st(['n2','tile']),960,F,bl);
+L1.a0={x:L1.a1.x,y:L1.a1.y,w:L1.a1.w};   // 'here.' slides into the adverb slot of the new line before it swaps
+const LH=F*1.18;
+const L2b=Object.assign(layout(st(['n2','tile']),960-LH/2,F,bl),layout(st(['a2','a3']),960+LH/2,F,bl));
+set('#tile',{width:TS,height:TS,borderRadius:TS*0.26},0);
+B1.forEach(i=>set('#'+i,{opacity:0},0));
+const P=(id,L)=>({x:L[id].x,y:L[id].y});
+
+// ===== camera breath + background =====
 ft('#cam',{scale:1},{scale:1.05,duration:T.rush,ease:'sine.inOut',transformOrigin:'540px 960px'},0);
 ft('#cam',{scale:1.05},{scale:0.99,duration:T.notion-T.rush,ease:'sine.inOut',transformOrigin:'540px 960px'},T.rush);
-ft('#cam',{scale:0.99},{scale:1.05,duration:Math.max(.5,DUR-T.notion),ease:'sine.out',transformOrigin:'540px 960px'},T.notion);
-ft('#bg',{x:0,y:0},{x:-70,y:-60,duration:DUR,ease:'none'},0);
+ft('#cam',{scale:0.99},{scale:1.02,duration:T.grow-T.notion,ease:'sine.inOut',transformOrigin:'540px 960px'},T.notion);
+ft('#bg',{x:0,y:0},{x:-90,y:-80,duration:DUR,ease:'none'},0);
 
-// ---- depth field: each window travels toward camera, slow 3D drift, depth blur; pressure builds
-WIN.forEach((w,k)=>{const [id,kind,x,y,z0,z1,ry,rx,lab,tin]=w; const el=document.getElementById(id);
-  const bw=el.offsetWidth,bh=el.offsetHeight; const px=x-bw/2, py=y-bh/2;
-  const life=T.rush-tin;
+// ===== depth field (edges), calmer behind the text from ~3 s =====
+WIN.forEach((w)=>{const [id,kind,x,y,z0,z1,ry,rx,lab,tin]=w; const el=document.getElementById(id);
+  const bw=el.offsetWidth,bh=el.offsetHeight, px=x-bw/2, py=y-bh/2, life=T.rush-tin;
+  const central=Math.abs(y-960)<420;           // closer to the text band -> quieter
   set(el,{x:px,y:py,z:z0,rotationY:ry,rotationX:rx,opacity:0},0);
-  // fade in from fog
-  ft(el,{opacity:0},{opacity:dop(z0),duration:.9,ease:'power1.out'},tin);
-  ft(el,{opacity:dop(z0)},{opacity:dop(z1),duration:life,ease:'none'},tin+.9);
-  // travel toward camera (accelerating pressure), drift outward + rotate a bit
-  const dx=(x-540)*0.10, dy=(y-960)*0.08;
-  ft(el,{z:z0,x:px,y:py,rotationY:ry,rotationX:rx},
-        {z:z1,x:px+dx,y:py+dy,rotationY:ry*0.7,rotationX:rx*0.7,duration:life,ease:'power1.in'},tin);
-  // RUSH: arc into the logo tile position (container transform target), staggered by distance
+  ft(el,{opacity:0},{opacity:dop(z0)*(central?.75:1),duration:.9,ease:'power1.out'},tin);
+  const dx=(x-540)*0.16, dy=(y-960)*0.12;      // drift OUTWARD (away from the line)
+  ft(el,{z:z0,x:px,y:py,rotationY:ry,rotationX:rx},{z:z1,x:px+dx,y:py+dy,rotationY:ry*0.7,rotationX:rx*0.7,duration:life,ease:'power1.in'},tin);
+  if(central) ft(el,{opacity:dop(z0)*.75},{opacity:.45,duration:.8,ease:'power1.inOut'},2.8);
 });
 
-// ---- the line: word slots (shared axis, vertical)
-const NW=['#n0','#n1','#n2'], AW=['#a0','#a1','#a2'];
-function wsize(sel){const e=$(sel);return e.offsetWidth;}
-const nwid=NW.map(wsize), awid=AW.map(wsize);
-set('#s1',{width:nwid[0]},0); set('#s2',{width:awid[0]},0); set('#s3',{width:wsize('#a3')},0);
-[...NW,...AW,'#a3'].forEach(s=>set(s,{opacity:0},0));
-function wordIn(sel,t,first){ft(sel,{y:first?70:130,opacity:0,filter:'blur(18px)'},{y:0,opacity:1,filter:'blur(0px)',duration:.78,ease:LAND},t);}
-function wordOut(sel,t){ft(sel,{y:0,opacity:1,filter:'blur(0px)'},{y:-190,opacity:0,filter:'blur(18px)',duration:.28,ease:OUT},t);}
-// first: Docs + tile arrive from depth together (frame 0 already moving)
-wordIn('#n0',0.0,true);
-ft('#tw',{z:-400,y:60,opacity:0,filter:'blur(14px)'},{z:0,y:0,opacity:1,filter:'blur(0px)',duration:.95,ease:LAND},0.05);
-ft('#tsh',{opacity:0},{opacity:1,duration:.9,ease:LAND},0.15);
+// ===== beat 1: one line, slots swap, line re-centres =====
+function wordIn(id,t,L,first,dur){const p=P(id,L);set('#'+id,{x:p.x,y:p.y},t);   // dur must end before the word's next tween (no overlapping tweens on one prop)
+  ft('#'+id,{y:p.y+(first?F*0.45:F*0.7),opacity:0,filter:'blur(18px)'},{y:p.y,opacity:1,filter:'blur(0px)',duration:dur||.78,ease:LAND},t);}
+function wordOut(id,t,L){const p=P(id,L);ft('#'+id,{y:p.y,opacity:1,filter:'blur(0px)'},{y:p.y-F*1.0,opacity:0,filter:'blur(18px)',duration:.28,ease:OUT},t);}
+function glide(id,t,La,Lb,d){ft('#'+id,{x:La[id].x,y:La[id].y},{x:Lb[id].x,y:Lb[id].y,duration:d||.62,ease:LAND},t);}
 set('#i1',{rotationX:-90,opacity:0},0); set('#i2',{rotationX:-90,opacity:0},0);
-wordIn('#a0',T.here-0.12);
-// swaps on the spoken word (old leaves up, new rises from below, slot width reflows, tile flips)
-function swapNoun(k,t){ wordOut(NW[k-1],t-0.24); wordIn(NW[k],t+0.02);
-  ft('#s1',{width:nwid[k-1]},{width:nwid[k],duration:.6,ease:LAND},t-0.1);
-  ft('#i'+(k-1),{rotationX:0,opacity:1},{rotationX:90,opacity:0,duration:.28,ease:'power2.in'},t-0.12);
-  ft('#i'+k,{rotationX:-90,opacity:0},{rotationX:0,opacity:1,duration:.55,ease:LAND},t+0.1);
-  ft('#tile',{y:0,scale:1},{y:-14,scale:1.02,duration:.16,ease:'power2.out'},t-0.12);
-  ft('#tile',{y:-14,scale:1.02},{y:0,scale:1,duration:.55,ease:LAND},t+0.04);
-}
-function swapAdv(k,t){ wordOut(AW[k-1],t-0.24); wordIn(AW[k],t+0.02);
-  ft('#s2',{width:awid[k-1]},{width:awid[k],duration:.6,ease:LAND},t-0.1); }
-swapNoun(1,T.tasks); swapAdv(1,T.there);
-swapNoun(2,T.notes); ft('#tile',{backgroundColor:'#FFFFFF'},{backgroundColor:'#FBF3D6',duration:.5,ease:LAND},T.notes);
-swapAdv(2,T.somewhere); wordIn('#a3',T.els-0.08);
-// line leaves on the shared axis (up) + blur, as the windows rush in
-ft('#line',{y:0,opacity:1,filter:'blur(0px)'},{y:-160,opacity:0,filter:'blur(18px)',duration:.5,ease:OUT},T.exit);
+// first state: Docs + tile arrive (frame 0 already moving)
+wordIn('n0',0.0,L0,true);
+set('#tile',{x:L0.tile.x,y:L0.tile.y},0);
+ft('#tile',{y:L0.tile.y+60,opacity:0,scale:.9,filter:'blur(14px)'},{y:L0.tile.y,opacity:1,scale:1,filter:'blur(0px)',duration:.9,ease:LAND},0.05);
+wordIn('a0',T.here-0.1,L0,false,Math.min(.78,T.tasks-0.1-(T.here-0.1)-0.02));
+function flip(k,t){ft('#i'+(k-1),{rotationX:0,opacity:1},{rotationX:90,opacity:0,duration:.28,ease:'power2.in'},t-0.12);
+  ft('#i'+k,{rotationX:-90,opacity:0},{rotationX:0,opacity:1,duration:.55,ease:LAND},t+0.1);}
+// -> Tasks there.
+wordOut('n0',T.tasks-0.24,L0); wordIn('n1',T.tasks+0.02,L1); glide('tile',T.tasks-0.1,L0,L1); glide('a0',T.tasks-0.1,L0,L1,.3); flip(1,T.tasks);
+wordOut('a0',T.there-0.24,L1); wordIn('a1',T.there+0.02,L1,false,Math.min(.78,(T.notes-0.2)-(T.there+0.02)-0.02));
+// -> Notes (single line "Notes ▤"), then it lifts to make room for "somewhere else." (2 lines max)
+wordOut('n1',T.notes-0.24,L1); wordIn('n2',T.notes+0.02,L2a); glide('tile',T.notes-0.1,L1,L2a); flip(2,T.notes);
+ft('#tile',{backgroundColor:'#FFFFFF'},{backgroundColor:'#FBF3D6',duration:.5,ease:LAND},T.notes);
+wordOut('a1',T.notes-0.2,L1);
+glide('n2',T.somewhere-0.16,L2a,L2b,.7); glide('tile',T.somewhere-0.16,L2a,L2b,.7);
+wordIn('a2',T.somewhere-0.02,L2b); wordIn('a3',T.els-0.04,L2b);
+// line leaves on the shared axis (up) as the windows rush in
+['n2','a2','a3'].forEach((id,k)=>{const p=P(id,L2b);ft('#'+id,{y:p.y,opacity:1,filter:'blur(0px)'},{y:p.y-F*1.3,opacity:0,filter:'blur(18px)',duration:.46,ease:OUT},T.exit+k*.03);});
+ft('#tile',{y:L2b.tile.y,opacity:1,filter:'blur(0px)'},{y:L2b.tile.y-F*1.3,opacity:0,filter:'blur(18px)',duration:.46,ease:OUT},T.exit);
 ft('#halo',{opacity:1},{opacity:0,duration:.6,ease:'power1.in'},T.exit);
 
-// ---- RUSH -> ONE card -> logo tile (container transform), "Meet [logo] Notion"
-const ph=$('#tph').getBoundingClientRect(); const TX=ph.left+ph.width/2, TY=ph.top+ph.height/2;
-set('#lockin',{opacity:1},0); set('#meet',{opacity:0},0); document.querySelectorAll('#notion span').forEach(s=>set(s,{opacity:0},0));
+// ===== beat 2: rush -> one card -> logo tile; "Meet [logo] Notion" centred as a unit, ≥ beat-1 size =====
+const FM=Math.max(F,Math.floor(F*1.0)); fsize(['m0','m1','e1'],FM); const blm=baseline(FM); const TM=Math.round(TILE*FM);
+const LM=layout([{id:'m0',w:ww('m0')},{id:'mtile',w:TM,tile:1},{id:'m1',w:ww('m1')}],960,FM,blm);
+set('#m0',{x:LM.m0.x,y:LM.m0.y,opacity:0},0); set('#m1',{x:LM.m1.x,y:LM.m1.y,opacity:0},0);
+const TX=LM.mtile.x+TM/2, TY=LM.mtile.y+TM/2;
 const order=WIN.map(w=>[w,Math.hypot(w[2]-540,w[3]-960)]).sort((a,b)=>a[1]-b[1]);
 order.forEach(([w,d],k)=>{const [id,kind,x,y,z0,z1,ry,rx]=w; const el=document.getElementById(id); const bw=el.offsetWidth,bh=el.offsetHeight;
-  const t0=T.rush+k*0.018;
-  const sx=x-bw/2+(x-540)*0.10, sy=y-bh/2+(y-960)*0.08;
-  ft(el,{x:sx},{x:TX-bw/2,duration:.62,ease:ARCX},t0);
-  ft(el,{y:sy},{y:TY-bh/2,duration:.62,ease:ARCY},t0);
+  const t0=T.rush+k*0.018, sx=x-bw/2+(x-540)*0.16, sy=y-bh/2+(y-960)*0.12;
+  ft(el,{x:sx},{x:TX-bw/2,duration:.62,ease:ARCX},t0); ft(el,{y:sy},{y:TY-bh/2,duration:.62,ease:ARCY},t0);
   ft(el,{z:z1,rotationY:ry*0.7,rotationX:rx*0.7,scale:1},{z:0,rotationY:0,rotationX:0,scale:.32,duration:.62,ease:ARCX},t0);
-  ft(el,{opacity:dop(z1)},{opacity:0,duration:.16,ease:'power1.in'},t0+.5);
-});
-// the merged card grows where everything lands, then tightens into the logo tile
-const M=$('#merge');
-set(M,{left:TX-170,top:TY-150,width:340,height:300,borderRadius:34,opacity:0,scale:.6},0);
+  ft(el,{opacity:.6},{opacity:0,duration:.16,ease:'power1.in'},t0+.5);});
+const M='#mtile';
+set(M,{x:TX-170,y:TY-150,width:340,height:300,borderRadius:34,opacity:0,scale:.6},0);
 ft(M,{opacity:0,scale:.6},{opacity:1,scale:1,duration:.32,ease:LAND},T.rush+0.36);
-ft(M,{left:TX-170,top:TY-150,width:340,height:300,borderRadius:34},{left:TX-73,top:TY-73,width:146,height:146,borderRadius:38,duration:.55,ease:LAND},T.merge-0.08);
-ft('#merge img',{opacity:0,scale:.8},{opacity:1,scale:1,duration:.5,ease:LAND},T.merge);
-ft('#meet',{x:-50,opacity:0,filter:'blur(14px)'},{x:0,opacity:1,filter:'blur(0px)',duration:.75,ease:LAND},T.meet-0.1);
-document.querySelectorAll('#notion span').forEach((s,i)=>ft(s,{x:34,opacity:0,filter:'blur(12px)'},{x:0,opacity:1,filter:'blur(0px)',duration:.7,ease:LAND},T.notion-0.06+i*0.045));
-// end energy: light sweep across the tile, drifting chips with parallax
-ft('#sweep',{xPercent:-160},{xPercent:260,duration:.9,ease:'power2.inOut'},T.notion+0.35);
-const CH=[[150,520,46,.6],[930,600,34,.9],[210,1380,40,.75],[880,1320,56,.5],[520,330,28,1],[640,1600,36,.8],[90,960,30,1.1]];
-CH.forEach(([x,y,s,sp],k)=>{ft('#c'+k,{x:x,y:y,width:s,height:s,opacity:0,scale:.6},{opacity:.85,scale:1,duration:.6,ease:LAND},T.merge+0.1+k*0.05);
-  ft('#c'+k,{x:x,y:y,rotation:0},{x:x+(x-540)*0.12*sp,y:y-60*sp,rotation:(k%2?8:-8)*sp,duration:Math.max(.5,DUR-T.merge),ease:'none'},T.merge+0.1);});
-// breathe
-ft('#lockin',{scale:1},{scale:1.03,duration:Math.max(.5,DUR-T.notion),ease:'sine.inOut'},T.notion);
-ft(M,{y:0},{y:-6,duration:Math.max(.5,DUR-T.notion),ease:'sine.inOut'},T.notion+0.2);
+ft(M,{x:TX-170,y:TY-150,width:340,height:300,borderRadius:34},{x:TX-TM/2,y:TY-TM/2,width:TM,height:TM,borderRadius:TM*0.26,duration:.55,ease:LAND},T.merge-0.08);
+ft('#mtile img',{opacity:0},{opacity:1,duration:.5,ease:LAND},T.merge);
+ft('#m0',{x:LM.m0.x-50,opacity:0,filter:'blur(14px)'},{x:LM.m0.x,opacity:1,filter:'blur(0px)',duration:.75,ease:LAND},T.meet-0.1);
+ft('#m1',{x:LM.m1.x+40,opacity:0,filter:'blur(14px)'},{x:LM.m1.x,opacity:1,filter:'blur(0px)',duration:.75,ease:LAND},T.notion-0.06);
+ft('#sweep',{xPercent:-160},{xPercent:260,duration:.9,ease:'power2.inOut'},T.notion+0.3);
+// drifting chips (parallax) from the merge to the end
+const CH=[[140,520,64,.6],[940,600,52,.9],[200,1400,58,.75],[880,1340,72,.5],[520,300,44,1],[660,1640,54,.8],[80,980,46,1.1]];
+CH.forEach(([x,y,s,sp],k)=>{ft('#c'+k,{x:x,y:y,width:s,height:s,opacity:0,scale:.6},{opacity:.9,scale:1,duration:.6,ease:LAND},T.merge+0.1+k*0.05);
+  ft('#c'+k,{x:x,y:y,rotation:0},{x:x+(x-540)*0.22*sp,y:y-140*sp,rotation:(k%2?10:-10)*sp,duration:end(T.merge),ease:'none'},T.merge+0.1);
+  ft('#c'+k,{opacity:.9},{opacity:.35,duration:.6,ease:'power1.inOut'},T.grow);});
+
+// ===== beat 3: tile grows into the page (container transform), dolly-out reveal =====
+const PG={x:90,y:500,w:900,h:1330};
+set('#page',{x:TX-TM/2,y:TY-TM/2,width:TM,height:TM,borderRadius:TM*0.26,opacity:0},0);
+set('#pin',{scale:TM/PG.w,transformOrigin:'0 0',opacity:0},0);
+ft('#page',{opacity:0},{opacity:1,duration:.12,ease:'none'},T.grow);
+ft('#page',{x:TX-TM/2,y:TY-TM/2,width:TM,height:TM,borderRadius:TM*0.26},{x:PG.x,y:PG.y,width:PG.w,height:PG.h,borderRadius:40,duration:.85,ease:IO},T.grow);
+ft('#pin',{scale:TM/PG.w,opacity:0},{scale:1,opacity:1,duration:.85,ease:IO},T.grow);
+ft(M,{opacity:1},{opacity:0,duration:.2,ease:'power1.in'},T.grow+0.05);
+['m0','m1'].forEach((id,k)=>{const p=LM[id];ft('#'+id,{y:p.y,opacity:1,filter:'blur(0px)'},{y:p.y-120,opacity:0,filter:'blur(16px)',duration:.4,ease:OUT},T.grow-0.05+k*0.04);});
+// dolly-out: camera starts close on the header and pulls back on an arc
+ft('#cam2',{scale:1.28,x:60,y:140},{scale:1,x:0,y:0,duration:1.9,ease:LAND,transformOrigin:'300px 640px'},T.dolly);
+// sections slide into place (shared axis y), staggered
+['#sA','#sB','#sC'].forEach((s,k)=>ft(s,{y:90,opacity:0},{y:0,opacity:1,duration:.8,ease:LAND},T.dolly+0.25+k*0.16));
+$$('.dc').forEach((c,k)=>ft(c,{y:60,scale:.92,opacity:0},{y:0,scale:1,opacity:1,duration:.7,ease:LAND},T.dolly+0.45+k*0.08));
+// headline: 2 lines max, centred
+const FH=92; const hw=i=>$('#'+i).offsetWidth;
+function hline(ids,cy){const tot=ids.reduce((s,i)=>s+hw(i),0)+0.26*FH*(ids.length-1);let x=540-tot/2;const o={};ids.forEach(i=>{o[i]={x:x,y:cy-FH*0.5};x+=hw(i)+0.26*FH;});return o;}
+const HA=Object.assign(hline(['h0','h1'],250),hline(['h2','h3'],360));
+function hIn(id,t,Lh){set('#'+id,{x:Lh[id].x,y:Lh[id].y},t);ft('#'+id,{y:Lh[id].y+60,opacity:0,filter:'blur(14px)'},{y:Lh[id].y,opacity:1,filter:'blur(0px)',duration:.7,ease:LAND},t);}
+function hOut(id,t,Lh){ft('#'+id,{y:Lh[id].y,opacity:1,filter:'blur(0px)'},{y:Lh[id].y-80,opacity:0,filter:'blur(14px)',duration:.32,ease:OUT},t);}
+hIn('h0',T.one-0.06,HA);hIn('h1',T.page-0.06,HA);hIn('h2',T.fr-0.06,HA);hIn('h3',T.everything-0.06,HA);
+
+// ===== beat 4: camera arcs into the database; Agent clicks, types, Done cascade =====
+const HB=Object.assign(hline(['h4','h5'],250),hline(['h6','h7','h8'],360));
+['h0','h1','h2','h3'].forEach((id,k)=>hOut(id,T.your-0.3+k*0.03,HA));
+hIn('h4',T.your-0.04,HB);hIn('h5',T.agent-0.04,HB);hIn('h6',T.does-0.04,HB);hIn('h7',T.the-0.04,HB);hIn('h8',T.busy-0.04,HB);
+const eb=HB.h5; set('#ell',{x:eb.x-34,y:eb.y-26,width:hw('h5')+68,height:FH*1.5},0);
+const ep=$('#ellp'), EL=ep.getTotalLength(); ep.style.strokeDasharray=EL;
+ft('#ell',{opacity:0},{opacity:1,duration:.1},T.agent+0.25); ft(ep,{strokeDashoffset:EL},{strokeDashoffset:0,duration:.5,ease:IO},T.agent+0.25);
+// camera: page moves up + scales so the DB rows are big (UI text ≥ 28 px * 1.35)
+ft('#cam2',{scale:1,x:0,y:0},{scale:1.2,x:30,y:-600,duration:1.1,ease:IO,transformOrigin:'540px 960px'},T.toDB);
+ft('#sA',{opacity:1},{opacity:0,duration:.5},T.toDB); ft('#sB',{opacity:1},{opacity:0,duration:.5},T.toDB);
+// Agent cursor on an arc to row 2
+const rowY=k=>590+66+52+104*k+ (k>=0?66:0);     // approx centre of DB row k inside #pin (relative)
+const R=k=>{const r=$('#row'+k);return {x:44+300,y:590+r.offsetTop+52};};
+set('#agent',{x:900,y:R(2).y+260,opacity:0},0);
+ft('#agent',{opacity:0},{opacity:1,duration:.25},T.cur);
+ft('#agent',{x:900},{x:R(2).x+120,duration:.7,ease:ARCX},T.cur); ft('#agent',{y:R(2).y+260},{y:R(2).y-8,duration:.7,ease:ARCY},T.cur);
+ROWS.forEach((r,k)=>{if(r[2])return; const t0=T.rows[k-2]; const txt=r[0]; const el=$('#tt'+k);
+  if(k>2){ft('#agent',{y:R(k-1).y-8},{y:R(k).y-8,duration:.32,ease:LAND},t0-0.3);}
+  ft('#agent',{scale:1},{scale:.9,duration:.06,yoyo:true,repeat:1},t0-0.1);                 // click
+  ft('#row'+k,{backgroundColor:'rgba(235,90,60,0)'},{backgroundColor:'rgba(235,90,60,0.08)',duration:.2},t0-0.08);
+  ft('#row'+k,{backgroundColor:'rgba(235,90,60,0.08)'},{backgroundColor:'rgba(235,90,60,0)',duration:.4},t0+T.typd+0.1);
+  const obj={n:0}; ft(obj,{n:0},{n:txt.length,duration:T.typd,ease:'none',onUpdate:()=>{el.innerHTML=txt.slice(0,Math.round(obj.n))+(obj.n<txt.length-0.5?'<i class="car"></i>':'');}},t0);
+  ft('#av'+k,{opacity:0,scale:.6},{opacity:1,scale:1,duration:.4,ease:LAND},t0+T.typd);
+});
+// Done cascade
+[2,3,4].forEach(k=>set('#pl'+k+' .pb',{yPercent:100},0));
+[2,3,4].forEach((k,i)=>{ft('#pl'+k+' .pb',{yPercent:100},{yPercent:0,duration:.42,ease:LAND},T.cas+i*0.16);
+  ft('#pl'+k+' .pa',{yPercent:0},{yPercent:-100,duration:.42,ease:LAND},T.cas+i*0.16);});
+ft('#agent',{opacity:1},{opacity:0,duration:.3},T.cas+0.4);
+
+// ===== beat 5: page recedes on the shared axis, "All in one place.", page -> logo tile, end lockup =====
+['h4','h5','h6','h7','h8'].forEach((id,k)=>hOut(id,T.back-0.1+k*0.03,HB)); ft('#ell',{opacity:1},{opacity:0,duration:.3},T.back-0.1);
+ft('#cam2',{scale:1.2,x:30,y:-600},{scale:.55,x:0,y:0,duration:1.0,ease:IO,transformOrigin:'540px 960px'},T.back);
+ft('#sA',{opacity:0},{opacity:1,duration:.5},T.back+0.42); ft('#sB',{opacity:0},{opacity:1,duration:.5},T.back+0.42);
+const FA=104; const HC=hline(['h9','h10','h11','h12'],520).constructor===Object?(()=>{['h9','h10','h11','h12'].forEach(i=>$('#'+i).style.fontSize=FA+'px');return null;})():null;
+const hlA=(()=>{const ids=['h9','h10','h11','h12'];const tot=ids.reduce((s,i)=>s+hw(i),0)+0.26*FA*3;let x=540-tot/2;const o={};ids.forEach(i=>{o[i]={x:x,y:440-FA*0.5};x+=hw(i)+0.26*FA;});return o;})();
+hIn('h9',T.all-0.04,hlA);hIn('h10',T.inn-0.04,hlA);hIn('h11',T.onew-0.04,hlA);hIn('h12',T.place-0.04,hlA);
+// page shrinks into the logo tile (container transform back), end lockup = tile + "Notion" centred, same size as beat 1
+fsize(['e1'],FM); const LE=layout([{id:'etile',w:TM,tile:1},{id:'e1',w:ww('e1')}],1000,FM,blm);
+const EX=LE.etile.x, EY=LE.etile.y;
+ft('#pin',{opacity:1},{opacity:0,duration:.3,ease:'power1.in'},T.toTile);
+ft('#cam2',{scale:.55,x:0,y:0},{scale:1,x:0,y:0,duration:.6,ease:IO,transformOrigin:'540px 960px'},T.toTile);
+ft('#page',{x:PG.x,y:PG.y,width:PG.w,height:PG.h,borderRadius:40},{x:EX,y:EY,width:TM,height:TM,borderRadius:TM*0.26,duration:.6,ease:IO},T.toTile);
+set(M,{x:EX,y:EY,width:TM,height:TM,borderRadius:TM*0.26,scale:1},T.toTile+0.55);
+ft(M,{opacity:0},{opacity:1,duration:.15},T.toTile+0.5); ft('#page',{opacity:1},{opacity:0,duration:.15},T.toTile+0.58);
+set('#mtile img',{opacity:1},T.toTile+0.5);
+['h9','h10','h11','h12'].forEach((id,k)=>ft('#'+id,{y:hlA[id].y,opacity:1,filter:'blur(0px)'},{y:hlA[id].y-90,opacity:0,filter:'blur(14px)',duration:.4,ease:OUT},T.end-0.1+k*0.03));
+set('#e1',{x:LE.e1.x,y:LE.e1.y,opacity:0},0);
+ft('#e1',{x:LE.e1.x+40,opacity:0,filter:'blur(14px)'},{x:LE.e1.x,opacity:1,filter:'blur(0px)',duration:.75,ease:LAND},T.end);
+ft('#sweep',{xPercent:-160},{xPercent:260,duration:.9,ease:'power2.inOut'},T.end+0.35);
+set('#tag',{y:1000+FM*0.75},0); ft('#tag',{opacity:0,y:1000+FM*0.75+40},{opacity:1,y:1000+FM*0.75,duration:.7,ease:LAND},T.end+0.3);
+const up=$('#ulp'),UL=up.getTotalLength(); up.style.strokeDasharray=UL; ft(up,{strokeDashoffset:UL},{strokeDashoffset:0,duration:.5,ease:IO},T.end+0.8);
+set('#url',{y:1000+FM*0.75+110},0); ft('#url',{opacity:0},{opacity:1,duration:.6,ease:LAND},T.end+0.6);
+ft('#lab',{opacity:0},{opacity:1,duration:.6},T.end+0.8);
+ft('#cam',{scale:1.02},{scale:1.06,duration:end(T.end),ease:'sine.out',transformOrigin:'540px 960px'},T.end);
+if(DUR>T.grow) ft('#cam',{scale:1.02},{scale:1.02,duration:Math.max(.01,T.end-T.grow),ease:'none'},T.grow);
 
 tl.to({},{duration:0.001},DUR-0.001);
 window.__timelines['main']=tl; tl.seek(0);
 """
-JS = JS.replace("__T__", json.dumps(T)).replace("__WIN__", json.dumps(WIN))
+JS = JS.replace("__T__", json.dumps(T)).replace("__WIN__", json.dumps(WIN)).replace("__ROWS__", json.dumps(ROWS))
 doc = ('<!doctype html><html lang="en" data-resolution="portrait"><head><meta charset="UTF-8">'
        '<meta name="viewport" content="width=1080, height=1920"><script src="assets/gsap.min.js"></script>'
        f'<style>{CSS}</style></head><body>\n'
@@ -291,36 +463,52 @@ doc = ('<!doctype html><html lang="en" data-resolution="portrait"><head><meta ch
        + body + f'\n</div><script>{JS}</script></body></html>')
 (V2 / "index.html").write_text(doc)
 
-# ---------------------------------------------------------------- SOUND PLAN (approved samples only)
-# [t, sample, gain_dB, semitones, pan]
+# ---------------------------------------------------------------- SOUND PLAN (approved samples only): [t, sample, dB, semitones, pan, dur?]
 E = []
-def ev(t, s, g, st=0.0, pan=0.0):
-    if t < DUR: E.append([round(t, 3), s, g, st, pan])
-ev(0.0, "whoosh_soft_a", -14, -3, 0)                         # first arrival from depth
-ev(0.05, "pop_soft_1", -16, -2, 0)                            # tile lands
+def ev(t, s, g, st=0.0, pan=0.0, dur=None):
+    if t < DUR: E.append([round(t, 3), s, g, st, pan] + ([dur] if dur else []))
+ev(0.0, "whoosh_soft_a", -14, -3)
+ev(0.05, "pop_soft_1", -16, -2)
 ev(T["here"] - 0.1, "word_flick", -17, 0, 0.1)
 for k, (t, st) in enumerate([(T["tasks"], 2), (T["notes"], -1)]):
     ev(t - 0.14, "word_flick", -15, st, -0.1)
-    ev(t + 0.1, "pop_soft_2" if k == 0 else "pop_soft_1", -15, st, 0)   # icon flip
+    ev(t + 0.1, "pop_soft_2" if k == 0 else "pop_soft_1", -15, st)
 for t, st in [(T["there"], 1), (T["somewhere"], -2), (T["els"], 0)]:
     ev(t - 0.12, "word_flick", -17, st, 0.12)
-for w in WIN:                                                  # windows surfacing from the fog: very soft, varied
+for w in WIN:
     if w[0] in ("w2", "w6", "w9", "w11", "w13", "w15"):
         ev(w[9] + 0.15, "pop_soft_2", -28, -5 + (int(w[0][1:]) % 5), (w[2] - 540) / 700)
-ev(2.6, "whoosh_soft_a", -24, -6, -0.4)                        # pressure
-ev(3.4, "whoosh_soft_a", -22, -5, 0.4)
-ev(T["rush"] - 0.05, "whoosh_soft_a", -11, -1, 0)             # the rush together
-ev(T["rush"] + 0.42, "snap_soft", -13, 0, 0)                  # pieces lock into one card
-ev(T["rush"] + 0.52, "snap_soft", -18, 3, 0.2)
-ev(T["merge"] + 0.02, "click_soft", -14, -2, 0)               # container transform -> logo tile
-ev(T["merge"] + 0.1, "pop_soft_1", -12, 0, 0)
-ev(T["meet"] - 0.08, "word_flick", -19, -3, -0.15)
-ev(T["notion"] - 0.04, "word_flick", -19, 2, 0.15)
+ev(1.6, "whoosh_soft_a", -24, -6, -0.4); ev(2.7, "whoosh_soft_a", -22, -5, 0.4)
+ev(T["rush"] - 0.05, "whoosh_soft_a", -11, -1)
+ev(T["rush"] + 0.42, "snap_soft", -13); ev(T["rush"] + 0.52, "snap_soft", -18, 3, 0.2)
+ev(T["merge"] + 0.02, "click_soft", -14, -2); ev(T["merge"] + 0.1, "pop_soft_1", -12)
+ev(T["meet"] - 0.08, "word_flick", -19, -3, -0.15); ev(T["notion"] - 0.04, "word_flick", -19, 2, 0.15)
+# beat 3
+ev(T["grow"], "whoosh_soft_a", -12, -2)
+for k in range(3):
+    ev(T["dolly"] + 0.3 + k * 0.16, "snap_soft", -16 - k, k * 2, (k - 1) * 0.3)
+ev(T["one"] - 0.08, "word_flick", -20, 1); ev(T["everything"] - 0.08, "word_flick", -20, -1)
+# beat 4
+ev(T["toDB"], "whoosh_soft_a", -15, -4, 0.2)
+ev(T["agent"] + 0.25, "pop_soft_2", -17, 3)                 # ellipse
+ev(T["cur"], "pop_soft_1", -18, 4, 0.3)                       # cursor arrives
+for k, t0 in enumerate(T["rows"]):
+    ev(t0 - 0.1, "click_soft", -12, k)
+    ev(t0, "typing_soft", -6, 0, 0.1, T["typd"] + 0.08)       # Jan: typing louder
+    ev(t0 + T["typd"], "pop_soft_2", -20, 5)
+for i in range(3):
+    ev(T["cas"] + i * 0.16, "ping_done", -14, [0, 3, 5][i], (i - 1) * 0.25)
+# beat 5
+ev(T["back"], "whoosh_soft_a", -14, -3)
+ev(T["all"] - 0.08, "word_flick", -19, 0)
+ev(T["toTile"], "whoosh_soft_a", -13, 1)
+ev(T["toTile"] + 0.55, "snap_soft", -11); ev(T["toTile"] + 0.6, "pop_soft_1", -12, -2)
+ev(T["end"], "word_flick", -18, 2)
+ev(T["end"] + 0.8, "pop_soft_2", -18, 4)                       # underline
 E.sort()
 _bt = json.loads((HERE.parents[3] / "video/public/music/beats.json").read_text())["t2"]["beats"]
-MUSIC_START = round(min([x for x in _bt if 81 < x < 92], key=lambda x: abs((x - T["meet"]) - 81.1)) - T["meet"], 3)  # a beat lands on "Meet"
-plan = {"dur": DUR, "music_start": MUSIC_START, "music": "t2", "vo": "vo.mp3", "T": T, "words": W, "events": E,
-        "sfx_dir": str(V2 / "sfx"), "beats": json.loads((HERE.parents[3] / "video/public/music/beats.json").read_text())["t2"]["beats"]}
+MUSIC_START = round(min([x for x in _bt if 81 < x < 92], key=lambda x: abs((x - T["meet"]) - 81.1)) - T["meet"], 3)
+plan = {"dur": DUR, "music_start": MUSIC_START, "music": "t2", "vo": "vo.mp3", "T": T, "words": W, "events": E, "sfx_dir": str(V2 / "sfx")}
 (V2 / "sound").mkdir(exist_ok=True)
 (V2 / "sound" / "plan.json").write_text(json.dumps(plan, indent=0))
-print("ok DUR", DUR, "full", DUR_FULL, "events", len(E), "T", T)
+print("ok DUR", DUR, "events", len(E), {k: T[k] for k in ("grow", "toDB", "rows", "cas", "back", "toTile", "end")})

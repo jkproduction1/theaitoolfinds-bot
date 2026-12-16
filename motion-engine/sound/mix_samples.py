@@ -47,9 +47,12 @@ def lufs(x):
 
 cache = {}
 sfx = np.zeros((N, 2))
-for t, name, g, st, pan in P["events"]:
+for ev in P["events"]:
+    t, name, g, st, pan = ev[:5]; dur = ev[5] if len(ev) > 5 else None
     if name not in cache: cache[name] = load(sfx_dir / f"{name}.mp3")
     x = cache[name]
+    if dur:                                    # optional trim with a short fade-out
+        n = int(dur * SR); x = x[:n].copy(); f = min(len(x), int(0.06 * SR)); x[-f:] *= np.linspace(1, 0, f)[:, None]
     if st:                                     # pitch by resampling (changes length slightly, like a sampler)
         r = 2 ** (st / 12); idx = np.arange(0, len(x) - 1, r)
         x = np.stack([np.interp(idx, np.arange(len(x)), x[:, c]) for c in (0, 1)], 1)
