@@ -1,0 +1,13 @@
+@font-face{font-family:Inter;font-weight:400;src:url(inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}
+:root{--paper:#F7F6F3;--ink:#191919;--acc:#EB5A3C;--m:76px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);font-family:Inter,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.stage{position:absolute;inset:0;overflow:hidden}
+.bg{position:absolute;inset:0;background:radial-gradient(80% 50% at 70% 30%,#fff 0%,rgba(255,255,255,0) 70%),radial-gradient(70% 45% at 15% 85%,#EFEDE8 0%,rgba(239,237,232,0) 70%),var(--paper)}
+.noise{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.card{background:#fff;border-radius:22px;box-shadow:0 0 0 1px rgba(25,25,25,.06),0 2px 6px rgba(25,25,25,.06),0 30px 60px -18px rgba(25,25,25,.22)}
+.tile{display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:#EFEDE8;box-shadow:inset 0 0 0 1px rgba(25,25,25,.06)}
+.ic{stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.h{font-weight:600;letter-spacing:-.025em;line-height:1.12}
