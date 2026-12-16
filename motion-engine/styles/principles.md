@@ -136,6 +136,10 @@ Goal: the film feels like ONE continuous move. A transition is motion with a rea
   clearly audible.
 
 ## G. Pacing & energy (Jan, same review)
+- NO BIG UI (Jan, 3× feedback: Airbnb panel, Gemini report, Framer editor window): never put the story inside one large app
+  window/panel/page — it reads as a screenshot = PowerPoint. Tell it with SMALL standalone elements (a pill, a chip, a
+  card, a button, one block) that morph into each other, plus kinetic text and transitions. Max one small element + one
+  short text line on screen; UI text inside an element ≤ 2 short lines.
 - Text layout (Jan): ONE line whenever possible, with the changing parts swapping inside it; max 2 lines if stacking is
   unavoidable; 3 stacked lines read cheap. Every text block and every lockup (logo + name) is centred as a unit — measure
   it, never eyeball.
