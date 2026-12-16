@@ -1,0 +1,80 @@
+# Motion Engine · Design & attention principles (v0.1, 2026-12-16)
+
+Shared by EVERY style and template. Load before base.md. Sources at the bottom; rules marked (Jan) are Jan's calls.
+The style files decide the LOOK; this file decides what the viewer sees first, how long, and why they keep watching.
+
+## A. One idea per beat (Jan + Smashing + Material)
+1. **One dominant element per frame.** "You can't emphasize everything." Every beat has exactly ONE thing the eye must land on
+   (a word, a number, the hero object). Everything else is sub-dominant or recedes (blur, lower contrast, smaller, background).
+2. **Key messages stand alone (Jan).** A key phrase ("Docs here.") gets its own beat: clean background, centred or on the
+   optical centre, big, with its own animation. Supporting visuals come AFTER it lands, not at the same time.
+   Centred text is NOT the PowerPoint problem — static centred text is. A centred line that arrives, breathes and leaves
+   with motion is a film beat.
+3. **3 levels of emphasis max:** dominant (1 element) · sub-dominant (1–3 focal points) · subordinate (background). Max 3 type
+   sizes per frame (NN/g: 2–3 typeface sizes; Smashing: three levels is what most people can discern).
+4. **Hierarchy follows the message priority,** not the layout. Ask: what must a muted viewer understand in this beat?
+   That is the dominant element.
+5. **Lead the eye (staging).** The eye goes to: motion > contrast > size > faces/cursors > text. Put the next dominant
+   element where the eye already is, or move it there with one clear motion. Never two competing actions at once (IBM).
+
+## B. Attention & retention (Meta via SEJ; Facebook/Nielsen via Smart Insights; BBC R&D)
+1. **The first second decides.** Movement at frame 0 + a clear message near the start. Facebook/Nielsen: up to 47 % of a
+   campaign's value in the first 3 s, 74 % in the first 10 s. → Frame 0 is never empty; the first key words land by 0.6 s.
+2. **Design for sound off.** The film must be understood with no audio: every spoken idea is on screen.
+3. **Brand early, not late.** Show the brand (name or logo) within the first ~30 % (e.g. "Meet Notion" by 3–4 s), and again
+   at the end. Never a logo-only opening (people scroll away).
+4. **Say less.** Short, one message. Cut any beat the viewer wouldn't miss.
+5. **Reading time.** Comfortable reading ≈ 175 words per minute ≈ 3 words/s (BBC R&D: 175 WPM "about right", 230 "too fast").
+   → Each text beat stays readable ≥ (words ÷ 3) s + 0.3 s, and never < 0.8 s. Max ~5–7 words on screen at once.
+6. **Change every 1–2 s, but not chaos.** Something new happens every 1–2 s (new word, new state, new camera position), but
+   only ONE new thing at a time. Rhythm beats speed.
+7. **Payoff before the end.** The best visual moment lands at ~60–75 % of the length, then brand + promise. No slow outro.
+
+## C. Motion = the difference between PowerPoint and After Effects
+PowerPoint: things appear, sit still, disappear; linear or default eases; every element moves the same way; cuts.
+AE level: things have weight, intention and continuity. Concretely:
+1. **Easing:** never linear. Enter = decelerate (ease-out), exit = accelerate (ease-in), move on screen = asymmetric
+   ease-in-out (fast start, long soft landing). Material curves: standard (0.4,0,0.2,1), enter (0,0,0.2,1), exit (0.4,0,1,1).
+   Our film versions: big moves `expo.out`/`power4.out`, UI pops `back.out(1.4–1.7)` with ≤ 3 % overshoot.
+2. **Durations:** UI-size moves 0.25–0.4 s (Material: ~300 ms, > 400 ms feels slow for UI). Camera/hero/full-frame moves
+   0.6–1.2 s. Exits shorter than entrances (≈ 85 %).
+3. **Anticipation & follow-through:** a big move starts with a tiny counter-move (2–4 % / 60–100 ms); attached elements
+   (shadow, label, children) follow the parent with a 40–80 ms delay (overlapping action).
+4. **Stagger with direction:** groups enter one by one along ONE direction (from the hero outward), 20–60 ms apart; never
+   all at once, never random order.
+5. **Continuity:** one shared element carries the eye across every transition (Material choreography: the shared element is
+   the focal point and controls the rest). Don't let elements cross paths during a transition. Don't shift the layout while
+   the eye is reading.
+6. **Secondary action** only supports the main action (a shadow, a glow, a particle), never competes.
+7. **Nothing dead:** every frame has some motion (camera breath 1–4 %, drift, parallax), but the dominant element is the
+   most clearly moving or the most still-and-sharp thing on screen.
+8. **Motion blur / blur-in** on fast travel and arrivals; text arrives from blur, not from nothing.
+9. **Arcs & one axis at a time:** organic moves travel on arcs; UI moves translate on one axis, then the other, with a slight
+   overlap (IBM).
+
+## D. Design that fits together
+1. **3 colours + neutrals,** one accent used ONLY for the dominant thing or the alert/CTA (NN/g contrast: reserve a colour
+   for one meaning). Accent area ≤ 10 % of the frame.
+2. **Contrast for legibility:** text never below ~4.5:1 against its background; no light grey text on paper for key copy.
+3. **Gestalt:** group by proximity and common region (cards); align to one grid; consistent radii, shadows, spacing scale
+   (4/8 px multiples).
+4. **Balance:** asymmetric layouts feel dynamic (feature beats), symmetric/centred feel calm and final (key messages, end card).
+5. **Depth:** background (soft, low contrast) · midground (the subject) · foreground (a few blurred elements for scale),
+   never all three sharp at once.
+6. **Real content:** UI uses believable data; no lorem ipsum; brand assets (logo, colours, real UI) supplied by the customer
+   are used unchanged.
+
+## E. Beat checklist (run per beat on stills before animating)
+- [ ] What is the ONE dominant element? Is it obviously dominant within 0.3 s of looking?
+- [ ] Can a muted viewer understand this beat?
+- [ ] Is the text readable for ≥ words÷3 + 0.3 s?
+- [ ] Does the eye already sit where the next beat starts (or is it led there by one motion)?
+- [ ] Is anything competing (two moving things, two accents, 4+ type sizes)? Remove it.
+
+## Sources
+- Material Design (v1) motion: duration & easing, choreography — m1.material.io/motion/duration-easing.html, /choreography.html
+- IBM Design Language, classic animation principles — ibm.com/design/language/animation/classic-principles
+- NN/g, 5 principles of visual design in UX — nngroup.com/articles/principles-visual-design/
+- Smashing Magazine (2015), dominance, focal points and hierarchy
+- Meta/Facebook video ad tips (via Search Engine Journal, 2021); Facebook/Nielsen first-3-s figure (via Smart Insights, 2017)
+- BBC R&D (2015), "How fast should subtitles be?"

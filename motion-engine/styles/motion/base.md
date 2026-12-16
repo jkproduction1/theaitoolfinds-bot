@@ -37,7 +37,10 @@ Every rule must be visible in the result; if a rule can't be met, say so instead
 
 ## 3. Composition & layout
 - Safe margins 7 % of width on all sides; nothing important outside.
-- Headline block top-left (1:1, 16:9) or top-centre (9:16), max 2 lines, never vertically centred like a slide.
+- Load `../principles.md` first (one dominant element per beat, reading time, attention, AE vs PowerPoint motion).
+- Key-message beats (Jan): the phrase stands ALONE on a clean background, centred/optical centre, big, with its own
+  animation; supporting visuals come after it lands. Feature beats: headline top (left or centre) + the UI/hero below.
+  Centred text is fine when it moves; static centred text on a flat slide is the PowerPoint failure.
 - Hero/UI area takes ~60 % of the frame below/next to the headline. One focal point at a time.
 - Depth: 3 layers always (background motif, mid UI, foreground floating chips/particles), slight parallax between them.
 - Never empty frames; never more than 3 UI elements fully readable at once.
