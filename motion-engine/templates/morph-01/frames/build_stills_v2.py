@@ -1,0 +1,166 @@
+"""Airbnb · Morph · App #1 — STILLS v2 (premium look, principles.md §H): 6 mid-motion states, 1 s each.
+Unofficial spec ad. Logo = assets/airbnb_logo.png (Jan-supplied, unchanged). Fonts: Geist + Instrument Serif (OFL, @fontsource).
+Facts (news.airbnb.com, 2026 fall update + 2023 winter release): search in your own words, Guest Favorites; Stays /
+Experiences / Services. Listing rows are fictional UI content.
+Render: python3 build_stills_v2.py && cd v2 && npx -y hyperframes@0.8.192 snapshot --at 0.5,1.5,2.5,3.5,4.5,5.5
+"""
+from pathlib import Path
+
+HERE = Path(__file__).parent / "v2"
+C = "#FF5A5F"          # brand coral (measured from logo)
+BG = "#0B0A0C"
+
+GRAIN = ('<svg class="grain" width="1080" height="1920"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" '
+         'numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter>'
+         '<rect width="100%" height="100%" filter="url(#gn)"/></svg>')
+
+
+def aurora(seed, cx=540, cy=1100, k=1.0, extra=""):
+    """layered blurred blobs/ribbons: coral core, plum depth, warm amber hint; rotated per scene (= motion)."""
+    r = seed * 23
+    return f'''<div class="aur" style="transform:rotate({r % 40 - 20}deg) scale({k})">
+<div class="blob" style="left:{cx-520}px;top:{cy-380}px;width:1040px;height:760px;background:radial-gradient(closest-side,rgba(255,90,95,.95),rgba(255,90,95,0));filter:blur(90px)"></div>
+<div class="blob" style="left:{cx-700+seed*40}px;top:{cy-120}px;width:900px;height:520px;background:radial-gradient(closest-side,rgba(150,20,95,.95),rgba(150,20,95,0));filter:blur(110px)"></div>
+<div class="blob" style="left:{cx+40-seed*30}px;top:{cy-560}px;width:700px;height:620px;background:radial-gradient(closest-side,rgba(255,110,140,.42),rgba(255,110,140,0));filter:blur(120px)"></div>
+<div class="rib" style="left:{cx-560}px;top:{cy-260}px;transform:rotate({-28+seed*9}deg)"></div>
+<div class="rib r2" style="left:{cx-380}px;top:{cy-60}px;transform:rotate({18-seed*7}deg)"></div>{extra}</div>'''
+
+
+SEARCH = '<svg viewBox="0 0 24 24" width="54" height="54"><circle cx="10.5" cy="10.5" r="6.6" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="1.7"/><path d="M15.4 15.4L20.5 20.5" stroke="rgba(255,255,255,.92)" stroke-width="1.7" stroke-linecap="round"/></svg>'
+SPARK = f'<svg viewBox="0 0 24 24" width="26" height="26"><path fill="{C}" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>'
+
+
+def cap(text, key, y=1500):
+    t = text.replace(key, f'<b>{key}</b>')
+    return f'<div class="cap" style="top:{y}px">{t}</div>'
+
+
+def cursor(x, y, s=1.0, press=False):
+    ring = f'<div class="ring" style="left:{x-36}px;top:{y-36}px"></div>' if press else ""
+    return ring + (f'<svg class="cur" style="left:{x}px;top:{y}px;transform:scale({s})" viewBox="0 0 40 52" width="50" height="64">'
+                   f'<path d="M3 3 L3 41 L13 31 L20 48 L27 45 L20 29 L34 29 Z" fill="#fff" stroke="rgba(10,10,12,.8)" stroke-width="2.5" stroke-linejoin="round"/></svg>')
+
+
+S = []
+# S1 — wide: pill emerging from the glow
+S.append(aurora(0, cy=1000, k=.95) + f'''
+<div class="glass pill" style="left:110px;top:900px;width:860px;height:168px;transform:translateY(14px) scale(.975);filter:blur(.6px)">
+  <div class="pin">{SEARCH}<span class="ph">Where to?</span></div></div>
+{cursor(820, 1030)}{cap("Search in your own words.", "own words")}''')
+
+# S2 — extreme close-up (match cut on the typed words), depth of field
+S.append(aurora(1, cy=1150, k=1.25) + f'''
+<div class="xcu">
+  <div class="xedge t"></div><div class="xedge b"></div>
+  <div class="xtxt"><span class="dof">by a </span><span>lake, 4 fr</span><span class="car"></span></div>
+</div>''')
+
+# S3 — pill morphed into a glass panel with 3 minimal rows, one lighting up
+rows = [("Lakeside cabin", "Jun 12–15 · $240 night", True), ("A-frame in the pines", "Jun 12–15 · $210 night", False),
+        ("Beach house", "Jun 13–16 · $265 night", False)]
+rh = "".join(f'''<div class="row{' hot' if hot else ''}{' first' if i == 0 else ''}" style="opacity:{1 if i < 2 else .45};transform:translateY({0 if i < 2 else 26}px)">
+<div class="rt">{n}</div><div class="rm">{m}</div>{f'<div class="tag">{SPARK}<span>Guest favorite</span></div>' if hot else ''}</div>'''
+             for i, (n, m, hot) in enumerate(rows))
+S.append(aurora(2, cy=1040, k=1.0) + f'''
+<div class="glass panel" style="left:110px;top:600px;width:860px;height:740px">
+  <div class="q">{SEARCH}<span>cabin by a lake · 4 friends · June</span></div>{rh}</div>
+{cap("Find a place people love.", "love")}''')
+
+# S4 — Reserve pressed, igniting; light streak launching
+S.append(aurora(3, cy=1000, k=1.1) + f'''
+<svg class="streak" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs><linearGradient id="sg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="{C}" stop-opacity="0"/><stop offset=".55" stop-color="{C}"/><stop offset="1" stop-color="#FFE3D6"/></linearGradient>
+  <filter id="gw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+  <filter id="mb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5 1"/></filter></defs>
+  <path d="M560 990 C 700 900, 820 760, 960 560" stroke="url(#sg)" stroke-width="46" fill="none" filter="url(#gw)" opacity=".9"/>
+  <path d="M560 990 C 700 900, 820 760, 960 560" stroke="url(#sg)" stroke-width="7" fill="none" stroke-linecap="round" filter="url(#mb)"/>
+  <circle cx="960" cy="560" r="16" fill="#FFF3EC" filter="url(#mb)"/></svg>
+<div class="btn" style="left:280px;top:910px;width:520px;height:160px;transform:scale(.955)"><span>Reserve</span></div>
+{cursor(610, 1010, .92, press=True)}''')
+
+# S5 — streak curling, "You're going." forming from light
+S.append(aurora(4, cy=980, k=1.0) + f'''
+<svg class="streak" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs><linearGradient id="sg5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{C}" stop-opacity="0"/><stop offset=".6" stop-color="{C}"/><stop offset="1" stop-color="#FFE3D6"/></linearGradient>
+  <filter id="gw5" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter></defs>
+  <path d="M120 1240 C 260 1300, 420 1160, 380 1060 C 340 960, 220 1010, 250 1090 C 290 1190, 560 1140, 960 1010" stroke="url(#sg5)" stroke-width="40" fill="none" filter="url(#gw5)" opacity=".85"/>
+  <path d="M120 1240 C 260 1300, 420 1160, 380 1060 C 340 960, 220 1010, 250 1090 C 290 1190, 560 1140, 960 1010" stroke="url(#sg5)" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+<div class="going"><span>You’re </span><span class="ga">going.</span></div>''')
+
+# S6 — logo from the glow + word swap
+S.append(aurora(5, cy=900, k=.9) + f'''
+<div class="lglow"></div>
+<img class="logo" src="assets/airbnb_logo.png" alt="">
+<div class="swap"><span class="out">Stays</span><span class="in">Experiences</span></div>
+<div class="disc">Unofficial spec ad · not affiliated with Airbnb</div>''')
+
+CSS = f"""
+@font-face{{font-family:Geist;font-weight:300;src:url(assets/geist-latin-300-normal.woff2)}}
+@font-face{{font-family:Geist;font-weight:400;src:url(assets/geist-latin-400-normal.woff2)}}
+@font-face{{font-family:Geist;font-weight:500;src:url(assets/geist-latin-500-normal.woff2)}}
+@font-face{{font-family:'Instrument Serif';font-style:normal;src:url(assets/instrument-serif-latin-400-normal.woff2)}}
+@font-face{{font-family:'Instrument Serif';font-style:italic;src:url(assets/instrument-serif-latin-400-italic.woff2)}}
+html,body{{margin:0;background:{BG};width:1080px;height:1920px;overflow:hidden}}
+#root{{position:relative;width:1080px;height:1920px;background:{BG};overflow:hidden;font-family:Geist,sans-serif;color:#fff}}
+.sc{{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 60%,#140A12 0%,{BG} 60%)}}
+.aur{{position:absolute;inset:-200px;transform-origin:50% 55%}}
+.blob{{position:absolute;border-radius:50%;mix-blend-mode:screen}}
+.rib{{position:absolute;width:1120px;height:150px;border-radius:50%;background:linear-gradient(90deg,rgba(255,90,95,0),rgba(255,120,110,.55),rgba(255,90,95,0));filter:blur(38px);mix-blend-mode:screen}}
+.rib.r2{{width:900px;height:110px;background:linear-gradient(90deg,rgba(150,30,90,0),rgba(190,50,110,.5),rgba(150,30,90,0))}}
+.grain{{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;pointer-events:none}}
+.vig{{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}}
+.glass{{position:absolute;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.035));backdrop-filter:blur(34px) saturate(140%);
+ -webkit-backdrop-filter:blur(34px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.28),0 40px 90px -30px rgba(0,0,0,.7)}}
+.pill{{border-radius:84px;box-shadow:inset 0 0 0 1.5px rgba(255,170,165,.45),inset 0 1px 0 rgba(255,255,255,.3),0 0 60px rgba(255,90,95,.35),0 40px 90px -30px rgba(0,0,0,.7)}}
+.pin{{position:absolute;left:48px;top:0;bottom:0;display:flex;align-items:center;gap:30px}}
+.ph{{font-size:64px;font-weight:400;letter-spacing:-.02em;color:rgba(255,255,255,.62)}}
+.cap{{position:absolute;left:0;right:0;text-align:center;font-size:62px;font-weight:400;letter-spacing:-.03em;color:#fff}}
+.cap b{{font-weight:500;color:#FFD9D2;text-shadow:0 0 18px rgba(255,90,95,.95),0 0 46px rgba(255,90,95,.6)}}
+.cur{{position:absolute;transform-origin:0 0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}}
+.ring{{position:absolute;width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,200,190,.55),0 0 30px rgba(255,90,95,.7)}}
+.xcu{{position:absolute;left:-40px;right:-40px;top:620px;height:680px}}
+.xedge{{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55) 30%,rgba(255,255,255,.2));filter:blur(.6px)}}
+.xedge.t{{top:40px;box-shadow:0 -30px 60px rgba(255,90,95,.25)}} .xedge.b{{bottom:40px}}
+.xcu::before{{content:'';position:absolute;left:0;right:0;top:40px;bottom:40px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));backdrop-filter:blur(30px)}}
+.xtxt{{position:absolute;left:-330px;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;font-size:230px;font-weight:400;letter-spacing:-.045em;color:#fff;text-shadow:0 0 40px rgba(255,140,130,.25)}}
+.xtxt .dof{{filter:blur(9px);opacity:.75}}
+.car{{display:inline-block;width:10px;height:230px;margin-left:18px;background:{C};border-radius:5px;box-shadow:0 0 30px {C},0 0 70px rgba(255,90,95,.7)}}
+.panel{{border-radius:56px;padding:0}}
+.q{{position:absolute;left:46px;top:44px;display:flex;align-items:center;gap:18px;font-size:34px;color:rgba(255,255,255,.6);letter-spacing:-.01em}}
+.q svg{{width:36px;height:36px}}
+.row{{position:relative;margin:0 34px;height:180px;border-radius:34px;display:flex;flex-direction:column;justify-content:center;padding:0 40px;box-sizing:border-box}}
+.row.first{{margin-top:140px}}
+.row+.row{{margin-top:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}}
+.rt{{font-size:52px;font-weight:500;letter-spacing:-.03em}} .rm{{font-size:34px;color:rgba(255,255,255,.58);margin-top:10px;letter-spacing:-.01em}}
+.row.hot{{background:linear-gradient(90deg,rgba(255,90,95,.22),rgba(255,90,95,.06));box-shadow:inset 0 0 0 1.5px rgba(255,120,115,.75),0 0 60px rgba(255,90,95,.45)}}
+.tag{{position:absolute;right:30px;top:30px;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:30px;font-size:28px;font-weight:500;
+ background:rgba(20,10,14,.55);box-shadow:inset 0 0 0 1px rgba(255,150,140,.5);color:#FFE3DC;transform:scale(.94)}}
+.btn{{position:absolute;border-radius:80px;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 140% at 50% 0%,#FF8A86,{C} 55%,#D93A46);
+ box-shadow:0 0 0 1px rgba(255,220,214,.6) inset,0 0 70px rgba(255,90,95,.85),0 0 160px rgba(255,90,95,.55)}}
+.btn span{{font-size:64px;font-weight:500;letter-spacing:-.02em;color:#fff}}
+.streak{{position:absolute;left:0;top:0;mix-blend-mode:screen}}
+.going{{position:absolute;left:0;right:0;top:860px;text-align:center;font-family:'Instrument Serif',serif;font-size:190px;letter-spacing:-.02em;line-height:1;
+ color:#FFF4EF;text-shadow:0 0 26px rgba(255,90,95,.9),0 0 80px rgba(255,90,95,.55)}}
+.going .ga{{font-style:italic;filter:blur(3px);opacity:.82}}
+.lglow{{position:absolute;left:140px;top:680px;width:800px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,95,.55),rgba(255,90,95,0));filter:blur(60px)}}
+.logo{{position:absolute;left:190px;top:760px;width:700px;filter:drop-shadow(0 0 22px rgba(255,90,95,.55))}}
+.swap{{position:absolute;left:0;right:0;top:1060px;height:170px;text-align:center;font-family:'Instrument Serif',serif;font-size:120px;color:#fff}}
+.swap span{{position:absolute;left:0;right:0}}
+.swap .out{{top:-34px;opacity:.28;filter:blur(8px)}}
+.swap .in{{top:44px;opacity:.85;filter:blur(2.5px);font-style:italic;text-shadow:0 0 30px rgba(255,90,95,.6)}}
+.disc{{position:absolute;left:0;right:0;top:1700px;text-align:center;font-size:24px;color:rgba(255,255,255,.4);letter-spacing:.01em}}
+"""
+
+N = len(S)
+scenes = "".join(f'<div class="sc" id="s{k}">{s}<div class="vig"></div>{GRAIN}</div>' for k, s in enumerate(S))
+js = "const tl=gsap.timeline({paused:true});" + "".join(
+    f"tl.set('#s{k}',{{opacity:{1 if k == 0 else 0}}},0);" + (f"tl.set('#s{k}',{{opacity:1}},{k});" if k else "") +
+    (f"tl.set('#s{k}',{{opacity:0}},{k+1});" if k < N - 1 else "") for k in range(N)) + \
+    f"tl.to({{}},{{duration:0.001}},{N}-0.001);window.__timelines=window.__timelines||{{}};window.__timelines['main']=tl;tl.seek(0);"
+html = (f'<!doctype html><html lang="en" data-resolution="portrait"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">'
+        f'<script src="assets/gsap.min.js"></script><style>{CSS}</style></head><body>'
+        f'<div id="root" data-composition-id="main" data-start="0" data-duration="{N}" data-width="1080" data-height="1920" data-motion-blur="off">'
+        f'<div class="clip" data-start="0" data-duration="{N}" data-track-index="1" style="position:absolute;inset:0">{scenes}</div>'
+        f'</div><script>{js}</script></body></html>')
+(HERE / "index.html").write_text(html)
+print("ok", N)
