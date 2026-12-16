@@ -5,3 +5,7 @@ __pycache__/
 video/node_modules/
 video/public/job/
 video/out/
+
+# Motion Engine render intermediates (snapshot cache, raw renders before the audio mix)
+motion-engine/**/.hyperframes/
+motion-engine/**/renders/raw*.mp4
