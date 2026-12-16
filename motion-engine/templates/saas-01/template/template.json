@@ -1,30 +1,117 @@
 {
-  "id": "motion-saas-01",
-  "limits": {
-    "name": {"max_chars": 12},
-    "intro_word": {"max_chars": 8, "words": 1},
-    "items": {"count": 3, "noun_max_chars": 6, "phrase_words_1_2": 1, "phrase_max_chars_1_2": 7,
-              "phrase3_words": [1, 3], "phrase3_max_chars": 16, "icons": ["doc", "task", "note", "search", "home", "cal", "chat", "chart", "mail", "user"]},
-    "beat3_headline": {"lines": [1, 2], "max_words_per_line": 3, "max_chars_per_line": 16},
-    "beat4_headline": {"lines": [1, 2], "max_words_per_line": 3, "max_chars_per_line": 18, "highlight_in_first_line": true},
-    "beat5_headline": {"words": [2, 4], "max_chars": 18},
-    "page": {"workspace_max": 16, "breadcrumb_max": 14, "title_max": 18, "subtitle_max": 34, "db_title_max": 18,
-             "columns": 3, "column_max": 8, "done_rows": 2, "agent_rows": 3, "row_max_chars": 22, "initials_max": 2,
-             "status_max_chars": 11},
-    "agent": {"label_max": 10, "avatar_max": 1},
-    "tagline": {"max_chars": 34, "underline_words": [1, 3]},
-    "url": {"max_chars": 22},
-    "disclaimer": {"max_chars": 56},
-    "vo_total_words": [16, 30]
+ "id": "motion-saas-01",
+ "limits": {
+  "name": {
+   "max_chars": 12
   },
-  "timing_rules": {
-    "lead_s": 0.25,
-    "pause_default_s": 0.22, "pause_min_s": 0.12, "pause_max_s": 0.25,
-    "beat1_span_s": [2.0, 6.0], "item_min_s": 0.45,
-    "lockup_min_s": 0.6,
-    "beat3_s": [1.4, 4.0],
-    "typing_per_row_s": [0.28, 0.6],
-    "headline_hold_min_s": 0.3,
-    "end_hold_s": 1.9
-  }
+  "intro_word": {
+   "max_chars": 8,
+   "words": 1
+  },
+  "items": {
+   "count": 3,
+   "noun_max_chars": 6,
+   "phrase_words_1_2": 1,
+   "phrase_max_chars_1_2": 7,
+   "phrase3_words": [
+    1,
+    3
+   ],
+   "phrase3_max_chars": 16,
+   "icons": [
+    "doc",
+    "task",
+    "note",
+    "search",
+    "home",
+    "cal",
+    "chat",
+    "chart",
+    "mail",
+    "user",
+    "megaphone"
+   ]
+  },
+  "beat3_headline": {
+   "lines": [
+    1,
+    2
+   ],
+   "max_words_per_line": 3,
+   "max_chars_per_line": 16
+  },
+  "beat4_headline": {
+   "lines": [
+    1,
+    2
+   ],
+   "max_words_per_line": 3,
+   "max_chars_per_line": 18,
+   "highlight_in_first_line": true
+  },
+  "beat5_headline": {
+   "words": [
+    2,
+    4
+   ],
+   "max_chars": 25
+  },
+  "page": {
+   "workspace_max": 16,
+   "breadcrumb_max": 14,
+   "title_max": 18,
+   "subtitle_max": 34,
+   "db_title_max": 18,
+   "columns": 3,
+   "column_max": 8,
+   "done_rows": 2,
+   "agent_rows": 3,
+   "row_max_chars": 22,
+   "initials_max": 2,
+   "status_max_chars": 11
+  },
+  "agent": {
+   "label_max": 10,
+   "avatar_max": 1
+  },
+  "tagline": {
+   "max_chars": 34,
+   "underline_words": [
+    1,
+    3
+   ]
+  },
+  "url": {
+   "max_chars": 22
+  },
+  "disclaimer": {
+   "max_chars": 56
+  },
+  "vo_total_words": [
+   16,
+   30
+  ]
+ },
+ "timing_rules": {
+  "lead_s": 0.25,
+  "pause_default_s": 0.22,
+  "pause_min_s": 0.12,
+  "pause_max_s": 0.25,
+  "beat1_span_s": [
+   2.0,
+   6.0
+  ],
+  "item_min_s": 0.45,
+  "lockup_min_s": 0.6,
+  "beat3_s": [
+   1.4,
+   4.0
+  ],
+  "typing_per_row_s": [
+   0.28,
+   0.6
+  ],
+  "headline_hold_min_s": 0.3,
+  "end_hold_s": 1.9
+ }
 }

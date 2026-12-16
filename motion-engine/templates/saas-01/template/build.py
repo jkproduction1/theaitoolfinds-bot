@@ -97,8 +97,9 @@ def validate(b):
     chk(L["tagline"]["underline_words"][0] <= tg["underline_words"] <= L["tagline"]["underline_words"][1], "tagline.underline_words must be 1–3.")
     chk(len(b["url"]) <= L["url"]["max_chars"], f'url max {L["url"]["max_chars"]} chars.')
     chk(len(b.get("disclaimer", "")) <= L["disclaimer"]["max_chars"], f'disclaimer max {L["disclaimer"]["max_chars"]} chars.')
-    chk((BRAND_P.parent / b["logo"]).exists(), f'logo file "{b["logo"]}" not found next to the brand file.')
-    for c in ("paper", "ink", "accent"):
+    chk((BRAND_P.parent / b["logo"]).exists() or (b.get("logo_fallback") and (BRAND_P.parent / b["logo_fallback"]).exists()),
+        f'logo file "{b["logo"]}" not found next to the brand file (and no logo_fallback).')
+    for c in ("paper", "ink", "accent", "accent_text", "accent_stroke"):
         v = b.get("colors", {}).get(c)
         chk(v is None or re.fullmatch(r"#[0-9A-Fa-f]{6}", v), f'colors.{c} must be #RRGGBB.')
 
@@ -151,8 +152,12 @@ for f in ["gsap.min.js"] + [p.name for p in (HERE / "assets").glob("*.woff2")]:
     shutil.copy(HERE / "assets" / f, A / f)
 for f in ["hyperframes.json", "meta.json", "package.json"]:
     shutil.copy(HERE / f, OUT / f)
-LOGO = "logo" + Path(B["logo"]).suffix
-shutil.copy(BRAND_P.parent / B["logo"], A / LOGO)
+_logo_src = BRAND_P.parent / B["logo"]
+if not _logo_src.exists():                     # placeholder until the real logo file is dropped in next to the brand file
+    _logo_src = BRAND_P.parent / B["logo_fallback"]
+    print(f'! logo "{B["logo"]}" missing -> using placeholder {_logo_src.name}')
+LOGO = "logo" + _logo_src.suffix
+shutil.copy(_logo_src, A / LOGO)
 FONT = B.get("font", "Inter")
 chk(FONT == "Inter" or all((HERE / "assets" / f"{FONT.lower()}-latin-{w}-normal.woff2").exists() for w in (400, 600, 800)),
     f'font "{FONT}" is not bundled: add {FONT.lower()}-latin-400/600/800-normal.woff2 to template/assets or use "Inter".')
@@ -298,6 +303,7 @@ IC = {
     "chart": '<path d="M5 19V10M12 19V5M19 19v-7"/>',
     "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    "megaphone": '<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M7 14l1.2 5h2.3"/>',
 }
 svg = lambda k, c="ic": f'<svg viewBox="0 0 24 24" class="{c}">{IC[k]}</svg>'
 
@@ -338,11 +344,13 @@ def hexrgb(h):
 
 COL = {"paper": "#F7F6F3", "ink": "#191919", "accent": "#EB5A3C"}
 COL.update(B.get("colors", {}))
+COL.setdefault("accent_text", "#FFFFFF")       # text/icons ON accent fills (cursor tag, agent avatar); use ink for light accents
+COL.setdefault("accent_stroke", COL["accent"])  # thin accent strokes on paper (ellipse, underline, caret); darker for light accents
 CSS = r"""
 @font-face{font-family:'__FONT__';font-weight:400;src:url(assets/inter-latin-400-normal.woff2)}
 @font-face{font-family:'__FONT__';font-weight:600;src:url(assets/inter-latin-600-normal.woff2)}
 @font-face{font-family:'__FONT__';font-weight:800;src:url(assets/inter-latin-800-normal.woff2)}
-:root{--paper:__PAPER__;--ink:__INK__;--acc:__ACC__}
+:root{--paper:__PAPER__;--ink:__INK__;--acc:__ACC__;--acctx:__ACCTX__;--accst:__ACCST__}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);font-family:'__FONT__',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 #root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
@@ -406,22 +414,22 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);fon
 .row.hd{height:66px;font-size:26px;color:#8A8884}
 .tk{width:450px;flex:none;white-space:nowrap}.ow{width:100px;flex:none}.st{flex:1}
 .av{display:inline-flex;width:54px;height:54px;border-radius:50%;background:#EDEBE6;font-size:21px;font-weight:600;align-items:center;justify-content:center;color:#555}
-.av.ai{background:var(--acc);color:#fff;opacity:0}
+.av.ai{background:var(--acc);color:var(--acctx);opacity:0}
 .pill{position:relative;display:inline-flex;align-items:center;height:52px;border-radius:26px;font-size:28px;font-weight:600;overflow:hidden;vertical-align:middle;padding:0 20px}
 .pill.done{background:var(--ink);color:#F7F6F3}
 .pill.ns{background:#EDEBE6;color:#7a7874;width:190px;padding:0}
 .pill.ns b{position:absolute;left:0;top:0;width:190px;height:52px;display:flex;align-items:center;justify-content:center}
 .pill.ns .pb{background:var(--ink);color:#F7F6F3}
 .row.hl{background:linear-gradient(90deg,rgba(__ACCRGB__,.08),rgba(__ACCRGB__,0) 75%)}
-.car{display:inline-block;width:3px;height:36px;background:var(--acc);vertical-align:-6px;margin-left:2px}
+.car{display:inline-block;width:3px;height:36px;background:var(--accst);vertical-align:-6px;margin-left:2px}
 #agent{position:absolute;left:0;top:0;opacity:0;display:flex;align-items:flex-start;z-index:6}
-#agent svg{width:46px;height:46px;fill:var(--acc);stroke:#fff;stroke-width:1.6}
-#agent span{margin:36px 0 0 -6px;background:var(--acc);color:#fff;font-size:26px;font-weight:600;padding:6px 14px;border-radius:12px;box-shadow:0 6px 14px -4px rgba(__ACCRGB__,.6)}
+#agent svg{width:46px;height:46px;fill:var(--acc);stroke:var(--acctx);stroke-width:1.6}
+#agent span{margin:36px 0 0 -6px;background:var(--acc);color:var(--acctx);font-size:26px;font-weight:600;padding:6px 14px;border-radius:12px;box-shadow:0 6px 14px -4px rgba(__ACCRGB__,.6)}
 /* headlines */
 #H{position:absolute;inset:0;z-index:9;pointer-events:none}
 .hw{position:absolute;left:0;top:0;font-size:92px;font-weight:600;letter-spacing:-.04em;white-space:nowrap;line-height:1;opacity:0}
 .ell{position:absolute;overflow:visible;opacity:0}
-.ell path,.ul path{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+.ell path,.ul path{fill:none;stroke:var(--accst);stroke-width:5;stroke-linecap:round}
 #tag{position:absolute;left:0;right:0;top:0;text-align:center;font-size:56px;font-weight:500;letter-spacing:-.02em;opacity:0;z-index:9}
 .ot{position:relative;display:inline-block;font-weight:600}
 .ul{position:absolute;left:-6px;bottom:-24px;width:calc(100% + 12px);height:34px;overflow:visible}
@@ -429,7 +437,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper);fon
 #lab{position:absolute;left:0;right:0;top:1712px;text-align:center;font-size:24px;color:#9A9894;opacity:0;z-index:9}
 """
 
-CSS = (CSS.replace("__PAPER__", COL["paper"]).replace("__INK__", COL["ink"]).replace("__ACC__", COL["accent"])
+CSS = (CSS.replace("__PAPER__", COL["paper"]).replace("__INK__", COL["ink"]).replace("__ACC__", COL["accent"]).replace("__ACCTX__", COL["accent_text"]).replace("__ACCST__", COL["accent_stroke"])
        .replace("__PAPERRGB__", hexrgb(COL["paper"])).replace("__INKRGB__", hexrgb(COL["ink"])).replace("__ACCRGB__", hexrgb(COL["accent"]))
        .replace("__FONT__", FONT).replace("inter-latin-", FONT_FILES + "-latin-"))
 
@@ -564,7 +572,9 @@ ft('#tile',{y:L2b.tile.y,opacity:1,filter:'blur(0px)'},{y:L2b.tile.y-F*1.3,opaci
 ft('#halo',{opacity:1},{opacity:0,duration:.6,ease:'power1.in'},T.exit);
 
 // ===== beat 2: rush -> one card -> logo tile; "Meet [logo] Notion" centred as a unit, ≥ beat-1 size =====
-const FM=Math.max(F,Math.floor(F*1.0)); fsize(['m0','m1','e1'],FM); const blm=baseline(FM); const TM=Math.round(TILE*FM);
+let FM=Math.max(F,Math.floor(F*1.0)); fsize(['m0','m1','e1'],FM);
+{ const lw=ww('m0')+TILE*FM+ww('m1')+2*GAP*FM; if(lw>SAFE*0.95){FM=Math.floor(FM*SAFE*0.95/lw); fsize(['m0','m1','e1'],FM);} }  // long names: fit the lockup inside the safe width
+const blm=baseline(FM); const TM=Math.round(TILE*FM);
 const LM=layout([{id:'m0',w:ww('m0')},{id:'mtile',w:TM,tile:1},{id:'m1',w:ww('m1')}],960,FM,blm);
 set('#m0',{x:LM.m0.x,y:LM.m0.y,opacity:0},0); set('#m1',{x:LM.m1.x,y:LM.m1.y,opacity:0},0);
 const TX=LM.mtile.x+TM/2, TY=LM.mtile.y+TM/2;
@@ -615,7 +625,8 @@ function hOut(id,t,Lh){ft('#'+id,{y:Lh[id].y,opacity:1,filter:'blur(0px)'},{y:Lh
 const HB=Object.assign(hline(H4A,250),H4B.length?hline(H4B,360):{});
 [...H3A,...H3B].forEach((id,k)=>hOut(id,T.h4[0]-0.42+k*0.02,HA));
 [...H4A,...H4B].forEach((id,k)=>hIn(id,T.h4[k],HB));
-const eb=HB[HL]; set('#ell',{x:eb.x-34,y:eb.y-26,width:hw(HL)+68,height:FH*1.5},0);
+const eb=HB[HL]; { const ew=hw(HL)+68, eh0=FH*1.5, eh=Math.max(eh0,ew/3);   // long highlight words: keep the ellipse's aspect so the stroke never cuts the letters
+  set('#ell',{x:eb.x-34,y:eb.y-26-(eh-eh0)/2,width:ew,height:eh},0); }
 const ep=$('#ellp'), EL=ep.getTotalLength(); ep.style.strokeDasharray=EL;
 ft('#ell',{opacity:0},{opacity:1,duration:.1},T.hl+0.12); ft(ep,{strokeDashoffset:EL},{strokeDashoffset:0,duration:.45,ease:IO},T.hl+0.12);
 // camera: page moves up + scales so the DB rows are big (UI text ≥ 28 px * 1.35)
@@ -658,7 +669,9 @@ let FA=Math.round(F*1.0); { const ids=H5; ids.forEach(i=>$('#'+i).style.fontSize
 const hlA=(()=>{const ids=H5;const tot=ids.reduce((s,i)=>s+hw(i),0)+0.26*FA*(ids.length-1);let x=540-tot/2;const o={};ids.forEach(i=>{o[i]={x:x,y:440-FA*0.5};x+=hw(i)+0.26*FA;});return o;})();
 H5.forEach((id,k)=>hIn(id,T.h5[k],hlA));
 // page shrinks into the logo tile (container transform back), end lockup = tile + "Notion" centred, same size as beat 1
-const FE=Math.round(FM*1.18), TE=Math.round(TILE*FE); fsize(['e1'],FE); const ble=baseline(FE); const LE=layout([{id:'etile',w:TE,tile:1},{id:'e1',w:ww('e1')}],920,FE,ble);
+let FE=Math.round(FM*1.18); fsize(['e1'],FE);
+{ const lw=TILE*FE+ww('e1')+GAP*FE; if(lw>SAFE*0.9){FE=Math.floor(FE*SAFE*0.9/lw); fsize(['e1'],FE);} }  // end lockup also fits the safe width
+const TE=Math.round(TILE*FE); const ble=baseline(FE); const LE=layout([{id:'etile',w:TE,tile:1},{id:'e1',w:ww('e1')}],920,FE,ble);
 const EX=LE.etile.x, EY=LE.etile.y, TMm=TM; 
 // content stays visible and scales down WITH the card (no blank card), height tightens to a square on the way
 ft('#page',{x:PR.x,y:PR.y,scale:.5,height:PG.h,borderRadius:40},{x:EX,y:EY,scale:TE/PG.w,height:PG.w,borderRadius:PG.w*0.26,duration:.6,ease:IO},T.toTile);

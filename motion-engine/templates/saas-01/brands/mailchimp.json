@@ -1,0 +1,129 @@
+{
+ "name": "Mailchimp",
+ "logo": "mailchimp.svg",
+ "logo_fallback": "mailchimp_placeholder.svg",
+ "colors": {
+  "paper": "#F8F6F1",
+  "ink": "#241C15",
+  "accent": "#FFE01B",
+  "accent_text": "#241C15",
+  "accent_stroke": "#C29400"
+ },
+ "font": "Inter",
+ "voice_id": "EXAVITQu4vr4xnSDxMaL",
+ "music": "t2",
+ "items": [
+  {
+   "noun": "Emails",
+   "phrase": "here.",
+   "icon": "mail"
+  },
+  {
+   "noun": "Texts",
+   "phrase": "there.",
+   "icon": "chat"
+  },
+  {
+   "noun": "Ads",
+   "phrase": "somewhere else.",
+   "icon": "megaphone",
+   "tint": "#FFF4B8"
+  }
+ ],
+ "intro_word": "Meet",
+ "beat3_headline": [
+  [
+   "One",
+   "place",
+   "for"
+  ],
+  [
+   "every",
+   "campaign."
+  ]
+ ],
+ "beat4_headline": [
+  [
+   "Let",
+   "automations"
+  ],
+  [
+   "do",
+   "the",
+   "work."
+  ]
+ ],
+ "beat4_highlight": "automations",
+ "beat5_headline": [
+  "Every",
+  "channel,",
+  "one",
+  "place."
+ ],
+ "page": {
+  "workspace": "Your Store",
+  "breadcrumb": "/ Campaigns",
+  "title": "Holiday launch",
+  "subtitle": "Every campaign for the season",
+  "db_title": "Automations",
+  "columns": [
+   "Flow",
+   "Owner",
+   "Status"
+  ],
+  "done_rows": [
+   [
+    "Spring newsletter",
+    "MK"
+   ],
+   [
+    "Product drop SMS",
+    "JS"
+   ]
+  ],
+  "agent_rows": [
+   "Welcome email",
+   "Abandoned cart email",
+   "Thank-you email"
+  ],
+  "status_todo": "Draft",
+  "status_done": "Sent"
+ },
+ "agent": {
+  "label": "Automation",
+  "avatar": "A"
+ },
+ "tagline": {
+  "text": "Your marketing, on autopilot.",
+  "underline_words": 2
+ },
+ "url": "mailchimp.com",
+ "disclaimer": "Unofficial spec ad · not affiliated with Mailchimp",
+ "clutter": [
+  "Newsletter — v7 (final).doc",
+  "SMS drafts",
+  "Promo emails",
+  "where's the promo code??",
+  "Q4 promos",
+  "Audience (old)",
+  "Campaign notes v3",
+  "Social calendar — draft",
+  "Ads manager",
+  "To-send",
+  "CSV export",
+  "ask Sam re discount",
+  "Emails / final / final2",
+  "Where's the list?",
+  "Ad copy",
+  "Launch checklist",
+  "Copy — v2",
+  "Lists (2)",
+  "Ads"
+ ],
+ "pause_targets": [
+  0.225,
+  0.25,
+  0.23,
+  0.24
+ ]
+}
