@@ -39,7 +39,7 @@ const FS = 70, PX = 46, PY = 40, BR = 62;
 const MSGS = [
   { me: 0, t: 'Long day?', dim: 1 }, { me: 1, t: 'The longest.', dim: 1 }, { me: 0, t: 'Same here.', dim: 1 },
   { me: 1, t: 'Home already?', dim: 1 }, { me: 0, t: 'Just got in.', dim: 1 },
-  { me: 0, t: 'Dinner tonight?', slot: 'dinner' }, { me: 1, t: 'Yes! 7 pm?', slot: 'yes' },
+  { me: 0, t: 'Dinner tonight?', slot: 'dinner' }, { me: 1, t: 'Yes! Seven?', slot: 'yes' },
 ];
 function layout(ctx) {
   const msgs = MSGS.map(m => ({ ...m }));
@@ -155,27 +155,71 @@ function glassFace(x, pw, ph, r) {
   const s = x.createLinearGradient(0, 0, pw * 0.3, ph); s.addColorStop(0, 'rgba(255,255,255,.60)'); s.addColorStop(0.45, 'rgba(255,255,255,.10)'); s.addColorStop(1, 'rgba(255,190,160,.34)');
   x.strokeStyle = s; x.lineWidth = 5; x.beginPath(); x.roundRect(5, 5, pw - 10, ph - 10, r - 2); x.stroke();
 }
-const CPW = 800, CPH = 260;
-function makeCard() {
-  const w = CPW * U, h = CPH * U, g = new THREE.Group(), mat = glassMat();
-  g.add(slab(w, h, 70 * U, 0.14, 0.07, mat));
-  const c = document.createElement('canvas'); c.width = CPW * 2; c.height = CPH * 2;
-  const tx = tex(c), fm = new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false });
-  const tp = new THREE.Mesh(new THREE.PlaneGeometry(w, h), fm); tp.position.z = 0.004; g.add(tp);
-  let key = '';
-  g.userData = { w, h, mat, fm, draw(wash, chk) {
-    const k = wash.toFixed(3) + '|' + chk.toFixed(3); if (k === key) return; key = k;
-    const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, CPW, CPH); glassFace(x, CPW, CPH, 68);
-    if (wash > 0.003) { x.save(); x.beginPath(); x.roundRect(3, 3, CPW - 6, CPH - 6, 68); x.clip(); const q = x.createRadialGradient(0, CPH / 2, 0, 0, CPH / 2, CPW * (0.75 + 0.5 * wash)); q.addColorStop(0, `rgba(255,110,60,${0.9 * wash})`); q.addColorStop(1, 'rgba(255,110,60,0)'); x.fillStyle = q; x.fillRect(0, 0, CPW, CPH); x.restore(); }
-    const cx = 128, cy = CPH / 2;
-    x.strokeStyle = `rgba(255,255,255,${0.85 * (1 - chk)})`; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, 56, 0, 7); x.stroke();
-    if (chk > 0) {
-      const f = eo3(seg(chk, 0, 0.6)); x.globalAlpha = f; x.fillStyle = accGrad(x, cx - 60, cy - 60, cx + 60, cy + 60); x.beginPath(); x.arc(cx, cy, 34 + 26 * f, 0, 7); x.fill(); x.globalAlpha = 1;
-      const d = seg(chk, 0.3, 1); if (d > 0) { const L1 = 26.9, L2 = 54; x.strokeStyle = '#fff'; x.lineWidth = 11; x.lineCap = 'round'; x.lineJoin = 'round'; x.setLineDash([L1 + L2 + 2]); x.lineDashOffset = (L1 + L2 + 2) * (1 - eo3(d)); x.beginPath(); x.moveTo(cx - 26, cy + 2); x.lineTo(cx - 7, cy + 21); x.lineTo(cx + 28, cy - 20); x.stroke(); x.setLineDash([]); }
+const CPW = 800, CPH = 260, KB = 1.55;
+// ONE body for typing-dots pill -> "Got one." pill -> booking card. Geometry is re-extruded while the size changes,
+// the face is one canvas: colour wipe accent -> dark glass, texts swap in a masked slot (old fully out before new in).
+function makeMorph() {
+  mctx.font = F(500, FS);
+  const gw = Math.ceil(mctx.measureText('Got one.').width);
+  const DOT = { w: 230 * KB, h: (FS + 2 * PY) * KB, r: BR * KB, d: 0.16 * KB, bv: 0.07 * KB }, GOT = { ...DOT, w: (gw + 2 * PX) * KB }, CARD = { w: CPW, h: CPH, r: 70, d: 0.14, bv: 0.07 };
+  const g = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xee5630, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.2, emissive: 0xd8401c, emissiveIntensity: 0.55, envMapIntensity: 0.55 });
+  const body = new THREE.Mesh(new THREE.BufferGeometry(), mat); g.add(body);
+  const CW = 1720, CH = 640, c = document.createElement('canvas'); c.width = CW; c.height = CH;
+  const tx = tex(c); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false })); g.add(face);
+  const cA = new THREE.Color(0xee5630), cB = new THREE.Color(0x151017), eA = new THREE.Color(0xd8401c), eB = new THREE.Color(0x0c080d);
+  let gk = '', fk = '';
+  const L = (A, B, k) => ({ w: lerp(A.w, B.w, k), h: lerp(A.h, B.h, k), r: lerp(A.r, B.r, k), d: lerp(A.d, B.d, k), bv: lerp(A.bv, B.bv, k) });
+  g.userData = { CARDW: CPW * U, update(a, m, chk, time) {
+    const e = eio(seg(m, 0.04, 0.8)), D = L(L(DOT, GOT, eio(a)), CARD, e);
+    const k1 = [D.w, D.h, D.r].map(v => v.toFixed(1)).join();
+    if (k1 !== gk) { gk = k1; body.geometry.dispose(); const bv = Math.min(D.bv, D.h * U / 2 - 0.01);
+      const ge = new THREE.ExtrudeGeometry(rr(D.w * U - 2 * bv, D.h * U - 2 * bv, Math.max(D.r * U - bv, 0.01), 20), { depth: D.d, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 6, curveSegments: 24 });
+      ge.translate(0, 0, -D.d - bv); body.geometry = ge; }
+    const k = seg(m, 0.12, 0.8);
+    mat.color.copy(cA).lerp(cB, k); mat.emissive.copy(eA).lerp(eB, k); mat.roughness = lerp(0.32, 0.16, k); mat.metalness = lerp(0, 0.25, k); mat.clearcoat = lerp(0.7, 1, k);
+    mat.clearcoatRoughness = lerp(0.2, 0.05, k); mat.emissiveIntensity = lerp(0.55, 1, k); mat.envMapIntensity = lerp(0.55, 1.1, k);
+    face.scale.set(D.w * U, D.h * U, 1); face.position.z = 0.004;
+    tx.repeat.set(D.w * 2 / CW, D.h * 2 / CH); tx.offset.set(0, 1 - D.h * 2 / CH);
+    const dotsOn = a < 0.6, k2 = [k1, a.toFixed(3), m.toFixed(3), chk.toFixed(3), dotsOn ? time.toFixed(2) : 0].join('|');
+    if (k2 === fk) return; fk = k2;
+    const x = c.getContext('2d'), pw = D.w, ph = D.h, r = D.r;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, CW, CH); x.setTransform(2, 0, 0, 2, 0, 0);
+    x.save(); x.beginPath(); x.roundRect(0, 0, pw, ph, r); x.clip();
+    const oa = seg(m, 0, 0.14);                                   // unlit accent face fades in so the wipe has an edge to travel over
+    if (oa > 0) { x.globalAlpha = oa; x.fillStyle = accGrad(x, 0, 0, pw, ph); x.fillRect(0, 0, pw, ph); x.globalAlpha = 1; }
+    const wx = eio(seg(m, 0.12, 0.74));
+    if (wx > 0) {                                                 // dark glass wipes in from the left
+      const X = wx * (pw + 160) - 80;
+      x.save(); x.beginPath(); x.rect(0, 0, X, ph); x.clip();
+      const gg = x.createLinearGradient(0, 0, 0, ph); gg.addColorStop(0, 'rgb(58,46,58)'); gg.addColorStop(1, 'rgb(20,15,22)'); x.fillStyle = gg; x.fillRect(0, 0, pw, ph); x.restore();
+      if (wx < 1) { const eg = x.createLinearGradient(X - 4, 0, X + 90, 0); eg.addColorStop(0, 'rgba(255,214,190,.85)'); eg.addColorStop(0.12, 'rgba(255,170,130,.45)'); eg.addColorStop(1, 'rgba(255,150,110,0)'); x.fillStyle = eg; x.fillRect(X - 4, 0, 94, ph); }
+      const sa = seg(m, 0.62, 1);
+      if (sa > 0) { const s = x.createLinearGradient(0, 0, pw * 0.3, ph); s.addColorStop(0, 'rgba(255,255,255,.60)'); s.addColorStop(0.45, 'rgba(255,255,255,.10)'); s.addColorStop(1, 'rgba(255,190,160,.34)'); x.globalAlpha = sa; x.strokeStyle = s; x.lineWidth = 5; x.beginPath(); x.roundRect(3, 3, pw - 6, ph - 6, Math.max(r - 3, 2)); x.stroke(); x.globalAlpha = 1; }
     }
-    x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = F(500, 74); x.fillText('Table for 2', 228, cy - 36);
-    const m = chk; x.fillStyle = `rgb(${Math.round(lerp(201, 255, m))},${Math.round(lerp(191, 181, m))},${Math.round(lerp(201, 154, m))})`; x.font = F(400, 48); x.fillText('Tonight \u00B7 7:00 pm', 230, cy + 50);
-    tx.needsUpdate = true;
+    x.textBaseline = 'middle'; x.textAlign = 'left';
+    if (dotsOn) {                                                 // typing dots (slot 1)
+      const oy = -ph * eio(seg(a, 0, 0.55));
+      for (let i = 0; i < 3; i++) { const ph2 = 0.5 + 0.5 * Math.sin(time * 9 - i * 0.9); x.globalAlpha = 0.45 + 0.55 * ph2; x.fillStyle = '#fff'; x.beginPath(); x.arc(pw / 2 + (i - 1) * 46 * KB / 1.55 * 1.3, ph / 2 + oy - 7 * ph2, 15, 0, 7); x.fill(); }
+      x.globalAlpha = 1;
+    }
+    if (a > 0.4 && m < 0.34) {                                    // "Got one." (slot 2): in from below, out upward — fully gone before the card text enters
+      const oy = ph * (1 - eo3(seg(a, 0.4, 1))) - ph * eio(seg(m, 0, 0.32));
+      x.font = F(500, FS * KB); x.fillStyle = '#fff'; x.fillText('Got one.', PX * KB, ph / 2 + 4 + oy);
+    }
+    const ci = eo5(seg(m, 0.46, 0.96));
+    if (ci > 0) {                                                 // card content (slot 3)
+      const oy = ph * 0.9 * (1 - ci), cx = 128, cy = ph / 2 + oy;
+      x.strokeStyle = `rgba(255,255,255,${0.85 * (1 - chk)})`; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, 56, 0, 7); x.stroke();
+      if (chk > 0) {
+        const f = eo3(seg(chk, 0, 0.6)); x.globalAlpha = f; x.fillStyle = accGrad(x, cx - 60, cy - 60, cx + 60, cy + 60); x.beginPath(); x.arc(cx, cy, 34 + 26 * f, 0, 7); x.fill(); x.globalAlpha = 1;
+        const d = seg(chk, 0.3, 1); if (d > 0) { const LL = 83; x.strokeStyle = '#fff'; x.lineWidth = 11; x.lineCap = 'round'; x.lineJoin = 'round'; x.setLineDash([LL]); x.lineDashOffset = LL * (1 - eo3(d)); x.beginPath(); x.moveTo(cx - 26, cy + 2); x.lineTo(cx - 7, cy + 21); x.lineTo(cx + 28, cy - 20); x.stroke(); x.setLineDash([]); }
+      }
+      x.fillStyle = '#fff'; x.font = F(500, 74); x.fillText('Table for 2', 228, cy - 36);
+      x.fillStyle = `rgb(${Math.round(lerp(201, 255, chk))},${Math.round(lerp(191, 181, chk))},${Math.round(lerp(201, 154, chk))})`; x.font = F(400, 48); x.fillText('Tonight \u00B7 7:00 pm', 230, cy + 50);
+    }
+    x.restore(); tx.needsUpdate = true;
   } };
   return g;
 }
@@ -230,7 +274,7 @@ function build(logoImg) {
     sh.position.set(x, y - 0.1, zs + 0.034); phone.add(sh);
     return { b, sh, x, y };
   };
-  const dn = onPhone('Dinner tonight?', 0, ui.slots.dinner), ys = onPhone('Yes! 7 pm?', 1, ui.slots.yes);
+  const dn = onPhone('Dinner tonight?', 0, ui.slots.dinner), ys = onPhone('Yes! Seven?', 1, ui.slots.yes);
 
   /* NEAR layer */
   const near = new THREE.Group(); scene.add(near);
@@ -240,9 +284,8 @@ function build(logoImg) {
     ['Fully booked.', 0, [0.35, 0.95, 3.5], 0.07, 0.16, 1.4],
     ['Sushi?', 1, [-1.0, -0.75, 4.5], 0.23, 0.3, 1.36],
     ['Also full\u2026', 0, [0.45, -2.2, 5.6], -0.12, -0.2, 1.62],
-  ].map(([t, me, p, rz, ry, sc], i) => { const b = makeBubble(t, me); near.add(b); return { b, p, rz, ry, sc, ts: T.s[2 + i] }; });
-  const got = makeBubble('Got one.', 1); near.add(got);
-  const card = makeCard(); near.add(card);
+  ].map(([t, me, p, rz, ry, sc], i) => { const b = makeBubble(t, me); near.add(b); return { b, p, rz, ry, sc, ts: T.s[2 + i], me, c0: b.userData.mat.color.clone(), e0: b.userData.mat.emissiveIntensity }; });
+  const mo = makeMorph(); near.add(mo);
   const hrt = makeBubble('<3', 0); near.add(hrt);
   const tile = makeTile(logoImg); near.add(tile);
 
@@ -271,10 +314,11 @@ function build(logoImg) {
     phone.position.set(...P.p); phone.rotation.set(...P.r); phone.visible = t < tM + 0.3;
 
     let C = mixC(C1, C2, w2); C = mixC(C, C3, w3);
-    const push = seg(t, tA3 + 0.5, tG); C.pos[2] -= 2.2 * push * (1 - w4);                       // slow push-in while the pile grows
+    const push = seg(t, tA3 + 0.5, tG); C.pos[2] -= 3.0 * push * (1 - w4);                       // slow push-in while the pile grows
     C = mixC(C, C4, w4);
     const endPush = seg(t, tC + 0.5, DUR); C.pos[2] -= 1.2 * eo3(endPush);
-    const dk = (1 - 0.85 * w2 * (1 - w3));
+    const dk = (1 - 0.8 * w2 * (1 - w3)), cu = w2 * (1 - w3), ch = seg(t, tA2 + 0.3, tA3 + 0.35);
+    C.pos[0] += 0.9 * ch * cu; C.pos[1] += 0.35 * ch * cu; C.pos[2] += 0.5 * ch * cu; C.look[0] += 0.12 * ch * cu;
     C.pos[0] += 0.28 * Math.sin(0.55 * t + 0.4) * dk; C.pos[1] += 0.2 * Math.sin(0.41 * t + 1.3) * dk; C.pos[2] -= 0.5 * seg(t, 0.5, tA2) * (1 - w2);
 
     // on-phone bubbles
@@ -288,32 +332,33 @@ function build(logoImg) {
     ys.b.rotation.set(0.05 * (1 - sink2), -0.06 * (1 - sink2) - 0.3 * (1 - b), 0); ys.sh.material.opacity = b * (0.25 + 0.75 * yl / 0.42);
     ys.b.userData.mat.emissiveIntensity = lerp(0.55, 0.3, sink2);
 
-    // pile
-    const g = ei3(seg(t, tG - 0.06, tG + 0.26));
+    // pile  ("Wait." = everything snaps tight, dims and holds its breath; "Got one." = it collapses into her pill)
+    const g = ei3(seg(t, tG - 0.1, tG + 0.2)), zf = eo5(seg(t, s[7] - 0.02, s[7] + 0.3));
     PILE.forEach((o, i) => {
       const k = seg(t, o.ts - 0.03, o.ts + 0.34), kp = eo5(k), ks = eo3(seg(t, o.ts - 0.03, o.ts + 0.26));
-      let p = lv([0.3 + (o.b.userData.mat.color.r > 0.6 ? 1.3 : -1.3), -3.6, -3.4], o.p, kp), rz = o.rz * (1 + 1.6 * (1 - kp));
-      PILE.forEach((q, j) => { if (j <= i) return; const e = eo3(seg(t, q.ts, q.ts + 0.4)); const dx = o.p[0] - q.p[0], dy = o.p[1] - q.p[1], L = Math.hypot(dx, dy) || 1; const f = 0.34 / (j - i); p[0] += dx / L * f * e; p[1] += dy / L * f * e; p[2] -= 0.25 * e; rz += (i % 2 ? -1 : 1) * 0.045 * e; });
-      p[0] += 0.05 * Math.sin(1.7 * t + i * 2.1); p[1] += 0.06 * Math.sin(1.3 * t + i * 1.3); rz += 0.012 * Math.sin(1.9 * t + i);
-      p = lv(p, GP, g);
-      const sc = ks * o.sc * (1 - g);
-      o.b.visible = sc > 0.004; o.b.position.set(...p); o.b.rotation.set(-0.08, o.ry * (1 - g), rz); o.b.scale.setScalar(Math.max(1e-3, sc));
+      let p = lv([0.3 + (o.me ? 1.3 : -1.3), -3.6, -3.4], o.p, kp), rz = o.rz * (1 + 1.6 * (1 - kp));
+      PILE.forEach((q, j) => { if (j <= i) return; const e = eo3(seg(t, q.ts, q.ts + 0.4)); const dx = o.p[0] - q.p[0], dy = o.p[1] - q.p[1], LL = Math.hypot(dx, dy) || 1; const f = 0.34 / (j - i); p[0] += dx / LL * f * e; p[1] += dy / LL * f * e; p[2] -= 0.25 * e; rz += (i % 2 ? -1 : 1) * 0.045 * e; });
+      const live = 1 - zf, sw = seg(t, T.s[6], s[7]);                              // restless while "Also full…" is spoken
+      p[0] += (0.07 + 0.1 * sw) * Math.sin(1.9 * t + i * 2.1) * live; p[1] += (0.08 + 0.1 * sw) * Math.sin(1.5 * t + i * 1.3) * live; p[2] += 0.5 * sw * (i / 4); rz += (0.015 + 0.03 * sw) * Math.sin(2.3 * t + i) * live;
+      p = lv(p, [0.1 + (p[0] - 0.1) * 0.8, 0.6 + (p[1] - 0.6) * 0.8, p[2] - 1.1], zf);      // snap tight + step back
+      p = lv(p, [GP[0], GP[1], GP[2] - 0.6], g);
+      const sc = ks * o.sc * (1 - 0.08 * zf) * (1 - g);
+      const m = o.b.userData.mat; m.color.copy(o.c0).multiplyScalar(1 - 0.72 * zf); m.emissiveIntensity = o.e0 * (1 - 0.86 * zf); o.b.userData.fm.opacity = 1 - 0.55 * zf;
+      o.b.visible = sc > 0.004; o.b.position.set(...p); o.b.rotation.set(-0.08, o.ry * (1 - g), rz * (1 - 0.5 * zf)); o.b.scale.setScalar(Math.max(1e-3, sc));
     });
 
-    // "Got one." -> card (stretch morph in flight)
-    const q = eo3(seg(t, tG + 0.12, tG + 0.42)), m = seg(t, tM, tM + 0.55), mp = eio(m);
-    const fp = lv(GP, CP, mp); fp[1] += 0.06 * Math.sin(2 * t) * (1 - mp); fp[2] += 1.6 * Math.sin(Math.PI * mp);   // arc toward camera
-    const gsx = lerp(1, card.userData.w / (got.userData.w * 1.9) * 1.0, eo3(seg(m, 0.1, 0.75)));
-    got.position.set(...fp); got.rotation.set(-0.05 - 0.2 * Math.sin(Math.PI * mp), lerp(-0.12, 0.3, mp), lerp(0.03, -0.05, mp));
-    got.scale.set(1.9 * q * gsx, 1.9 * q * lerp(1, 1.25, mp), 1.9 * q); setOpacity(got, t < tG + 0.1 ? 0 : 1 - seg(m, 0.3, 0.62));
-    const co = seg(m, 0.22, 0.6), land = eo5(seg(t, tM + 0.3, tM + 0.95));
+    // her pill: typing dots ("Wait.") -> "Got one." -> booking card. One body all the way.
+    const q = eo3(seg(t, s[7] - 0.03, s[7] + 0.28)), am = seg(t, tG - 0.13, tG + 0.13), m = seg(t, tM, tM + 0.62), mp = eio(m);
+    const fp = lv(GP, CP, mp); fp[1] += 0.06 * Math.sin(2 * t) * (1 - mp); fp[2] += 1.3 * Math.sin(Math.PI * mp);   // arc toward camera
+    const land = eo5(seg(t, tM + 0.25, tM + 1.0));
     const chk = seg(t, tK, tK + 0.42), dip = Math.sin(Math.PI * seg(t, tK - 0.04, tK + 0.3));
     const f = eio(seg(t, tC + 0.1, tC + 0.6));                                     // card -> tile flip
-    card.userData.draw(1 - eo3(seg(t, tM + 0.3, tM + 0.9)), chk);
-    const cs = lerp(0.6, 1, eo3(seg(m, 0.15, 1))) * (1 - 0.035 * dip) * lerp(1, 0.62, f);
+    mo.userData.update(am, m, chk, t);
+    const cs = q * (1 + 0.06 * Math.sin(Math.PI * seg(t, tG - 0.13, tG + 0.3))) * (1 - 0.035 * dip) * lerp(1, 0.62, f);
     const cpos = lv(fp, TP, f); cpos[1] += 0.05 * Math.sin(1.1 * t + 0.5) * land * (1 - f);
-    card.position.set(...cpos); card.rotation.set(lerp(-0.25, -0.06, land) + 0.012 * Math.sin(0.9 * t), lerp(0.3, 0.2, land) - 0.07 * seg(t, tM + 0.5, tC) + (Math.PI / 2 - 0.13) * f, lerp(-0.05, -0.03, land));
-    card.scale.setScalar(cs); setOpacity(card, f >= 0.5 ? 0 : co);
+    mo.position.set(...cpos);
+    mo.rotation.set(lerp(-0.05, -0.06, land) - 0.16 * Math.sin(Math.PI * mp) + 0.012 * Math.sin(0.9 * t), lerp(-0.12, 0.2, mp) - 0.09 * seg(t, tM + 0.5, tC) + (Math.PI / 2 - 0.11) * f, lerp(0.03, -0.03, mp));
+    mo.scale.setScalar(Math.max(1e-3, cs)); mo.visible = q > 0.002 && f < 0.5;
     // heart reply
     const h = eo3(seg(t, s[8] - 0.03, s[8] + 0.3)), hx = ei3(seg(t, tC - 0.1, tC + 0.22));
     const hp = lv([-1.25, -1.2, 8.9], [0, 0.4, 8.1], hx); hp[1] += 0.05 * Math.sin(1.6 * t);

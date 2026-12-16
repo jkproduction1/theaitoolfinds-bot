@@ -5,8 +5,9 @@ import base64, json, pathlib, subprocess, sys, mimetypes
 import numpy as np
 here = pathlib.Path(__file__).parent
 ESB = sys.argv[1] if len(sys.argv) > 1 else 'esbuild'
-LOGO = None          # brand logo slot: path to the customer's/brand's own file, e.g. 'brands/logo.svg' (None = neutral "LOGO" tile)
-MUSIC, MUSIC_START = 't2', 86.31
+_b = sorted(p for p in (here.parent / 'brands').glob('*') if p.suffix.lower() in ('.svg', '.png', '.webp', '.jpg')) if (here.parent / 'brands').exists() else []
+LOGO = ('brands/' + _b[0].name) if _b else None          # brand logo slot: path to the customer's/brand's own file, e.g. 'brands/logo.svg' (None = neutral "LOGO" tile)
+MUSIC, MUSIC_START = 't1', 14.63
 DOFN = 6             # lens samples in the close-up only (everything else = layered baked blur)
 SR = 48000
 NAMES = ['01_him', '02_her', '03_him', '04_her', '05_him', '06_her', '07_him', '08_her', '09_him', '10_her']
@@ -28,27 +29,23 @@ d = [len(x) / SR for x in lines]
 # ---- schedule (seconds). Lines 3-7 jump in on each other (overlap OV), 1-2 and 8-10 are clean.
 OV = 0.14
 s = [0.0] * 10
-s[0] = 0.5
-s[1] = s[0] + d[0] + 0.2
-s[2] = s[1] + d[1] + 0.28
+s[0] = 0.45
+s[1] = s[0] + d[0] + 0.18
+s[2] = s[1] + d[1] + 0.24
 for i in range(3, 7): s[i] = s[i - 1] + d[i - 1] - OV
-s[7] = s[6] + d[6] + 0.3
-# word "Got" starts roughly after "Wait." + pause: find the longest internal gap of line 8
-x8 = lines[7]; k = int(0.03 * SR); env = np.convolve(np.abs(x8), np.ones(k) / k, 'same'); quiet = env < 0.012
-best, cur, st0 = (0, 0), 0, 0
-for i, qv in enumerate(quiet):
-    if qv: cur += 1; st0 = i - cur + 1 if cur == 1 else st0
-    else:
-        if cur > best[0] and st0 > 0.1 * SR: best = (cur, st0 + cur)
-        cur = 0
-got_off = best[1] / SR if best[0] > 0.04 * SR else 0.5 * d[7]
-tG = s[7] + got_off                 # pile collapses into "Got one."
-tM = tG + 0.8                       # bubble flies out and morphs into the card
-tK = tM + 0.7                      # confirm click
-s[8] = max(s[7] + d[7] + 0.3, tK + 0.35)
-s[9] = s[8] + d[8] + 0.42
-tC = s[9] - 0.52                    # card flips into the end tile, landed on "OpenTable."
-DUR = round(s[9] + d[9] + 0.7, 2)
+s[7] = s[6] + d[6] + 0.26
+# measured onset of the word "Got" inside line 8: end of the longest internal pause, first sample back above 12 % of peak
+x8 = lines[7]; k = int(0.02 * SR); env = np.convolve(np.abs(x8), np.ones(k) / k, 'same'); loud = env > 0.12 * env.max()
+idx = np.where(loud)[0]; gaps = np.diff(idx); gi = int(np.argmax(gaps)); assert gaps[gi] > 0.08 * SR, 'no pause found in line 8'
+got_off = idx[gi + 1] / SR
+tG = s[7] + got_off                 # "Got one." pill is readable on the spoken word
+tM = tG + 0.85                      # pill reshapes into the card while it flies out
+tK = tM + 0.8                       # confirm click
+s[8] = tK + 0.5                     # "You're the best." + heart
+READ = 6 / 3 + 0.3                  # card: six words
+tC = max(s[8] + d[8] + 0.2, tM + 0.58 + READ - 0.1)   # card text is fully in at tM+0.58, flip starts at tC+0.1
+s[9] = tC + 0.5                     # tile faces the camera on the word "OpenTable"
+DUR = round(s[9] + d[9] + 0.65, 2)
 T = dict(s=[round(v, 3) for v in s], d=[round(v, 3) for v in d], tA2=round(s[1] - 0.47, 3), tA3=round(s[2] - 0.5, 3),
          tG=round(tG, 3), tM=round(tM, 3), tK=round(tK, 3), tC=round(tC, 3), got_off=round(got_off, 3))
 print(json.dumps(T), 'DUR', DUR)
@@ -69,12 +66,13 @@ ev += [[s[0] - 0.02, 'pop_soft_1', -9, 0, -0.25], [T['tA2'] + 0.05, 'whoosh_soft
        [T['tA3'] + 0.05, 'whoosh_soft_a', -10, 0, -0.1]]
 for i in range(2, 7): ev.append([s[i] - 0.02, pops[i % 2], -8 + (i - 2) * 0.6, [0, 3, -2, 5, -4][i - 2], [-0.3, 0.3, 0.0, -0.3, 0.15][i - 2]])
 for i in range(3, 7): ev.append([s[i] + 0.05, 'word_flick', -20, i, 0.2 * (-1) ** i])
-ev += [[tG - 0.08, 'whoosh_soft_a', -9, 4, 0.0], [tG + 0.2, 'snap_soft', -10, -1, 0.0], [tG + 0.16, 'pop_soft_2', -10, -3, 0.0],
-       [tM + 0.0, 'whoosh_soft_a', -6, -2, 0.0], [tM + 0.5, 'snap_soft', -12, -3, 0.0],
+ev += [[s[7] - 0.02, 'pop_soft_2', -9, -2, 0.0], [s[7] + 0.0, 'snap_soft', -13, -4, 0.0], [s[7] + 0.1, 'typing_soft', 10, 0, 0.0, max(0.2, got_off - 0.16)],
+       [tG - 0.12, 'whoosh_soft_a', -10, 5, 0.0], [tG - 0.02, 'pop_soft_1', -8, -3, 0.0], [tG + 0.04, 'snap_soft', -11, -1, 0.0],
+       [tM + 0.0, 'whoosh_soft_a', -6, -2, 0.0], [tM + 0.2, 'word_flick', -15, 0, -0.2], [tM + 0.36, 'word_flick', -15, 3, 0.2], [tM + 0.56, 'snap_soft', -12, -3, 0.0],
        [tK, 'click_soft', -6, 0, -0.1], [tK + 0.16, 'ping_done', -9, 0, 0.0],
        [s[8] - 0.02, 'pop_soft_1', -9, 4, -0.2],
-       [tC + 0.02, 'whoosh_soft_a', -8, 1, 0.0], [tC + 0.52, 'snap_soft', -10, -2, 0.0], [tC + 0.62, 'ping_done', -17, 5, 0.0],
-       [s[9] + d[9] + 0.15, 'word_flick', -21, 6, 0.0]]
+       [tC + 0.02, 'whoosh_soft_a', -8, 1, 0.0], [tC + 0.5, 'snap_soft', -10, -2, 0.0], [tC + 0.6, 'ping_done', -17, 5, 0.0],
+       [s[9] + d[9] + 0.1, 'word_flick', -21, 6, 0.0]]
 ev.sort(key=lambda e: e[0])
 plan = dict(dur=DUR, music=MUSIC, music_start=MUSIC_START, music_lufs=-25, vo='vo.mp3', T=T, events=ev,
             sfx_dir=str((here / '../../../sound/library').resolve()))
