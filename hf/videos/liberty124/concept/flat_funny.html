@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// liberty124 r1: /flat-science why hitting your funny bone hurts. The funny bone is the ulnar nerve, running in a groove at the elbow under only skin and fat; a knock presses it against the bone -> tingling to the ring and little finger (Cleveland Clinic ulnar nerve page; McGill OSS 'funny bone not bone').
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EX=(x)=>x<=0?0:x>=1?1:1-Math.pow(2,-10*x);
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+function tag(big,small,y,col,a,bs){ if(a<=0) return; g.save(); g.globalAlpha=CL(a*1.5); const s=0.7+0.3*EBK(a); bs=bs||68;
+  g.font='900 '+bs+'px '+SANS; const w1=g.measureText(big).width; g.font='italic 500 38px '+SANS; const w2=g.measureText(small).width; const w=Math.min(900,Math.max(w1,w2)+100), hh=bs+96;
+  g.translate(540,y+(1-E3(a))*40); g.scale(s,s); g.fillStyle='rgba(10,10,44,.95)'; g.beginPath(); g.roundRect(-w/2,-hh/2,w,hh,40); g.fill(); g.strokeStyle=col; g.lineWidth=5; g.shadowColor=col; g.shadowBlur=24; g.stroke(); g.shadowBlur=0;
+  g.textAlign='center'; g.fillStyle=col; g.font='900 '+bs+'px '+SANS; g.fillText(big,0,-hh/2+bs+18); g.fillStyle='rgba(255,255,255,.88)'; g.font='italic 500 38px '+SANS; g.fillText(small,0,hh/2-30); g.restore(); }
+
+
+const ICE='#8fe9ff', WARM='#ffb35a', GOLD='#ffd36a', PINK='#ff8fb8', GREEN='#6dffb0', VIO='#b9a0ff';
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#14061e'); gr.addColorStop(.5,'#220a35'); gr.addColorStop(1,'#120a2a'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(110px)'; [[260,760,300,'rgba(255,110,170,.20)'],[860,1050,320,'rgba(150,110,255,.18)'],[540,1450,340,'rgba(255,170,90,.12)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  const R=R0(12); for(let i=0;i<90;i++){ p.fillStyle='rgba(255,255,255,'+(0.1+R()*0.3)+')'; p.beginPath(); p.arc(R()*w,170+R()*1100,0.8+R()*1.4,0,7); p.fill(); } });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+const lerp=(a,b,t)=>a+(b-a)*t;
+// arm: shoulder (top-left) -> elbow -> wrist -> hand (bottom right), drawn as glowing flat shapes
+const SH=[300,640], EL=[430,1000], WR=[780,1080], HD=[880,1100];
+const NERVE=[[330,620],[380,800],[418,960],[436,1012],[470,1040],[620,1080],[770,1100],[860,1120],[930,1150]];
+function cr(pts,f){ const t=CL(f)*(pts.length-1), k=Math.min(pts.length-2,Math.floor(t)), u=t-k; const a=pts[Math.max(0,k-1)],b=pts[k],c=pts[k+1],d=pts[Math.min(pts.length-1,k+2)];
+  const q=(p0,p1,p2,p3)=>0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); return [q(a[0],b[0],c[0],d[0]),q(a[1],b[1],c[1],d[1])]; }
+function limb(p0,p1,w,col,glow){ g.save(); g.strokeStyle=col; g.lineWidth=w; g.lineCap='round'; g.shadowColor=glow; g.shadowBlur=30; g.beginPath(); g.moveTo(p0[0],p0[1]); g.lineTo(p1[0],p1[1]); g.stroke(); g.restore(); }
+function arm(lt,hit){
+  // skin
+  limb(SH,EL,170,'rgba(255,170,200,.20)',PINK); limb(EL,WR,140,'rgba(255,170,200,.20)',PINK);
+  g.save(); g.strokeStyle='rgba(255,180,220,.55)'; g.lineWidth=5; g.shadowColor=PINK; g.shadowBlur=16;
+  // hand: palm + 4 fingers
+  g.translate(HD[0],HD[1]); g.rotate(0.25); g.beginPath(); g.roundRect(-70,-60,120,130,40); g.stroke();
+  const FG=[[-50,-60],[-15,-66],[20,-62],[50,-50]]; FG.forEach(([x,y],i)=>{ g.beginPath(); g.roundRect(x-15,y-110+(i===3?30:0),30,110-(i===3?30:0),15); g.stroke(); });
+  g.restore();
+  // bones (humerus + forearm)
+  limb([SH[0]+10,SH[1]+20],[EL[0]-6,EL[1]-14],34,'rgba(240,240,255,.85)','#ffffff');
+  limb([EL[0]+16,EL[1]+6],[WR[0]-10,WR[1]-8],26,'rgba(240,240,255,.8)','#ffffff');
+  g.save(); g.fillStyle='rgba(245,245,255,.95)'; g.shadowColor='#fff'; g.shadowBlur=20; g.beginPath(); g.arc(EL[0],EL[1],34,0,7); g.fill(); g.restore();
+  // nerve
+  g.save(); g.strokeStyle=GOLD; g.lineWidth=9; g.shadowColor=GOLD; g.shadowBlur=22; g.lineCap='round'; g.beginPath(); for(let i=0;i<=80;i++){ const p=cr(NERVE,i/80); i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); } g.stroke(); g.restore();
+  // zap pulse after hit
+  if(hit>0){ for(let k=0;k<3;k++){ const f=((lt-3.05)*0.9-k*0.18); if(f<0||f>1) continue; const p=cr(NERVE,0.38+0.62*f); g.save(); g.globalCompositeOperation='lighter'; const rg=g.createRadialGradient(p[0],p[1],2,p[0],p[1],70); rg.addColorStop(0,'rgba(255,255,200,.95)'); rg.addColorStop(1,'rgba(255,220,90,0)'); g.fillStyle=rg; g.beginPath(); g.arc(p[0],p[1],70,0,7); g.fill(); g.restore(); }
+    // ring + little finger glow
+    const fg=CL((lt-3.6)/0.3)*(0.7+0.3*Math.sin(lt*20)); if(fg>0){ g.save(); g.translate(HD[0],HD[1]); g.rotate(0.25); g.globalAlpha=fg; g.fillStyle='rgba(255,220,90,.55)'; g.shadowColor=GOLD; g.shadowBlur=30;
+      [[20,-62],[50,-50]].forEach(([x,y],i)=>{ g.beginPath(); g.roundRect(x-15,y-110+(i===1?30:0),30,110-(i===1?30:0),15); g.fill(); }); g.restore(); } }
+}
+function zap(x,y,a,lt){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); g.strokeStyle='#fff6b0'; g.lineWidth=6; g.shadowColor=GOLD; g.shadowBlur=24; const R=R0(Math.floor(lt*20)+3);
+  for(let k=0;k<8;k++){ const an=k/8*6.28+R()*0.3, r0=50, r1=110+R()*50; g.beginPath(); g.moveTo(x+Math.cos(an)*r0,y+Math.sin(an)*r0); g.lineTo(x+Math.cos(an+0.12)*(r0+r1)/2,y+Math.sin(an+0.12)*(r0+r1)/2); g.lineTo(x+Math.cos(an)*r1,y+Math.sin(an)*r1); g.stroke(); } g.restore(); }
+function lab(txt,x,y,col,a){ if(a<=0) return; g.save(); g.globalAlpha=CL(a); g.fillStyle=col; g.shadowColor=col; g.shadowBlur=14; g.font='800 44px '+SANS; g.textAlign='center'; g.fillText(txt,x,y); g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const Z=1+0.05*EIO(lt/6.3); g.save(); g.translate(600,900); g.scale(Z*1.15,Z*1.15); g.translate(-600,-900);
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.35),t1?CL((t1-lt)/0.15):1);
+  const hit=CL((lt-3.05)/0.1); const sh=lt>3.05&&lt<3.5?Math.sin((lt-3.05)*70)*10*(1-(lt-3.05)/0.45):0;
+  const ba=E3((lt-0.02)/0.5); g.save(); g.globalAlpha=ba; g.translate(sh,(1-ba)*60); arm(lt,hit); g.restore();
+  // table edge swinging into the elbow at ~3.0 s
+  const tx=lerp(120,EL[0]-120,EIO((lt-2.4)/0.65)); if(lt>2.3){ g.save(); g.globalAlpha=CL((lt-2.3)/0.2)*(1-CL((lt-4.6)/0.3)); g.fillStyle='rgba(185,160,255,.35)'; g.strokeStyle=VIO; g.lineWidth=6; g.shadowColor=VIO; g.shadowBlur=20; g.beginPath(); g.roundRect(tx-260,EL[1]+20,260,60,14); g.fill(); g.stroke(); g.restore(); }
+  zap(EL[0],EL[1],fo(3.05,4.0),lt);
+  lab('ulnar nerve',720,1010,GOLD,Math.max(fo(0.5,1.6),fo(1.7,3.0)*0)); lab('close to the skin',300,1150,PINK,fo(1.75,3.0)); lab('bone',250,820,'#ffffff',fo(1.75,3.0));
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  tag("it's not a bone",'it is a nerve: the ulnar nerve',1360,GOLD,fo(0.35,1.6),68);
+  tag('almost no padding','it sits close to the skin',1360,PINK,fo(1.7,3.0),66);
+  tag('hit it = nerve zap','the knock pinches the nerve',1360,VIO,fo(3.05,4.75),66);
+  tag('tingles to 2 fingers','your ring and little finger',1360,GOLD,fo(4.85),70);
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.textAlign='center'; g.fillText('Why hitting your',540,270);
+  g.translate(540,390); g.fillStyle=GOLD; g.shadowColor='rgba(255,210,100,.9)'; g.shadowBlur=30; g.font='900 104px '+SANS; g.fillText('funny bone hurts',0,0); g.restore(); }
+window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+
+// liberty124 r0: /paper-collage why the Statue of Liberty is green. Own generic statue cut-out. Source nps.gov/stli/faqs.htm (copper 3/32 in ~2.5 mm = two pennies; brown like a penny in 1886; ~30 years to fully oxidize into a patina).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const caps=(p,x,y,w,h)=>{const r=h/2;p.beginPath();p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);p.lineTo(x+r,y+h);p.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);p.closePath();};
+function put(img,x,y,lt,seed,a,rot){ const j=jit(lt,seed,1); g.save(); g.translate(x+j[0],y+j[1]); g.rotate((rot||0)+j[2]); g.scale(a,a); g.drawImage(img,-img.ox-(img.width-2*img.ox)/2+0,-img.oy-(img.height-2*img.oy-20)/2); g.restore(); }
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function label(lt,t0,t1,txt,x,y,rot,size,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.35), out=CL((lt-t1)/0.25); if(out>=1) return; const j=jit(lt,x|0,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(a,a); g.globalAlpha=1-out; g.font=size+"px "+MK; g.fillStyle=col; g.textAlign='center'; g.fillText(txt,0,0); g.restore(); }
+function sample(pts,f){ const N=120; const t=CL(f)*(pts.length-1), k=Math.min(pts.length-2,Math.floor(t)), u=t-k; const a=pts[Math.max(0,k-1)],b=pts[k],c=pts[k+1],d=pts[Math.min(pts.length-1,k+2)];
+  const cr=(p0,p1,p2,p3)=>0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); return [cr(a[0],b[0],c[0],d[0]),cr(a[1],b[1],c[1],d[1])]; }
+function person(x,y,s,col,lt,seed){ g.save(); g.translate(x,y+Math.abs(Math.sin(lt*9+seed))*-6); g.scale(s,s); g.lineJoin='round';
+  g.strokeStyle='#fbfaf5'; g.lineWidth=8; g.fillStyle=col; g.beginPath(); g.arc(0,-62,15,0,7); g.stroke(); g.fill(); caps(g,-16,-44,32,52); g.stroke(); g.fill(); g.restore(); }
+
+const INK='#2b1d12', TEAL='#1f7a6e', ORG='#e2571e', BROWN='#a85a2e', PAT='#5aa596';
+const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#eef0ea');gr.addColorStop(.6,'#e0e4dc');gr.addColorStop(1,'#cfd6cc');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(40,70,60,.08)';p.beginPath();p.arc(x,y,0.4+2.2*(y/h),0,7);p.fill();}
+  const R=R0(9);p.strokeStyle='rgba(40,70,60,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
+  tornPath(p,120,520,840,980,31,14);p.fillStyle='rgba(90,165,150,.14)';p.fill();
+  // paper water strip
+  tornPath(p,-20,1400,1120,140,44,10);p.fillStyle='rgba(70,120,160,.22)';p.fill();});
+// statue silhouette (own generic drawing): pedestal, robe, raised torch arm, crown, tablet
+function statue(p,col,dark,hi){ const S=(x,y)=>[x,y];
+  p.fillStyle=col;
+  // raised right arm + torch (left side of picture)
+  p.beginPath();p.moveTo(150,430);p.lineTo(118,150);p.lineTo(160,146);p.lineTo(206,420);p.closePath();p.fill();
+  p.beginPath();p.moveTo(100,150);p.lineTo(176,150);p.lineTo(166,118);p.lineTo(110,118);p.closePath();p.fill();
+  // flame (gold)
+  p.fillStyle='#e9b23a';p.beginPath();p.moveTo(110,118);p.quadraticCurveTo(96,70,138,20);p.quadraticCurveTo(150,60,170,70);p.quadraticCurveTo(178,95,166,118);p.closePath();p.fill();
+  p.fillStyle=col;
+  // head
+  p.beginPath();p.arc(262,300,46,0,7);p.fill();
+  // crown rays
+  for(let i=0;i<7;i++){const a=-Math.PI*0.95+i*(Math.PI*0.9/6);p.beginPath();p.moveTo(262+Math.cos(a-0.09)*40,300+Math.sin(a-0.09)*40);p.lineTo(262+Math.cos(a)*112,300+Math.sin(a)*112);p.lineTo(262+Math.cos(a+0.09)*40,300+Math.sin(a+0.09)*40);p.closePath();p.fill();}
+  // robe body
+  p.beginPath();p.moveTo(206,350);p.lineTo(320,350);p.quadraticCurveTo(372,420,368,560);p.lineTo(392,900);p.lineTo(128,900);p.lineTo(160,560);p.quadraticCurveTo(150,430,206,350);p.closePath();p.fill();
+  // tablet arm
+  p.beginPath();p.moveTo(330,420);p.lineTo(404,520);p.lineTo(372,560);p.lineTo(320,480);p.closePath();p.fill();
+  p.fillStyle=dark;p.beginPath();p.moveTo(372,440);p.lineTo(430,460);p.lineTo(410,600);p.lineTo(352,580);p.closePath();p.fill();
+  // robe folds
+  p.strokeStyle=dark;p.lineWidth=7;p.lineCap='round';[[200,470,170,890],[250,440,240,890],[300,460,320,890],[340,560,370,890]].forEach(([a,b,c,d])=>{p.beginPath();p.moveTo(a,b);p.quadraticCurveTo((a+c)/2+12,(b+d)/2,c,d);p.stroke();});
+  p.strokeStyle=hi;p.lineWidth=5;p.beginPath();p.moveTo(220,370);p.quadraticCurveTo(280,420,330,380);p.stroke();
+  // pedestal (stone, not copper)
+  p.fillStyle='#d9cdb4';p.fillRect(108,900,304,40);p.fillStyle='#cbbd9f';p.fillRect(130,940,260,150);p.fillStyle='#bba98a';p.fillRect(100,1090,320,40);
+  dotsOn(p,520,1140,'rgba(0,0,0,.05)',9,1.3);}
+const STB=sticker(off(520,1140,(p)=>statue(p,BROWN,'#7a3d1c','#d88a52')),10);
+const STG=sticker(off(520,1140,(p)=>statue(p,PAT,'#357a6c','#a6e0cf')),10);
+const PEN=sticker(off(220,150,(p)=>{for(let k=0;k<2;k++){const y=96-k*30;p.fillStyle='#8a4a22';p.beginPath();p.ellipse(110,y+14,100,34,0,0,7);p.fill();p.fillStyle='#c77a44';p.beginPath();p.ellipse(110,y,100,34,0,0,7);p.fill();p.strokeStyle='#8a4a22';p.lineWidth=3;p.beginPath();p.ellipse(110,y,78,24,0,0,7);p.stroke();}}),8);
+const SHD=sticker(off(150,170,(p)=>{p.fillStyle=TEAL;p.beginPath();p.moveTo(75,6);p.lineTo(144,30);p.quadraticCurveTo(140,120,75,164);p.quadraticCurveTo(10,120,6,30);p.closePath();p.fill();p.strokeStyle='#fff7ea';p.lineWidth=12;p.lineCap='round';p.lineJoin='round';p.beginPath();p.moveTo(42,84);p.lineTo(68,110);p.lineTo(112,58);p.stroke();}),8);
+const SPOTS=(()=>{const R=R0(13),a=[];for(let i=0;i<46;i++)a.push({x:100+R()*360,y:20+R()*1080,r:30+R()*70,t:R()});return a;})();
+const MOL=(()=>{const R=R0(3),a=[];for(let i=0;i<18;i++)a.push({x0:R()<.5?-60:1140,y0:350+R()*800,ty:400+R()*700,ph:R(),w:R()<.5});return a;})();
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
+  const Z=1+0.045*EIO(lt/6.3); g.save(); g.translate(540,860); g.scale(Z,Z); g.translate(-540,-860);
+  // statue (brown) pops in, then green spreads in patches
+  const pa=EBK((lt-0.02)/0.5), j=jit(lt,3,1), SC=0.92*pa, X=520, Y=1010;
+  const place=(img)=>{ g.save(); g.translate(X+j[0],Y+j[1]); g.rotate(j[2]); g.scale(SC,SC); g.translate(-260-img.ox,-570-img.oy); g.drawImage(img,0,0); g.restore(); };
+  place(STB);
+  const gp=EIO((lt-1.8)/2.4);
+  if(gp>0){ g.save(); g.translate(X+j[0],Y+j[1]); g.rotate(j[2]); g.scale(SC,SC); g.translate(-260,-570); g.beginPath();
+    SPOTS.forEach(s=>{ const r=s.r*CL((gp-s.t*0.6)/0.4)*2.2; if(r>0){ g.moveTo(s.x+r,s.y); g.arc(s.x,s.y,r,0,7);} }); g.clip(); g.translate(-STG.ox,-STG.oy); g.drawImage(STG,0,0); g.restore(); }
+  // air + rain molecules drift in (1.6–3.4 s)
+  MOL.forEach((m,i)=>{ const t0=1.6+m.ph*0.8, u=CL((lt-t0)/1.0); if(u<=0||u>=1) return; const x=lerp(m.x0,540+(m.x0<0?-80:80),EIO(u)), y=lerp(m.y0,m.ty,EIO(u));
+    g.save(); g.globalAlpha=Math.sin(u*Math.PI); if(m.w){ g.fillStyle='#4a86c0'; g.beginPath(); g.moveTo(x,y-44); g.quadraticCurveTo(x+32,y,x,y+24); g.quadraticCurveTo(x-32,y,x,y-44); g.fill(); }
+    else { g.fillStyle='#e85a3a'; g.beginPath(); g.arc(x-22,y,24,0,7); g.arc(x+22,y,24,0,7); g.fill(); g.fillStyle='#fff'; g.font='700 28px '+SANS; g.textAlign='center'; g.fillText('O',x-22,y+10); g.fillText('O',x+22,y+10); } g.restore(); });
+  if(lt>1.7&&lt<3.4){ label(lt,1.75,3.15,'air',170,620,-0.06,64,'#e85a3a'); label(lt,1.95,3.15,'rain',900,700,0.05,64,'#4a86c0'); }
+  // copper thickness callout + pennies (0.6–1.8)
+  if(lt>0.55&&lt<2.0){ const p0=EBK((lt-0.6)/0.4)*(1-CL((lt-1.75)/0.2)); if(p0>0) put(PEN,850,580,lt,7,0.8*p0,0.08); label(lt,0.8,1.7,'= 2 pennies thick',790,730,-0.04,48,INK); }
+  // year counter 1886 -> ~1916
+  if(lt>3.15){ const fl=CL((lt-4.15)/0.25), yr=fl<0.5?'1886':'~1916'; const a=EBK((lt-3.15)/0.35)*(1-0.25*Math.sin(Math.PI*fl));
+    g.save(); g.translate(850,600); g.rotate(0.05); g.scale(a,a); tornPath(g,-130,-62,260,124,5,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.4)'; g.shadowBlur=16; g.shadowOffsetY=9; g.fill(); g.shadowColor='transparent';
+    g.fillStyle=INK; g.font='400 76px '+DISP; g.textAlign='center'; g.fillText(yr,0,26); g.restore(); }
+  if(lt>4.85){ put(SHD,850,860,lt,5,0.9*EBK((lt-4.85)/0.45),-0.08); label(lt,5.1,99,'shield',850,1010,-0.05,46,TEAL); }
+  g.restore();
+  // headline
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 80px "+SERIF;g.fillText("Why the Statue of Liberty",90+j[0],265+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 84px "+SERIF;const hw=g.measureText("is green, not brown").width/2+40;g.save();g.translate(96+hw+j[0],390+j[1]);g.rotate(-0.03+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=TEAL;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.textAlign='center';g.fillText("is green, not brown",0,34);g.textAlign='left';g.restore();}}
+  const D="400 ",c0='#17222b',red='#b3261e';
+  tag(lt,0.5,1.75,110,1430,-0.03,560,[{t:'a copper skin',f:D+"80px "+DISP,s:80,c:c0,hl:0.3},{t:'3/32 in (2.5 mm), brown in 1886',f:"italic 500 54px "+SERIF,s:54,c:red}],21,0);
+  tag(lt,1.9,3.15,110,1430,0.02,560,[{t:'air + rain meet copper',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'the metal slowly oxidizes',f:"italic 500 56px "+SERIF,s:56,c:red}],12,1);
+  tag(lt,3.3,4.7,110,1430,-0.02,600,[{t:'about 30 years',f:D+"80px "+DISP,s:80,c:c0,hl:0.3},{t:'to turn fully green',f:"italic 500 56px "+SERIF,s:56,c:red}],17,0);
+  tag(lt,4.85,99,110,1430,0.02,600,[{t:'the green is a patina',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'a coat that protects the copper',f:"italic 500 54px "+SERIF,s:54,c:TEAL}],19,1);
+  g.drawImage(GRAIN,0,0);}
+const lerp=(a,b,t)=>a+(b-a)*t;
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

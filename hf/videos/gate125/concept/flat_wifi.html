@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// gate125 r1: /flat-science why your Wi-Fi dies two rooms away. Generic router + phone, no brand, no real UI.
+// Source: Cisco WLAN troubleshooting https://www.cisco.com/E-Learning/bulk/guest/celc/fwl/ch11/11_4_5/content.html
+// ("Wood or drywall allows for adequate signal penetration for five or six walls"; "Solid and precast concrete walls limit signal penetration to
+// one or two walls"; "A thick metal wall causes signals to reflect off").
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const CY='#7ff3ff', GOLD='#ffd36a', RED='#ff6b7d', GREEN='#6dffb0', STEEL='#c9d6ff';
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#050a24'); gr.addColorStop(.5,'#0c1640'); gr.addColorStop(1,'#120f36'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(110px)'; [[220,800,300,'rgba(90,170,255,.20)'],[880,1000,320,'rgba(120,230,255,.14)'],[540,1450,340,'rgba(140,110,255,.14)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  p.strokeStyle='rgba(120,160,255,.07)'; p.lineWidth=2; for(let x=0;x<w;x+=60){p.beginPath();p.moveTo(x,0);p.lineTo(x,h);p.stroke();} for(let y=0;y<h;y+=60){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();} });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+// floor plan (top view): house from x 80..1000, y 600..1180
+const X0=80,X1=1000,Y0=600,Y1=1180, RT=[220,930], PH=[870,930];
+// walls: [x1,y1,x2,y2,type]  type: d = drywall/wood, c = concrete, m = metal
+const WALLS=[[390,Y0,390,Y1,'d'],[640,Y0,640,Y1,'d'],[X0,780,390,780,'c'],[300,1040,370,1040,'m']];
+const ATT={d:0.68,c:0.12,m:0};
+function cross(ax,ay,bx,by,w){ const [cx,cy,dx,dy]=w; const r=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx); if(Math.abs(r)<1e-9) return false;
+  const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/r, u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/r; return t>0&&t<1&&u>=0&&u<=1; }
+function strength(x,y){ let s=1; for(const w of WALLS){ if(cross(RT[0],RT[1],x,y,w)) s*=ATT[w[4]]; } return s; }
+const lerp=(a,b,t)=>a+(b-a)*t;
+function glowFor(t){ return t; }
+function wallsDraw(lt){
+  const hiD=CL((lt-1.75)/0.3)*(1-CL((lt-3.0)/0.3)), hiC=CL((lt-3.1)/0.3)*(1-CL((lt-4.75)/0.3));
+  g.save(); g.lineCap='round';
+  // outer walls
+  g.strokeStyle='rgba(200,215,255,.55)'; g.lineWidth=10; g.beginPath(); g.roundRect(X0,Y0,X1-X0,Y1-Y0,18); g.stroke();
+  WALLS.forEach(([a,b,c,d,t])=>{ let col='rgba(200,215,255,.7)', lw=10, sh=0;
+    if(t==='d'){ col=hiD>0?'rgba(109,255,176,'+(0.7+0.3*hiD)+')':col; sh=30*hiD; }
+    if(t==='c'){ col='rgba(255,120,140,'+(0.55+0.45*hiC)+')'; lw=26; sh=30*hiC; }
+    if(t==='m'){ col=STEEL; lw=22; sh=20*hiC; }
+    g.strokeStyle=col; g.lineWidth=lw; g.shadowColor=col; g.shadowBlur=sh; g.beginPath(); g.moveTo(a,b); g.lineTo(c,d); g.stroke(); g.shadowBlur=0; });
+  g.font='600 30px '+SANS; g.textAlign='center'; g.fillStyle='rgba(255,180,190,.9)'; g.fillText('concrete',235,766);
+  g.fillStyle=STEEL; g.fillText('metal',335,1092);
+  g.fillStyle='rgba(200,215,255,.55)'; g.font='600 28px '+SANS; g.fillText('room 1',235,1150); g.fillText('room 2',515,1150); g.fillText('room 3',820,1150); g.fillText('garage',235,650);
+  g.restore(); }
+function router(lt){ const [x,y]=RT; g.save(); g.translate(x,y); const p=1+0.04*Math.sin(lt*8);
+  g.shadowColor=CY; g.shadowBlur=30; g.fillStyle='#1a2458'; g.strokeStyle=CY; g.lineWidth=5; g.beginPath(); g.roundRect(-62*p,-30*p,124*p,60*p,16); g.fill(); g.stroke(); g.shadowBlur=0;
+  g.lineWidth=6; g.beginPath(); g.moveTo(-40,-30); g.lineTo(-52,-78); g.moveTo(40,-30); g.lineTo(52,-78); g.stroke();
+  for(let i=0;i<4;i++){ g.fillStyle=(Math.floor(lt*6)+i)%3?GREEN:'#1d5f44'; g.beginPath(); g.arc(-36+i*24,4,6,0,7); g.fill(); } g.restore(); }
+function phoneIcon(lt){ const [x,y]=PH; const s=strength(x,y), bars=s>0.8?4:s>0.5?3:s>0.3?2:1; const a=E3((lt-0.6)/0.4);
+  g.save(); g.globalAlpha=a; g.translate(x,y+Math.sin(lt*2)*5); g.rotate(0.06);
+  g.shadowColor=GOLD; g.shadowBlur=24; g.fillStyle='#1a2458'; g.strokeStyle=GOLD; g.lineWidth=5; g.beginPath(); g.roundRect(-50,-90,100,180,22); g.fill(); g.stroke(); g.shadowBlur=0;
+  const show=CL((lt-4.85)/0.3); for(let i=0;i<4;i++){ const h=18+i*14, on=i<(show>0?bars:4); g.fillStyle=on?(show>0?RED:GREEN):'rgba(255,255,255,.18)'; g.fillRect(-36+i*20,30-h,14,h); }
+  g.restore(); }
+function rings(lt){ // a ring every 0.42 s, 430 px/s, drawn as dots so each point can fade by the walls it passed
+  g.save(); g.globalCompositeOperation='lighter';
+  for(let k=0;k<20;k++){ const t0=k*0.42, r=(lt-t0)*430; if(r<20||r>1100) continue; const fade=1-CL((r-700)/400);
+    for(let i=0;i<180;i++){ const a=i/180*Math.PI*2, x=RT[0]+Math.cos(a)*r, y=RT[1]+Math.sin(a)*r;
+      if(x<X0||x>X1||y<Y0||y>Y1) continue; const s=strength(x,y)*fade; if(s<0.03) continue;
+      g.fillStyle='rgba(127,243,255,'+(0.75*s)+')'; g.beginPath(); g.arc(x,y,3+4*s,0,7); g.fill(); }
+    // reflection off the metal plate (mirror source across y=1040), only on the router side, under the plate
+    const mx=RT[0], my=2*1040-RT[1]; if(lt>3.1) for(let i=0;i<120;i++){ const a=Math.PI+i/120*Math.PI, x=mx+Math.cos(a)*r, y=my+Math.sin(a)*r;
+      if(y>1040||y<Y0||x<X0||x>390) continue; const ax=RT[0]+(x-RT[0])*(1040-RT[1])/(y-RT[1]||1); if(!(y<1040&&1)) continue;
+      // reflected ray must have hit the plate: the line from the mirror source to the point crosses x in 300..370 at y=1040
+      const hx=mx+(x-mx)*(1040-my)/(y-my); if(hx<300||hx>370) continue;
+      const s=0.8*fade*CL((lt-3.1)/0.3); g.fillStyle='rgba(201,214,255,'+(0.8*s)+')'; g.beginPath(); g.arc(x,y,3+3*s,0,7); g.fill(); } }
+  g.restore(); }
+function tag(big,small,y,col,a,bs){ if(a<=0) return; g.save(); g.globalAlpha=CL(a*1.5); const s=0.7+0.3*EBK(a); bs=bs||68;
+  g.font='900 '+bs+'px '+SANS; const w1=g.measureText(big).width; g.font='italic 500 38px '+SANS; const w2=g.measureText(small).width; const w=Math.min(960,Math.max(w1,w2)+100), hh=bs+96;
+  g.translate(540,y+(1-E3(a))*40); g.scale(s,s); g.fillStyle='rgba(10,10,44,.95)'; g.beginPath(); g.roundRect(-w/2,-hh/2,w,hh,40); g.fill(); g.strokeStyle=col; g.lineWidth=5; g.shadowColor=col; g.shadowBlur=24; g.stroke(); g.shadowBlur=0;
+  g.textAlign='center'; g.fillStyle=col; g.font='900 '+bs+'px '+SANS; g.fillText(big,0,-hh/2+bs+18); g.fillStyle='rgba(255,255,255,.88)'; g.font='italic 500 38px '+SANS; g.fillText(small,0,hh/2-30); g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const Z=1+0.05*EIO(lt/6.3); g.save(); g.translate(540,890); g.scale(Z,Z); g.translate(-540,-890);
+  const pa=E3(lt/0.4); g.globalAlpha=pa;
+  rings(lt); wallsDraw(lt); router(lt); phoneIcon(lt); g.globalAlpha=1;
+  // weak-signal ring around the phone at the end
+  if(lt>4.9){ const u=((lt-4.9)*1.4)%1; g.save(); g.strokeStyle='rgba(255,107,125,'+(1-u)+')'; g.lineWidth=5; g.beginPath(); g.arc(PH[0],PH[1],70+80*u,0,7); g.stroke(); g.restore(); }
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.35),t1?CL((t1-lt)/0.15):1);
+  tag('Wi-Fi = radio waves','rings of signal from your router',1340,CY,fo(0.35,1.6),72);
+  tag('drywall & wood: 5–6 walls','each wall eats some signal',1340,GREEN,fo(1.7,3.0),64);
+  tag('concrete: just 1–2 walls','metal bounces it right back',1340,RED,fo(3.05,4.75),64);
+  tag('far room = fewer bars','every wall in between eats signal',1340,GOLD,fo(4.85),72);
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.textAlign='center'; g.fillText('Why your Wi-Fi dies',540,300);
+  g.font='900 96px '+SANS; g.translate(540,420); g.fillStyle=CY; g.shadowColor='rgba(120,230,255,.9)'; g.shadowBlur=30; g.fillText('two rooms away',0,0); g.restore(); }
+window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

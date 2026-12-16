@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// gate125 r2: /painted-story the day Wall Street crashed 22 percent (own painting, no photos, no exchange logos).
+// Source: federalreservehistory.org/essays/stock-market-crash-of-1987: Oct 19, 1987 "Black Monday", DJIA "finished down 508 points, or 22.6 percent";
+// "remains the largest one-day stock market decline in history"; Oct 20 Greenspan: Fed "affirmed today its readiness to serve as a source of liquidity";
+// "Less than two years later, US stock markets surpassed their pre-crash highs."
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const lerp=(a,b,t)=>a+(b-a)*t;
+// hall: dark wood + warm lamps; board area 120..960 x 560..1020
+const BX=120,BY=560,BW=840,BH=460;
+const HALL=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#120c08');s.addColorStop(.45,'#24170e');s.addColorStop(1,'#0a0705');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,1800,R,-40,0,w+80,h,['#2e1d10','#1a110a','#3a2614','#0d0805'],160,30,1.5,0.08,0.22);
+  // columns
+  [60,1020].forEach(x=>{p.fillStyle='#3a2a1a';p.fillRect(x-40,180,80,1100);p.save();p.beginPath();p.rect(x-40,180,80,1100);p.clip();strokes(p,300,R,x-40,180,80,1100,['#5a4128','#2a1c10','#6e5233'],60,8,1.57,0.15,0.3);p.restore();});
+  // board frame
+  p.fillStyle='#050608';p.fillRect(BX-20,BY-20,BW+40,BH+40);p.strokeStyle='#8a6a3a';p.lineWidth=10;p.strokeRect(BX-20,BY-20,BW+40,BH+40);
+  p.fillStyle='#0b1210';p.fillRect(BX,BY,BW,BH);p.save();p.beginPath();p.rect(BX,BY,BW,BH);p.clip();strokes(p,700,R,BX,BY,BW,BH,['#14201c','#0a100e','#1a2a24'],80,14,0,0.1,0.3);
+  p.strokeStyle='rgba(120,200,150,.12)';p.lineWidth=2;for(let i=1;i<6;i++){p.beginPath();p.moveTo(BX,BY+i*BH/6);p.lineTo(BX+BW,BY+i*BH/6);p.stroke();}p.restore();
+  // lamps glow
+  p.filter='blur(60px)';[[250,200],[830,200]].forEach(([x,y])=>{p.fillStyle='rgba(255,190,110,.35)';p.beginPath();p.arc(x,y,120,0,7);p.fill();});p.filter='none';});
+// Dow line: gentle wobble, then the plunge; values in % from the open
+const PTS=(()=>{const R=R0(8),a=[];for(let i=0;i<=60;i++){const u=i/60;let v=-1.5*Math.sin(u*9)*0.6+(R()-.5)*1.2;v+= -22.6*EIO(CL((u-0.12)/0.85));a.push([u,v]);}a[60][1]=-22.6;return a;})();
+const vx=(u)=>BX+60+u*(BW-120), vy=(v)=>BY+60+(-v/24)*(BH-120);
+function chart(lt){const f=CL((lt-0.4)/2.2), n=Math.max(1,Math.floor(60*EIO(f)));
+  g.save();g.beginPath();g.rect(BX,BY,BW,BH);g.clip();
+  // zero line
+  g.strokeStyle='rgba(230,220,190,.35)';g.setLineDash([12,10]);g.lineWidth=3;g.beginPath();g.moveTo(BX+40,vy(0));g.lineTo(BX+BW-40,vy(0));g.stroke();g.setLineDash([]);
+  g.font="italic 500 34px "+SERIF;g.fillStyle='rgba(230,220,190,.75)';g.fillText('Dow Jones · Oct 19, 1987',BX+40,BY+44);
+  // painted line: 3 passes with jitter
+  for(let pass=0;pass<3;pass++){g.strokeStyle=pass===0?'rgba(255,70,50,.35)':pass===1?'#ff4b32':'rgba(255,200,170,.6)';g.lineWidth=[22,10,3][pass];g.lineCap='round';g.lineJoin='round';
+    g.beginPath();for(let i=0;i<=n;i++){const [u,v]=PTS[i];const j=pass===2?Math.sin(i*2.3)*2:0;i?g.lineTo(vx(u)+j,vy(v)+j):g.moveTo(vx(u),vy(v));}g.stroke();}
+  const [u,v]=PTS[n];g.fillStyle='#ffd0b0';g.shadowColor='#ff4b32';g.shadowBlur=30;g.beginPath();g.arc(vx(u),vy(v),12,0,7);g.fill();g.shadowBlur=0;
+  // final readout only (no in-between values)
+  const ra=EBK((lt-2.65)/0.4); if(ra>0){ g.save(); g.translate(BX+BW-40,BY+150); g.scale(ra,ra); g.textAlign='right';g.font="400 96px "+DISP;g.fillStyle='#ff5a40';g.fillText('−22.6%',0,0);
+  g.font="italic 500 44px "+SERIF;g.fillStyle='rgba(255,210,190,.9)';g.fillText('−508 points',0,55); g.restore(); }
+  g.restore();}
+// traders silhouettes
+const TR=(()=>{const R=R0(31),a=[];for(let i=0;i<14;i++)a.push({x:40+i*76+R()*30,y:1290+R()*50,s:0.9+R()*0.5,ph:R()*6,arm:R()});return a;})();
+function trader(t,lt,panic){g.save();g.translate(t.x,t.y);g.scale(t.s,t.s);g.fillStyle='#050302';
+  g.beginPath();g.arc(0,-150,30,0,7);g.fill();g.beginPath();g.moveTo(-48,-110);g.quadraticCurveTo(0,-128,48,-110);g.lineTo(60,120);g.lineTo(-60,120);g.closePath();g.fill();
+  const up=panic*(0.6+0.4*Math.sin(lt*7+t.ph));g.strokeStyle='#050302';g.lineWidth=20;g.lineCap='round';
+  g.beginPath();g.moveTo(-40,-100);g.lineTo(-62-20*up,-100-110*up+40*(1-up));g.moveTo(40,-100);g.lineTo(62+20*up*t.arm,-100-110*up*t.arm+40*(1-up*t.arm));g.stroke();g.restore();}
+const SLIPS=(()=>{const R=R0(51),a=[];for(let i=0;i<40;i++)a.push({x:R()*1080,y:-R()*900,v:120+R()*160,r:R()*6,w:30+R()*20});return a;})();
+function card(lt,t0,t1,big,small,y,col){if(lt<t0||lt>t1+0.3)return;const a=EBK((lt-t0)/0.45),o=CL((lt-t1)/0.25);g.save();g.globalAlpha=CL((lt-t0)/0.15)*(1-o);
+  g.font="400 80px "+DISP;const w1=g.measureText(big).width;g.font="italic 500 48px "+SERIF;const w2=g.measureText(small).width;const W=Math.min(1000,Math.max(w1,w2)+90),H=190;
+  g.translate(540,y+o*40);g.scale(0.6+0.4*a,0.6+0.4*a);g.fillStyle='rgba(244,236,214,.96)';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30;g.shadowOffsetY=12;tornPath(g,-W/2,-H/2,W,H,7+t0*10|0,6);g.fill();g.shadowColor='transparent';
+  g.textAlign='center';g.fillStyle='#1a1410';g.font="400 80px "+DISP;g.fillText(big,0,-6);g.fillStyle=col;g.font="italic 500 48px "+SERIF;g.fillText(small,0,58);g.restore();}
+function draw(lt){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(HALL,0,0);
+  const Z=1+0.06*EIO(lt/6.3);g.save();g.translate(540,900);g.scale(Z,Z);g.translate(-540,-900);
+  // red alarm wash as it falls
+  const panic=EIO((lt-1.0)/1.0)*(1-0.6*EIO((lt-3.9)/0.8));
+  SLIPS.forEach((s,i)=>{if(lt<1.4)return;const y=s.y+(lt-1.4)*s.v*2.2;if(y<500||y>1300)return;g.save();g.translate(s.x+Math.sin(lt*3+i)*20,y);g.rotate(s.r+lt*2);g.fillStyle='rgba(240,230,205,.85)';g.fillRect(-s.w/2,-14,s.w,28);g.restore();});
+  chart(lt);
+  if(panic>0){g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(540,800,50,540,800,700);rg.addColorStop(0,'rgba(255,40,20,'+(0.18*panic)+')');rg.addColorStop(1,'rgba(255,40,20,0)');g.fillStyle=rg;g.fillRect(0,300,1080,1100);g.restore();}
+  // calm green wash after the Fed statement
+  const calm=EIO((lt-3.9)/0.8);if(calm>0){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(80,200,140,'+(0.08*calm)+')';g.fillRect(BX,BY,BW,BH);g.restore();}
+  TR.forEach(t=>trader(t,lt,panic));
+  g.restore();
+  // headline
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=20;g.textAlign='center';g.fillStyle='#e8dcc0';g.font="italic 500 74px "+SERIF;g.fillText('The day Wall Street',540,260);
+  const a=EBK((lt-0.1)/0.5);g.translate(540,385);g.scale(a,a);g.fillStyle='#ff6a4a';g.font="400 112px "+DISP;g.fillText('crashed 22.6%',0,0);g.restore();
+  card(lt,0.3,1.4,'Oct 19, 1987','Black Monday',1440,'#8a2a1e');
+  card(lt,1.5,2.6,'−508 points','the Dow lost 22.6% in one day',1440,'#8a2a1e');
+  card(lt,2.7,3.7,"Dow's biggest 1-day % drop",'largest one-day fall in its history',1440,'#8a2a1e');
+  card(lt,3.85,99,'then the Fed stepped in','next day; highs back within 2 years',1440,'#1f5a3a');
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

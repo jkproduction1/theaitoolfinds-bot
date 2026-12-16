@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// gate125 r0: /paper-collage why the Golden Gate Bridge is orange. Generic paper cut-out suspension bridge (no logos, no photo).
+// Sources: goldengate.org/bridge/history-research/bridge-features/color-art-deco-styling/ (steel coated with a red lead primer; Morrow inspired by
+// the red lead color; color studies -> International Orange; black, grey, aluminum studied and ruled out, warm grey "the distant second";
+// "blended well with the nearby hills and contrasted with the ocean and sky"). nps.gov/places/000/why-is-the-golden-gate-bridge-orange.htm
+// ("4200-foot long", completed 1937). No fog / Navy claims (not in the sources).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function label(lt,t0,t1,txt,x,y,rot,size,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.35), out=CL((lt-t1)/0.25); if(out>=1) return; const j=jit(lt,x|0,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(a,a); g.globalAlpha=1-out; g.font=size+"px "+MK; g.fillStyle=col; g.textAlign='center'; g.fillText(txt,0,0); g.restore(); }
+const INK='#2b1d12', TEAL='#1f7a6e', ORG='#c0362c';
+const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#eef0ea');gr.addColorStop(.5,'#e3e6de');gr.addColorStop(1,'#d3d8cf');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(60,70,60,.08)';p.beginPath();p.arc(x,y,0.4+2.0*(y/h),0,7);p.fill();}
+  const R=R0(9);p.strokeStyle='rgba(60,70,60,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
+  // sky paper
+  tornPath(p,40,640,1000,460,31,14);p.fillStyle='rgba(120,170,210,.35)';p.fill();
+  [[180,720,.9],[860,700,.7]].forEach(([x,y,s])=>{p.save();p.translate(x,y);p.scale(s,s);p.fillStyle='rgba(255,255,255,.9)';p.beginPath();p.arc(-50,10,40,0,7);p.arc(0,-10,55,0,7);p.arc(55,10,40,0,7);p.fill();p.restore();});});
+// hills (paper) left/right and water
+const HILLS=sticker(off(1040,440,(p,w,h)=>{p.fillStyle='#8a9a5b';p.beginPath();p.moveTo(0,h);p.lineTo(0,40);p.quadraticCurveTo(140,-10,250,70);p.quadraticCurveTo(330,150,380,h);p.closePath();p.fill();
+  p.fillStyle='#7b8c4e';p.beginPath();p.moveTo(640,h);p.quadraticCurveTo(740,60,880,30);p.quadraticCurveTo(990,20,1040,90);p.lineTo(1040,h);p.closePath();p.fill();dotsOn(p,w,h,'rgba(40,50,20,.12)',10,1.6);}),6);
+const WATER=sticker(off(1040,260,(p,w,h)=>{tornPath(p,0,10,w,h-10,44,10);p.fillStyle='#3f78a8';p.fill();p.save();p.clip();dotsOn(p,w,h,'rgba(255,255,255,.12)',11,1.8);
+  p.strokeStyle='rgba(255,255,255,.45)';p.lineWidth=4;const R=R0(3);for(let i=0;i<26;i++){const x=R()*w,y=30+R()*(h-50);p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+25,y-8,x+50,y);p.stroke();}p.restore();}),6);
+// bridge (towers at 300/780 of a 1080 canvas, deck at y=380 of a 560-tall canvas)
+function bridgeSrc(col,dark){ return off(1080,560,(p,w,h)=>{ const DY=390, T=[300,780], TOP=40;
+  const cab=(x0,y0,x1,y1,sag)=>{p.beginPath();p.moveTo(x0,y0);p.quadraticCurveTo((x0+x1)/2,(y0+y1)/2+sag,x1,y1);};
+  const yAt=(x0,y0,x1,y1,sag,x)=>{const t=(x-x0)/(x1-x0);const cy=(y0+y1)/2+sag;return (1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1;};
+  p.strokeStyle=col;p.lineWidth=4;
+  const spans=[[-20,DY-90,T[0],TOP+12,60],[T[0],TOP+12,T[1],TOP+12,620],[T[1],TOP+12,1100,DY-90,60]];
+  spans.forEach(s=>{for(let x=Math.ceil((s[0]+8)/26)*26;x<s[2]-6;x+=26){const y=yAt(s[0],s[1],s[2],s[3],s[4],x);if(y<DY-6){p.beginPath();p.moveTo(x,y);p.lineTo(x,DY);p.stroke();}}});
+  p.lineWidth=11;spans.forEach(s=>{cab(...s);p.stroke();});
+  T.forEach(x=>{p.fillStyle=col;p.fillRect(x-34,TOP,22,DY+140-TOP);p.fillRect(x+12,TOP,22,DY+140-TOP);
+    [TOP+20,TOP+110,TOP+200,TOP+290].forEach(y=>p.fillRect(x-34,y,68,20));p.fillStyle=dark;p.fillRect(x-12,TOP+40,24,DY-TOP-60);});
+  p.fillStyle=col;p.fillRect(-20,DY,1120,30);p.fillStyle=dark;p.fillRect(-20,DY+30,1120,10);
+  dotsOn(p,w,h,'rgba(0,0,0,.10)',9,1.4);});}
+const COLS=[['#a8442c','#6e2a1a'],['#1b1b1e','#000'],['#7c7f84','#55585c'],['#c9ced2','#9aa0a5'],['#9b8f7f','#6f6556'],[ORG,'#7e2019']];
+const BR=COLS.map(([c,d])=>sticker(bridgeSrc(c,d),8));
+// colour timeline: primer -> black -> grey -> aluminum -> warm grey -> International Orange
+const SW=[[2.25,1],[2.75,2],[3.25,3],[3.8,4],[4.65,5]];
+function bridgeIdx(lt){let k=0,f=1;SW.forEach(([t,i])=>{if(lt>=t){k=i;f=CL((lt-t)/0.18);}});return [k,f];}
+const NAMES=[['black',1],['grey',2],['aluminum',3],['warm grey',4],['Intl. Orange',5]];
+function chip(lt,i,x,y){ const t0=SW[i][0]-0.12; if(lt<t0) return; const a=EBK((lt-t0)/0.35), j=jit(lt,40+i,1); const [c]=COLS[NAMES[i][1]];
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate((i%2?0.05:-0.05)+j[2]); g.scale(a,a);
+  tornPath(g,-82,-62,164,124,60+i,5); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.4)'; g.shadowBlur=14; g.shadowOffsetY=8; g.fill(); g.shadowColor='transparent';
+  g.fillStyle=c; g.fillRect(-66,-50,132,58); g.fillStyle=INK; g.font="italic 500 30px "+SERIF; g.textAlign='center'; g.fillText(NAMES[i][0],0,44);
+  if(i<4){ const xt=SW[i+1][0]-0.05; if(lt>xt){ const f=CL((lt-xt)/0.25); g.strokeStyle=i===3?'#d98b00':'#c4241b'; g.lineWidth=9; g.lineCap='round';
+      if(i===3){ g.font="44px "+MK; g.fillStyle='#d98b00'; g.globalAlpha=f; g.fillText('2nd',58,-48); }
+      else { g.beginPath(); g.moveTo(-60,-46); g.lineTo(-60+120*CL(f*2),-46+56*CL(f*2)); if(f>.5){ g.moveTo(60,-46); g.lineTo(60-120*CL(f*2-1),-46+56*CL(f*2-1)); } g.stroke(); } } }
+  else if(lt>4.85){ const f=CL((lt-4.85)/0.3); g.strokeStyle='#1f7a3a'; g.lineWidth=10; g.lineCap='round'; g.beginPath(); g.moveTo(-34,-22); g.lineTo(-34+18*CL(f*2),-22+22*CL(f*2)); if(f>.5) g.lineTo(-16+52*CL(f*2-1),0-48*CL(f*2-1)); g.stroke(); }
+  g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
+  const S=1+0.045*EIO(lt/6.3);
+  g.save(); g.translate(540,900); g.scale(S,S); g.translate(-540,-900);
+  const hj=jit(lt,2,1); g.drawImage(HILLS,20-HILLS.ox+hj[0],650-HILLS.oy+hj[1]);
+  g.drawImage(WATER,20-WATER.ox,1020-WATER.oy);
+  // bridge: slides in, then recolors per swatch
+  const pa=EBK((lt-0.02)/0.5), [k,f]=bridgeIdx(lt), bj=jit(lt,3,1), prev=k===0?0:(k===5?4:k-1);
+  g.save(); g.translate(540+bj[0],900+bj[1]); g.scale(pa,pa); g.translate(-540,-300);
+  if(f<1){ g.drawImage(BR[prev],-BR[prev].ox,-BR[prev].oy); g.globalAlpha=f; }
+  g.drawImage(BR[k],-BR[k].ox,-BR[k].oy); g.globalAlpha=1;
+  // "paint roller" swipe when the colour changes
+  if(f<1&&lt>2){ g.fillStyle='rgba(255,255,255,'+(0.5*(1-f))+')'; g.fillRect(-20+1120*f-40,0,80,560); }
+  g.restore();
+  if(lt>0.6&&lt<2.2) label(lt,0.7,1.95,'red lead primer',540,690,-0.04,50,'#8e2f1c');
+  if(lt>1.9&&lt<2.4) {}
+  if(lt>5.1) label(lt,5.15,99,'matches the hills',540,720,-0.04,40,'#2f3d12');
+  if(lt>5.3) label(lt,5.35,99,'pops against sea & sky',560,1215,0.03,44,'#0e2f4f');
+  g.restore();
+  // swatch chips row
+  [0,1,2,3,4].forEach(i=>chip(lt,i,140+i*200,570));
+  // headline
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("Why the Golden Gate",100+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 86px "+SERIF;const hw=g.measureText("Bridge is orange").width/2+40;g.save();g.translate(104+hw+j[0],410+j[1]);g.rotate(-0.03+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=ORG;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.textAlign='center';g.fillText("Bridge is orange",0,34);g.textAlign='left';g.restore();}}
+  const D="400 ",c0='#17222b',red='#a3261e';
+  tag(lt,0.55,1.8,110,1290,-0.03,560,[{t:'red primer on the steel',f:D+"70px "+DISP,s:70,c:c0,hl:0.3},{t:'every beam came coated in red lead',f:"italic 500 50px "+SERIF,s:50,c:red}],21,0);
+  tag(lt,1.95,3.2,110,1290,0.02,560,[{t:'the architect liked it',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'Irving Morrow ran colour tests',f:"italic 500 52px "+SERIF,s:52,c:red}],12,1);
+  tag(lt,3.35,4.6,110,1290,-0.02,600,[{t:'black & grey lost',f:D+"80px "+DISP,s:80,c:c0,hl:0.3},{t:'warm grey came a distant 2nd',f:"italic 500 52px "+SERIF,s:52,c:red}],17,0);
+  tag(lt,4.8,99,110,1290,0.02,600,[{t:'International Orange',f:D+"76px "+DISP,s:76,c:ORG,hl:0.3},{t:'opened 1937 · 4,200 ft (1,280 m) long',f:"italic 500 48px "+SERIF,s:48,c:c0}],19,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

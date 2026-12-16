@@ -9584,5 +9584,91 @@
    "visuals": 17,
    "ending": 4
   }
+ },
+ {
+  "name": "gate125",
+  "date": "2026-12-16",
+  "score": 67,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 4.57,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.78,
+   "dur_s": 33.0,
+   "words": 56,
+   "pace": 0.07,
+   "length": 0.6,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 1.75,
+   "visual_changes": 90,
+   "visuals": 1.0,
+   "ending": 0.7,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 33 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "liberty124",
+  "date": "2026-12-16",
+  "score": 70,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 4.74,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.72,
+   "dur_s": 32.4,
+   "words": 53,
+   "pace": 0.02,
+   "length": 0.72,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 1.75,
+   "visual_changes": 74,
+   "visuals": 1.0,
+   "ending": 0.94,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
  }
 ]

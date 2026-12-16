@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// liberty124 r2: /painted-story the moment Apollo 11 landed on the Moon (own painting; generic lander, no logos). Source: nasa.gov/feature/50-years-ago-one-small-step-one-giant-leap (July 20 1969; boulder-strewn area near West Crater; ~600 ft manual control; ~100 ft 5% fuel light ~90 s hover; 'Houston, Tranquility Base here. The Eagle has landed.'; contact 3:17:40 PM Houston time).
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+
+function card(lt,t0,t1,big,small,y,col){if(lt<t0||lt>t1+0.3)return;const a=EBK((lt-t0)/0.45),o=CL((lt-t1)/0.25);g.save();g.globalAlpha=CL((lt-t0)/0.15)*(1-o);
+  g.font="400 84px "+DISP;const w1=g.measureText(big).width;g.font="italic 500 52px "+SERIF;const w2=g.measureText(small).width;const W=Math.max(w1,w2)+90,H=190;
+  g.translate(540,y+o*40);g.scale(0.6+0.4*a,0.6+0.4*a);g.fillStyle='rgba(244,236,214,.96)';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30;g.shadowOffsetY=12;tornPath(g,-W/2,-H/2,W,H,7+t0*10|0,6);g.fill();g.shadowColor='transparent';
+  g.textAlign='center';g.fillStyle='#1a1410';g.font="400 84px "+DISP;g.fillText(big,0,-6);g.fillStyle=col;g.font="italic 500 52px "+SERIF;g.fillText(small,0,58);g.restore();}
+
+const lerp=(a,b,t)=>a+(b-a)*t;
+const GND=1130;
+const SKY=off(1080,1920,(p,w,h)=>{const R=R0(15);p.fillStyle='#020308';p.fillRect(0,0,w,h);
+  strokes(p,900,R,-40,0,w+80,GND,['#03040a','#070914','#0b0e1c'],200,30,0.05,0.1,0.2);
+  for(let i=0;i<300;i++){const x=R()*w,y=R()*(GND-60);p.fillStyle='rgba(255,255,245,'+(0.25+R()*0.7)+')';p.beginPath();p.arc(x,y,0.5+R()*1.8,0,7);p.fill();}
+  // Earth in the sky
+  const ex=950,ey=660,er=56;const eg=p.createRadialGradient(ex-20,ey-20,6,ex,ey,er);eg.addColorStop(0,'#9fd0ff');eg.addColorStop(.6,'#3a78c8');eg.addColorStop(1,'#163a70');p.fillStyle=eg;p.beginPath();p.arc(ex,ey,er,0,7);p.fill();
+  p.save();p.beginPath();p.arc(ex,ey,er,0,7);p.clip();strokes(p,90,R,ex-er,ey-er,2*er,2*er,['#f4f8ff','#5aa060','#e8eef8'],18,5,0.3,0.2,0.4);p.fillStyle='rgba(0,0,0,.55)';p.beginPath();p.arc(ex+38,ey+10,er,0,7);p.fill();p.restore();
+  // ground
+  const sg=p.createLinearGradient(0,GND,0,h);sg.addColorStop(0,'#8a8680');sg.addColorStop(.25,'#6e6a64');sg.addColorStop(1,'#2a2826');p.fillStyle=sg;p.beginPath();p.moveTo(0,GND+20);for(let x=0;x<=w;x+=40)p.lineTo(x,GND+Math.sin(x*0.013)*14);p.lineTo(w,h);p.lineTo(0,h);p.closePath();p.fill();
+  strokes(p,2600,R,-40,GND,w+80,h-GND,['#a09a92','#5a5650','#3a3834','#b8b2a8'],70,7,0,0.12,0.3);
+  // craters
+  [[180,1330,150,40],[880,1470,190,50],[520,1620,240,60],[120,1700,120,30]].forEach(([x,y,rx,ry])=>{p.fillStyle='rgba(30,28,26,.55)';p.beginPath();p.ellipse(x,y,rx,ry,0,0,7);p.fill();p.strokeStyle='rgba(200,195,185,.5)';p.lineWidth=6;p.beginPath();p.ellipse(x,y-6,rx,ry,0,Math.PI,2*Math.PI);p.stroke();});});
+const ROCKS=(()=>{const R=R0(8),a=[];for(let i=0;i<14;i++)a.push({x:230+R()*420,y:GND+20+R()*160,r:22+R()*46,s:i});return a;})();
+const ROCK=ROCKS.map(r=>off(r.r*2+20,r.r*1.6+20,(p,w,h)=>{const R=R0(r.s+3);p.fillStyle='#5a5650';p.beginPath();p.moveTo(10,h-10);p.lineTo(16+R()*10,h*0.4);p.lineTo(w*0.45,10);p.lineTo(w-14,h*0.35);p.lineTo(w-10,h-10);p.closePath();p.fill();p.save();p.clip();strokes(p,60,R,0,0,w,h,['#9a948a','#3a3834','#c4beb2'],14,4,-0.6,0.2,0.4);p.restore();}));
+const LANDER=off(300,300,(p,w,h)=>{const R=R0(2);
+  // legs
+  p.strokeStyle='#b8b2a0';p.lineWidth=7;p.lineCap='round';[[60,190,14,280],[240,190,286,280],[110,200,90,286],[190,200,210,286]].forEach(([a,b,c,d])=>{p.beginPath();p.moveTo(a,b);p.lineTo(c,d);p.stroke();});
+  p.fillStyle='#d8d2c0';[[14,284],[286,284],[90,288],[210,288]].forEach(([x,y])=>{p.beginPath();p.ellipse(x,y,18,6,0,0,7);p.fill();});
+  // descent stage (gold foil)
+  p.fillStyle='#c89a34';p.beginPath();p.moveTo(60,130);p.lineTo(240,130);p.lineTo(256,160);p.lineTo(240,210);p.lineTo(60,210);p.lineTo(44,160);p.closePath();p.fill();
+  p.save();p.clip();strokes(p,160,R,40,120,230,100,['#f4d070','#8a6418','#ffe8a0','#b07a20'],22,6,0.4,0.2,0.4);p.restore();
+  // engine bell
+  p.fillStyle='#4a4846';p.beginPath();p.moveTo(130,210);p.lineTo(170,210);p.lineTo(182,240);p.lineTo(118,240);p.closePath();p.fill();
+  // ascent stage (grey angular)
+  p.fillStyle='#b4b2ae';p.beginPath();p.moveTo(80,130);p.lineTo(90,70);p.lineTo(130,40);p.lineTo(200,44);p.lineTo(226,80);p.lineTo(220,130);p.closePath();p.fill();
+  p.save();p.clip();strokes(p,120,R,70,30,170,110,['#d8d6d0','#7a7874','#eeece6'],16,5,0.2,0.2,0.4);p.restore();
+  p.fillStyle='#1a1c24';p.beginPath();p.moveTo(112,84);p.lineTo(132,64);p.lineTo(150,68);p.lineTo(140,96);p.closePath();p.fill();
+  p.fillStyle='#d8d6d0';p.fillRect(150,18,4,30);p.beginPath();p.arc(152,16,10,0,7);p.fill();});
+function draw(lt){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(SKY,0,0);
+  const Z=1+0.06*EIO(lt/6.3);g.save();g.translate(540,1000);g.scale(Z,Z);g.translate(-540,-1000);
+  ROCKS.forEach((r,i)=>{g.drawImage(ROCK[i],r.x-r.r-10,r.y-r.r*1.6);});
+  // lander path: descends over rocks, then Armstrong flies it right to a clear spot
+  const td=4.85;
+  const u=CL(lt/td);
+  const x = lt<1.7 ? lerp(330,430,EIO(lt/1.7)) : lerp(430,700,EIO((lt-1.7)/(td-1.7)));
+  const yTop=800, y = lt<td ? lerp(yTop,GND-6, 1-Math.pow(1-u,1.6)) : GND-6+Math.sin(Math.min(1,(lt-td)/0.25)*Math.PI)*6;
+  const tilt = lt>1.7&&lt<td ? 0.14*Math.sin(Math.PI*CL((lt-1.7)/(td-1.7))) : 0;
+  // engine glow + dust
+  if(lt<td+0.1){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,y-40,4,x,y-40,90);gl.addColorStop(0,'rgba(255,240,200,.55)');gl.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gl;g.fillRect(x-100,y-140,200,200);g.restore();}
+  const dz=CL(1-(GND-y)/380)*(lt<td+0.8?1:Math.max(0,1-(lt-td-0.8)/0.8));
+  if(dz>0){const R=R0(Math.floor(lt*30)+1);for(let k=0;k<70;k++){const a=R()*Math.PI,d=40+R()*260*dz;g.fillStyle='rgba(190,184,172,'+(0.12+0.25*R())*dz+')';g.beginPath();g.ellipse(x+Math.cos(a)*d*(R()<.5?-1:1),GND+10-Math.sin(a)*d*0.18,14+R()*24,5+R()*8,0,0,7);g.fill();}}
+  g.save();g.translate(x,y);g.rotate(tilt);g.scale(1.35,1.35);g.drawImage(LANDER,-150,-290);g.restore();
+  // fuel warning light
+  if(lt>3.1&&lt<4.9&&Math.floor(lt*6)%2===0){g.save();g.fillStyle='#ffb020';g.shadowColor='#ffb020';g.shadowBlur=30;g.beginPath();g.arc(x+170,y-360,18,0,7);g.fill();g.restore();}
+  g.restore();
+  // altitude readout
+  {const a=E3((lt-0.2)/0.4); const ft= lt<1.7? Math.round(lerp(1200,600,EIO(lt/1.7))) : lt<2.2? 600 : lt<3.1? Math.round(lerp(600,100,EIO((lt-2.2)/0.9))) : lt<3.6? 100 : lt<td? Math.round(lerp(100,0,E3((lt-3.6)/(td-3.6)))) : 0;
+   g.save();g.globalAlpha=a;g.fillStyle='rgba(10,12,18,.8)';g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=3;g.beginPath();g.roundRect(560,470,440,118,20);g.fill();g.stroke();
+   g.fillStyle='#9aa4b4';g.font="italic 500 40px "+SERIF;g.fillText('altitude',590,512);g.fillStyle=ft<=100&&lt>3?'#ffb020':'#f4ecd8';g.font="400 60px "+DISP;g.fillText(ft+' ft ('+Math.round(ft*0.3048)+' m)',590,570);g.restore();}
+  // headline
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=20;g.textAlign='center';g.fillStyle='#e8e0cc';g.font="italic 500 74px "+SERIF;g.fillText('The moment',540,250);
+  const a=EBK((lt-0.1)/0.5);g.translate(540,370);g.scale(a,a);g.fillStyle='#f4ecd8';g.font="400 110px "+DISP;g.fillText('Apollo 11 landed',0,0);g.restore();
+  card(lt,0.3,1.6,'July 20, 1969','the first crewed Moon landing',1440,'#8a2a1e');
+  card(lt,1.75,3.0,'Armstrong takes over','the computer aimed at boulders',1440,'#8a2a1e');
+  card(lt,3.1,4.75,'fuel light on','about 90 seconds of hover left',1440,'#8a2a1e');
+  card(lt,4.85,99,'"The Eagle has landed"','3:17 pm, Houston time',1440,'#8a2a1e');
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
