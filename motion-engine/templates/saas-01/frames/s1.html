@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+.bgc{position:absolute;inset:0;background:radial-gradient(60% 38% at 50% 48%,#FFFFFF 0%,rgba(255,255,255,0) 75%),var(--paper)}
+.row{position:absolute;left:0;right:0;top:860px;display:flex;justify-content:center;align-items:center;gap:26px;font-size:136px;font-weight:600;letter-spacing:-.035em;line-height:1}
+.slot{width:128px;height:128px;flex:none}
+.here{filter:blur(14px);opacity:.38;transform:translate(26px,14px)}
+.fly{position:absolute;left:520px;top:700px;width:128px;height:128px;transform:rotate(-12deg) scale(1.06)}
+.fly .t{position:absolute;inset:0;border-radius:32px;background:#fff;box-shadow:0 0 0 1px rgba(25,25,25,.07),0 3px 8px rgba(25,25,25,.07);display:flex;align-items:center;justify-content:center;filter:blur(2.2px)}
+.fly .t svg{width:70px;height:70px}
+.fly .trail{position:absolute;inset:0;border-radius:32px;background:#fff;opacity:.55;filter:blur(8px);box-shadow:0 0 0 1px rgba(25,25,25,.05)}
+.sh{position:absolute;left:470px;top:800px;width:128px;height:128px;border-radius:40px;background:rgba(25,25,25,.20);filter:blur(30px);transform:rotate(-14deg) scale(.86)}
+.grain{position:absolute;inset:0}
+</style></head><body><div class="stage"><div class="bgc"></div>
+<div class="sh"></div>
+<div class="row h"><span>Docs</span><span class="slot"></span><span class="here">here.</span></div>
+<div class="fly"><div class="trail" style="transform:translate(96px,-70px) scale(.9)"></div><div class="trail" style="transform:translate(48px,-34px) scale(.95);opacity:.7"></div><div class="t tile" style="background:#fff"><span data-ic="doc"></span></div></div>
+<div class="noise"></div></div><script src="icons.js"></script></body></html>

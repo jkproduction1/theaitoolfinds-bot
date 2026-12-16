@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+.bg2{position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 62%,#FFFFFF 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,#F7F6F3 0%,#EFEDE8 100%)}
+.head{position:absolute;left:var(--m);right:var(--m);top:240px;font-size:88px;line-height:1.32}
+.hl{position:relative;display:inline-block}
+.hl{margin:0 18px 0 34px}
+.hl svg{position:absolute;left:-46px;top:-30px;width:calc(100% + 92px);height:calc(100% + 60px);overflow:visible}
+.win{position:absolute;left:96px;top:620px;width:888px;height:860px;transform:perspective(2600px) rotateX(5deg) rotateY(-5deg) rotateZ(-1deg);transform-origin:50% 40%;display:flex;overflow:hidden}
+.side{width:250px;background:#FBFAF8;border-right:1px solid rgba(25,25,25,.07);padding:26px 18px}
+.ws{display:flex;align-items:center;gap:12px;font-weight:600;font-size:22px;margin-bottom:26px}
+.ws img{width:34px;height:34px}
+.si{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:10px;font-size:20px;color:#6d6b67}
+.si svg{width:22px;height:22px;stroke:#8f8c87}
+.si.on{background:#EFEDE8;color:var(--ink);font-weight:600}
+.main{flex:1;padding:44px 40px}
+.crumb{font-size:18px;color:#9a9792;margin-bottom:22px}
+.ttl{font-weight:800;font-size:54px;letter-spacing:-.02em;margin-bottom:8px}
+.sub{font-size:20px;color:#8f8c87;margin-bottom:30px}
+table{width:100%;border-collapse:collapse;font-size:24px}
+th{font-weight:400;color:#9a9792;text-align:left;padding:12px 10px;border-bottom:1px solid rgba(25,25,25,.08)}
+td{padding:22px 10px;border-bottom:1px solid rgba(25,25,25,.06);white-space:nowrap}
+.av{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#E6E3DD;font-size:14px;font-weight:600;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:17px;font-weight:600}
+.p1{background:#E7F1EA;color:#2f6b45}.p2{background:#F6ECDD;color:#8a5a1c}.p3{background:#EEECE8;color:#6d6b67}
+tr.typing td{background:rgba(235,90,60,.05)}
+.caret{display:inline-block;width:3px;height:26px;background:var(--acc);vertical-align:-5px;margin-left:2px}
+.ghost td{color:#cfccc6}
+.cur{position:absolute;left:600px;top:1092px;z-index:5}
+.cur svg{width:46px;height:46px;filter:drop-shadow(0 6px 10px rgba(25,25,25,.25))}
+.cur .tag{position:absolute;left:34px;top:38px;background:var(--acc);color:#fff;font-weight:600;font-size:22px;padding:7px 14px;border-radius:10px 10px 10px 4px;box-shadow:0 10px 20px -8px rgba(235,90,60,.6)}
+.float{position:absolute;border-radius:18px}
+.fgi svg{width:100%;height:100%}
+</style></head><body><div class="stage"><div class="bg2"></div>
+<div class="float card" style="left:790px;top:560px;width:220px;height:120px;filter:blur(5px);opacity:.7;transform:rotate(6deg)"></div>
+<div class="card" style="position:absolute;left:150px;top:1450px;width:600px;height:250px;transform:rotate(-3deg);filter:blur(7px);z-index:6;padding:34px 38px">
+ <div style="display:flex;align-items:center;gap:14px;font-size:24px;color:#8f8c87"><span class="fgi" data-ic="search" style="width:26px;height:26px;display:inline-block"></span>When does the launch go live?</div>
+ <div style="margin-top:22px;font-size:30px;font-weight:600">Oct 21 — per the Roadmap page</div>
+ <div class="ln" style="height:14px;border-radius:7px;background:#ECEAE5;margin-top:22px;width:70%"></div></div>
+<div class="float card" style="left:820px;top:1560px;width:200px;height:120px;filter:blur(9px);opacity:.6;transform:rotate(7deg)"></div>
+
+<div class="head h">your <span class="hl">Agent<svg viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M40 30 C 110 4, 250 2, 290 40 C 312 70, 270 112, 150 116 C 50 118, 2 96, 8 62 C 12 36, 52 18, 96 12" fill="none" stroke="#EB5A3C" stroke-width="5" stroke-linecap="round"/><path d="M60 24 C 140 6, 262 12, 284 48 C 296 80, 230 108, 140 110" fill="none" stroke="#EB5A3C" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg></span><br>does the busywork.</div>
+
+<div class="win card">
+ <div class="side">
+  <div class="ws"><img src="../brand-notion/notion.svg" alt="">Acme Team</div>
+  <div class="si"><span data-ic="search"></span>Search</div>
+  <div class="si"><span data-ic="doc"></span>Wiki</div>
+  <div class="si on"><span data-ic="task"></span>Launch tasks</div>
+  <div class="si"><span data-ic="note"></span>Meeting notes</div>
+  <div class="si"><span data-ic="cal"></span>Roadmap</div>
+  <div class="si"><span data-ic="page"></span>Docs</div>
+ </div>
+ <div class="main">
+  <div class="crumb">Acme Team / Launch</div>
+  <div class="ttl">Launch tasks</div>
+  <div class="sub">From Tuesday's meeting notes</div>
+  <table>
+   <tr><th>Task</th><th>Owner</th><th>Status</th><th>Due</th></tr>
+   <tr><td>Write release notes</td><td><span class="av">MK</span></td><td><span class="pill p1">Done</span></td><td>Oct 14</td></tr>
+   <tr><td>Update pricing page</td><td><span class="av">JS</span></td><td><span class="pill p2">In progress</span></td><td>Oct 16</td></tr>
+   <tr class="typing"><td>Send recap to sal<span class="caret"></span></td><td><span class="av" style="opacity:.35">…</span></td><td></td><td></td></tr>
+   <tr class="ghost"><td>Book launch review</td><td><span class="av" style="opacity:.4">AL</span></td><td><span class="pill p3" style="opacity:.5">Not started</span></td><td>Oct 18</td></tr>
+   <tr class="ghost"><td>Share demo video</td><td></td><td></td><td></td></tr>
+  </table>
+ </div>
+</div>
+<div class="cur"><svg viewBox="0 0 24 24"><path d="M4 3l16 7.5-7 1.8-2.6 7.2z" fill="#EB5A3C" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="tag">Agent</div></div>
+<div class="noise"></div></div><script src="icons.js"></script></body></html>

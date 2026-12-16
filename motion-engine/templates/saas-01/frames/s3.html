@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+.z{position:absolute;inset:0;transform-origin:540px 960px}
+.inner{position:absolute;left:250px;top:800px;width:580px;height:330px}
+.win .bar{height:46px;display:flex;align-items:center;gap:9px;padding:0 20px;border-bottom:1px solid rgba(25,25,25,.07)}
+.win .bar i{width:12px;height:12px;border-radius:50%;background:#E3E1DC}
+.win .bar b{margin-left:12px;font-weight:600;font-size:22px;color:#8A8884}
+.ln{height:14px;border-radius:7px;background:#ECEAE5;margin:16px 26px 0}
+.logo{position:absolute;left:540px;top:960px;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:38px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(25,25,25,.06),0 3px 8px rgba(25,25,25,.08),0 30px 60px -16px rgba(25,25,25,.30);transform:scale(.78)}
+.logo img{width:104px;height:104px}
+.lines{position:absolute;inset:-200px;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(25,25,25,.045) 0deg 1.2deg,rgba(25,25,25,0) 1.2deg 2.3deg,rgba(25,25,25,.025) 2.3deg 2.9deg,rgba(25,25,25,0) 2.9deg 5.3deg);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 0,transparent 260px,#000 700px);mask:radial-gradient(circle at 50% 50%,transparent 0,transparent 260px,#000 700px);filter:blur(5px)}
+.glow{position:absolute;left:540px;top:960px;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.85) 30%,rgba(255,255,255,0) 70%)}
+</style></head><body><div class="stage"><div style="position:absolute;inset:0;background:var(--paper)"></div>
+<div id="zs"></div>
+<div class="lines"></div><div class="glow"></div>
+<div class="logo"><img src="../brand-notion/notion.svg" alt=""></div>
+<div class="noise"></div></div>
+<script>
+const win='<div class="inner win card" style="transform:rotate(-2deg)"><div class="bar"><i></i><i></i><i></i><b>Launch brief — v7 (final).doc</b></div><div style="padding:22px 26px 0;font-weight:600;font-size:36px">Launch brief</div><div class="ln" style="width:85%"></div><div class="ln"></div><div class="ln" style="width:62%"></div></div>'+
+'<div class="win" style="position:absolute;left:70px;top:1270px;width:300px;height:280px;transform:rotate(-14deg);background:#FBF6E4;border-radius:6px"></div>'+
+'<div class="win card" style="position:absolute;left:640px;top:330px;width:380px;height:300px;transform:rotate(12deg)"></div>';
+// zoom blur: stack of copies with increasing scale, decreasing opacity
+const zs=document.getElementById('zs'); const N=12;
+for(let i=0;i<N;i++){const s=1.7+i*0.42; const d=document.createElement('div'); d.className='z'; d.style.transform='scale('+s+')'; d.style.opacity=(i==0?0.6:0.26*(1-i/N)); d.style.filter='blur('+(2+i*1.6)+'px)'; d.innerHTML=win; zs.appendChild(d);}
+</script></body></html>
