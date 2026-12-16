@@ -1,0 +1,666 @@
+
+◆  Rendering film → /home/claude/theaitoolfinds-bot/motion-engine/templates/morph-01/film/renders/raw_full.mp4
+   30fps · high · auto workers (2 cores detected)
+   GPU: browser GPU (auto-detect)
+
+[?25l|
+•  Checking browser[1G[Jo  Browser: env
+[?25h
+  Lint: 0 error(s), 5 warning(s) — run with --lint-verbose for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+[INFO] [Render] Pipeline started {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","platform":"linux","arch":"x64","nodeVersion":"v22.23.5","fps":{"num":30,"den":1},"format":"mp4","quality":"high","browserGpuMode":"auto","forceScreenshot":false,"protocolTimeout":300000,"browserTimeout":120000,"pageNavigationTimeout":60000,"playerReadyTimeout":45000}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"pipeline","status":"checkpoint","elapsedMs":4,"message":"started","format":"mp4","quality":"high","browserGpuMode":"auto","forceScreenshot":false,"protocolTimeoutMs":300000,"pageNavigationTimeoutMs":60000,"playerReadyTimeoutMs":45000,"requestedWorkers":"auto"}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"compile","status":"start","elapsedMs":7,"needsAlpha":false}
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+[INFO] [Compiler] Embedded local font file: assets/geist-latin-300-normal.woff2 (13 KB → data URI)
+[INFO] [Compiler] Embedded local font file: assets/geist-latin-400-normal.woff2 (13 KB → data URI)
+[INFO] [Compiler] Embedded local font file: assets/geist-latin-500-normal.woff2 (13 KB → data URI)
+[INFO] [Compiler] Embedded local font file: assets/instrument-serif-latin-400-normal.woff2 (21 KB → data URI)
+[INFO] [Compiler] Embedded local font file: assets/instrument-serif-latin-400-italic.woff2 (22 KB → data URI)
+[INFO] Compiled composition metadata {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","entryFile":"index.html","staticDuration":9.61,"width":1080,"height":1920,"videoCount":0,"audioCount":0,"renderModeHints":{"recommendScreenshot":false,"reasons":[]}}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"compile","status":"end","elapsedMs":242,"durationMs":235,"needsAlpha":false}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"compile","status":"checkpoint","elapsedMs":243,"message":"composition metadata resolved","width":1080,"height":1920,"videoCount":0,"audioCount":0,"imageCount":1,"deviceScaleFactor":1,"forceScreenshot":false,"compositionHash":"1a4e190f180ac3eb"}
+[INFO] [Render] Low-memory render profile active: screenshot capture, auto-worker calibration skipped, pinned to 1 worker. Override with --no-low-memory-mode or PRODUCER_LOW_MEMORY_MODE=false. {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","totalMemMb":8023,"thresholdMb":8192}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"browser_probe","status":"start","elapsedMs":243,"forceScreenshot":true,"stagePhase":"calibrating"}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"browser_probe","status":"end","elapsedMs":333,"durationMs":90,"forceScreenshot":true,"stagePhase":"calibrating"}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"browser_probe","status":"checkpoint","elapsedMs":334,"message":"duration resolved","durationSeconds":9.61,"totalFrames":289,"compositionHash":"1a4e190f180ac3eb","beginFrameStalled":false}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"video_extract","status":"start","elapsedMs":334,"videoCount":0}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"video_extract","status":"end","elapsedMs":337,"durationMs":3,"videoCount":0}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"video_extract","status":"checkpoint","elapsedMs":340,"message":"frames resolved","videoCount":0,"extractedVideoCount":0,"totalFramesExtracted":0,"maxFramesPerVideo":0,"avgFramesPerExtractedVideo":null,"vfrPreflightCount":null,"vfrPreflightMs":null,"cacheHits":null,"cacheMisses":null,"transientRetries":null,"minVideoFrameCoverageRatio":null,"authoredTimedClipCount":2}
+[INFO] [Render] No HDR sources detected, rendering SDR {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823"}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"hdr_detection","status":"checkpoint","elapsedMs":341,"message":"resolved","requestedHdrMode":"auto","effectiveHdr":"sdr","nativeHdrVideoCount":0,"nativeHdrImageCount":0}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"audio_process","status":"start","elapsedMs":341,"audioCount":0}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"audio_process","status":"end","elapsedMs":341,"durationMs":0,"audioCount":0}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"file_server","status":"start","elapsedMs":342,"reused":false}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"file_server","status":"end","elapsedMs":350,"durationMs":8}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+[hyperframes] browserGpuMode probe → software (WebGL renderer vendor="Google Inc. (Mesa)" renderer="ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)")
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"capture_calibration","status":"checkpoint","elapsedMs":1025,"message":"skipped","requestedWorkers":"auto","totalFrames":289,"htmlInCanvasDetected":false,"lowMemoryMode":true,"deInversionEligible":false,"deParallelRouterEligible":false}
+[INFO] [Render] Low-memory profile, pinning to 1 capture worker (auto-worker calibration skipped). {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823"}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"worker_resolution","status":"checkpoint","elapsedMs":1025,"message":"resolved","workerCount":1}
+[INFO] streaming-encode gate {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","enabled":true,"reason":"single_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mp4","workerCount":1,"durationSeconds":9.61,"maxDurationSeconds":240}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"capture_strategy","status":"checkpoint","elapsedMs":1026,"message":"resolved","workerCount":1,"forceScreenshot":true,"captureBeyondViewport":null,"useStreamingEncode":true,"useLayeredComposite":false,"usePageSideCompositing":false,"hasHdrContent":false,"hasShaderTransitions":false,"isPngSequence":false}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"capture_streaming","status":"start","elapsedMs":1026,"stagePhase":"capturing","workerCount":1,"forceScreenshot":true,"totalFrames":289,"framesCompleted":0,"captureMode":"screenshot","captureOperation":"captureScreenshot"}
+[BrowserManager] Browser launched (Chrome/158.0.8127.107, screenshot, gl=--use-gl=angle --use-angle=swiftshader, headlessShell=true, platform=linux)
+[initSession:screenshot] page.goto start (0ms)
+[initSession:screenshot] page.goto complete (268ms)
+[initSession:screenshot] GSAP proxy flush complete (293ms)
+[HyperFrames] render runtime fps {"canonicalFps":30,"source":"render-options","rawFpsSource":"render-options","rawFps":30}
+[non-blocking] Failed to load resource: the server responded with a status of 404 (Not Found)
+[initSession:screenshot] pollHfReady complete (464ms)
+[initSession:screenshot] pollSubCompositionTimelines complete (ready) (469ms)
+[initSession:screenshot] applyVideoMetadataHints complete (469ms)
+[initSession:screenshot] media + fonts + tailwind ready (486ms)
+[initSession:screenshot] static-frame dedup: disabled (eligible) (498ms)
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 1/289
+@hf-progress {"code":"capture","done":1,"total":289,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Streaming frame 2/289
+@hf-progress {"code":"capture","done":2,"total":289,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Streaming frame 3/289
+@hf-progress {"code":"capture","done":3,"total":289,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Streaming frame 4/289
+@hf-progress {"code":"capture","done":4,"total":289,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Streaming frame 5/289
+@hf-progress {"code":"capture","done":5,"total":289,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Streaming frame 6/289
+@hf-progress {"code":"capture","done":6,"total":289,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Streaming frame 7/289
+@hf-progress {"code":"capture","done":7,"total":289,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Streaming frame 8/289
+@hf-progress {"code":"capture","done":8,"total":289,"pct":27}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Streaming frame 9/289
+@hf-progress {"code":"capture","done":9,"total":289,"pct":27}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Streaming frame 10/289
+@hf-progress {"code":"capture","done":10,"total":289,"pct":27}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Streaming frame 11/289
+@hf-progress {"code":"capture","done":11,"total":289,"pct":27}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Streaming frame 12/289
+@hf-progress {"code":"capture","done":12,"total":289,"pct":27}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Streaming frame 13/289
+@hf-progress {"code":"capture","done":13,"total":289,"pct":27}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Streaming frame 14/289
+@hf-progress {"code":"capture","done":14,"total":289,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Streaming frame 15/289
+@hf-progress {"code":"capture","done":15,"total":289,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Streaming frame 16/289
+@hf-progress {"code":"capture","done":16,"total":289,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Streaming frame 17/289
+@hf-progress {"code":"capture","done":17,"total":289,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Streaming frame 18/289
+@hf-progress {"code":"capture","done":18,"total":289,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Streaming frame 19/289
+@hf-progress {"code":"capture","done":19,"total":289,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Streaming frame 20/289
+@hf-progress {"code":"capture","done":20,"total":289,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Streaming frame 21/289
+@hf-progress {"code":"capture","done":21,"total":289,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Streaming frame 22/289
+@hf-progress {"code":"capture","done":22,"total":289,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Streaming frame 23/289
+@hf-progress {"code":"capture","done":23,"total":289,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 24/289
+@hf-progress {"code":"capture","done":24,"total":289,"pct":30}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 25/289
+@hf-progress {"code":"capture","done":25,"total":289,"pct":30}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 26/289
+@hf-progress {"code":"capture","done":26,"total":289,"pct":30}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 27/289
+@hf-progress {"code":"capture","done":27,"total":289,"pct":30}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"capture_streaming","status":"checkpoint","elapsedMs":31027,"message":"stage still running","stagePhase":"capturing","workerCount":1,"forceScreenshot":true,"totalFrames":289,"framesCompleted":27,"captureMode":"screenshot","captureOperation":"captureScreenshot","heartbeatIndex":1,"stageElapsedMs":30000}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Streaming frame 28/289
+@hf-progress {"code":"capture","done":28,"total":289,"pct":30}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 29/289
+@hf-progress {"code":"capture","done":29,"total":289,"pct":31}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 30/289
+@hf-progress {"code":"capture","done":30,"total":289,"pct":31}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 31/289
+@hf-progress {"code":"capture","done":31,"total":289,"pct":31}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 32/289
+@hf-progress {"code":"capture","done":32,"total":289,"pct":31}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 33/289
+@hf-progress {"code":"capture","done":33,"total":289,"pct":31}
+  ███████░░░░░░░░░░░░░░░░░░  31%  Streaming frame 34/289
+@hf-progress {"code":"capture","done":34,"total":289,"pct":31}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 35/289
+@hf-progress {"code":"capture","done":35,"total":289,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 36/289
+@hf-progress {"code":"capture","done":36,"total":289,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 37/289
+@hf-progress {"code":"capture","done":37,"total":289,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 38/289
+@hf-progress {"code":"capture","done":38,"total":289,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  32%  Streaming frame 39/289
+@hf-progress {"code":"capture","done":39,"total":289,"pct":32}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 40/289
+@hf-progress {"code":"capture","done":40,"total":289,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 41/289
+@hf-progress {"code":"capture","done":41,"total":289,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 42/289
+@hf-progress {"code":"capture","done":42,"total":289,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 43/289
+@hf-progress {"code":"capture","done":43,"total":289,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  33%  Streaming frame 44/289
+@hf-progress {"code":"capture","done":44,"total":289,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 45/289
+@hf-progress {"code":"capture","done":45,"total":289,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 46/289
+@hf-progress {"code":"capture","done":46,"total":289,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 47/289
+@hf-progress {"code":"capture","done":47,"total":289,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 48/289
+@hf-progress {"code":"capture","done":48,"total":289,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  34%  Streaming frame 49/289
+@hf-progress {"code":"capture","done":49,"total":289,"pct":34}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 50/289
+@hf-progress {"code":"capture","done":50,"total":289,"pct":35}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 51/289
+@hf-progress {"code":"capture","done":51,"total":289,"pct":35}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 52/289
+@hf-progress {"code":"capture","done":52,"total":289,"pct":35}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 53/289
+@hf-progress {"code":"capture","done":53,"total":289,"pct":35}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 54/289
+@hf-progress {"code":"capture","done":54,"total":289,"pct":35}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"capture_streaming","status":"checkpoint","elapsedMs":61028,"message":"stage still running","stagePhase":"capturing","workerCount":1,"forceScreenshot":true,"totalFrames":289,"framesCompleted":54,"captureMode":"screenshot","captureOperation":"captureScreenshot","heartbeatIndex":2,"stageElapsedMs":60001}
+  ████████░░░░░░░░░░░░░░░░░  35%  Streaming frame 55/289
+@hf-progress {"code":"capture","done":55,"total":289,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 56/289
+@hf-progress {"code":"capture","done":56,"total":289,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 57/289
+@hf-progress {"code":"capture","done":57,"total":289,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 58/289
+@hf-progress {"code":"capture","done":58,"total":289,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 59/289
+@hf-progress {"code":"capture","done":59,"total":289,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  36%  Streaming frame 60/289
+@hf-progress {"code":"capture","done":60,"total":289,"pct":36}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 61/289
+@hf-progress {"code":"capture","done":61,"total":289,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 62/289
+@hf-progress {"code":"capture","done":62,"total":289,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 63/289
+@hf-progress {"code":"capture","done":63,"total":289,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 64/289
+@hf-progress {"code":"capture","done":64,"total":289,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  37%  Streaming frame 65/289
+@hf-progress {"code":"capture","done":65,"total":289,"pct":37}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 66/289
+@hf-progress {"code":"capture","done":66,"total":289,"pct":38}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 67/289
+@hf-progress {"code":"capture","done":67,"total":289,"pct":38}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 68/289
+@hf-progress {"code":"capture","done":68,"total":289,"pct":38}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 69/289
+@hf-progress {"code":"capture","done":69,"total":289,"pct":38}
+  █████████░░░░░░░░░░░░░░░░  38%  Streaming frame 70/289
+@hf-progress {"code":"capture","done":70,"total":289,"pct":38}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 71/289
+@hf-progress {"code":"capture","done":71,"total":289,"pct":39}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 72/289
+@hf-progress {"code":"capture","done":72,"total":289,"pct":39}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 73/289
+@hf-progress {"code":"capture","done":73,"total":289,"pct":39}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 74/289
+@hf-progress {"code":"capture","done":74,"total":289,"pct":39}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 75/289
+@hf-progress {"code":"capture","done":75,"total":289,"pct":39}
+  █████████░░░░░░░░░░░░░░░░  39%  Streaming frame 76/289
+@hf-progress {"code":"capture","done":76,"total":289,"pct":39}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 77/289
+@hf-progress {"code":"capture","done":77,"total":289,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 78/289
+@hf-progress {"code":"capture","done":78,"total":289,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 79/289
+@hf-progress {"code":"capture","done":79,"total":289,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 80/289
+@hf-progress {"code":"capture","done":80,"total":289,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  40%  Streaming frame 81/289
+@hf-progress {"code":"capture","done":81,"total":289,"pct":40}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 82/289
+@hf-progress {"code":"capture","done":82,"total":289,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 83/289
+@hf-progress {"code":"capture","done":83,"total":289,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 84/289
+@hf-progress {"code":"capture","done":84,"total":289,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 85/289
+@hf-progress {"code":"capture","done":85,"total":289,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  41%  Streaming frame 86/289
+@hf-progress {"code":"capture","done":86,"total":289,"pct":41}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 87/289
+@hf-progress {"code":"capture","done":87,"total":289,"pct":42}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 88/289
+@hf-progress {"code":"capture","done":88,"total":289,"pct":42}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 89/289
+@hf-progress {"code":"capture","done":89,"total":289,"pct":42}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 90/289
+@hf-progress {"code":"capture","done":90,"total":289,"pct":42}
+  ██████████░░░░░░░░░░░░░░░  42%  Streaming frame 91/289
+@hf-progress {"code":"capture","done":91,"total":289,"pct":42}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 92/289
+@hf-progress {"code":"capture","done":92,"total":289,"pct":43}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 93/289
+@hf-progress {"code":"capture","done":93,"total":289,"pct":43}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 94/289
+@hf-progress {"code":"capture","done":94,"total":289,"pct":43}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 95/289
+@hf-progress {"code":"capture","done":95,"total":289,"pct":43}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 96/289
+@hf-progress {"code":"capture","done":96,"total":289,"pct":43}
+  ██████████░░░░░░░░░░░░░░░  43%  Streaming frame 97/289
+@hf-progress {"code":"capture","done":97,"total":289,"pct":43}
+  ███████████░░░░░░░░░░░░░░  44%  Streaming frame 98/289
+@hf-progress {"code":"capture","done":98,"total":289,"pct":44}
+  ███████████░░░░░░░░░░░░░░  44%  Streaming frame 99/289
+@hf-progress {"code":"capture","done":99,"total":289,"pct":44}
+  ███████████░░░░░░░░░░░░░░  44%  Streaming frame 100/289
+@hf-progress {"code":"capture","done":100,"total":289,"pct":44}
+  ███████████░░░░░░░░░░░░░░  44%  Streaming frame 101/289
+@hf-progress {"code":"capture","done":101,"total":289,"pct":44}
+  ███████████░░░░░░░░░░░░░░  44%  Streaming frame 102/289
+@hf-progress {"code":"capture","done":102,"total":289,"pct":44}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"capture_streaming","status":"checkpoint","elapsedMs":121029,"message":"stage still running","stagePhase":"capturing","workerCount":1,"forceScreenshot":true,"totalFrames":289,"framesCompleted":102,"captureMode":"screenshot","captureOperation":"captureScreenshot","heartbeatIndex":3,"stageElapsedMs":120002}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 103/289
+@hf-progress {"code":"capture","done":103,"total":289,"pct":45}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 104/289
+@hf-progress {"code":"capture","done":104,"total":289,"pct":45}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 105/289
+@hf-progress {"code":"capture","done":105,"total":289,"pct":45}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 106/289
+@hf-progress {"code":"capture","done":106,"total":289,"pct":45}
+  ███████████░░░░░░░░░░░░░░  45%  Streaming frame 107/289
+@hf-progress {"code":"capture","done":107,"total":289,"pct":45}
+  ███████████░░░░░░░░░░░░░░  46%  Streaming frame 108/289
+@hf-progress {"code":"capture","done":108,"total":289,"pct":46}
+  ███████████░░░░░░░░░░░░░░  46%  Streaming frame 109/289
+@hf-progress {"code":"capture","done":109,"total":289,"pct":46}
+  ███████████░░░░░░░░░░░░░░  46%  Streaming frame 110/289
+@hf-progress {"code":"capture","done":110,"total":289,"pct":46}
+  ███████████░░░░░░░░░░░░░░  46%  Streaming frame 111/289
+@hf-progress {"code":"capture","done":111,"total":289,"pct":46}
+  ███████████░░░░░░░░░░░░░░  46%  Streaming frame 112/289
+@hf-progress {"code":"capture","done":112,"total":289,"pct":46}
+  ███████████░░░░░░░░░░░░░░  47%  Streaming frame 113/289
+@hf-progress {"code":"capture","done":113,"total":289,"pct":47}
+  ███████████░░░░░░░░░░░░░░  47%  Streaming frame 114/289
+@hf-progress {"code":"capture","done":114,"total":289,"pct":47}
+  ███████████░░░░░░░░░░░░░░  47%  Streaming frame 115/289
+@hf-progress {"code":"capture","done":115,"total":289,"pct":47}
+  ███████████░░░░░░░░░░░░░░  47%  Streaming frame 116/289
+@hf-progress {"code":"capture","done":116,"total":289,"pct":47}
+  ███████████░░░░░░░░░░░░░░  47%  Streaming frame 117/289
+@hf-progress {"code":"capture","done":117,"total":289,"pct":47}
+  ███████████░░░░░░░░░░░░░░  47%  Streaming frame 118/289
+@hf-progress {"code":"capture","done":118,"total":289,"pct":47}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 119/289
+@hf-progress {"code":"capture","done":119,"total":289,"pct":48}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 120/289
+@hf-progress {"code":"capture","done":120,"total":289,"pct":48}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 121/289
+@hf-progress {"code":"capture","done":121,"total":289,"pct":48}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 122/289
+@hf-progress {"code":"capture","done":122,"total":289,"pct":48}
+  ████████████░░░░░░░░░░░░░  48%  Streaming frame 123/289
+@hf-progress {"code":"capture","done":123,"total":289,"pct":48}
+  ████████████░░░░░░░░░░░░░  49%  Streaming frame 124/289
+@hf-progress {"code":"capture","done":124,"total":289,"pct":49}
+  ████████████░░░░░░░░░░░░░  49%  Streaming frame 125/289
+@hf-progress {"code":"capture","done":125,"total":289,"pct":49}
+  ████████████░░░░░░░░░░░░░  49%  Streaming frame 126/289
+@hf-progress {"code":"capture","done":126,"total":289,"pct":49}
+  ████████████░░░░░░░░░░░░░  49%  Streaming frame 127/289
+@hf-progress {"code":"capture","done":127,"total":289,"pct":49}
+  ████████████░░░░░░░░░░░░░  49%  Streaming frame 128/289
+@hf-progress {"code":"capture","done":128,"total":289,"pct":49}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 129/289
+@hf-progress {"code":"capture","done":129,"total":289,"pct":50}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 130/289
+@hf-progress {"code":"capture","done":130,"total":289,"pct":50}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 131/289
+@hf-progress {"code":"capture","done":131,"total":289,"pct":50}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 132/289
+@hf-progress {"code":"capture","done":132,"total":289,"pct":50}
+  ████████████░░░░░░░░░░░░░  50%  Streaming frame 133/289
+@hf-progress {"code":"capture","done":133,"total":289,"pct":50}
+  ████████████░░░░░░░░░░░░░  51%  Streaming frame 134/289
+@hf-progress {"code":"capture","done":134,"total":289,"pct":51}
+  ████████████░░░░░░░░░░░░░  51%  Streaming frame 135/289
+@hf-progress {"code":"capture","done":135,"total":289,"pct":51}
+  ████████████░░░░░░░░░░░░░  51%  Streaming frame 136/289
+@hf-progress {"code":"capture","done":136,"total":289,"pct":51}
+  ████████████░░░░░░░░░░░░░  51%  Streaming frame 137/289
+@hf-progress {"code":"capture","done":137,"total":289,"pct":51}
+  ████████████░░░░░░░░░░░░░  51%  Streaming frame 138/289
+@hf-progress {"code":"capture","done":138,"total":289,"pct":51}
+  ████████████░░░░░░░░░░░░░  51%  Streaming frame 139/289
+@hf-progress {"code":"capture","done":139,"total":289,"pct":51}
+  █████████████░░░░░░░░░░░░  52%  Streaming frame 140/289
+@hf-progress {"code":"capture","done":140,"total":289,"pct":52}
+  █████████████░░░░░░░░░░░░  52%  Streaming frame 141/289
+@hf-progress {"code":"capture","done":141,"total":289,"pct":52}
+  █████████████░░░░░░░░░░░░  52%  Streaming frame 142/289
+@hf-progress {"code":"capture","done":142,"total":289,"pct":52}
+  █████████████░░░░░░░░░░░░  52%  Streaming frame 143/289
+@hf-progress {"code":"capture","done":143,"total":289,"pct":52}
+  █████████████░░░░░░░░░░░░  52%  Streaming frame 144/289
+@hf-progress {"code":"capture","done":144,"total":289,"pct":52}
+  █████████████░░░░░░░░░░░░  53%  Streaming frame 145/289
+@hf-progress {"code":"capture","done":145,"total":289,"pct":53}
+  █████████████░░░░░░░░░░░░  53%  Streaming frame 146/289
+@hf-progress {"code":"capture","done":146,"total":289,"pct":53}
+  █████████████░░░░░░░░░░░░  53%  Streaming frame 147/289
+@hf-progress {"code":"capture","done":147,"total":289,"pct":53}
+  █████████████░░░░░░░░░░░░  53%  Streaming frame 148/289
+@hf-progress {"code":"capture","done":148,"total":289,"pct":53}
+  █████████████░░░░░░░░░░░░  53%  Streaming frame 149/289
+@hf-progress {"code":"capture","done":149,"total":289,"pct":53}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 150/289
+@hf-progress {"code":"capture","done":150,"total":289,"pct":54}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 151/289
+@hf-progress {"code":"capture","done":151,"total":289,"pct":54}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 152/289
+@hf-progress {"code":"capture","done":152,"total":289,"pct":54}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 153/289
+@hf-progress {"code":"capture","done":153,"total":289,"pct":54}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 154/289
+@hf-progress {"code":"capture","done":154,"total":289,"pct":54}
+  █████████████░░░░░░░░░░░░  54%  Streaming frame 155/289
+@hf-progress {"code":"capture","done":155,"total":289,"pct":54}
+  █████████████░░░░░░░░░░░░  55%  Streaming frame 156/289
+@hf-progress {"code":"capture","done":156,"total":289,"pct":55}
+  █████████████░░░░░░░░░░░░  55%  Streaming frame 157/289
+@hf-progress {"code":"capture","done":157,"total":289,"pct":55}
+  █████████████░░░░░░░░░░░░  55%  Streaming frame 158/289
+@hf-progress {"code":"capture","done":158,"total":289,"pct":55}
+  █████████████░░░░░░░░░░░░  55%  Streaming frame 159/289
+@hf-progress {"code":"capture","done":159,"total":289,"pct":55}
+  █████████████░░░░░░░░░░░░  55%  Streaming frame 160/289
+@hf-progress {"code":"capture","done":160,"total":289,"pct":55}
+  ██████████████░░░░░░░░░░░  56%  Streaming frame 161/289
+@hf-progress {"code":"capture","done":161,"total":289,"pct":56}
+  ██████████████░░░░░░░░░░░  56%  Streaming frame 162/289
+@hf-progress {"code":"capture","done":162,"total":289,"pct":56}
+  ██████████████░░░░░░░░░░░  56%  Streaming frame 163/289
+@hf-progress {"code":"capture","done":163,"total":289,"pct":56}
+  ██████████████░░░░░░░░░░░  56%  Streaming frame 164/289
+@hf-progress {"code":"capture","done":164,"total":289,"pct":56}
+  ██████████████░░░░░░░░░░░  56%  Streaming frame 165/289
+@hf-progress {"code":"capture","done":165,"total":289,"pct":56}
+  ██████████████░░░░░░░░░░░  57%  Streaming frame 166/289
+@hf-progress {"code":"capture","done":166,"total":289,"pct":57}
+  ██████████████░░░░░░░░░░░  57%  Streaming frame 167/289
+@hf-progress {"code":"capture","done":167,"total":289,"pct":57}
+  ██████████████░░░░░░░░░░░  57%  Streaming frame 168/289
+@hf-progress {"code":"capture","done":168,"total":289,"pct":57}
+  ██████████████░░░░░░░░░░░  57%  Streaming frame 169/289
+@hf-progress {"code":"capture","done":169,"total":289,"pct":57}
+  ██████████████░░░░░░░░░░░  57%  Streaming frame 170/289
+@hf-progress {"code":"capture","done":170,"total":289,"pct":57}
+  ██████████████░░░░░░░░░░░  58%  Streaming frame 171/289
+@hf-progress {"code":"capture","done":171,"total":289,"pct":58}
+  ██████████████░░░░░░░░░░░  58%  Streaming frame 172/289
+@hf-progress {"code":"capture","done":172,"total":289,"pct":58}
+  ██████████████░░░░░░░░░░░  58%  Streaming frame 173/289
+@hf-progress {"code":"capture","done":173,"total":289,"pct":58}
+  ██████████████░░░░░░░░░░░  58%  Streaming frame 174/289
+@hf-progress {"code":"capture","done":174,"total":289,"pct":58}
+  ██████████████░░░░░░░░░░░  58%  Streaming frame 175/289
+@hf-progress {"code":"capture","done":175,"total":289,"pct":58}
+  ██████████████░░░░░░░░░░░  58%  Streaming frame 176/289
+@hf-progress {"code":"capture","done":176,"total":289,"pct":58}
+  ██████████████░░░░░░░░░░░  59%  Streaming frame 177/289
+@hf-progress {"code":"capture","done":177,"total":289,"pct":59}
+  ██████████████░░░░░░░░░░░  59%  Streaming frame 178/289
+@hf-progress {"code":"capture","done":178,"total":289,"pct":59}
+  ██████████████░░░░░░░░░░░  59%  Streaming frame 179/289
+@hf-progress {"code":"capture","done":179,"total":289,"pct":59}
+  ██████████████░░░░░░░░░░░  59%  Streaming frame 180/289
+@hf-progress {"code":"capture","done":180,"total":289,"pct":59}
+  ██████████████░░░░░░░░░░░  59%  Streaming frame 181/289
+@hf-progress {"code":"capture","done":181,"total":289,"pct":59}
+  ███████████████░░░░░░░░░░  60%  Streaming frame 182/289
+@hf-progress {"code":"capture","done":182,"total":289,"pct":60}
+  ███████████████░░░░░░░░░░  60%  Streaming frame 183/289
+@hf-progress {"code":"capture","done":183,"total":289,"pct":60}
+  ███████████████░░░░░░░░░░  60%  Streaming frame 184/289
+@hf-progress {"code":"capture","done":184,"total":289,"pct":60}
+  ███████████████░░░░░░░░░░  60%  Streaming frame 185/289
+@hf-progress {"code":"capture","done":185,"total":289,"pct":60}
+  ███████████████░░░░░░░░░░  60%  Streaming frame 186/289
+@hf-progress {"code":"capture","done":186,"total":289,"pct":60}
+  ███████████████░░░░░░░░░░  61%  Streaming frame 187/289
+@hf-progress {"code":"capture","done":187,"total":289,"pct":61}
+  ███████████████░░░░░░░░░░  61%  Streaming frame 188/289
+@hf-progress {"code":"capture","done":188,"total":289,"pct":61}
+  ███████████████░░░░░░░░░░  61%  Streaming frame 189/289
+@hf-progress {"code":"capture","done":189,"total":289,"pct":61}
+  ███████████████░░░░░░░░░░  61%  Streaming frame 190/289
+@hf-progress {"code":"capture","done":190,"total":289,"pct":61}
+  ███████████████░░░░░░░░░░  61%  Streaming frame 191/289
+@hf-progress {"code":"capture","done":191,"total":289,"pct":61}
+  ███████████████░░░░░░░░░░  62%  Streaming frame 192/289
+@hf-progress {"code":"capture","done":192,"total":289,"pct":62}
+  ███████████████░░░░░░░░░░  62%  Streaming frame 193/289
+@hf-progress {"code":"capture","done":193,"total":289,"pct":62}
+  ███████████████░░░░░░░░░░  62%  Streaming frame 194/289
+@hf-progress {"code":"capture","done":194,"total":289,"pct":62}
+  ███████████████░░░░░░░░░░  62%  Streaming frame 195/289
+@hf-progress {"code":"capture","done":195,"total":289,"pct":62}
+  ███████████████░░░░░░░░░░  62%  Streaming frame 196/289
+@hf-progress {"code":"capture","done":196,"total":289,"pct":62}
+  ███████████████░░░░░░░░░░  62%  Streaming frame 197/289
+@hf-progress {"code":"capture","done":197,"total":289,"pct":62}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 198/289
+@hf-progress {"code":"capture","done":198,"total":289,"pct":63}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 199/289
+@hf-progress {"code":"capture","done":199,"total":289,"pct":63}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 200/289
+@hf-progress {"code":"capture","done":200,"total":289,"pct":63}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 201/289
+@hf-progress {"code":"capture","done":201,"total":289,"pct":63}
+  ███████████████░░░░░░░░░░  63%  Streaming frame 202/289
+@hf-progress {"code":"capture","done":202,"total":289,"pct":63}
+  ████████████████░░░░░░░░░  64%  Streaming frame 203/289
+@hf-progress {"code":"capture","done":203,"total":289,"pct":64}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"capture_streaming","status":"checkpoint","elapsedMs":241030,"message":"stage still running","stagePhase":"capturing","workerCount":1,"forceScreenshot":true,"totalFrames":289,"framesCompleted":203,"captureMode":"screenshot","captureOperation":"captureScreenshot","heartbeatIndex":4,"stageElapsedMs":240003}
+  ████████████████░░░░░░░░░  64%  Streaming frame 204/289
+@hf-progress {"code":"capture","done":204,"total":289,"pct":64}
+  ████████████████░░░░░░░░░  64%  Streaming frame 205/289
+@hf-progress {"code":"capture","done":205,"total":289,"pct":64}
+  ████████████████░░░░░░░░░  64%  Streaming frame 206/289
+@hf-progress {"code":"capture","done":206,"total":289,"pct":64}
+  ████████████████░░░░░░░░░  64%  Streaming frame 207/289
+@hf-progress {"code":"capture","done":207,"total":289,"pct":64}
+  ████████████████░░░░░░░░░  65%  Streaming frame 208/289
+@hf-progress {"code":"capture","done":208,"total":289,"pct":65}
+  ████████████████░░░░░░░░░  65%  Streaming frame 209/289
+@hf-progress {"code":"capture","done":209,"total":289,"pct":65}
+  ████████████████░░░░░░░░░  65%  Streaming frame 210/289
+@hf-progress {"code":"capture","done":210,"total":289,"pct":65}
+  ████████████████░░░░░░░░░  65%  Streaming frame 211/289
+@hf-progress {"code":"capture","done":211,"total":289,"pct":65}
+  ████████████████░░░░░░░░░  65%  Streaming frame 212/289
+@hf-progress {"code":"capture","done":212,"total":289,"pct":65}
+  ████████████████░░░░░░░░░  66%  Streaming frame 213/289
+@hf-progress {"code":"capture","done":213,"total":289,"pct":66}
+  ████████████████░░░░░░░░░  66%  Streaming frame 214/289
+@hf-progress {"code":"capture","done":214,"total":289,"pct":66}
+  ████████████████░░░░░░░░░  66%  Streaming frame 215/289
+@hf-progress {"code":"capture","done":215,"total":289,"pct":66}
+  ████████████████░░░░░░░░░  66%  Streaming frame 216/289
+@hf-progress {"code":"capture","done":216,"total":289,"pct":66}
+  ████████████████░░░░░░░░░  66%  Streaming frame 217/289
+@hf-progress {"code":"capture","done":217,"total":289,"pct":66}
+  ████████████████░░░░░░░░░  66%  Streaming frame 218/289
+@hf-progress {"code":"capture","done":218,"total":289,"pct":66}
+  ████████████████░░░░░░░░░  67%  Streaming frame 219/289
+@hf-progress {"code":"capture","done":219,"total":289,"pct":67}
+  ████████████████░░░░░░░░░  67%  Streaming frame 220/289
+@hf-progress {"code":"capture","done":220,"total":289,"pct":67}
+  ████████████████░░░░░░░░░  67%  Streaming frame 221/289
+@hf-progress {"code":"capture","done":221,"total":289,"pct":67}
+  ████████████████░░░░░░░░░  67%  Streaming frame 222/289
+@hf-progress {"code":"capture","done":222,"total":289,"pct":67}
+  ████████████████░░░░░░░░░  67%  Streaming frame 223/289
+@hf-progress {"code":"capture","done":223,"total":289,"pct":67}
+  █████████████████░░░░░░░░  68%  Streaming frame 224/289
+@hf-progress {"code":"capture","done":224,"total":289,"pct":68}
+  █████████████████░░░░░░░░  68%  Streaming frame 225/289
+@hf-progress {"code":"capture","done":225,"total":289,"pct":68}
+  █████████████████░░░░░░░░  68%  Streaming frame 226/289
+@hf-progress {"code":"capture","done":226,"total":289,"pct":68}
+  █████████████████░░░░░░░░  68%  Streaming frame 227/289
+@hf-progress {"code":"capture","done":227,"total":289,"pct":68}
+  █████████████████░░░░░░░░  68%  Streaming frame 228/289
+@hf-progress {"code":"capture","done":228,"total":289,"pct":68}
+  █████████████████░░░░░░░░  69%  Streaming frame 229/289
+@hf-progress {"code":"capture","done":229,"total":289,"pct":69}
+  █████████████████░░░░░░░░  69%  Streaming frame 230/289
+@hf-progress {"code":"capture","done":230,"total":289,"pct":69}
+  █████████████████░░░░░░░░  69%  Streaming frame 231/289
+@hf-progress {"code":"capture","done":231,"total":289,"pct":69}
+  █████████████████░░░░░░░░  69%  Streaming frame 232/289
+@hf-progress {"code":"capture","done":232,"total":289,"pct":69}
+  █████████████████░░░░░░░░  69%  Streaming frame 233/289
+@hf-progress {"code":"capture","done":233,"total":289,"pct":69}
+  █████████████████░░░░░░░░  70%  Streaming frame 234/289
+@hf-progress {"code":"capture","done":234,"total":289,"pct":70}
+  █████████████████░░░░░░░░  70%  Streaming frame 235/289
+@hf-progress {"code":"capture","done":235,"total":289,"pct":70}
+  █████████████████░░░░░░░░  70%  Streaming frame 236/289
+@hf-progress {"code":"capture","done":236,"total":289,"pct":70}
+  █████████████████░░░░░░░░  70%  Streaming frame 237/289
+@hf-progress {"code":"capture","done":237,"total":289,"pct":70}
+  █████████████████░░░░░░░░  70%  Streaming frame 238/289
+@hf-progress {"code":"capture","done":238,"total":289,"pct":70}
+  █████████████████░░░░░░░░  70%  Streaming frame 239/289
+@hf-progress {"code":"capture","done":239,"total":289,"pct":70}
+  █████████████████░░░░░░░░  71%  Streaming frame 240/289
+@hf-progress {"code":"capture","done":240,"total":289,"pct":71}
+  █████████████████░░░░░░░░  71%  Streaming frame 241/289
+@hf-progress {"code":"capture","done":241,"total":289,"pct":71}
+  █████████████████░░░░░░░░  71%  Streaming frame 242/289
+@hf-progress {"code":"capture","done":242,"total":289,"pct":71}
+  █████████████████░░░░░░░░  71%  Streaming frame 243/289
+@hf-progress {"code":"capture","done":243,"total":289,"pct":71}
+  █████████████████░░░░░░░░  71%  Streaming frame 244/289
+@hf-progress {"code":"capture","done":244,"total":289,"pct":71}
+  ██████████████████░░░░░░░  72%  Streaming frame 245/289
+@hf-progress {"code":"capture","done":245,"total":289,"pct":72}
+  ██████████████████░░░░░░░  72%  Streaming frame 246/289
+@hf-progress {"code":"capture","done":246,"total":289,"pct":72}
+  ██████████████████░░░░░░░  72%  Streaming frame 247/289
+@hf-progress {"code":"capture","done":247,"total":289,"pct":72}
+  ██████████████████░░░░░░░  72%  Streaming frame 248/289
+@hf-progress {"code":"capture","done":248,"total":289,"pct":72}
+  ██████████████████░░░░░░░  72%  Streaming frame 249/289
+@hf-progress {"code":"capture","done":249,"total":289,"pct":72}
+  ██████████████████░░░░░░░  73%  Streaming frame 250/289
+@hf-progress {"code":"capture","done":250,"total":289,"pct":73}
+  ██████████████████░░░░░░░  73%  Streaming frame 251/289
+@hf-progress {"code":"capture","done":251,"total":289,"pct":73}
+  ██████████████████░░░░░░░  73%  Streaming frame 252/289
+@hf-progress {"code":"capture","done":252,"total":289,"pct":73}
+  ██████████████████░░░░░░░  73%  Streaming frame 253/289
+@hf-progress {"code":"capture","done":253,"total":289,"pct":73}
+  ██████████████████░░░░░░░  73%  Streaming frame 254/289
+@hf-progress {"code":"capture","done":254,"total":289,"pct":73}
+  ██████████████████░░░░░░░  74%  Streaming frame 255/289
+@hf-progress {"code":"capture","done":255,"total":289,"pct":74}
+  ██████████████████░░░░░░░  74%  Streaming frame 256/289
+@hf-progress {"code":"capture","done":256,"total":289,"pct":74}
+  ██████████████████░░░░░░░  74%  Streaming frame 257/289
+@hf-progress {"code":"capture","done":257,"total":289,"pct":74}
+  ██████████████████░░░░░░░  74%  Streaming frame 258/289
+@hf-progress {"code":"capture","done":258,"total":289,"pct":74}
+  ██████████████████░░░░░░░  74%  Streaming frame 259/289
+@hf-progress {"code":"capture","done":259,"total":289,"pct":74}
+  ██████████████████░░░░░░░  74%  Streaming frame 260/289
+@hf-progress {"code":"capture","done":260,"total":289,"pct":74}
+  ██████████████████░░░░░░░  75%  Streaming frame 261/289
+@hf-progress {"code":"capture","done":261,"total":289,"pct":75}
+  ██████████████████░░░░░░░  75%  Streaming frame 262/289
+@hf-progress {"code":"capture","done":262,"total":289,"pct":75}
+  ██████████████████░░░░░░░  75%  Streaming frame 263/289
+@hf-progress {"code":"capture","done":263,"total":289,"pct":75}
+  ██████████████████░░░░░░░  75%  Streaming frame 264/289
+@hf-progress {"code":"capture","done":264,"total":289,"pct":75}
+  ██████████████████░░░░░░░  75%  Streaming frame 265/289
+@hf-progress {"code":"capture","done":265,"total":289,"pct":75}
+  ███████████████████░░░░░░  76%  Streaming frame 266/289
+@hf-progress {"code":"capture","done":266,"total":289,"pct":76}
+  ███████████████████░░░░░░  76%  Streaming frame 267/289
+@hf-progress {"code":"capture","done":267,"total":289,"pct":76}
+  ███████████████████░░░░░░  76%  Streaming frame 268/289
+@hf-progress {"code":"capture","done":268,"total":289,"pct":76}
+  ███████████████████░░░░░░  76%  Streaming frame 269/289
+@hf-progress {"code":"capture","done":269,"total":289,"pct":76}
+  ███████████████████░░░░░░  76%  Streaming frame 270/289
+@hf-progress {"code":"capture","done":270,"total":289,"pct":76}
+  ███████████████████░░░░░░  77%  Streaming frame 271/289
+@hf-progress {"code":"capture","done":271,"total":289,"pct":77}
+  ███████████████████░░░░░░  77%  Streaming frame 272/289
+@hf-progress {"code":"capture","done":272,"total":289,"pct":77}
+  ███████████████████░░░░░░  77%  Streaming frame 273/289
+@hf-progress {"code":"capture","done":273,"total":289,"pct":77}
+  ███████████████████░░░░░░  77%  Streaming frame 274/289
+@hf-progress {"code":"capture","done":274,"total":289,"pct":77}
+  ███████████████████░░░░░░  77%  Streaming frame 275/289
+@hf-progress {"code":"capture","done":275,"total":289,"pct":77}
+  ███████████████████░░░░░░  78%  Streaming frame 276/289
+@hf-progress {"code":"capture","done":276,"total":289,"pct":78}
+  ███████████████████░░░░░░  78%  Streaming frame 277/289
+@hf-progress {"code":"capture","done":277,"total":289,"pct":78}
+  ███████████████████░░░░░░  78%  Streaming frame 278/289
+@hf-progress {"code":"capture","done":278,"total":289,"pct":78}
+  ███████████████████░░░░░░  78%  Streaming frame 279/289
+@hf-progress {"code":"capture","done":279,"total":289,"pct":78}
+  ███████████████████░░░░░░  78%  Streaming frame 280/289
+@hf-progress {"code":"capture","done":280,"total":289,"pct":78}
+  ███████████████████░░░░░░  78%  Streaming frame 281/289
+@hf-progress {"code":"capture","done":281,"total":289,"pct":78}
+  ███████████████████░░░░░░  79%  Streaming frame 282/289
+@hf-progress {"code":"capture","done":282,"total":289,"pct":79}
+  ███████████████████░░░░░░  79%  Streaming frame 283/289
+@hf-progress {"code":"capture","done":283,"total":289,"pct":79}
+  ███████████████████░░░░░░  79%  Streaming frame 284/289
+@hf-progress {"code":"capture","done":284,"total":289,"pct":79}
+  ███████████████████░░░░░░  79%  Streaming frame 285/289
+@hf-progress {"code":"capture","done":285,"total":289,"pct":79}
+  ███████████████████░░░░░░  79%  Streaming frame 286/289
+@hf-progress {"code":"capture","done":286,"total":289,"pct":79}
+  ████████████████████░░░░░  80%  Streaming frame 287/289
+@hf-progress {"code":"capture","done":287,"total":289,"pct":80}
+  ████████████████████░░░░░  80%  Streaming frame 288/289
+@hf-progress {"code":"capture","done":288,"total":289,"pct":80}
+  ████████████████████░░░░░  80%  Streaming frame 289/289
+@hf-progress {"code":"capture","done":289,"total":289,"pct":80}
+  ██████████████████████░░░  88%  Encoding frame 234/289
+@hf-progress {"code":"encode","done":234,"total":289,"pct":88}
+  ██████████████████████░░░  90%  Encoding frame 289/289
+@hf-progress {"code":"encode","done":289,"total":289,"pct":90}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"capture_streaming","status":"end","elapsedMs":347524,"durationMs":346497,"stagePhase":"capturing","workerCount":1,"forceScreenshot":true,"totalFrames":289,"framesCompleted":289,"captureMode":"screenshot","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"assemble","status":"start","elapsedMs":347526,"stagePhase":"capturing","hasAudio":false,"workerCount":1,"forceScreenshot":true,"totalFrames":289,"framesCompleted":289,"captureMode":"screenshot","captureOperation":"encode"}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":9.61,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":9.61,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":9.61,"total":9.61,"pct":99}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"assemble","status":"end","elapsedMs":347605,"durationMs":79,"stagePhase":"capturing","hasAudio":false,"workerCount":1,"forceScreenshot":true,"totalFrames":289,"framesCompleted":289,"captureMode":"screenshot","captureOperation":"encode"}
+[INFO] [Render:trace] {"renderJobId":"24977878-86e2-414a-8672-587d8f61c823","phase":"pipeline","status":"checkpoint","elapsedMs":347677,"message":"artifact validated","totalElapsedMs":347677}
+  █████████████████████████  100%  Render complete
+
+◇  /home/claude/theaitoolfinds-bot/motion-engine/templates/morph-01/film/renders/raw_full.mp4
+   4.1 MB · 9.6s video · rendered in 5m 47.7s
+   screenshot capture · software gpu · compile 0.3s · extract 0.0s · audio 0.0s · probe 0.1s · setup 0.7s · capture 5m 46.5s · encode (during capture) 5m 46.5s · assemble 0.1s
+   Screenshot capture (slower): BeginFrame did not run. Needs chrome-headless-shell and no --resolution upscale. Heavy compositions can stall on software GL.
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.dev/studio/download?os=linux

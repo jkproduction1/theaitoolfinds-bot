@@ -17,7 +17,7 @@ BG = "#0B0A0C"
 
 # ------------------------------------------------------------ VO: lead + breathing gaps for the visual beats
 LEAD = 0.30
-GAPS = {4: 1.00, 9: 0.45, 10: 0.70}          # after "words" (typing + match cut), after "love", after "Reserve" (streak)
+GAPS = {4: 1.20, 9: 0.45, 10: 0.70}          # after "words" (typing + match cut), after "love", after "Reserve" (streak)
 vw = json.loads((A / "vo_raw.json").read_text())
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(A / "vo_raw.mp3"), "-f", "s16le", "-ac", "1", "-ar", "44100", "-"], capture_output=True).stdout
 au = np.frombuffer(raw, np.int16).astype(float)
@@ -47,24 +47,36 @@ for j, w in enumerate(vw):
     W.append({"w": w["word"], "s": round(w["start"] + shift, 3), "e": round(w["end"] + shift, 3)})
     if j in GAPS: shift += GAPS[j]
 S = {w["w"].lower().strip(".,"): w["s"] for w in W}
-DUR = INTRO_DUR if INTRO else round(W[-1]["e"] + 2.2, 2)
+DUR = INTRO_DUR if INTRO else round(W[-1]["e"] + 1.75, 2)
 
 # ------------------------------------------------------------ beat times (anchored to words)
 Q = "cabin by a lake, 4 friends, June"
 T = {}
-T["rise"] = 0.0                                   # pill rises from the glow, lands ~0.85
-T["tap"] = round(S["search"] + 0.42, 3)           # tap on the pill while she says "Search in…"
-T["type0"] = round(T["tap"] + 0.12, 3)
-T["type1"] = round(W[4]["e"] + 0.55, 3)           # typing ends inside the gap after "words"
-T["cutIn"] = round(S["own"] - 0.02, 3)            # match cut into the close-up on "own (words)"
-T["cutOut"] = round(T["type1"] + 0.18, 3)         # back out once the query is complete
-T["morph"] = round(S["find"] - 0.18, 3)           # pill -> panel (container transform) lands on "Find"
-T["rows"] = round(S["place"] - 0.05, 3)           # rows stagger in on "place"
+T["rise"] = 0.0                                   # pill rises from the glow (mostly landed by ~0.45)
+T["tap"] = 0.40                                   # tap as soon as it's there
+T["type0"] = 0.50                                 # typing starts early in the wide shot (Jan)
+T["cutIn"] = round(S["words"] + 0.13, 3)          # match cut during "words": "cabin by a lake, 4" already typed
+T["type1"] = round(T["cutIn"] + 0.92, 3)          # close-up continues ", 4 friends, June"
+T["cutOut"] = round(T["type1"] + 0.14, 3)
+T["morph"] = round(S["find"] - 0.54, 3)           # pill -> panel: the main move LANDS on "Find"
+T["rows"] = round(T["morph"] + 0.30, 3)           # rows already arriving inside the morph (never an empty box)
 T["love"] = round(S["love"] - 0.02, 3)            # Lakeside lights up on "love"
+T["toBtn"] = round(S["reserve"] - 0.48, 3)        # panel -> Reserve button (container transform) lands on "Reserve"
+T["press"] = round(S["reserve"] + 0.16, 3)        # press (anticipation) + glow surge
+T["launch"] = round(T["press"] + 0.16, 3)         # light streak launches up-right
+T["enter"] = round(S["you're"] - 0.55, 3)         # streak re-enters from the left, writes the line
+T["you"] = S["you're"]; T["going"] = S["going"]
+T["curl"] = round(W[-1]["e"] + 0.12, 3)           # streak curls into the centre and condenses
+T["tile"] = round(T["curl"] + 0.30, 3)            # liquid-glass tile emerges with the Belo
+T["sweep"] = round(T["tile"] + 0.62, 3)
+T["disc"] = round(T["tile"] + 0.5, 3)
 rng = np.random.default_rng(7)
 d = rng.uniform(0.7, 1.35, len(Q)); d[[i for i, ch in enumerate(Q) if ch == " "]] *= 1.5
-ct = T["type0"] + np.cumsum(d / d.sum() * (T["type1"] - T["type0"]))
-CHAR_T = [round(float(x), 3) for x in ct]
+k18 = len("cabin by a lake, 4")                   # chars typed before the cut, rest in the close-up
+d1, d2 = d[:k18], d[k18:]
+c1 = T["type0"] + np.cumsum(d1 / d1.sum() * (T["cutIn"] - 0.06 - T["type0"]))
+c2 = T["cutIn"] + 0.08 + np.cumsum(d2 / d2.sum() * (T["type1"] - T["cutIn"] - 0.08))
+CHAR_T = [round(float(x), 3) for x in np.concatenate([c1, c2])]
 
 # ------------------------------------------------------------ sound plan (approved samples only)
 EV = [[0.02, "whoosh_soft_a", -12, -2, 0.0],
@@ -72,11 +84,16 @@ EV = [[0.02, "whoosh_soft_a", -12, -2, 0.0],
       [T["type0"], "typing_soft", 2, 0, 0.0, round(T["type1"] - T["type0"] + 0.05, 2)],
       [T["cutIn"] - 0.12, "whoosh_soft_a", -12, 3, 0.15],
       [T["cutOut"] - 0.05, "whoosh_soft_a", -13, -3, -0.15],
-      [T["morph"], "snap_soft", -12, -2, 0.0],
-      [T["morph"] + 0.05, "whoosh_soft_a", -16, 1, 0.0]]
+      [T["morph"] + 0.1, "whoosh_soft_a", -16, 1, 0.0],
+      [S["find"] - 0.02, "snap_soft", -11, -2, 0.0]]
 for i in range(3):
     EV.append([T["rows"] + i * 0.09, ["pop_soft_1", "pop_soft_2", "pop_soft_1"][i], -16 - 3 * i, [0, 2, 4][i], [-.2, 0, .2][i]])
-EV += [[T["love"], "ping_done", -12, 0, 0.0], [T["love"] + 0.14, "pop_soft_2", -14, 3, 0.25], [T["love"] + 0.04, "word_flick", -20, 0, 0.0]]
+EV += [[T["love"], "ping_done", -12, 0, 0.0], [T["love"] + 0.14, "pop_soft_2", -14, 3, 0.25], [T["love"] + 0.04, "word_flick", -20, 0, 0.0],
+       [T["toBtn"] + 0.05, "whoosh_soft_a", -15, -1, 0.0], [S["reserve"] - 0.02, "snap_soft", -12, 1, 0.0],
+       [T["press"], "click_soft", -7, -2, 0.0], [T["launch"], "whoosh_soft_a", -9, 4, 0.35], [T["launch"] + 0.02, "ping_done", -16, 5, 0.3],
+       [T["enter"], "whoosh_soft_a", -13, 2, -0.4], [T["you"] - 0.01, "word_flick", -16, 2, -0.1], [T["going"] - 0.01, "word_flick", -15, 4, 0.1],
+       [T["curl"], "whoosh_soft_a", -12, -3, 0.0], [T["tile"] + 0.22, "snap_soft", -9, -3, 0.0], [T["tile"] + 0.26, "pop_soft_1", -14, -4, 0.0],
+       [T["sweep"], "word_flick", -18, 5, 0.2], [T["sweep"] + 0.05, "ping_done", -17, 7, 0.0]]
 (HERE / "sound").mkdir(exist_ok=True)
 (HERE / "sound/plan.json").write_text(json.dumps({"dur": DUR, "music": "t4", "music_start": 24.0, "vo": "vo.mp3", "T": T, "words": W, "events": EV,
                                                   "sfx_dir": str(HERE.parents[2] / "sound/library")}, indent=1))
@@ -89,17 +106,30 @@ RH = "".join(f'''<div class="row{' hot' if h else ''}" id="row{i}"><div class="h
 <div class="pr"><span class="pv">{p}</span><span class="pn">/ night</span></div></div>''' for i, (n, m, p, h) in enumerate(rows))
 GRAIN = ('<svg class="grain" width="1080" height="1920"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>'
          '<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>')
+PA = "M540 990 C 680 900, 820 760, 1180 360"
+PB = "M-80 1210 C 200 1290, 420 1180, 380 1080 C 340 980, 220 1030, 250 1100 C 290 1190, 600 1150, 1000 1000"
+PC = "M1000 1000 C 1110 930, 1010 760, 830 800 C 680 835, 610 950, 540 960"
 BODY = f'''<div id="stage">
 <div id="aur"><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div class="blob" id="b3"></div><div class="rib" id="r1"></div><div class="rib r2" id="r2"></div></div>
 <div id="wide">
  <div id="under"></div>
  <div id="hero" class="glass"><div class="rim" id="rim"></div>
   <div id="qline"><div id="qi">{SEARCH}</div><div id="qt"><span id="ph">Where to?</span><span id="typed"></span><span id="caret"></span></div></div>
-  <div id="rows">{RH}</div></div>
+  <div id="rows">{RH}</div><div id="btnfill"></div><div id="btnlbl">Reserve</div></div>
  <div id="tap"></div><div id="tapw"></div>
 </div>
 <div id="xcu"><div class="xband"></div><div class="xedge t"></div><div class="xedge b"></div>
  <div class="xin"><span class="xs blur" id="xb"></span><span class="xs sharp" id="xs"></span><span class="xcar"></span></div></div>
+<svg id="streaks" width="1080" height="1920" viewBox="0 0 1080 1920">
+ <defs><filter id="sgw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+ <linearGradient id="sgA" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="{C}" stop-opacity=".2"/><stop offset="1" stop-color="#FFE3D6"/></linearGradient></defs>
+ <g id="sA"><path class="sk gl" pathLength="1" d="{PA}"/><path class="sk co" pathLength="1" d="{PA}"/></g>
+ <g id="sB"><path class="sk gl" pathLength="1" d="{PB}"/><path class="sk co" pathLength="1" d="{PB}"/></g>
+ <g id="sC"><path class="sk gl" pathLength="1" d="{PC}"/><path class="sk co" pathLength="1" d="{PC}"/></g></svg>
+<div id="going"><span id="gy">You’re&nbsp;</span><span id="gg">going.</span></div>
+<div id="calm"></div><div id="core"></div>
+<div id="tilew"><div class="lgu"></div><div class="lg" id="lg"><div class="lgsheen"></div><div id="sweep"></div><img id="sym" src="assets/airbnb_symbol.png" alt=""></div></div>
+<div id="disc">Unofficial spec ad · not affiliated with Airbnb</div>
 <div class="vig"></div>{GRAIN}</div>'''
 
 CSS = f"""
@@ -154,18 +184,41 @@ html,body{{margin:0;background:{BG};width:1080px;height:1920px;overflow:hidden}}
 .xs.blur{{position:absolute;right:34px;filter:blur(9px);opacity:.8;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 55%,transparent 75%);mask-image:linear-gradient(90deg,#000 0,#000 55%,transparent 75%)}}
 .xs.sharp{{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 30%,#000 58%);mask-image:linear-gradient(90deg,transparent 0,transparent 30%,#000 58%);text-shadow:0 0 40px rgba(255,140,130,.25)}}
 .xcar{{display:inline-block;width:10px;height:230px;margin-left:18px;background:{C};border-radius:5px;box-shadow:0 0 30px {C},0 0 70px rgba(255,90,95,.7)}}
+#btnfill{{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 140% at 50% 0%,#FF8A86,{C} 55%,#D93A46);z-index:3}}
+#btnlbl{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:500;letter-spacing:-.02em;opacity:0;z-index:4}}
+#streaks{{position:absolute;left:0;top:0;mix-blend-mode:screen;overflow:visible}}
+.sk{{fill:none;stroke-linecap:round;stroke-dasharray:0 1;stroke-dashoffset:0}}
+.sk.gl{{stroke:{C};stroke-width:42;filter:url(#sgw);opacity:.9}} .sk.co{{stroke:url(#sgA);stroke-width:6}}
+#sB .sk.co,#sC .sk.co{{stroke:#FFD9CF}}
+#going{{position:absolute;left:0;right:0;top:880px;text-align:center;font-family:'Instrument Serif',serif;font-size:176px;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+ color:#FFF4EF;text-shadow:0 0 26px rgba(255,90,95,.9),0 0 80px rgba(255,90,95,.55)}}
+#gg{{font-style:italic}}
+#gy,#gg{{display:inline-block;clip-path:inset(0 100% 0 0)}}
+#calm{{position:absolute;inset:0;opacity:0;background:radial-gradient(70% 45% at 50% 50%,rgba(11,10,12,0) 30%,rgba(11,10,12,.55) 100%)}}
+#core{{position:absolute;left:480px;top:900px;width:120px;height:120px;border-radius:50%;opacity:0;background:radial-gradient(circle,#FFF3EC 0,rgba(255,150,140,.9) 30%,rgba(255,90,95,0) 70%);filter:blur(4px)}}
+#tilew{{position:absolute;left:410px;top:830px;width:260px;height:260px;opacity:0}}
+.lgu{{position:absolute;left:-80px;top:50px;width:420px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,95,.7),rgba(255,90,95,0));filter:blur(40px)}}
+.lg{{position:absolute;inset:0;border-radius:70px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,rgba(30,18,26,.70),rgba(10,6,9,.86) 55%,rgba(3,2,3,.93));backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+ box-shadow:inset 3px 3px 1px -1px rgba(255,255,255,1),inset 7px 9px 14px -6px rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.55),
+  inset -6px -8px 14px -2px rgba(0,0,0,.85),inset -2px -2px 1px -1px rgba(255,170,165,.35),0 34px 60px -18px rgba(0,0,0,.75),0 0 70px rgba(255,90,95,.30)}}
+.lgsheen{{position:absolute;left:-20%;top:-40%;width:140%;height:76%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 70%,rgba(255,255,255,0))}}
+#sweep{{position:absolute;top:-40%;left:-60%;width:40%;height:180%;transform:rotate(22deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));opacity:0}}
+#sym{{position:relative;width:132px;height:auto;filter:drop-shadow(0 0 12px rgba(255,90,95,.8)) drop-shadow(0 0 28px rgba(255,90,95,.45)) brightness(1.08)}}
+#disc{{position:absolute;left:0;right:0;top:1700px;text-align:center;font-size:24px;color:rgba(255,255,255,.42);opacity:0}}
 """
 
 # hero geometries: pill (S1) and panel (S3)
 PILL = dict(left=81, top=880, width=918, height=196, br=98)
 PANEL = dict(left=140, top=530, width=800, height=860, br=64)
+BTN = dict(left=280, top=910, width=520, height=160, br=80)
 JS = r"""
-const T=__T__, CH=__CH__, Q=__Q__, DUR=__DUR__, PILL=__PILL__, PANEL=__PANEL__;
+const T=__T__, CH=__CH__, Q=__Q__, DUR=__DUR__, PILL=__PILL__, PANEL=__PANEL__, BTN=__BTN__;
 const tl=gsap.timeline({paused:true});
 const NI={immediateRender:false}; const F2=(s,f,t,at)=>tl.fromTo(s,f,Object.assign({},t,NI),at);
 // typing without callbacks (seek suppresses onUpdate): one span per char, shown via tl.set(display) at its time
 ['typed','xb','xs'].forEach(id=>{ const el=document.getElementById(id); el.innerHTML=Q.split('').map((c,i)=>`<span class="c${i}" style="display:none">${c===' '?'&nbsp;':c}</span>`).join(''); });
-CH.forEach((ct,i)=>{ tl.set(`.c${i}`,{display:'inline'},ct); });
+CH.forEach((ct,i)=>{ tl.set(`.c${i}`,{display:'inline'},ct); F2(`.c${i}`,{opacity:0},{opacity:1,duration:.08,ease:'power1.out'},ct); });
 tl.set('.c0',{display:'none'},0);
 // ---- aurora: continuous slow drift/breath (never still)
 const drift=(id,dx,dy,ds,dur)=>{ for(let k=0;k<Math.ceil(DUR/dur)+1;k++){ const s=k%2?-1:1; const a=k?-s:0; F2(id,{x:a*dx,y:a*dy,scale:1+a*ds},{x:s*dx,y:s*dy,scale:1+s*ds,duration:k?dur:dur*.5,ease:k?'sine.inOut':'sine.out'},k?dur*.5+(k-1)*dur:0); } };
@@ -195,7 +248,7 @@ F2('#xcu',{scale:1,filter:'blur(0px)'},{scale:.9,filter:'blur(5px)',duration:.2,
 tl.set('#xcu',{opacity:0},T.cutOut); tl.set('#wide',{opacity:1},T.cutOut);
 F2('#wide',{scale:1.22,filter:'blur(4px)'},{scale:1,filter:'blur(0px)',duration:.7,ease:'expo.out'},T.cutOut);
 // ---- container transform pill -> panel (size first, radius +40 ms, query line moves to header)
-const M=T.morph, MD=.72;
+const M=T.morph, MD=.6;
 F2('#hero',{left:PILL.left,top:PILL.top,width:PILL.width,height:PILL.height},{left:PANEL.left,top:PANEL.top,width:PANEL.width,height:PANEL.height,duration:MD,ease:'expo.inOut'},M);
 F2('#hero',{borderRadius:PILL.br},{borderRadius:PANEL.br,duration:MD,ease:'expo.inOut'},M+.04);
 F2('#under',{left:PILL.left+PILL.width*.12,top:PILL.top+PILL.height*.55,width:PILL.width*.76,height:PILL.height*.6},
@@ -209,11 +262,57 @@ F2('#row0 .hotg',{opacity:0},{opacity:1,duration:.45,ease:'power2.out'},T.love);
 F2('#tag',{opacity:0,scale:.7,filter:'blur(6px)'},{opacity:1,scale:1,filter:'blur(0px)',duration:.45,ease:'back.out(1.5)'},T.love+.12);
 F2('#row0 .pv',{scale:1},{scale:1.04,duration:.5,ease:'sine.inOut',yoyo:true,repeat:1},T.love);
 F2('#rows',{y:0},{y:-10,duration:1.2,ease:'sine.inOut'},T.rows+.8);
+tl.set(['#sA','#sB','#sC'],{opacity:0},0); tl.set('#sA',{opacity:1},T.launch); tl.set('#sA',{opacity:0},T.launch+.62);
+tl.set('#sB',{opacity:1},T.enter); tl.set('#sB',{opacity:0},T.going+.64); tl.set('#sC',{opacity:1},T.curl); tl.set('#sC',{opacity:0},T.curl+.5);
+// ---- panel -> Reserve button (container transform lands on "Reserve")
+const B=T.toBtn, BD=.48;
+F2(['#rows','#qline'],{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(8px)',duration:.2,ease:'power2.in'},B-.06);
+F2('#hero',{left:PANEL.left,top:PANEL.top,width:PANEL.width,height:PANEL.height},{left:BTN.left,top:BTN.top,width:BTN.width,height:BTN.height,duration:BD,ease:'expo.inOut'},B);
+F2('#hero',{borderRadius:PANEL.br},{borderRadius:BTN.br,duration:BD,ease:'expo.inOut'},B+.04);
+F2('#under',{left:PANEL.left+PANEL.width*.12,top:PANEL.top+PANEL.height*.55,width:PANEL.width*.76,height:PANEL.height*.6},
+            {left:BTN.left+BTN.width*.12,top:BTN.top+BTN.height*.55,width:BTN.width*.76,height:BTN.height*.6,duration:BD+.06,ease:'expo.inOut'},B+.02);
+F2('#btnfill',{opacity:0},{opacity:1,duration:BD*.8,ease:'power2.inOut'},B+.1);
+F2('#btnlbl',{opacity:0,y:16,filter:'blur(8px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.4,ease:'expo.out'},B+BD-.12);
+// press: anticipation + glow surge, tap ring
+tl.set('#tap',{left:BTN.left+BTN.width*.62-48,top:BTN.top+BTN.height*.62-48},T.press-.2); tl.set('#tapw',{left:BTN.left+BTN.width*.62-80,top:BTN.top+BTN.height*.62-80},T.press-.2);
+F2('#tap',{opacity:0,scale:.5},{opacity:1,scale:.86,duration:.1,ease:'power2.out'},T.press-.05);
+F2('#tap',{opacity:1,scale:.86},{opacity:0,scale:1.1,duration:.3,ease:'power2.in'},T.press+.08);
+F2('#tapw',{opacity:.7,scale:.6},{opacity:0,scale:1.4,duration:.5,ease:'expo.out'},T.press);
+F2('#hero',{scale:1},{scale:.955,duration:.1,ease:'power2.out'},T.press-.02);
+F2('#hero',{scale:.955},{scale:1.03,duration:.35,ease:'back.out(2)'},T.press+.09);
+F2('#hero',{boxShadow:'0 0 50px rgba(255,90,95,.24)'},{boxShadow:'0 0 160px rgba(255,90,95,.95)',duration:.25,ease:'power2.out'},T.press+.05);
+F2('#under',{opacity:1,scale:1},{opacity:1,scale:1.6,duration:.35,ease:'power2.out'},T.press+.05);
+// streak A launches up-right from the button; the button dissolves into light
+F2('#sA .sk',{strokeDasharray:'0 1',strokeDashoffset:0},{strokeDasharray:'.35 1',strokeDashoffset:-.7,duration:.55,ease:'power3.in'},T.launch);
+F2('#sA .sk',{opacity:1},{opacity:0,duration:.12},T.launch+.5);
+F2('#hero',{scale:1.03,opacity:1,filter:'blur(0px)'},{scale:.6,opacity:0,filter:'blur(14px)',duration:.4,ease:'power3.in'},T.launch+.06);
+F2('#under',{opacity:1},{opacity:0,duration:.5,ease:'power2.in'},T.launch+.1);
+// streak B re-enters from the left and writes "You're going."
+F2('#sB .sk',{strokeDasharray:'.22 1',strokeDashoffset:.22},{strokeDasharray:'.22 1',strokeDashoffset:-1,duration:T.going+.62-T.enter,ease:'power2.inOut'},T.enter);
+F2('#gy',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.3,ease:'power2.out'},T.you-.06);
+F2('#gg',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.52,ease:'power2.out'},T.going-.05);
+F2('#going',{filter:'blur(6px)',opacity:.7},{filter:'blur(0px)',opacity:1,duration:.5,ease:'power2.out'},T.you-.06);
+F2('#going',{scale:1},{scale:1.03,duration:T.curl-T.you,ease:'sine.inOut'},T.you);
+// curl: text lifts away, streak C curls into the centre and condenses
+F2('#going',{opacity:1,y:0,filter:'blur(0px)'},{opacity:0,y:-60,filter:'blur(12px)',duration:.35,ease:'power2.in'},T.curl);
+F2('#sC .sk',{strokeDasharray:'.3 1',strokeDashoffset:.3},{strokeDasharray:'.3 1',strokeDashoffset:-.72,duration:.42,ease:'power2.inOut'},T.curl);
+F2('#sC .sk',{opacity:1},{opacity:0,duration:.1},T.curl+.4);
+F2('#core',{opacity:0,scale:.3},{opacity:1,scale:2.4,duration:.25,ease:'power2.out'},T.curl+.3);
+F2('#core',{opacity:1,scale:2.4},{opacity:0,scale:.4,duration:.35,ease:'power3.in'},T.curl+.55);
+F2('#calm',{opacity:0},{opacity:1,duration:.8,ease:'power2.inOut'},T.curl);
+F2('#aur',{y:0},{y:120,duration:1.2,ease:'power2.inOut'},T.curl);
+// liquid-glass tile emerges with the Belo
+F2('#tilew',{opacity:0,scale:.55,filter:'blur(16px)'},{opacity:1,scale:1,filter:'blur(0px)',duration:.75,ease:'back.out(1.25)'},T.tile);
+F2('#sym',{opacity:0,scale:.8},{opacity:1,scale:1,duration:.5,ease:'expo.out'},T.tile+.18);
+F2('#sweep',{x:0,opacity:0},{x:560,opacity:1,duration:.55,ease:'power2.inOut'},T.sweep);
+F2('#sweep',{opacity:1},{opacity:0,duration:.15},T.sweep+.45);
+F2('#tilew',{y:0},{y:-10,duration:Math.max(.6,DUR-T.tile-.75),ease:'sine.inOut'},T.tile+.75);
+F2('#disc',{opacity:0},{opacity:1,duration:.4,ease:'power2.out'},T.disc);
 tl.to({},{duration:0.001},DUR-0.001);
 window.__timelines=window.__timelines||{}; window.__timelines['main']=tl; tl.seek(0);
 """
 JS = (JS.replace("__T__", json.dumps(T)).replace("__CH__", json.dumps(CHAR_T)).replace("__Q__", json.dumps(Q)).replace("__DUR__", str(DUR))
-      .replace("__PILL__", json.dumps(PILL)).replace("__PANEL__", json.dumps(PANEL)))
+      .replace("__PILL__", json.dumps(PILL)).replace("__PANEL__", json.dumps(PANEL)).replace("__BTN__", json.dumps(BTN)))
 html = (f'<!doctype html><html lang="en" data-resolution="portrait"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">'
         f'<script src="assets/gsap.min.js"></script><style>{CSS}</style></head><body>'
         f'<div id="root" data-composition-id="main" data-start="0" data-duration="{DUR}" data-width="1080" data-height="1920" data-motion-blur="off">'
