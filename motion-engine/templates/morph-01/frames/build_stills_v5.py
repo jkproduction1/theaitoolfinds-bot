@@ -99,12 +99,12 @@ S.append(aurora(4, cy=980, k=1.0) + f'''
   <filter id="gw5" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter></defs>
   <path d="M120 1240 C 260 1300, 420 1160, 380 1060 C 340 960, 220 1010, 250 1090 C 290 1190, 560 1140, 960 1010" stroke="url(#sg5)" stroke-width="40" fill="none" filter="url(#gw5)" opacity=".85"/>
   <path d="M120 1240 C 260 1300, 420 1160, 380 1060 C 340 960, 220 1010, 250 1090 C 290 1190, 560 1140, 960 1010" stroke="url(#sg5)" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-<div class="flood"></div><div class="going"><span>You’re </span><span class="ga">going.</span></div>''')
+<div class="going"><span>You’re </span><span class="ga">going.</span></div>''')
 
-# S6 — LIGHT end card (exception, Jan): warm off-white + soft coral glow; Belo (pixel crop, unchanged) in a clean light tile
-S.append('''<div class="light"></div><div class="lglow2"></div>
+# S6 — DARK end card (Jan): calm aurora; only the tile is light — white rounded tile, Belo (pixel crop, unchanged), warm halo
+S.append(aurora(5, cy=1350, k=.85) + '''<div class="calm"></div><div class="halo"></div>
 <div class="ltile"><img src="assets/airbnb_symbol.png" alt=""></div>
-<div class="disc dk">Unofficial spec ad · not affiliated with Airbnb</div>''')
+<div class="disc">Unofficial spec ad · not affiliated with Airbnb</div>''')
 
 CSS = f"""
 @font-face{{font-family:Geist;font-weight:300;src:url(assets/geist-latin-300-normal.woff2)}}
@@ -179,14 +179,16 @@ html,body{{margin:0;background:{BG};width:1080px;height:1920px;overflow:hidden}}
 .light{{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 48%,#FFF7F3 0%,#F7EFEA 60%,#EFE5DF 100%)}}
 .lglow2{{position:absolute;left:240px;top:660px;width:600px;height:600px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,95,.22),rgba(255,90,95,0));filter:blur(50px)}}
 .ltile{{position:absolute;left:410px;top:830px;width:260px;height:260px;border-radius:64px;background:linear-gradient(180deg,#FFFFFF,#FBF7F5);display:flex;align-items:center;justify-content:center;
- box-shadow:inset 0 0 0 1px rgba(36,20,24,.06),0 2px 6px rgba(120,40,50,.08),0 30px 60px -20px rgba(170,60,70,.30)}}
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 0 40px rgba(255,220,210,.45),0 0 120px rgba(255,90,95,.35),0 30px 60px -20px rgba(0,0,0,.6)}}
 .ltile img{{width:128px;height:auto}}
 .disc.dk{{color:rgba(40,28,32,.45)}}
+.calm{{position:absolute;inset:0;background:radial-gradient(42% 26% at 50% 50%,rgba(11,10,12,.85),rgba(11,10,12,0))}}
+.halo{{position:absolute;left:280px;top:700px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,228,.55),rgba(255,160,150,.28) 45%,rgba(255,90,95,0));filter:blur(28px)}}
 .disc{{position:absolute;left:0;right:0;top:1700px;text-align:center;font-size:24px;color:rgba(255,255,255,.4);letter-spacing:.01em}}
 """
 
 N = len(S)
-scenes = "".join(f'<div class="sc" id="s{k}">{s}' + ('' if k == len(S) - 1 else '<div class="vig"></div>') + f'{GRAIN}</div>' for k, s in enumerate(S))
+scenes = "".join(f'<div class="sc" id="s{k}">{s}' + '<div class="vig"></div>' + f'{GRAIN}</div>' for k, s in enumerate(S))
 js = "const tl=gsap.timeline({paused:true});" + "".join(
     f"tl.set('#s{k}',{{opacity:{1 if k == 0 else 0}}},0);" + (f"tl.set('#s{k}',{{opacity:1}},{k});" if k else "") +
     (f"tl.set('#s{k}',{{opacity:0}},{k+1});" if k < N - 1 else "") for k in range(N)) + \
