@@ -169,7 +169,7 @@ function makeMorph() {
   const tx = tex(c); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false })); g.add(face);
   const cA = new THREE.Color(0xee5630), cB = new THREE.Color(0x151017), eA = new THREE.Color(0xd8401c), eB = new THREE.Color(0x0c080d);
-  let gk = '', fk = '';
+  let gk = '', fk = ''; const wipeC = document.createElement('canvas'); wipeC.width = 900; wipeC.height = 320;
   const L = (A, B, k) => ({ w: lerp(A.w, B.w, k), h: lerp(A.h, B.h, k), r: lerp(A.r, B.r, k), d: lerp(A.d, B.d, k), bv: lerp(A.bv, B.bv, k) });
   g.userData = { CARDW: CPW * U, update(a, m, chk, time) {
     const e = eio(seg(m, 0.04, 0.8)), D = L(L(DOT, GOT, eio(a)), CARD, e);
@@ -191,10 +191,13 @@ function makeMorph() {
     if (oa > 0) { x.globalAlpha = oa; x.fillStyle = accGrad(x, 0, 0, pw, ph); x.fillRect(0, 0, pw, ph); x.globalAlpha = 1; }
     const wx = eio(seg(m, 0.12, 0.74));
     if (wx > 0) {                                                 // dark glass wipes in from the left
-      const X = wx * (pw + 160) - 80;
-      x.save(); x.beginPath(); x.rect(0, 0, X, ph); x.clip();
-      const gg = x.createLinearGradient(0, 0, 0, ph); gg.addColorStop(0, 'rgb(58,46,58)'); gg.addColorStop(1, 'rgb(20,15,22)'); x.fillStyle = gg; x.fillRect(0, 0, pw, ph); x.restore();
-      if (wx < 1) { const eg = x.createLinearGradient(X - 4, 0, X + 90, 0); eg.addColorStop(0, 'rgba(255,214,190,.85)'); eg.addColorStop(0.12, 'rgba(255,170,130,.45)'); eg.addColorStop(1, 'rgba(255,150,110,0)'); x.fillStyle = eg; x.fillRect(X - 4, 0, 94, ph); }
+      const FW = 0.19 * pw, X = wx * (pw + FW);                     // feathered edge: liquid blend, no hard line
+      const tc = wipeC.getContext('2d'); tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'source-over'; tc.clearRect(0, 0, wipeC.width, wipeC.height);
+      const gg = tc.createLinearGradient(0, 0, 0, ph); gg.addColorStop(0, 'rgb(58,46,58)'); gg.addColorStop(1, 'rgb(20,15,22)'); tc.fillStyle = gg; tc.fillRect(0, 0, pw, ph);
+      const mk = tc.createLinearGradient(X - FW, 0, X, 0); mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(0.5, 'rgba(0,0,0,.5)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
+      tc.globalCompositeOperation = 'destination-in'; tc.fillStyle = mk; tc.fillRect(0, 0, pw, ph);
+      x.drawImage(wipeC, 0, 0, pw, ph, 0, 0, pw, ph);
+      if (wx < 1) { const eg = x.createLinearGradient(X - FW, 0, X + 20, 0); eg.addColorStop(0, 'rgba(255,190,150,0)'); eg.addColorStop(0.6, 'rgba(255,190,150,.16)'); eg.addColorStop(1, 'rgba(255,190,150,0)'); x.fillStyle = eg; x.fillRect(X - FW, 0, FW + 20, ph); }
       const sa = seg(m, 0.62, 1);
       if (sa > 0) { const s = x.createLinearGradient(0, 0, pw * 0.3, ph); s.addColorStop(0, 'rgba(255,255,255,.60)'); s.addColorStop(0.45, 'rgba(255,255,255,.10)'); s.addColorStop(1, 'rgba(255,190,160,.34)'); x.globalAlpha = sa; x.strokeStyle = s; x.lineWidth = 5; x.beginPath(); x.roundRect(3, 3, pw - 6, ph - 6, Math.max(r - 3, 2)); x.stroke(); x.globalAlpha = 1; }
     }
@@ -228,7 +231,7 @@ function makeTile(logoImg) {             // end tile = LOGO slot. Brand file is 
   g.add(slab(w, w, 130 * U * 1.25, 0.3, 0.12, glassMat()));
   const c = document.createElement('canvas'); c.width = c.height = pw * 2; const x = c.getContext('2d');
   x.scale(2, 2); glassFace(x, pw, pw, 126);
-  if (logoImg) { const m = 110, s = Math.min((pw - 2 * m) / logoImg.width, (pw - 2 * m) / logoImg.height); x.drawImage(logoImg, pw / 2 - logoImg.width * s / 2, pw / 2 - logoImg.height * s / 2, logoImg.width * s, logoImg.height * s); }
+  if (logoImg) { const lw = pw * 0.58, lh = lw * logoImg.height / logoImg.width; x.imageSmoothingQuality = 'high'; x.drawImage(logoImg, pw / 2 - lw / 2, pw / 2 - lh / 2, lw, lh); }   // brand file drawn unchanged, centred by its bounding box
   else { x.fillStyle = 'rgba(255,255,255,.86)'; x.font = F(500, 96); x.textBaseline = 'middle'; x.textAlign = 'center'; try { x.letterSpacing = '14px'; } catch (e) {} x.fillText('LOGO', pw / 2 + 7, pw / 2 + 4); }
   const tp = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: tex(c), transparent: true, toneMapped: false, depthWrite: false }));
   tp.position.z = 0.004; g.add(tp);
@@ -340,7 +343,8 @@ function build(logoImg) {
       PILE.forEach((q, j) => { if (j <= i) return; const e = eo3(seg(t, q.ts, q.ts + 0.4)); const dx = o.p[0] - q.p[0], dy = o.p[1] - q.p[1], LL = Math.hypot(dx, dy) || 1; const f = 0.34 / (j - i); p[0] += dx / LL * f * e; p[1] += dy / LL * f * e; p[2] -= 0.25 * e; rz += (i % 2 ? -1 : 1) * 0.045 * e; });
       const live = 1 - zf, sw = seg(t, T.s[6], s[7]);                              // restless while "Also full…" is spoken
       p[0] += (0.07 + 0.1 * sw) * Math.sin(1.9 * t + i * 2.1) * live; p[1] += (0.08 + 0.1 * sw) * Math.sin(1.5 * t + i * 1.3) * live; p[2] += 0.5 * sw * (i / 4); rz += (0.015 + 0.03 * sw) * Math.sin(2.3 * t + i) * live;
-      p = lv(p, [0.1 + (p[0] - 0.1) * 0.8, 0.6 + (p[1] - 0.6) * 0.8, p[2] - 1.1], zf);      // snap tight + step back
+      { const dx = p[0] - GP[0], dy = p[1] - GP[1], dd = Math.hypot(dx, dy) || 1, push = 1.7 * Math.exp(-dd / 2.2);   // part around her pill + step back
+        p = lv(p, [p[0] + dx / dd * push, p[1] + dy / dd * push * 1.15, p[2] - 1.3], zf); }
       p = lv(p, [GP[0], GP[1], GP[2] - 0.6], g);
       const sc = ks * o.sc * (1 - 0.08 * zf) * (1 - g);
       const m = o.b.userData.mat; m.color.copy(o.c0).multiplyScalar(1 - 0.72 * zf); m.emissiveIntensity = o.e0 * (1 - 0.86 * zf); o.b.userData.fm.opacity = 1 - 0.55 * zf;
