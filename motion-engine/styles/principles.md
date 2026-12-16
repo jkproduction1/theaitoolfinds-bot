@@ -79,7 +79,13 @@ Goal: the film feels like ONE continuous move. A transition is motion with a rea
    same property; check per-frame difference for spikes and dead frames.
 6. **Nothing stands still:** during holds the dominant element keeps a micro-motion (scale 1.00→1.02, drift 4–8 px,
    rotation ≤ 0.5°) and the background keeps a slow parallax; a "hold" is never longer than ~0.5 s without any change.
-7. **Cut on the beat:** big transitions land on the music grid; small pops on off-beats.
+7. **No repeated stunt (Jan):** never the same transition 3× in a row as separate events. A series of similar beats becomes
+   ONE continuous flow instead (e.g. lines rolling upward like a conveyor: the old line keeps drifting up and gradually
+   blurs/fades out while the next one rises from below and settles), so it reads as one motion, not three repeats.
+8. **Silky landings (Jan):** arrivals decelerate over a LONG tail (0.8–1.2 s, `expo.out`/`power4.out`, or CustomEase
+   "0.16,1,0.3,1"); starts are soft too (no instant full speed except at a deliberate whip). Overlap consecutive moves so
+   one is still settling while the next begins. Text never overshoots; only small UI pops may (≤ 2 %).
+9. **Cut on the beat:** big transitions land on the music grid; small pops on off-beats.
 
 ## D. Design that fits together
 1. **3 colours + neutrals,** one accent used ONLY for the dominant thing or the alert/CTA (NN/g contrast: reserve a colour
