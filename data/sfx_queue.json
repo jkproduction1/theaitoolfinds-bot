@@ -1,0 +1,100 @@
+[
+ {
+  "name": "notion/whoosh_soft_a",
+  "text": "very soft airy whoosh, gentle UI transition, smooth air movement, no hiss, warm, subtle",
+  "duration": 0.7,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/whoosh_soft_b",
+  "text": "soft smooth swoosh of a card sliding past, muffled, gentle, premium app interface sound",
+  "duration": 0.6,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/word_flick",
+  "text": "soft muted flick, quick gentle tick of a word changing, rounded, quiet UI sound",
+  "duration": 0.5,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/pop_soft_1",
+  "text": "soft rounded bubble pop, muted, gentle UI element appearing, warm low pitch",
+  "duration": 0.5,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/pop_soft_2",
+  "text": "soft muted wooden pop, gentle UI tile landing, short and warm",
+  "duration": 0.5,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/click_soft",
+  "text": "soft quiet mouse click on a trackpad, gentle, premium",
+  "duration": 0.5,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/snap_soft",
+  "text": "soft magnetic snap of UI cards locking together, muted, satisfying, gentle",
+  "duration": 0.6,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/typing_soft",
+  "text": "very soft quiet laptop keyboard typing, gentle light keystrokes, close and intimate, no clacky typewriter",
+  "duration": 3.0,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/notif_flurry",
+  "text": "a flurry of soft muted notification blips piling up, gentle chaos, rounded tones, not harsh",
+  "duration": 1.5,
+  "influence": 0.5
+ },
+ {
+  "name": "notion/tension_drone",
+  "text": "soft low warm tension drone with a slow pulse, subtle, cinematic but gentle",
+  "duration": 2.0,
+  "influence": 0.5
+ },
+ {
+  "name": "notion/riser_soft",
+  "text": "soft airy swell rising into a reveal, smooth and gentle, no noise hiss",
+  "duration": 1.2,
+  "influence": 0.5
+ },
+ {
+  "name": "notion/chime_logo",
+  "text": "warm premium brand chime, soft bell with gentle shimmer, elegant logo reveal",
+  "duration": 2.0,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/ping_done",
+  "text": "gentle soft success ping, rounded, muted, pleasant task complete sound",
+  "duration": 0.6,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/clock_tick",
+  "text": "soft muted clock tick, quiet and warm",
+  "duration": 0.5,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/paper_slide",
+  "text": "soft paper page sliding on a desk, gentle, close",
+  "duration": 0.8,
+  "influence": 0.6
+ },
+ {
+  "name": "notion/ambience_loop",
+  "text": "very quiet calm modern office room tone, soft air, distant subtle ambience, seamless loop",
+  "duration": 10.0,
+  "influence": 0.4,
+  "model": "eleven_text_to_sound_v2",
+  "loop": true
+ }
+]

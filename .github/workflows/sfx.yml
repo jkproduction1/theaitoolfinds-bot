@@ -1,0 +1,26 @@
+name: SFX samples
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  sfx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          pip install -q requests
+          mkdir -p logs
+          python -u -m bot.sfx_samples 2>&1 | tail -n 80 > logs/sfx.log || true
+          git config user.name "theaitoolfinds-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git fetch origin videos
+          git worktree add -B videos ../vb origin/videos
+          cp -r out/sfx ../vb/ 2>/dev/null || true
+          cd ../vb && git add -A && (git diff --cached --quiet || git commit -qm "sfx samples") && git push -q origin videos
+          cd $GITHUB_WORKSPACE && git add -f logs/sfx.log && git commit -qm "sfx log [skip ci]" && git pull -q --rebase origin main && git push -q origin HEAD:main || true
