@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "historyId": "511777b3-bb8e-48a7-9a9d-c29bad3102cc",
+  "currentRevision": "c7cbcf46-5447-434d-9439-c2939a2d08c4",
+  "pendingChanges": false,
+  "files": {
+    "assets/OFL-plus-jakarta-sans.txt": {
+      "hash": "e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/e0/e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af"
+    },
+    "assets/airbnb_logo.png": {
+      "hash": "f67b34cbdca9059da66a8ed0bf5ad0ddeda619004a407d187aa517d237b0f3ab",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/f6/f67b34cbdca9059da66a8ed0bf5ad0ddeda619004a407d187aa517d237b0f3ab"
+    },
+    "assets/gsap.min.js": {
+      "hash": "c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/c1/c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280"
+    },
+    "assets/plus-jakarta-sans-latin-500-normal.woff2": {
+      "hash": "bad081c8dbc15aed6c5e4cde5461914f7b3bdc295b7a7aed177e4beddb79bffa",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/ba/bad081c8dbc15aed6c5e4cde5461914f7b3bdc295b7a7aed177e4beddb79bffa"
+    },
+    "assets/plus-jakarta-sans-latin-700-normal.woff2": {
+      "hash": "2050755bf475817c96ac7d914c7f07cc3c2d11ff4b3fb4747b8d41de584aad17",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/20/2050755bf475817c96ac7d914c7f07cc3c2d11ff4b3fb4747b8d41de584aad17"
+    },
+    "assets/plus-jakarta-sans-latin-800-normal.woff2": {
+      "hash": "5f301a8ef9c266c8b596e6793d3cc826daeff9849c5af035f5386439137955ad",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/5f/5f301a8ef9c266c8b596e6793d3cc826daeff9849c5af035f5386439137955ad"
+    },
+    "build_stills.py": {
+      "hash": "91edae00c252ac017149b939852d2e044bfc05db7cf7bb3609b4990c8c14670e",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/91/91edae00c252ac017149b939852d2e044bfc05db7cf7bb3609b4990c8c14670e"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "6bd3ddcb4d7f06e29fa8f2e7ec6bad6bef9c8649d2d64ee99c9e89b7d6a7e237",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/6b/6bd3ddcb4d7f06e29fa8f2e7ec6bad6bef9c8649d2d64ee99c9e89b7d6a7e237"
+    },
+    "meta.json": {
+      "hash": "51df62f6dc6cf40b298cfb7566b07d20d5ddca65a2d4a83faa4e9330e9edbb7b",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/51/51df62f6dc6cf40b298cfb7566b07d20d5ddca65a2d4a83faa4e9330e9edbb7b"
+    },
+    "package.json": {
+      "hash": "7e0869910c25757d5386bcb7a8aff8ed08c3c830397d4aca464004972305ff69",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/7e/7e0869910c25757d5386bcb7a8aff8ed08c3c830397d4aca464004972305ff69"
+    },
+    "airbnb_sheet.jpg": {
+      "hash": "7dd2b7a97a61905985732e70287e6c2bc40e180d69809b1817e8bbf81ce77acb",
+      "content": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/7d/7dd2b7a97a61905985732e70287e6c2bc40e180d69809b1817e8bbf81ce77acb"
+    }
+  },
+  "revisions": {
+    "8117df7e-6237-4da5-ae9e-260bdeddfb2f": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797426405134,
+      "endedAt": 1797426405144,
+      "files": {
+        "airbnb_sheet.jpg": {
+          "before": null,
+          "after": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/48/48fedcbd4467cab8ce9ac06c38c89214619c5f27afdf0ff0f0292559da18d978"
+        },
+        "build_stills.py": {
+          "before": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/71/712a722865ddcf172aa909f99043b6664177b9b9e2951f25e2abb2d04634d1f2",
+          "after": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/95/95f926a434b863c5ed79916dff77aa576d0258b5c4b2faa62741124a1b8e45ce"
+        },
+        "index.html": {
+          "before": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/38/386275c711d9bd8390e421565b163c4294e41341ff469adf4a33f43d86aa9897",
+          "after": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/51/515aebc02c0561e5a058fe13e2bfcf02e6c5fcf374255bc765dd2b03439df8c6"
+        }
+      }
+    },
+    "c7cbcf46-5447-434d-9439-c2939a2d08c4": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797426417802,
+      "endedAt": 1797426417812,
+      "files": {
+        "airbnb_sheet.jpg": {
+          "before": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/48/48fedcbd4467cab8ce9ac06c38c89214619c5f27afdf0ff0f0292559da18d978",
+          "after": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/7d/7dd2b7a97a61905985732e70287e6c2bc40e180d69809b1817e8bbf81ce77acb"
+        },
+        "build_stills.py": {
+          "before": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/95/95f926a434b863c5ed79916dff77aa576d0258b5c4b2faa62741124a1b8e45ce",
+          "after": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/91/91edae00c252ac017149b939852d2e044bfc05db7cf7bb3609b4990c8c14670e"
+        },
+        "index.html": {
+          "before": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/51/515aebc02c0561e5a058fe13e2bfcf02e6c5fcf374255bc765dd2b03439df8c6",
+          "after": "/root/.cache/hyperframes/history/511777b3-bb8e-48a7-9a9d-c29bad3102cc/blobs/6b/6bd3ddcb4d7f06e29fa8f2e7ec6bad6bef9c8649d2d64ee99c9e89b7d6a7e237"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "ddd32afc-149b-4792-86d6-47faeff8e41e-5"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "ddd32afc-149b-4792-86d6-47faeff8e41e-0",
+        "image": "/home/claude/theaitoolfinds-bot/motion-engine/templates/morph-01/frames/snaps/frame-00-at-0.5s.png",
+        "time": 0.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797426422134,
+        "contentHash": "bd7a1def96567ba26361954ee1a060ead10d9f2759bf2c283b904896f99c88f4",
+        "revision": null,
+        "inputFingerprint": "3af928d2f0506e161451a42ed0dc11bde57898e684cc0509ac083bee08ebe4a6",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "ddd32afc-149b-4792-86d6-47faeff8e41e-1",
+        "image": "/home/claude/theaitoolfinds-bot/motion-engine/templates/morph-01/frames/snaps/frame-01-at-1.5s.png",
+        "time": 1.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797426422134,
+        "contentHash": "d6d15fd6bc7b88bd59f44cd9f6890cede820dd751e999bee9b4870cf109e1cd8",
+        "revision": null,
+        "inputFingerprint": "3af928d2f0506e161451a42ed0dc11bde57898e684cc0509ac083bee08ebe4a6",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "ddd32afc-149b-4792-86d6-47faeff8e41e-2",
+        "image": "/home/claude/theaitoolfinds-bot/motion-engine/templates/morph-01/frames/snaps/frame-02-at-2.5s.png",
+        "time": 2.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797426422134,
+        "contentHash": "4703d1a5c06497b7f8fc626e5003c5e076d4e5cec4a6058ec3724c9f48f97424",
+        "revision": null,
+        "inputFingerprint": "3af928d2f0506e161451a42ed0dc11bde57898e684cc0509ac083bee08ebe4a6",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "ddd32afc-149b-4792-86d6-47faeff8e41e-3",
+        "image": "/home/claude/theaitoolfinds-bot/motion-engine/templates/morph-01/frames/snaps/frame-03-at-3.5s.png",
+        "time": 3.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797426422134,
+        "contentHash": "784d8ddcfc6590362505157fa090a52f1943cac5befbcca09ce909eb9593e872",
+        "revision": null,
+        "inputFingerprint": "3af928d2f0506e161451a42ed0dc11bde57898e684cc0509ac083bee08ebe4a6",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "ddd32afc-149b-4792-86d6-47faeff8e41e-4",
+        "image": "/home/claude/theaitoolfinds-bot/motion-engine/templates/morph-01/frames/snaps/frame-04-at-4.5s.png",
+        "time": 4.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797426422134,
+        "contentHash": "e2e8d04d11cbf88e7f5a83bea81b7f5832dbd929b8372b6b825c1f2c131f8839",
+        "revision": null,
+        "inputFingerprint": "3af928d2f0506e161451a42ed0dc11bde57898e684cc0509ac083bee08ebe4a6",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "ddd32afc-149b-4792-86d6-47faeff8e41e-5",
+        "image": "/home/claude/theaitoolfinds-bot/motion-engine/templates/morph-01/frames/snaps/frame-05-at-5.5s.png",
+        "time": 5.5,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1797426422134,
+        "contentHash": "43981780df30275dae4a0e14358d5223eb9d283fa611ec8ab66f0dffa9dee354",
+        "revision": null,
+        "inputFingerprint": "3af928d2f0506e161451a42ed0dc11bde57898e684cc0509ac083bee08ebe4a6",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      }
+    ]
+  }
+}

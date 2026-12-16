@@ -1,0 +1,131 @@
+<!doctype html><html lang="en" data-resolution="portrait"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920"><script src="assets/gsap.min.js"></script><style>
+@font-face{font-family:PJ;font-weight:500;src:url(assets/plus-jakarta-sans-latin-500-normal.woff2)}
+@font-face{font-family:PJ;font-weight:700;src:url(assets/plus-jakarta-sans-latin-700-normal.woff2)}
+@font-face{font-family:PJ;font-weight:800;src:url(assets/plus-jakarta-sans-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{width:1080px;height:1920px;overflow:hidden;background:#0E1220;font-family:PJ,sans-serif;-webkit-font-smoothing:antialiased}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden}
+.dark{background:radial-gradient(120% 70% at 50% 40%,#18203A 0%,#0E1220 60%,#090C16 100%)}
+.light{background:radial-gradient(110% 70% at 50% 45%,#FFFDFA 0%,#FBF6EF 60%,#F3ECE2 100%)}
+.glow{position:absolute;left:-200px;top:1100px;width:1480px;height:1100px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,95,.30),rgba(255,90,95,.10) 55%,rgba(255,90,95,0))}
+.lglow{position:absolute;left:-100px;top:500px;width:1280px;height:1000px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,95,.10),rgba(255,90,95,0))}
+.cap{position:absolute;left:76px;right:76px;text-align:center;font-weight:700;font-size:62px;letter-spacing:-.025em;line-height:1.1}
+.cap.dk{color:rgba(255,255,255,.92)}.cap.lt{color:#1B1B1F}.cap b{color:#FF5A5F;font-weight:800}
+.cur{position:absolute;transform-origin:0 0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+/* S1 */
+.pillwrap{position:absolute;left:90px;top:790px;width:900px;height:170px}
+.pill{position:absolute;inset:0;border-radius:85px;background:linear-gradient(180deg,#232B45,#1A2036);display:flex;align-items:center;gap:30px;padding:0 44px 0 26px;
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.09),0 0 0 6px rgba(255,90,95,.10),0 30px 70px -20px rgba(0,0,0,.8),0 20px 80px -30px rgba(255,90,95,.55)}
+.pill.press{transform:scale(.985)}
+.sbtn{width:118px;height:118px;border-radius:50%;background:#FF5A5F;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 10px 30px -6px rgba(255,90,95,.7)}
+.plab{font-size:30px;font-weight:700;color:#8F97B3;letter-spacing:.01em}
+.ptyp{font-size:46px;font-weight:700;color:#fff;letter-spacing:-.02em;white-space:nowrap;margin-top:6px}
+.car{display:inline-block;width:4px;height:48px;background:#FF5A5F;margin-left:4px;vertical-align:-9px;border-radius:2px}
+.ring{position:absolute;left:640px;top:62px;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:3px solid rgba(255,255,255,.35);transform:scale(.7);opacity:.7}
+/* S2 */
+.ghostpill{position:absolute;left:90px;top:790px;width:900px;height:170px;border-radius:85px;border:2px solid rgba(255,255,255,.10);filter:blur(6px);opacity:.5}
+.rect{position:absolute;left:120px;width:840px;border-radius:64px;background:linear-gradient(180deg,#202842,#171D31);
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.08),0 40px 90px -20px rgba(0,0,0,.85),0 30px 120px -40px rgba(255,90,95,.45);overflow:hidden}
+.qchip{position:absolute;left:44px;top:44px;height:70px;padding:0 28px 0 20px;border-radius:35px;background:rgba(255,255,255,.07);display:flex;align-items:center;gap:14px;
+ font-size:30px;font-weight:700;color:#C9CEE0;white-space:nowrap}
+.hcard{position:absolute;left:44px;width:752px;height:250px;border-radius:36px;background:#FFFDFA;display:flex;gap:28px;padding:20px;box-shadow:0 22px 50px -18px rgba(0,0,0,.6)}
+.ph{width:250px;height:210px;border-radius:24px;overflow:hidden;flex:none}
+.hc{padding-top:22px}.ht{font-size:40px;font-weight:800;color:#1B1B1F;letter-spacing:-.02em}
+.hm{font-size:30px;font-weight:500;color:#6B6B73;margin-top:12px}.hs{font-size:30px;font-weight:700;color:#1B1B1F;margin-top:10px}
+.badge{position:absolute;right:-14px;top:-26px;height:62px;padding:0 24px 0 16px;border-radius:31px;background:#fff;display:flex;align-items:center;gap:10px;
+ font-size:28px;font-weight:800;color:#1B1B1F;box-shadow:0 0 0 2px #FF5A5F,0 14px 30px -8px rgba(255,90,95,.6);transform:scale(1.06) rotate(-3deg)}
+/* S3 */
+.cmp{position:absolute;left:70px;top:300px;width:940px;height:1130px;border-radius:60px;background:#FFFDFA;box-shadow:0 50px 110px -30px rgba(0,0,0,.85),0 30px 130px -40px rgba(255,90,95,.5)}
+.chd{display:flex;align-items:center;justify-content:space-between;padding:50px 54px 30px;font-size:54px;font-weight:800;color:#1B1B1F;letter-spacing:-.03em}
+.chd em{font-style:normal;display:flex;align-items:center;gap:8px;font-size:28px;font-weight:700;color:#FF5A5F;background:rgba(255,90,95,.08);padding:12px 20px 12px 14px;border-radius:28px}
+.ccols{display:flex;padding:0 36px;gap:0}.cdiv{width:2px;background:#EEE7DE;margin:0 22px}
+.ccol{width:410px}.cph{position:relative;width:410px;height:300px;border-radius:30px;overflow:hidden}.cph svg{width:100%;height:100%}
+.hrt{position:absolute;right:16px;top:16px;width:68px;height:68px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -6px rgba(0,0,0,.35)}
+.ct{font-size:38px;font-weight:800;color:#1B1B1F;letter-spacing:-.02em;margin:28px 6px 18px;line-height:1.15}
+.ai{display:flex;align-items:flex-start;gap:10px;font-size:30px;font-weight:500;color:#45454D;margin:0 6px 18px;line-height:1.25}.ai svg{flex:none;margin-top:2px}
+.mghost{position:absolute;top:420px;width:300px;height:500px;border-radius:40px;background:rgba(255,253,250,.10);filter:blur(16px)}
+.mghost.l{left:-120px}.mghost.r{right:-120px}
+.cres{position:absolute;left:270px;bottom:44px;width:400px;height:120px;border-radius:60px;background:#FF5A5F;color:#fff;font-size:46px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px -12px rgba(255,90,95,.75)}
+/* S4 */
+.wave{position:absolute;left:540px;top:1250px;width:2300px;height:2300px;margin:-1150px 0 0 -1150px;border-radius:50%;
+ background:radial-gradient(closest-side,#FFFDFA 0%,#FBF6EF 92%,rgba(255,90,95,.55) 99%,rgba(255,90,95,0) 100%);transform:scale(.62)}
+.resbtn{position:absolute;left:340px;top:1180px;z-index:2;width:400px;height:140px;border-radius:70px;background:#FF5A5F;color:#fff;font-size:52px;font-weight:800;
+ display:flex;align-items:center;justify-content:center;letter-spacing:-.01em;transform:scale(.94);z-index:2;box-shadow:0 20px 60px -10px rgba(255,90,95,.8)}
+/* S5 */
+.conf{position:absolute;left:120px;top:560px;width:840px;height:680px;border-radius:64px;background:#fff;text-align:center;padding-top:70px;transform:scale(.94);
+ box-shadow:0 0 0 1.5px rgba(27,27,31,.05),0 50px 100px -30px rgba(60,30,20,.35),0 20px 90px -30px rgba(255,90,95,.35)}
+.cc{width:150px;height:150px;border-radius:50%;background:#FF5A5F;margin:0 auto;display:flex;align-items:center;justify-content:center;box-shadow:0 16px 40px -10px rgba(255,90,95,.7)}
+.cy{font-size:88px;font-weight:800;color:#1B1B1F;letter-spacing:-.035em;margin-top:44px}
+.cd{font-size:40px;font-weight:600;color:#6B6B73;margin-top:16px}
+.cg{display:flex;align-items:center;justify-content:center;gap:0;margin-top:44px}
+.cg i{font-style:normal;width:64px;height:64px;border-radius:50%;margin-left:-14px;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#2a2a30}
+.cg span{font-size:30px;font-weight:700;color:#45454D;margin-left:18px}
+.sh1,.sh2{position:absolute;left:120px;width:840px;border-radius:64px;border:2px solid rgba(255,90,95,.18);filter:blur(4px)}
+.sh1{top:560px;height:680px;transform:scale(.88);opacity:.6}.sh2{top:520px;height:760px;transform:scale(.96);opacity:.3}
+/* S6 */
+.logo{position:absolute;left:220px;top:780px;width:640px;height:auto}
+.tag{position:absolute;left:76px;right:76px;top:1060px;text-align:center;font-size:54px;font-weight:700;color:#1B1B1F;letter-spacing:-.025em}
+.tag b{color:#FF5A5F;font-weight:800}
+.disc{position:absolute;left:76px;right:76px;top:1760px;text-align:center;font-size:24px;font-weight:500;color:#9A938A}
+</style></head><body><div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1080" data-height="1920" data-motion-blur="off"><div class="clip" data-start="0" data-duration="6" data-track-index="1" style="position:absolute;inset:0"><div class="sc dark" id="s0"><div class="glow"></div>
+<div class="pillwrap"><div class="ring"></div><div class="pill press">
+<div class="sbtn"><svg viewBox="0 0 24 24" width="46" height="46"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div><div class="ptx"><div class="plab">Where to?</div><div class="ptyp">cabin by a lake, 4 friends, June<i class="car"></i></div></div></div></div>
+<svg class="cur" style="left:760px;top:905px;transform:scale(1.0)" viewBox="0 0 40 52" width="56" height="72"><path d="M3 3 L3 41 L13 31 L20 48 L27 45 L20 29 L34 29 Z" fill="#fff" stroke="#0E1220" stroke-width="3" stroke-linejoin="round"/></svg><div class="cap dk" style="top:1560px">Search in your <b>own</b> <b>words.</b></div></div><div class="sc dark" id="s1"><div class="glow"></div>
+<div class="ghostpill"></div>
+<div class="rect" style="top:330px;height:1100px">
+<div class="qchip"><svg viewBox="0 0 24 24" width="30" height="30"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span>cabin by a lake · 4 friends · June</span></div>
+<div class="hcard" style="top:150px"><div class="ph"><svg viewBox="0 0 250 210" width="250" height="210" preserveAspectRatio="none"><defs>
+<linearGradient id="ska" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3A6B"/><stop offset=".55" stop-color="#C9677A"/><stop offset="1" stop-color="#F6A27C"/></linearGradient>
+<linearGradient id="waa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9907E"/><stop offset="1" stop-color="#2B2E55"/></linearGradient></defs>
+<rect width="250" height="130.2" fill="url(#ska)"/><circle cx="180.0" cy="105.0" r="18.9" fill="#FFD8B0" opacity=".9"/>
+<path d="M0 126.0 L45.0 75.6 L85.0 115.50000000000001 L130.0 63.0 L185.0 121.8 L250 88.2 L250 134.4 L0 134.4Z" fill="#2E2C54"/>
+<path d="M0 126.0 L30.0 98.69999999999999 L62.5 126.0 L105.0 92.4 L150.0 130.2 L250 105.0 L250 134.4 L0 134.4Z" fill="#23223F"/>
+<rect y="130.2" width="250" height="79.8" fill="url(#waa)"/>
+<rect x="150.0" y="138.6" width="60.0" height="3" fill="#FFD8B0" opacity=".5"/><rect x="160.0" y="151.2" width="40.0" height="3" fill="#FFD8B0" opacity=".3"/>
+<g transform="translate(40.0,105.0)"><path d="M0 25.2 L22.5 4.2 L45.0 25.2Z" fill="#191A2E"/><rect x="5.0" y="23.1" width="35.0" height="21.0" fill="#1E1F35"/>
+<rect x="16.25" y="29.400000000000002" width="10.0" height="9.45" fill="#FFC27A"/></g></svg></div>
+<div class="hc"><div class="ht">Lakeside cabin</div><div class="hm">Sleeps 6 · 3 bedrooms</div><div class="hs">Jun 12–15</div></div><div class="badge" id="bdga"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#FF5A5F" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span>Guest favorite</span></div></div>
+<div class="hcard" style="top:440px;transform:translateY(34px);opacity:.92;filter:blur(1.5px)"><div class="ph"><svg viewBox="0 0 250 210" width="250" height="210" preserveAspectRatio="none"><defs>
+<linearGradient id="psb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA7B8"/><stop offset="1" stop-color="#E7D7C0"/></linearGradient></defs>
+<rect width="250" height="210" fill="url(#psb)"/><rect y="163.8" width="250" height="46.2" fill="#3C5A46"/>
+<g transform="translate(125.0,67.2)"><path d="M0 0 L50.0 105.0 L-50.0 105.0Z" fill="#3A2A22"/><path d="M0 21.0 L32.5 105.0 L-32.5 105.0Z" fill="#F2B36B"/>
+<rect x="-3.75" y="63.0" width="7.5" height="42.0" fill="#3A2A22"/></g><path d="M-10 189.0 L12 73.5 L34 189.0Z" fill="#1F3B33"/><path d="M30 189.0 L52 58.800000000000004 L74 189.0Z" fill="#24463B"/><path d="M170 189.0 L192 63.0 L214 189.0Z" fill="#1F3B33"/><path d="M210 189.0 L232 79.8 L254 189.0Z" fill="#24463B"/><path d="M95.0 189.0 L117.0 88.2 L139.0 189.0Z" fill="#2B5245"/></svg></div>
+<div class="hc"><div class="ht">A-frame in the pines</div><div class="hm">Sleeps 4 · 2 bedrooms</div><div class="hs">Jun 12–15</div></div></div>
+<div class="hcard" style="top:730px;transform:translateY(120px);opacity:.3;filter:blur(7px)"><div class="ph"><svg viewBox="0 0 250 210" width="250" height="210" preserveAspectRatio="none"><defs>
+<linearGradient id="bsc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B59A"/><stop offset="1" stop-color="#FCE3C9"/></linearGradient></defs>
+<rect width="250" height="115.50000000000001" fill="url(#bsc)"/><circle cx="75.0" cy="100.8" r="29.400000000000002" fill="#FFF1DA"/>
+<rect y="109.2" width="250" height="42.0" fill="#5FA9B9"/><rect y="121.8" width="250" height="3" fill="#fff" opacity=".5"/>
+<rect y="147.0" width="250" height="63.0" fill="#EBD3AE"/>
+<g transform="translate(140.0,75.6)"><rect width="75.0" height="63.0" fill="#FFFDF8"/><path d="M-10 0 L37.5 -25.2 L85.0 0Z" fill="#E58C6E"/>
+<rect x="10.0" y="16.8" width="20.0" height="21.0" fill="#8BC1CC"/><rect x="42.5" y="16.8" width="20.0" height="21.0" fill="#8BC1CC"/></g></svg></div>
+<div class="hc"><div class="ht">Beach house</div><div class="hm">Sleeps 5 · 2 bedrooms</div><div class="hs">Jun 13–16</div></div></div>
+</div><div class="cap dk" style="top:1560px">Find a place people <b>love.</b></div></div><div class="sc dark" id="s2"><div class="glow"></div>
+<div class="cmp"><div class="chd"><span>Compare</span><em><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#FF5A5F" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>AI summary</em></div><div class="ccols">
+<div class="ccol"><div class="cph"><svg viewBox="0 0 360 230" width="360" height="230" preserveAspectRatio="none"><defs>
+<linearGradient id="skd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3A6B"/><stop offset=".55" stop-color="#C9677A"/><stop offset="1" stop-color="#F6A27C"/></linearGradient>
+<linearGradient id="wad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9907E"/><stop offset="1" stop-color="#2B2E55"/></linearGradient></defs>
+<rect width="360" height="142.6" fill="url(#skd)"/><circle cx="259.2" cy="115.0" r="20.7" fill="#FFD8B0" opacity=".9"/>
+<path d="M0 138.0 L64.8 82.8 L122.4 126.50000000000001 L187.20000000000002 69.0 L266.4 133.39999999999998 L360 96.6 L360 147.20000000000002 L0 147.20000000000002Z" fill="#2E2C54"/>
+<path d="M0 138.0 L43.199999999999996 108.1 L90.0 138.0 L151.2 101.2 L216.0 142.6 L360 115.0 L360 147.20000000000002 L0 147.20000000000002Z" fill="#23223F"/>
+<rect y="142.6" width="360" height="87.4" fill="url(#wad)"/>
+<rect x="216.0" y="151.8" width="86.39999999999999" height="3" fill="#FFD8B0" opacity=".5"/><rect x="230.4" y="165.6" width="57.6" height="3" fill="#FFD8B0" opacity=".3"/>
+<g transform="translate(57.6,115.0)"><path d="M0 27.599999999999998 L32.4 4.6000000000000005 L64.8 27.599999999999998Z" fill="#191A2E"/><rect x="7.2" y="25.3" width="50.400000000000006" height="23.0" fill="#1E1F35"/>
+<rect x="23.400000000000002" y="32.2" width="14.4" height="10.35" fill="#FFC27A"/></g></svg><div class="hrt"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="#FF5A5F" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.2C13.8 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div></div><div class="ct">Lakeside cabin</div><div class="ai"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#FF5A5F" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span>Lake view from the deck</span></div><div class="ai"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#FF5A5F" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span>Sleeps 6 · 3 bedrooms</span></div><div class="ai"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#FF5A5F" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span>10 min to the trail</span></div></div>
+<div class="cdiv"></div>
+<div class="ccol"><div class="cph"><svg viewBox="0 0 360 230" width="360" height="230" preserveAspectRatio="none"><defs>
+<linearGradient id="pse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA7B8"/><stop offset="1" stop-color="#E7D7C0"/></linearGradient></defs>
+<rect width="360" height="230" fill="url(#pse)"/><rect y="179.4" width="360" height="50.6" fill="#3C5A46"/>
+<g transform="translate(180.0,73.60000000000001)"><path d="M0 0 L72.0 115.0 L-72.0 115.0Z" fill="#3A2A22"/><path d="M0 23.0 L46.800000000000004 115.0 L-46.800000000000004 115.0Z" fill="#F2B36B"/>
+<rect x="-5.3999999999999995" y="69.0" width="10.799999999999999" height="46.0" fill="#3A2A22"/></g><path d="M-10 207.0 L12 80.5 L34 207.0Z" fill="#1F3B33"/><path d="M30 207.0 L52 64.4 L74 207.0Z" fill="#24463B"/><path d="M280 207.0 L302 69.0 L324 207.0Z" fill="#1F3B33"/><path d="M320 207.0 L342 87.4 L364 207.0Z" fill="#24463B"/><path d="M136.8 207.0 L158.8 96.6 L180.8 207.0Z" fill="#2B5245"/></svg><div class="hrt"><svg viewBox="0 0 24 24" width="40" height="40"><path fill="#FF5A5F" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.2C13.8 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></div></div><div class="ct">A-frame in the pines</div><div class="ai"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#FF5A5F" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span>Wood stove & sauna</span></div><div class="ai"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#FF5A5F" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span>Sleeps 4 · 2 bedrooms</span></div><div class="ai"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#FF5A5F" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span>Quiet pine forest</span></div></div>
+</div><div class="cres">Reserve</div></div>
+<div class="mghost l"></div><div class="mghost r"></div>
+<div class="cap dk" style="top:1560px">Compare them <b>side</b> <b>by</b> <b>side.</b></div></div><div class="sc dark" id="s3"><div class="glow"></div>
+<div class="cmp dim" style="transform:scale(.94);filter:blur(5px);opacity:.55"><div class="chd"><span>Compare</span></div></div>
+<div class="wave"></div><div class="resbtn">Reserve</div>
+<svg class="cur" style="left:660px;top:1262px;transform:scale(0.92)" viewBox="0 0 40 52" width="56" height="72"><path d="M3 3 L3 41 L13 31 L20 48 L27 45 L20 29 L34 29 Z" fill="#191919" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="sc light" id="s4"><div class="lglow"></div>
+<div class="conf"><div class="cc"><svg viewBox="0 0 24 24" width="74" height="74"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="cy">You're going</div><div class="cd">Lakeside cabin · Jun 12–15</div>
+<div class="cg"><i style="background:#F3B49C">M</i><i style="background:#B9C9E8">J</i><i style="background:#C8E0C3">A</i><i style="background:#EAD2F0">S</i><span>4 guests</span></div></div>
+<div class="sh1"></div><div class="sh2"></div></div><div class="sc light" id="s5"><div class="lglow"></div>
+<img class="logo" src="assets/airbnb_logo.png" alt="">
+<div class="tag">Your next trip, <b>a few taps away.</b></div>
+<div class="disc">Unofficial spec ad · not affiliated with Airbnb</div></div></div></div><script>const tl=gsap.timeline({paused:true});tl.set('#s0',{opacity:1},0);tl.set('#s0',{opacity:0},1);tl.set('#s1',{opacity:0},0);tl.set('#s1',{opacity:1},1);tl.set('#s1',{opacity:0},2);tl.set('#s2',{opacity:0},0);tl.set('#s2',{opacity:1},2);tl.set('#s2',{opacity:0},3);tl.set('#s3',{opacity:0},0);tl.set('#s3',{opacity:1},3);tl.set('#s3',{opacity:0},4);tl.set('#s4',{opacity:0},0);tl.set('#s4',{opacity:1},4);tl.set('#s4',{opacity:0},5);tl.set('#s5',{opacity:0},0);tl.set('#s5',{opacity:1},5);tl.to({},{duration:0.001},6-0.001);window.__timelines=window.__timelines||{};window.__timelines['main']=tl;tl.seek(0);</script></body></html>
