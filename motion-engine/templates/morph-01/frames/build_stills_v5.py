@@ -102,7 +102,7 @@ S.append(aurora(4, cy=980, k=1.0) + f'''
 <div class="going"><span>You’re </span><span class="ga">going.</span></div>''')
 
 # S6 — DARK end card: dark "liquid glass" tile (aurora refracting through), Belo (pixel crop, unchanged) inside
-S.append(aurora(5, cy=1180, k=.8) + '''<div class="calm2"></div><div class="lgu"></div>
+S.append(aurora(5, cy=1180, k=.55) + '''<div class="calm2"></div><div class="hot2"></div><div class="lgu"></div>
 <div class="lg"><div class="lgsheen"></div><img src="assets/airbnb_symbol.png" alt=""></div>
 <div class="disc">Unofficial spec ad · not affiliated with Airbnb</div>''')
 
@@ -121,6 +121,7 @@ html,body{{margin:0;background:{BG};width:1080px;height:1920px;overflow:hidden}}
 .rib.r2{{width:900px;height:110px;background:linear-gradient(90deg,rgba(150,30,90,0),rgba(190,50,110,.5),rgba(150,30,90,0))}}
 .grain{{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;pointer-events:none}}
 .vig{{position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}}
+#s5 .vig{{background:radial-gradient(90% 65% at 50% 50%,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 100%)}}
 .glass{{position:absolute;background:linear-gradient(180deg,rgba(28,19,26,.92),rgba(18,13,18,.9));backdrop-filter:blur(40px) saturate(120%);
  -webkit-backdrop-filter:blur(34px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 2px 0 rgba(255,255,255,.12),inset 0 -40px 80px -40px rgba(255,90,95,.18),0 40px 90px -30px rgba(0,0,0,.85)}}
 .pill{{border-radius:98px;box-shadow:inset 0 0 0 1px rgba(255,190,185,.32),inset 0 2px 0 rgba(255,255,255,.14),0 0 50px rgba(255,90,95,.28),0 40px 90px -30px rgba(0,0,0,.8)}}
@@ -184,16 +185,17 @@ html,body{{margin:0;background:{BG};width:1080px;height:1920px;overflow:hidden}}
 .disc.dk{{color:rgba(40,28,32,.45)}}
 .calm{{position:absolute;inset:0;background:radial-gradient(42% 26% at 50% 50%,rgba(11,10,12,.85),rgba(11,10,12,0))}}
 .halo{{position:absolute;left:280px;top:700px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,228,.55),rgba(255,160,150,.28) 45%,rgba(255,90,95,0));filter:blur(28px)}}
-.calm2{{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 50%,rgba(11,10,12,0) 30%,rgba(11,10,12,.55) 100%)}}
+.calm2{{position:absolute;inset:0;background:radial-gradient(48% 30% at 50% 50%,rgba(6,5,7,0) 20%,rgba(6,5,7,.80) 70%,rgba(4,3,5,.96) 100%)}}
+.hot2{{position:absolute;left:300px;top:720px;width:480px;height:480px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,110,115,.95),rgba(200,40,110,.55) 50%,rgba(150,20,95,0));filter:blur(34px);mix-blend-mode:screen}}
 .lgu{{position:absolute;left:330px;top:880px;width:420px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,95,.7),rgba(255,90,95,0));filter:blur(40px)}}
 .lg{{position:absolute;left:410px;top:830px;width:260px;height:260px;border-radius:70px;overflow:hidden;display:flex;align-items:center;justify-content:center;
- background:linear-gradient(145deg,rgba(40,26,34,.55),rgba(14,9,13,.72) 55%,rgba(6,4,6,.82));
+ background:linear-gradient(145deg,rgba(30,18,26,.70),rgba(10,6,9,.86) 55%,rgba(3,2,3,.93));
  backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
- box-shadow:inset 3px 3px 1.5px -1px rgba(255,255,255,.85),inset 6px 8px 14px -6px rgba(255,255,255,.35),inset 0 0 0 1.2px rgba(255,255,255,.30),
-  inset -4px -6px 10px -2px rgba(0,0,0,.55),inset -2px -2px 1px -1px rgba(255,170,165,.35),
+ box-shadow:inset 3px 3px 1px -1px rgba(255,255,255,1),inset 7px 9px 14px -6px rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.55),
+  inset -6px -8px 14px -2px rgba(0,0,0,.85),inset -2px -2px 1px -1px rgba(255,170,165,.35),
   0 34px 60px -18px rgba(0,0,0,.75),0 0 70px rgba(255,90,95,.30)}}
 .lgsheen{{position:absolute;left:-20%;top:-40%;width:140%;height:76%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 70%,rgba(255,255,255,0));transform:rotate(-8deg)}}
-.lg img{{position:relative;width:132px;height:auto;filter:drop-shadow(0 0 14px rgba(255,90,95,.55))}}
+.lg img{{position:relative;width:132px;height:auto;filter:drop-shadow(0 0 12px rgba(255,90,95,.8)) drop-shadow(0 0 28px rgba(255,90,95,.45)) brightness(1.08)}}
 .disc{{position:absolute;left:0;right:0;top:1700px;text-align:center;font-size:24px;color:rgba(255,255,255,.4);letter-spacing:.01em}}
 """
 
