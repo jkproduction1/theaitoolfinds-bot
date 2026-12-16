@@ -73,6 +73,8 @@ def q(question, answer):
 
 CHECK = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" '
          'stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>')
+_W = [("<em>Premium</em>", True)] + [(w, False) for w in "motion design. One prompt. Zero skills.".split()]
+H1 = " ".join((f'<em class="w" style="--i:{i}">Premium</em>' if em else f'<span class="w" style="--i:{i}">{w}</span>') for i, (w, em) in enumerate(_W))
 BUY = f'<a class="btn" href="#" data-gumroad-action="buy">Get Motion Engine&nbsp;·&nbsp;{PRICE}</a>'
 
 GET = [
@@ -92,8 +94,8 @@ CSS = r"""
   --f:"Geist","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --s:"Instrument Serif",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.55;overflow-x:hidden;
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:transparent;color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.55;overflow-x:hidden;
   -webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
@@ -109,13 +111,15 @@ a{color:inherit}
 .btn:hover{transform:translateY(-1px)}
 .btn.sm{min-height:40px;padding:0 16px;font-size:15px}
 .hero{position:relative;padding:64px 0 40px;text-align:center;overflow:hidden;isolation:isolate}
-.aurora{position:absolute;inset:-20% -30% auto;height:900px;z-index:-1;filter:blur(70px);opacity:.9;pointer-events:none}
-.aurora b{position:absolute;border-radius:50%;mix-blend-mode:screen}
-.aurora b:nth-child(1){width:620px;height:420px;left:12%;top:120px;background:radial-gradient(circle,rgba(255,90,95,.75),rgba(255,90,95,0) 70%);animation:drift1 18s ease-in-out infinite alternate}
-.aurora b:nth-child(2){width:560px;height:520px;right:8%;top:60px;background:radial-gradient(circle,rgba(122,35,87,.9),rgba(122,35,87,0) 70%);animation:drift2 22s ease-in-out infinite alternate}
-.aurora b:nth-child(3){width:420px;height:300px;left:38%;top:330px;background:radial-gradient(circle,rgba(255,150,130,.45),rgba(255,150,130,0) 70%);animation:drift1 26s ease-in-out infinite alternate-reverse}
-@keyframes drift1{to{transform:translate(90px,40px) scale(1.12)}}
-@keyframes drift2{to{transform:translate(-110px,60px) scale(.92)}}
+.aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1a0e14 0%,var(--bg) 60%)}
+.aurora b{position:absolute;border-radius:50%;filter:blur(60px);will-change:transform,opacity}
+.aurora b:nth-child(1){width:70vmax;height:52vmax;left:-12vmax;top:-8vmax;background:radial-gradient(circle,rgba(255,90,95,.55),rgba(255,90,95,0) 68%);animation:a1 22s ease-in-out infinite alternate}
+.aurora b:nth-child(2){width:64vmax;height:60vmax;right:-18vmax;top:10vmax;background:radial-gradient(circle,rgba(122,35,87,.75),rgba(122,35,87,0) 68%);animation:a2 27s ease-in-out infinite alternate}
+.aurora b:nth-child(3){width:46vmax;height:34vmax;left:20vmax;top:46vh;background:radial-gradient(circle,rgba(255,150,130,.32),rgba(255,150,130,0) 70%);animation:a3 31s ease-in-out infinite alternate}
+.aurora b:nth-child(4){width:58vmax;height:44vmax;left:-6vmax;bottom:-20vmax;background:radial-gradient(circle,rgba(170,40,110,.45),rgba(170,40,110,0) 70%);animation:a2 35s ease-in-out infinite alternate-reverse}
+@keyframes a1{0%{transform:translate3d(0,0,0) scale(1);opacity:.85}50%{opacity:1}100%{transform:translate3d(14vw,10vh,0) scale(1.18);opacity:.7}}
+@keyframes a2{0%{transform:translate3d(0,0,0) scale(1);opacity:.8}50%{opacity:.55}100%{transform:translate3d(-16vw,12vh,0) scale(.88);opacity:.95}}
+@keyframes a3{0%{transform:translate3d(0,0,0) scale(.9);opacity:.6}100%{transform:translate3d(-10vw,-14vh,0) scale(1.2);opacity:1}}
 @media (prefers-reduced-motion:reduce){.aurora b{animation:none}}
 .eyebrow{display:inline-block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);
   border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:rgba(255,255,255,.03);margin-bottom:22px}
@@ -176,24 +180,46 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .qa[open] summary i{transform:rotate(225deg)}
 .qa p{color:var(--mut);padding:0 0 20px;font-size:16px}
 .final{text-align:center}
+
+/* load intro: headline assembles, glass frame flies in, CTA last (<=1.8 s); no intro with reduced motion */
+.js .hero h1 .w{display:inline-block;opacity:0;filter:blur(14px);transform:translate3d(0,28px,0) scale(.96)}
+.js.go .hero h1 .w{animation:wIn .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i)*55ms)}
+@keyframes wIn{to{opacity:1;filter:blur(0);transform:none}}
+.js .hero h1 em{display:inline-block}
+.js.go .hero h1 em{animation:wIn .9s cubic-bezier(.16,1,.3,1) forwards,emSettle 1.1s cubic-bezier(.34,1.4,.64,1) .1s both}
+@keyframes emSettle{0%{transform:scale(1.35);letter-spacing:.06em}100%{transform:none;letter-spacing:-.01em}}
+.js .hero .sub,.js .hero .note{opacity:0;transform:translate3d(0,14px,0)}
+.js.go .hero .sub{animation:fadeUp .8s cubic-bezier(.16,1,.3,1) .55s forwards}
+.js.go .hero .note{animation:fadeUp .8s cubic-bezier(.16,1,.3,1) 1.05s forwards}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+.js .hero > .wrap > .btn{opacity:0;transform:scale(.6)}
+.js.go .hero > .wrap > .btn{animation:pop .7s cubic-bezier(.34,1.56,.64,1) .95s forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.js .hero-film .frame{opacity:0;border-radius:999px;transform:translate3d(0,120px,0) scale(.35,.12)}
+.js.go .hero-film .frame{animation:pill2frame 1.15s cubic-bezier(.16,1,.3,1) .45s forwards}
+@keyframes pill2frame{0%{opacity:0;border-radius:999px;transform:translate3d(0,120px,0) scale(.35,.12)}
+  35%{opacity:1;border-radius:999px;transform:translate3d(0,40px,0) scale(.55,.14)}
+  100%{opacity:1;border-radius:28px;transform:none}}
+.js .hero-film figcaption{opacity:0}
+.js.go .hero-film figcaption{animation:fadeUp .6s ease 1.3s forwards}
+@media (prefers-reduced-motion:reduce){.js .hero h1 .w,.js .hero .sub,.js .hero .note,.js .hero > .wrap > .btn,.js .hero-film .frame,.js .hero-film figcaption{opacity:1!important;filter:none!important;transform:none!important;animation:none!important;border-radius:28px}}
 footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--dim);font-size:13px;text-align:center}
 @media (max-width:560px){section{padding:56px 0}.hero{padding-top:44px}.card{padding:22px}.price .amt{font-size:72px}}
 """
 
 body = f"""
+<div class="aurora" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
 <header class="top"><div class="wrap">
   <div class="brand"><i aria-hidden="true"></i><span>Motion Engine</span></div>
   <a class="btn sm" href="#" data-gumroad-action="buy">Get it&nbsp;·&nbsp;{PRICE}</a>
 </div></header>
 <main>
 <section class="hero" aria-labelledby="h1">
-  <div class="aurora" aria-hidden="true"><b></b><b></b><b></b></div>
   <div class="wrap">
-    <span class="eyebrow">Made in Claude · no After Effects</span>
-    <h1 id="h1"><em>Premium</em> motion design. One prompt. Zero skills.</h1>
+    <h1 id="h1">{H1}</h1>
     <p class="sub"><b>No After Effects. No animation skills.</b> Your brand, a finished ad with voice and sound.</p>
     {BUY}
-    <p class="note">Founding price · goes up as templates are added · 7-day money-back</p>
+    <p class="note">Founding price · first 20 buyers · 7-day money-back</p>
     {film(VIDEO_AIRBNB, P_AIRBNB, "Airbnb", "Morph · App", hero=True)}
   </div>
 </section>
@@ -246,7 +272,8 @@ body = f"""
     <div class="amt" id="h-price">{PRICE}</div>
     <div class="one">One-time payment</div>
     <ul>
-      <li>{CHECK}<span>Price rises to $99 at about 6 templates and $129 at 10. Buy now and every new template is yours free.</span></li>
+      <li>{CHECK}<span>Founding price for the first 20 buyers. Then the price goes up.</span></li>
+      <li>{CHECK}<span>New templates added as free updates</span></li>
       <li>{CHECK}<span>7-day money-back guarantee</span></li>
       <li>{CHECK}<span>One user. Commercial use for your own and your clients' ads.</span></li>
     </ul>
@@ -268,13 +295,14 @@ body = f"""
 
 <section class="final"><div class="wrap">
   <h2>Your next ad, <em>one prompt</em> away.</h2>
-  <p class="lead">Founding price {PRICE} · 7-day money-back</p>
+  <p class="lead">Founding price {PRICE} · first 20 buyers · 7-day money-back</p>
   {BUY}
 </div></section>
 </main>
-<footer><div class="wrap">Made by <a href="https://www.instagram.com/theaitoolfinds/" target="_blank" rel="noopener">@theaitoolfinds</a>.
-Not affiliated with or endorsed by Anthropic, Adobe or ElevenLabs. Brands in the examples are unofficial spec ads, not affiliated with those companies.</div></footer>
+<footer><div class="wrap">Made by <a href="https://www.instagram.com/theaitoolfinds/" target="_blank" rel="noopener">@theaitoolfinds</a></div></footer>
 """
+
+JS = """<script>(function(){var d=document.documentElement;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js');requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('go')})});setTimeout(function(){d.classList.add('go')},1200)})();</script>"""
 
 html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -289,7 +317,9 @@ html = f"""<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 </head>
-<body>{body}</body>
+<body>
+{JS}
+{body}</body>
 </html>
 """
 
