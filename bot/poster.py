@@ -4,6 +4,7 @@ on Instagram through Zernio (no Facebook account needed on our side).
 Video files come from the GitHub Actions artifact of the run that made them.
 """
 import json
+import re
 import os
 import subprocess
 from datetime import datetime, timedelta
@@ -145,12 +146,12 @@ def auto_dm(post_id: str, meta: dict, platform_post_id: str | None = None) -> st
 
 
 def account_ids() -> dict:
-    """{"instagram": id, "tiktok": id} for every account connected in Zernio."""
+    """{"instagram": id, "tiktok": id, "youtube": id} for every account connected in Zernio."""
     data = _z("GET", "/accounts")
     accounts = data.get("accounts") or data.get("data") or (data if isinstance(data, list) else [])
     out = {}
     for a in accounts:
-        if a.get("platform") in ("instagram", "tiktok") and a.get("platform") not in out:
+        if a.get("platform") in ("instagram", "tiktok", "youtube") and a.get("platform") not in out:
             out[a["platform"]] = a.get("_id") or a.get("id")
     if not out:
         raise RuntimeError(f"No Instagram/TikTok account connected in Zernio: {str(data)[:200]}")
@@ -186,6 +187,39 @@ def next_slot(taken: set) -> datetime:
     return now
 
 
+def yt_title(caption: str) -> str:
+    """YouTube title: first line of the caption, max 100 chars, cut at a word."""
+    first = next((l.strip() for l in caption.splitlines() if l.strip()), "Type it, get it")
+    first = first.replace("<", "").replace(">", "")  # YouTube rejects angle brackets in titles
+    if len(first) <= 100:
+        return first
+    cut = first[:97]
+    for sep in (", and ", ", ", " "):
+        i = cut.rfind(sep)
+        if i > 40:
+            return cut[:i].rstrip(" ,") + "..."
+    return cut + "..."
+
+
+def yt_description(caption: str, folder: Path) -> str:
+    """YouTube description: the caption, but the IG "Comment KEYWORD" DM line (no auto-DM on YouTube)
+    becomes a direct link with utm_source=youtube."""
+    url = ""
+    try:
+        url = json.loads((folder / "meta.json").read_text()).get("url", "")
+    except Exception:
+        pass
+    url = url.replace("utm_source=ig", "utm_source=youtube").replace("utm_medium=dm", "utm_medium=shorts")
+    out = []
+    for line in caption.splitlines():
+        if re.search(r"[Cc]omment\s+[A-Z]{2,}\b", line):  # IG keyword CTA, e.g. "Comment STYLES ..."
+            if url:
+                out.append(f"Get it here: {url}")
+            continue
+        out.append(line)
+    return "\n".join(out).strip()[:5000]
+
+
 def schedule(folder: Path, when: datetime, trial: bool = False) -> dict:
     caption = (folder / "caption.txt").read_text(encoding="utf-8")[:2200]
     video_url = upload(folder / "video.mp4", "video/mp4")
@@ -212,6 +246,13 @@ def schedule(folder: Path, when: datetime, trial: bool = False) -> dict:
             "content_preview_confirmed": True, "express_consent_given": True,
             **({"video_cover_image_url": cover} if cover else {}),
         }
+    if "youtube" in ids:  # Shorts: YouTube detects 9:16 <= 3 min on its own
+        yt = {"title": yt_title(caption), "visibility": "public", "madeForKids": False,
+              "containsSyntheticMedia": True,  # honest AI disclosure, same as TikTok
+              "categoryId": "28"}              # Science & Technology
+        platforms.append({"platform": "youtube", "accountId": ids["youtube"],
+                          "customContent": yt_description(caption, folder),  # = YouTube description
+                          "platformSpecificData": yt})
     body["platforms"] = platforms
     res = _z("POST", "/posts", json=body)
     res["_platforms"] = list(ids)
