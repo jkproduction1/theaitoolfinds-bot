@@ -101,9 +101,9 @@ S.append(aurora(4, cy=980, k=1.0) + f'''
   <path d="M120 1240 C 260 1300, 420 1160, 380 1060 C 340 960, 220 1010, 250 1090 C 290 1190, 560 1140, 960 1010" stroke="url(#sg5)" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
 <div class="going"><span>You’re </span><span class="ga">going.</span></div>''')
 
-# S6 — DARK end card (Jan): calm aurora; only the tile is light — white rounded tile, Belo (pixel crop, unchanged), warm halo
-S.append(aurora(5, cy=1350, k=.85) + '''<div class="calm"></div><div class="halo"></div>
-<div class="ltile"><img src="assets/airbnb_symbol.png" alt=""></div>
+# S6 — DARK end card: dark "liquid glass" tile (aurora refracting through), Belo (pixel crop, unchanged) inside
+S.append(aurora(5, cy=1180, k=.8) + '''<div class="calm2"></div><div class="lgu"></div>
+<div class="lg"><div class="lgsheen"></div><img src="assets/airbnb_symbol.png" alt=""></div>
 <div class="disc">Unofficial spec ad · not affiliated with Airbnb</div>''')
 
 CSS = f"""
@@ -184,6 +184,16 @@ html,body{{margin:0;background:{BG};width:1080px;height:1920px;overflow:hidden}}
 .disc.dk{{color:rgba(40,28,32,.45)}}
 .calm{{position:absolute;inset:0;background:radial-gradient(42% 26% at 50% 50%,rgba(11,10,12,.85),rgba(11,10,12,0))}}
 .halo{{position:absolute;left:280px;top:700px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,228,.55),rgba(255,160,150,.28) 45%,rgba(255,90,95,0));filter:blur(28px)}}
+.calm2{{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 50%,rgba(11,10,12,0) 30%,rgba(11,10,12,.55) 100%)}}
+.lgu{{position:absolute;left:330px;top:880px;width:420px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,95,.7),rgba(255,90,95,0));filter:blur(40px)}}
+.lg{{position:absolute;left:410px;top:830px;width:260px;height:260px;border-radius:70px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,rgba(40,26,34,.55),rgba(14,9,13,.72) 55%,rgba(6,4,6,.82));
+ backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+ box-shadow:inset 3px 3px 1.5px -1px rgba(255,255,255,.85),inset 6px 8px 14px -6px rgba(255,255,255,.35),inset 0 0 0 1.2px rgba(255,255,255,.30),
+  inset -4px -6px 10px -2px rgba(0,0,0,.55),inset -2px -2px 1px -1px rgba(255,170,165,.35),
+  0 34px 60px -18px rgba(0,0,0,.75),0 0 70px rgba(255,90,95,.30)}}
+.lgsheen{{position:absolute;left:-20%;top:-40%;width:140%;height:76%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 70%,rgba(255,255,255,0));transform:rotate(-8deg)}}
+.lg img{{position:relative;width:132px;height:auto;filter:drop-shadow(0 0 14px rgba(255,90,95,.55))}}
 .disc{{position:absolute;left:0;right:0;top:1700px;text-align:center;font-size:24px;color:rgba(255,255,255,.4);letter-spacing:.01em}}
 """
 
