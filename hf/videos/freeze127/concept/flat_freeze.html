@@ -26,10 +26,12 @@ function vesselEdge(x,lt,s){ return VY+s*(vesselHalf(lt)+10*Math.sin(x*.011+lt*1
 // red blood cells flowing left->right inside the vessel
 const RBC=[]; { const Q=R0(91); for(let i=0;i<34;i++) RBC.push([Q()*1300, (Q()-.5)*1.6, 34+Q()*16, Q()*6.28, Q()]); }
 function rbc(x,y,r,rot,squash){ g.save(); g.translate(x,y); g.rotate(rot); g.scale(1,squash);
-  g.shadowColor='rgba(255,70,100,.85)'; g.shadowBlur=26; g.fillStyle='#e8344f'; g.beginPath(); g.ellipse(0,0,r,r*.82,0,0,7); g.fill(); g.shadowBlur=0;
-  g.fillStyle='#ff5a6e'; g.beginPath(); g.ellipse(-r*.05,-r*.06,r*.86,r*.68,0,0,7); g.fill();
-  g.fillStyle='rgba(196,33,60,.55)'; g.beginPath(); g.ellipse(r*.04,r*.05,r*.38,r*.28,0,0,7); g.fill();
-  g.fillStyle='rgba(255,255,255,.3)'; g.beginPath(); g.ellipse(-r*.4,-r*.42,r*.22,r*.09,-.5,0,7); g.fill(); g.restore(); }
+  // biconcave disc: full red body, darker rim shading, softly lighter centre dip (no hard ring)
+  g.shadowColor='rgba(255,70,100,.85)'; g.shadowBlur=26; const body=g.createRadialGradient(-r*.15,-r*.18,r*.1,0,0,r); body.addColorStop(0,'#ff5c70'); body.addColorStop(.7,'#ef3c55'); body.addColorStop(1,'#c92a45');
+  g.fillStyle=body; g.beginPath(); g.ellipse(0,0,r,r*.82,0,0,7); g.fill(); g.shadowBlur=0;
+  const dip=g.createRadialGradient(r*.04,r*.04,0,r*.04,r*.04,r*.5); dip.addColorStop(0,'rgba(255,150,165,.55)'); dip.addColorStop(.6,'rgba(255,120,140,.22)'); dip.addColorStop(1,'rgba(255,110,130,0)');
+  g.fillStyle=dip; g.beginPath(); g.ellipse(r*.04,r*.04,r*.52,r*.42,0,0,7); g.fill();
+  g.fillStyle='rgba(255,255,255,.32)'; g.beginPath(); g.ellipse(-r*.42,-r*.38,r*.2,r*.08,-.5,0,7); g.fill(); g.restore(); }
 // palate tissue cells (band at the top) + ice crystals coming in from above
 function crystal(x,y,s,rot,a){ g.save(); g.globalAlpha=a; g.translate(x,y); g.rotate(rot); g.strokeStyle='#dff8ff'; g.lineWidth=s*.16; g.lineCap='round'; g.shadowColor='rgba(140,230,255,.95)'; g.shadowBlur=18;
   for(let k=0;k<6;k++){ g.rotate(Math.PI/3); g.beginPath(); g.moveTo(0,0); g.lineTo(0,-s); g.moveTo(0,-s*.55); g.lineTo(s*.25,-s*.78); g.moveTo(0,-s*.55); g.lineTo(-s*.25,-s*.78); g.stroke(); } g.restore(); }
@@ -90,11 +92,11 @@ function draw(lt){ g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
   g.restore();
   // ---- labels (sorted by y, appear when their part happens)
   const fo=(t0)=>CL((lt-t0)/0.35);
-  label('Cold hits the roof of your mouth',70,800,520,690,'#9fe8ff',fo(0.4));
+  label('Cold hits the roof of your mouth',70,800,520,690,'#9fe8ff',fo(0.4)*(1-CL((lt-4.1)/0.2)));
   if(lt<2.6) label('The blood vessel squeezes…',330,900+((1-icy)*0),540,VY-half+4,'#9fe8ff',fo(1.4));
   else label('…then floods wide open',380,900,540,VY-half+4,'#ff6fae',fo(2.65));
   label('A nerve fires',70,1360,SOMA[0]+30,SOMA[1]-130,'#ffd35a',fo(3.7));
-  label('You feel it in your forehead',70,520,990,790,'#ffd35a',fo(4.3));
+  label('You feel it in your forehead',300,790,990,780,'#ffd35a',fo(4.3));
   // headline
   g.save(); const hs=E3((lt+0.3)/0.6); g.globalAlpha=hs; g.textAlign='center'; g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.fillText('Brain freeze starts in',540,250+(1-hs)*20);
   const a='your ',b='blood vessels'; const wa=g.measureText(a).width, wb=g.measureText(b).width, x0=540-(wa+wb)/2; g.textAlign='left'; g.fillText(a,x0,350+(1-hs)*20);

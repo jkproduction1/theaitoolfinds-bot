@@ -1,0 +1,97 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// freeze127 r1 (round 3): /simulate Andromeda's real size in our night sky. A real-looking night sky over a small town; Andromeda (M31)
+// brightens from a faint smudge to full view at its TRUE apparent size next to a full Moon at the same scale.
+// Facts: M31 spans about 3.2 x 1 degrees on the sky (Wikipedia "Andromeda Galaxy", apparent size 3.167 x 1.0 deg); the full Moon is
+// about 0.5 deg wide -> roughly 6 Moons across (APOD 2020-09-25 "Moon over Andromeda"; Bad Astronomy/SYFY "Yes, that picture of the
+// Moon and the Andromeda Galaxy is about right"). Distance ~2.5 million light-years (NASA Hubble Messier 31 page).
+// Everything is procedural (noise galaxy, thousands of stars); brightness is boosted ("as if your eyes could see it"); sizes to scale.
+const CL=(x)=>x<0?0:x>1?1:x, E3=(x)=>1-Math.pow(1-CL(x),3), EIO=(x)=>{x=CL(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}, EX=(x)=>x<=0?0:x>=1?1:1-Math.pow(2,-10*x);
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif", MONO="'JetBrains Mono',monospace";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+// value noise + fbm
+const PERM=new Uint8Array(512); { const R=R0(4242), p=[...Array(256).keys()]; for(let i=255;i>0;i--){ const j=Math.floor(R()*(i+1)); [p[i],p[j]]=[p[j],p[i]]; } for(let i=0;i<512;i++) PERM[i]=p[i&255]; }
+const HV=new Float32Array(256); { const R=R0(77); for(let i=0;i<256;i++) HV[i]=R(); }
+function vn(x,y){ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi; const u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+  const a=HV[PERM[(PERM[xi&255]+yi)&511]], b=HV[PERM[(PERM[(xi+1)&255]+yi)&511]], c=HV[PERM[(PERM[xi&255]+yi+1)&511]], d=HV[PERM[(PERM[(xi+1)&255]+yi+1)&511]];
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
+function fbm(x,y,o){ let s=0,a=.5,f=1; for(let i=0;i<o;i++){ s+=a*vn(x*f,y*f); f*=2.03; a*=.5; } return s; }
+// ---- scale: 1 degree of sky = 270 px  ->  M31 3.2 deg = 864 px long, 1 deg = 270 px; Moon 0.52 deg = 140 px
+const PXD=300, GX=540, GY=780, GANG=-0.62, GA=3.2*PXD/2, GB=1.0*PXD/2;
+const SKY=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#02030a'); gr.addColorStop(.45,'#050a1c'); gr.addColorStop(.72,'#0b1430'); gr.addColorStop(.83,'#2a2440'); gr.addColorStop(.9,'#5a3a3a'); gr.addColorStop(1,'#7a4a34');
+  p.fillStyle=gr; p.fillRect(0,0,w,h);
+  // faint Milky Way haze + airglow
+  const img=p.getImageData(0,0,w,h), d=img.data; for(let y=0;y<h;y+=1) for(let x=0;x<w;x+=1){ const k=(y*w+x)*4; const n=fbm(x/260+3,y/260,5); const band=Math.exp(-Math.pow(((x*0.55+y*0.2)-650)/260,2));
+    const m=Math.max(0,n-.42)*1.8*band*(1-CL((y-1250)/300)); d[k]+=m*38; d[k+1]+=m*40; d[k+2]+=m*55; const ag=Math.max(0,fbm(x/500,y/300+9,3)-.5)*CL((y-900)/500)*30; d[k+1]+=ag*.6; d[k]+=ag*.3; }
+  p.putImageData(img,0,0); });
+const STARS=off(1080,1920,(p,w,h)=>{ const R=R0(9); for(let i=0;i<9000;i++){ const x=R()*w, y=R()*1560; const m=Math.pow(R(),11); const r=.3+m*2.4; const ext=CL((y-1150)/450);
+    const t=R(), col=t<.15?[255,210,170]:t<.35?[200,215,255]:[240,240,255]; const a=(.18+.82*Math.min(1,m*4+R()*.35))*(1-.7*ext);
+    p.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${a})`; p.beginPath(); p.arc(x,y,r,0,7); p.fill();
+    if(m>.5){ const rg=p.createRadialGradient(x,y,0,x,y,r*7); rg.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${.35*a})`); rg.addColorStop(1,'rgba(0,0,0,0)'); p.fillStyle=rg; p.beginPath(); p.arc(x,y,r*7,0,7); p.fill();
+      if(m>.92){ p.strokeStyle=`rgba(${col[0]},${col[1]},${col[2]},${.25*a})`; p.lineWidth=1; p.beginPath(); p.moveTo(x-r*9,y); p.lineTo(x+r*9,y); p.moveTo(x,y-r*9); p.lineTo(x,y+r*9); p.stroke(); } } } });
+// ---- procedural Andromeda: inclined spiral disk, bright bulge, dust lanes, blue star-forming knots, M32 + M110
+const GW=1200, GH=800;
+const GAL=off(GW,GH,(p,w,h)=>{ const img=p.createImageData(w,h), d=img.data; const ca=Math.cos(-GANG), sa=Math.sin(-GANG), INC=0.31;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const dx=x-w/2, dy=y-h/2; const u=dx*ca-dy*sa, v=dx*sa+dy*ca; const X=u/GA, Y=v/(GA*INC); const r=Math.hypot(X,Y);
+    if(r>1.35) continue; const th=Math.atan2(Y,X); const ph=th-Math.log(r+0.02)*2.6;
+    const arms=Math.pow(.5+.5*Math.cos(2*ph),2.2); const clump=fbm(X*7+4,Y*7,5), fine=fbm(X*22,Y*22,3);
+    const disk=Math.exp(-r/0.42)*(0.45+1.1*arms*(0.55+0.9*clump)); const bulge=Math.exp(-Math.pow(r/0.09,1.15))*0.75, core=Math.exp(-r/0.012)*1.2;
+    let L=disk*1.05+bulge+core; L*=1-CL((r-0.95)/0.4); L=1-Math.exp(-1.25*L);
+    // dust lanes on the near side (v>0): thin dark bands following the arms
+    const lane=Math.pow(.5+.5*Math.cos(2*ph+1.1),6)*(Y>0?1:.35)*CL((r-0.12)/0.15)*(1-CL((r-1.0)/.3))*(0.6+0.6*fine);
+    L*=1-0.88*lane;
+    const blue=arms*CL((r-.3)/.3)*Math.pow(Math.max(0,fine-.48)*3,2);
+    const warm=Math.exp(-r/0.16); let R_=255*L*(1.0-0.25*CL(r/0.6)), G=245*L*(0.95-0.15*CL(r/0.6)-0.12*warm), B=230*L*(0.82+0.35*CL(r/0.5)-0.45*warm);
+    R_+=blue*90*L*2; G+=blue*130*L*2; B+=blue*255*L*2;
+    const k=(y*w+x)*4; d[k]=Math.min(255,R_); d[k+1]=Math.min(255,G); d[k+2]=Math.min(255,B); d[k+3]=255; }
+  p.putImageData(img,0,0);
+  // satellites: M32 (compact, just off the disk) and M110 (diffuse ellipse, further out)
+  const put=(cx,cy,rx,ry,rot,a,col)=>{ p.save(); p.translate(cx,cy); p.rotate(rot); p.scale(1,ry/rx); const rg=p.createRadialGradient(0,0,0,0,0,rx); rg.addColorStop(0,`rgba(${col},${a})`); rg.addColorStop(.25,`rgba(${col},${a*.45})`); rg.addColorStop(1,'rgba(0,0,0,0)'); p.globalCompositeOperation='lighter'; p.fillStyle=rg; p.beginPath(); p.arc(0,0,rx,0,7); p.fill(); p.restore(); };
+  put(w/2+60,h/2+70,26,22,0,.9,'255,236,205'); put(w/2-150,h/2-170,60,34,.9,.45,'235,225,215'); });
+const GALBLUR=off(GW,GH,(p)=>{ p.filter='blur(22px)'; p.drawImage(GAL,0,0); });
+// moon (full, 0.52 deg)
+const MR=0.52*PXD/2;
+const MOON=off(Math.ceil(MR*2+8),Math.ceil(MR*2+8),(p,w,h)=>{ const c=w/2; const img=p.createImageData(w,h), d=img.data; for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const dx=(x-c)/MR, dy=(y-c)/MR, rr=dx*dx+dy*dy; if(rr>1) continue;
+    const z=Math.sqrt(1-rr); const maria=fbm(dx*2.2+5,dy*2.2,4); const dark=CL((maria-.5)*3.2)*.42; const crat=Math.max(0,fbm(dx*9,dy*9,3)-.62)*.6; const L=(0.78+0.22*z)*(1-dark)-crat*.3;
+    const k=(y*w+x)*4; d[k]=240*L; d[k+1]=236*L; d[k+2]=226*L; d[k+3]=255*CL((1-Math.sqrt(rr))*MR/1.2); } p.putImageData(img,0,0); });
+const MX=830, MY=1240;
+// horizon: hills, tree line, small town with lit windows, light-pollution glow
+const LAND=off(1080,1920,(p,w,h)=>{ const R=R0(31); p.fillStyle='#04050a';
+  p.beginPath(); p.moveTo(0,h); for(let x=0;x<=w;x+=6){ const y=1530+40*Math.sin(x*.004+1)+22*Math.sin(x*.013)+8*fbm(x/30,0,3); p.lineTo(x,y); } p.lineTo(w,h); p.closePath(); p.fill();
+  for(let x=0;x<w;x+=7){ const base=1530+40*Math.sin(x*.004+1)+22*Math.sin(x*.013); const th=12+R()*34; if(x>600&&x<900) continue; p.beginPath(); p.moveTo(x-6,base+4); p.lineTo(x,base-th); p.lineTo(x+6,base+4); p.fill(); }
+  for(let i=0;i<16;i++){ const bw=18+R()*30, bh=20+R()*60, bx=600+i*19, by=1555-bh; p.fillStyle='#05060c'; p.fillRect(bx,by,bw,bh+60); for(let k=0;k<6;k++){ if(R()<.5) continue; p.fillStyle=R()<.7?'rgba(255,200,120,.9)':'rgba(200,220,255,.8)'; p.fillRect(bx+3+R()*(bw-6),by+4+R()*(bh-8),2.2,3); } }
+  p.fillStyle='#04050a'; p.fillRect(0,1640,w,h-1640); });
+const g=document.getElementById('c').getContext('2d');
+function cap(txt,hb,y,a){ if(a<=0) return; g.save(); g.globalAlpha=a; g.font='800 64px '+SANS; const w1=g.measureText(txt).width, w2=g.measureText(hb).width, gap=hb?18:0, W=w1+gap+w2+(hb?24:0); let x=540-W/2; const yy=y+(1-a)*30;
+  g.shadowColor='rgba(0,0,0,.8)'; g.shadowBlur=30; g.fillStyle='#fff'; g.fillText(txt,x,yy); x+=w1+gap; if(hb){ g.shadowBlur=0; g.fillStyle='#ffd23f'; g.beginPath(); g.roundRect(x,yy-58,w2+24,76,12); g.fill(); g.fillStyle='#141414'; g.fillText(hb,x+12,yy); } g.restore(); }
+function pill(big,small,x,y,tx,ty,col,a){ if(a<=0) return; g.save(); g.globalAlpha=a; g.font='800 46px '+SANS; const w1=g.measureText(big).width; g.font='600 31px '+SANS; const w2=g.measureText(small).width; const W=Math.max(w1,w2)+56, H=small?108:72;
+  g.strokeStyle=col; g.lineWidth=3.5; g.beginPath(); g.moveTo(x,y+(ty>y?H/2:-H/2)); g.lineTo(tx,ty); g.stroke(); g.fillStyle=col; g.beginPath(); g.arc(tx,ty,9,0,7); g.fill(); g.lineWidth=2.5; g.beginPath(); g.arc(tx,ty,19,0,7); g.globalAlpha=a*.6; g.stroke(); g.globalAlpha=a;
+  g.fillStyle='rgba(6,14,26,.84)'; g.shadowColor=col; g.shadowBlur=26; g.beginPath(); g.roundRect(x-W/2,y-H/2,W,H,18); g.fill(); g.shadowBlur=0; g.strokeStyle=col; g.lineWidth=2.5; g.stroke();
+  g.textAlign='center'; g.fillStyle='#fff'; g.font='800 46px '+SANS; g.fillText(big,x,y-(small?6:-15)); if(small){ g.fillStyle='#cfd6e0'; g.font='600 31px '+SANS; g.fillText(small,x,y+36); } g.restore(); }
+function draw(lt){ g.setTransform(1,0,0,1,0,0);
+  const Z=1+0.035*EIO(lt/6.3); g.save(); g.translate(540,1000); g.scale(Z,Z); g.translate(-540,-1000);
+  g.drawImage(SKY,0,0); g.save(); g.globalAlpha=.85+.15*Math.sin(lt*1.7); g.drawImage(STARS,0,0); g.restore();
+  // galaxy brightness: faint smudge -> full view (as if your eyes could see it)
+  const b=0.11+0.89*EIO((lt-1.4)/2.0);
+  g.save(); g.globalCompositeOperation='lighter'; g.translate(GX,GY);
+  g.globalAlpha=b*0.95; g.drawImage(GAL,-GW/2,-GH/2); g.globalAlpha=b*0.55; g.drawImage(GALBLUR,-GW/2,-GH/2); g.globalAlpha=b*0.35; g.drawImage(GALBLUR,-GW/2-6,-GH/2-6,GW+12,GH+12);
+  g.restore();
+  // moon with glow
+  g.save(); const mg=g.createRadialGradient(MX,MY,MR*.9,MX,MY,MR*4); mg.addColorStop(0,'rgba(220,225,240,.28)'); mg.addColorStop(1,'rgba(0,0,0,0)'); g.globalCompositeOperation='lighter'; g.fillStyle=mg; g.beginPath(); g.arc(MX,MY,MR*4,0,7); g.fill(); g.globalCompositeOperation='source-over';
+  g.drawImage(MOON,MX-MOON.width/2,MY-MOON.height/2); g.restore();
+  // 6-moon ruler along the galaxy's long axis
+  const ru=EIO((lt-3.7)/0.9); if(ru>0){ const ca=Math.cos(GANG), sa=Math.sin(GANG); g.save(); g.strokeStyle='rgba(255,210,63,.95)'; g.lineWidth=3.5; g.shadowColor='rgba(0,0,0,.6)'; g.shadowBlur=8; g.setLineDash([]);
+    for(let i=0;i<6;i++){ const f=CL(ru*6-i); if(f<=0) continue; const s=(-2.5+i)*MR*2*1.03; const cx=GX+ca*s, cy=GY+sa*s; g.globalAlpha=f; g.beginPath(); g.arc(cx,cy,MR*(0.8+0.2*E3(f)),0,7); g.stroke(); }
+    g.restore(); }
+  { const lg=g.createRadialGradient(760,1560,10,760,1560,520); lg.addColorStop(0,'rgba(255,150,80,.35)'); lg.addColorStop(.5,'rgba(200,110,90,.12)'); lg.addColorStop(1,'rgba(0,0,0,0)'); g.save(); g.globalCompositeOperation='lighter'; g.fillStyle=lg; g.fillRect(0,1000,1080,700); g.restore(); }
+  g.drawImage(LAND,0,0);
+  g.restore();
+  // text
+  cap("It's always there…",'',250,CL((lt-0.15)/0.35)*(1-CL((lt-1.9)/0.3)));
+  cap('…just','too faint to see',250,CL((lt-2.0)/0.35)*(1-CL((lt-3.55)/0.3)));
+  cap('','6× wider than the Moon',250,CL((lt-3.7)/0.35));
+  pill('Andromeda','2.5 million light-years away',330,1130,GX-150,GY+110,'#ffb547',CL((lt-2.4)/0.4));
+  pill('Full Moon','',830,1440,MX,MY+MR+6,'#7fd4ff',CL((lt-2.8)/0.4));
+  g.save(); g.globalAlpha=CL((lt-.5)/.5); g.textAlign='center'; g.font='25px '+MONO; g.fillStyle='rgba(220,228,240,.7)'; g.fillText('simulate · true size, brightened',540,1800); g.restore(); }
+window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

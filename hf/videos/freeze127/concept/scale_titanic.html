@@ -7,8 +7,8 @@
   objects pop in with name + size labels, then a pull-back.
   Facts: Titanic 882 ft 9 in = 269 m long, 92.5 ft = 28 m wide, ~2,224 people aboard on the maiden voyage (Royal Museums Greenwich
   RMS Titanic fact sheet; Titanic Belfast). Biggest cruise ship today = Legend of the Seas (Royal Caribbean Icon class, maiden voyage
-  July 2026 from Malaga, "nearly 10,000 people", Icon class 365 m / 1,198 ft long, ~65 m beam; Cruise Industry News 2026-07,
-  royalcaribbeanblog 2026-06-10). Its length (Icon class ~365 m) is drawn from memory, not shown as a number on screen; 10,000 / 2,224 = 4.5 -> '4x more people'. Both ships are generic code-built shapes (no livery, no
+  July 2026 from Malaga, "nearly 10,000 people", Icon class ~65 m beam; Cruise Industry News 2026-07,
+  royalcaribbeanblog 2026-06-10). Legend of the Seas 364 m / 1,196 ft (cruisehive.com/legend-of-the-seas-size; Royal Caribbean Blog: 1,196 ft); 364 - 269 = 95 m. Both ships are generic code-built shapes (no livery, no
   logo); Titanic's black hull + 4 buff funnels is the historic ship's general look. 1 unit = 1 m. -->
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
@@ -17,9 +17,9 @@
   <div id="ov">
     <svg id="lines" width="1080" height="1920"></svg>
     <div class="cap" id="c1">1912's giant: <span class="hb">269 m long</span></div>
-    <div class="cap" id="c2">Today's giant carries <span class="hb">4× more people</span></div>
+    <div class="cap" id="c2">Today's giant: <span class="hb">95 m longer</span></div>
     <div class="pill" id="pT">Titanic<small>269 m · 882 ft</small></div>
-    <div class="pill hot" id="pL">Legend of the Seas<small>world's largest cruise ship · 2026</small></div>
+    <div class="pill hot" id="pL">Legend of the Seas<small>2026 · 364 m · 1,196 ft</small></div>
     <div class="pill red" id="pX">~10,000 aboard<small>Titanic: 2,224</small></div>
     <div id="note">scale · true proportions</div>
   </div>
@@ -66,8 +66,8 @@ for (let i = 0; i < 4; i++) { const z = -56 + i * 30.5;
   const ft = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 3.4, 32), fTop); ft.scale.z = 1.35; ft.position.set(0, 50.5, z + 2.6); ft.rotation.x = -.16; T.add(ft); }
 for (const z of [-105, 100]) { const mst = new THREE.Mesh(new THREE.CylinderGeometry(.6, .8, 50, 10), M('#c8a27a')); mst.position.set(0, 44, z); mst.castShadow = true; T.add(mst); }
 T.position.set(-34, 0, 0); scene.add(T);
-// ---- Legend of the Seas (generic modern mega cruise ship): 365 m x ~50 m hull, superstructure to ~65 m, no livery / logo
-const L = new THREE.Group(), LL = 365, LB = 24;
+// ---- Legend of the Seas (generic modern mega cruise ship): 364 m x ~50 m hull, superstructure to ~65 m, no livery / logo
+const L = new THREE.Group(), LL = 364, LB = 24;
 L.add(slab(hullShape(LL, LB, 70, 16), 0, 14, M('#f4f6f8', .4)));
 L.add(slab(hullShape(LL, LB, 70, 16), 0, 3.5, M('#1b2a44', .5)));                      // dark boot-top
 const bal = M('#3b6f9e', .25, .35), wht = M('#f7f8fa', .38);
@@ -88,10 +88,10 @@ const key = new THREE.DirectionalLight('#fff1dc', 3.2); key.position.set(-260, 3
 Object.assign(key.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 1200 }); scene.add(key);
 scene.add(new THREE.HemisphereLight('#cfe4ff', '#0b1a2a', 1.0));
 // ---- length bars along the sea
-function bar(x, z0, z1, col) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, .3, 1), new THREE.MeshBasicMaterial({ color: col })); m.position.set(x, .4, 0); scene.add(m);
+function bar(x, z0, z1, col, y = .4) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, .3, 1), new THREE.MeshBasicMaterial({ color: col })); m.position.set(x, y, 0); scene.add(m);
   return t => { m.scale.z = Math.max(.001, (z1 - z0) * t); m.position.z = z0 + (z1 - z0) * t / 2; m.visible = t > .001; }; }
 const bowZ = -LL / 2;
-const barT = bar(-58, bowZ, bowZ + TL, '#9fd4ff'), barL = bar(76, bowZ, bowZ + LL, '#ffb547');
+const barT = bar(-52, bowZ, bowZ + TL, '#9fd4ff', 19.5), barL = bar(68, bowZ, bowZ + LL, '#ffb547', 14.5);
 const E = id => document.getElementById(id);
 const lab = labels(camera, [
   { el: E('pT'), t0: .6, at: () => [T.position.x, 30, T.position.z - 40], pos: (x, y) => [cl(x - 40, 270, 810), cl(y + 300, 560, 1560)], col: '#9fd4ff' },
