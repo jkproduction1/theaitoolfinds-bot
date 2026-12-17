@@ -158,48 +158,49 @@ function glassFace(x, pw, ph, r) {
 const CPW = 800, CPH = 260, KB = 1.55;
 // ONE body for typing-dots pill -> "Got one." pill -> booking card. Geometry is re-extruded while the size changes,
 // the face is one canvas: colour wipe accent -> dark glass, texts swap in a masked slot (old fully out before new in).
-function makeMorph() {
+function makeMorph(logoImg) {
   mctx.font = F(500, FS);
   const gw = Math.ceil(mctx.measureText('Got one.').width);
-  const DOT = { w: 230 * KB, h: (FS + 2 * PY) * KB, r: BR * KB, d: 0.16 * KB, bv: 0.07 * KB }, GOT = { ...DOT, w: (gw + 2 * PX) * KB }, CARD = { w: CPW, h: CPH, r: 70, d: 0.14, bv: 0.07 };
+  const DOT = { w: 230 * KB, h: (FS + 2 * PY) * KB, r: BR * KB, d: 0.16 * KB, bv: 0.07 * KB }, GOT = { ...DOT, w: (gw + 2 * PX) * KB }, CARD = { w: CPW, h: CPH, r: 74, d: 0.26, bv: 0.1 }, TILE = { w: 700, h: 700, r: 158, d: 0.34, bv: 0.13 };
   const g = new THREE.Group();
   const mat = new THREE.MeshPhysicalMaterial({ color: 0xee5630, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.2, emissive: 0xd8401c, emissiveIntensity: 0.55, envMapIntensity: 0.55 });
   const body = new THREE.Mesh(new THREE.BufferGeometry(), mat); g.add(body);
-  const CW = 1720, CH = 640, c = document.createElement('canvas'); c.width = CW; c.height = CH;
+  const CW = 1720, CH = 1440, c = document.createElement('canvas'); c.width = CW; c.height = CH;
   const tx = tex(c); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false })); g.add(face);
-  const cA = new THREE.Color(0xee5630), cB = new THREE.Color(0x151017), eA = new THREE.Color(0xd8401c), eB = new THREE.Color(0x0c080d);
+  const cA = new THREE.Color(0xee5630), cB = new THREE.Color(0x43384c), eA = new THREE.Color(0xd8401c), eB = new THREE.Color(0x271f2d), cT = new THREE.Color(0x30283a), eT = new THREE.Color(0x1c1622);
   let gk = '', fk = ''; const wipeC = document.createElement('canvas'); wipeC.width = 900; wipeC.height = 320;
   const L = (A, B, k) => ({ w: lerp(A.w, B.w, k), h: lerp(A.h, B.h, k), r: lerp(A.r, B.r, k), d: lerp(A.d, B.d, k), bv: lerp(A.bv, B.bv, k) });
-  g.userData = { CARDW: CPW * U, update(a, m, chk, time) {
-    const e = eio(seg(m, 0.04, 0.8)), D = L(L(DOT, GOT, eio(a)), CARD, e);
-    const k1 = [D.w, D.h, D.r].map(v => v.toFixed(1)).join();
+  g.userData = { CARDW: CPW * U, update(a, m, chk, time, m2) {
+    const e = eio(seg(m, 0.04, 0.8)), D = L(L(L(DOT, GOT, eio(a)), CARD, e), TILE, eio(m2));
+    const k1 = [D.w, D.h, D.r, D.d * 100].map(v => v.toFixed(1)).join();
     if (k1 !== gk) { gk = k1; body.geometry.dispose(); const bv = Math.min(D.bv, D.h * U / 2 - 0.01);
       const ge = new THREE.ExtrudeGeometry(rr(D.w * U - 2 * bv, D.h * U - 2 * bv, Math.max(D.r * U - bv, 0.01), 20), { depth: D.d, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 6, curveSegments: 24 });
       ge.translate(0, 0, -D.d - bv); body.geometry = ge; }
     const k = seg(m, 0.12, 0.8);
-    mat.color.copy(cA).lerp(cB, k); mat.emissive.copy(eA).lerp(eB, k); mat.roughness = lerp(0.32, 0.16, k); mat.metalness = lerp(0, 0.25, k); mat.clearcoat = lerp(0.7, 1, k);
-    mat.clearcoatRoughness = lerp(0.2, 0.05, k); mat.emissiveIntensity = lerp(0.55, 1, k); mat.envMapIntensity = lerp(0.55, 1.1, k);
+    const k3 = eio(seg(m2, 0.1, 0.9));                             // same bubble material language: plum card, deeper plum tile
+    mat.color.copy(cA).lerp(cB, k).lerp(cT, k3); mat.emissive.copy(eA).lerp(eB, k).lerp(eT, k3); mat.roughness = lerp(0.32, 0.3, k); mat.clearcoat = 0.7 + 0.2 * k3;
+    mat.clearcoatRoughness = lerp(0.2, 0.14, k3); mat.emissiveIntensity = lerp(0.55, 0.75, k); mat.envMapIntensity = lerp(0.55, 0.85, k);
     face.scale.set(D.w * U, D.h * U, 1); face.position.z = 0.004;
     tx.repeat.set(D.w * 2 / CW, D.h * 2 / CH); tx.offset.set(0, 1 - D.h * 2 / CH);
-    const dotsOn = a < 0.6, k2 = [k1, a.toFixed(3), m.toFixed(3), chk.toFixed(3), dotsOn ? time.toFixed(2) : 0].join('|');
+    const dotsOn = a < 0.6, k2 = [k1, a.toFixed(3), m.toFixed(3), chk.toFixed(3), m2.toFixed(3), dotsOn ? time.toFixed(2) : 0].join('|');
     if (k2 === fk) return; fk = k2;
     const x = c.getContext('2d'), pw = D.w, ph = D.h, r = D.r;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, CW, CH); x.setTransform(2, 0, 0, 2, 0, 0);
     x.save(); x.beginPath(); x.roundRect(0, 0, pw, ph, r); x.clip();
-    const oa = seg(m, 0, 0.14);                                   // unlit accent face fades in so the wipe has an edge to travel over
+    const ff = 1 - seg(m, 0.74, 1), oa = seg(m, 0, 0.14) * ff;                                   // unlit accent face fades in so the wipe has an edge to travel over
     if (oa > 0) { x.globalAlpha = oa; x.fillStyle = accGrad(x, 0, 0, pw, ph); x.fillRect(0, 0, pw, ph); x.globalAlpha = 1; }
     const wx = eio(seg(m, 0.12, 0.74));
-    if (wx > 0) {                                                 // dark glass wipes in from the left
+    if (wx > 0 && ff > 0) {                                       // plum wipes in from the left (feathered), then the face hands over to the 3D body
+      x.globalAlpha = ff;
       const FW = 0.19 * pw, X = wx * (pw + FW);                     // feathered edge: liquid blend, no hard line
       const tc = wipeC.getContext('2d'); tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = 'source-over'; tc.clearRect(0, 0, wipeC.width, wipeC.height);
-      const gg = tc.createLinearGradient(0, 0, 0, ph); gg.addColorStop(0, 'rgb(58,46,58)'); gg.addColorStop(1, 'rgb(20,15,22)'); tc.fillStyle = gg; tc.fillRect(0, 0, pw, ph);
+      const gg = tc.createLinearGradient(0, 0, 0, ph); gg.addColorStop(0, 'rgb(104,90,114)'); gg.addColorStop(1, 'rgb(70,58,80)'); tc.fillStyle = gg; tc.fillRect(0, 0, pw, ph);
       const mk = tc.createLinearGradient(X - FW, 0, X, 0); mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(0.5, 'rgba(0,0,0,.5)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
       tc.globalCompositeOperation = 'destination-in'; tc.fillStyle = mk; tc.fillRect(0, 0, pw, ph);
       x.drawImage(wipeC, 0, 0, pw, ph, 0, 0, pw, ph);
       if (wx < 1) { const eg = x.createLinearGradient(X - FW, 0, X + 20, 0); eg.addColorStop(0, 'rgba(255,190,150,0)'); eg.addColorStop(0.6, 'rgba(255,190,150,.16)'); eg.addColorStop(1, 'rgba(255,190,150,0)'); x.fillStyle = eg; x.fillRect(X - FW, 0, FW + 20, ph); }
-      const sa = seg(m, 0.62, 1);
-      if (sa > 0) { const s = x.createLinearGradient(0, 0, pw * 0.3, ph); s.addColorStop(0, 'rgba(255,255,255,.60)'); s.addColorStop(0.45, 'rgba(255,255,255,.10)'); s.addColorStop(1, 'rgba(255,190,160,.34)'); x.globalAlpha = sa; x.strokeStyle = s; x.lineWidth = 5; x.beginPath(); x.roundRect(3, 3, pw - 6, ph - 6, Math.max(r - 3, 2)); x.stroke(); x.globalAlpha = 1; }
+      x.globalAlpha = 1;
     }
     x.textBaseline = 'middle'; x.textAlign = 'left';
     if (dotsOn) {                                                 // typing dots (slot 1)
@@ -213,7 +214,7 @@ function makeMorph() {
     }
     const ci = eo5(seg(m, 0.46, 0.96));
     if (ci > 0) {                                                 // card content (slot 3)
-      const oy = ph * 0.9 * (1 - ci), cx = 128, cy = ph / 2 + oy;
+      const oy = ph * 0.9 * (1 - ci) - (ph / 2 + 160) * eio(seg(m2, 0.3, 0.56)), cx = 128, cy = ph / 2 + oy;   // slot-swap out upward before the symbol enters
       x.strokeStyle = `rgba(255,255,255,${0.85 * (1 - chk)})`; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, 56, 0, 7); x.stroke();
       if (chk > 0) {
         const f = eo3(seg(chk, 0, 0.6)); x.globalAlpha = f; x.fillStyle = accGrad(x, cx - 60, cy - 60, cx + 60, cy + 60); x.beginPath(); x.arc(cx, cy, 34 + 26 * f, 0, 7); x.fill(); x.globalAlpha = 1;
@@ -221,6 +222,12 @@ function makeMorph() {
       }
       x.fillStyle = '#fff'; x.font = F(500, 74); x.fillText('Table for 2', 228, cy - 36);
       x.fillStyle = `rgb(${Math.round(lerp(201, 255, chk))},${Math.round(lerp(191, 181, chk))},${Math.round(lerp(201, 154, chk))})`; x.font = F(400, 48); x.fillText('Tonight \u00B7 7:00 pm', 230, cy + 50);
+    }
+    const li = eo5(seg(m2, 0.56, 0.97));
+    if (li > 0) {                                                 // logo slot: brand file drawn unchanged; -4 % x = optical centre
+      const oy = ph * 0.8 * (1 - li);
+      if (logoImg) { const lw = pw * 0.58, lh = lw * logoImg.height / logoImg.width; x.imageSmoothingQuality = 'high'; x.drawImage(logoImg, pw / 2 - 0.04 * pw - lw / 2, ph / 2 - lh / 2 + oy, lw, lh); }
+      else { x.fillStyle = 'rgba(255,255,255,.86)'; x.font = F(500, 96); x.textAlign = 'center'; x.fillText('LOGO', pw / 2, ph / 2 + 4 + oy); x.textAlign = 'left'; }
     }
     x.restore(); tx.needsUpdate = true;
   } };
@@ -288,9 +295,8 @@ function build(logoImg) {
     ['Sushi?', 1, [-1.0, -0.75, 4.5], 0.23, 0.3, 1.36],
     ['Also full\u2026', 0, [0.45, -2.2, 5.6], -0.12, -0.2, 1.62],
   ].map(([t, me, p, rz, ry, sc], i) => { const b = makeBubble(t, me); near.add(b); return { b, p, rz, ry, sc, ts: T.s[2 + i], me, c0: b.userData.mat.color.clone(), e0: b.userData.mat.emissiveIntensity }; });
-  const mo = makeMorph(); near.add(mo);
+  const mo = makeMorph(logoImg); near.add(mo);
   const hrt = makeBubble('<3', 0); near.add(hrt);
-  const tile = makeTile(logoImg); near.add(tile);
 
   const cam = new THREE.PerspectiveCamera(28, OW / OH, 0.1, 300);
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-6, 10, 14); scene.add(key);
@@ -306,7 +312,7 @@ function build(logoImg) {
   const mixC = (a, b, k) => ({ pos: lv(a.pos, b.pos, k), look: lv(a.look, b.look, k), up: lv(a.up, b.up, k), fov: lerp(a.fov, b.fov, k) });
   const mixP = (a, b, k) => ({ p: lv(a.p, b.p, k), r: lv(a.r, b.r, k) });
   const GP = [0, -0.15, 5.6], CP = [0, 0.55, 8], TP = [0, 0.3, 8];
-  const { s, tA2, tA3, tG, tM, tK, tC } = T;
+  const { s, tA2, tA3, tG, tM, tK, tC, tX } = T;
 
   function state(t) {
     const w1 = eo5(seg(t, 0, 0.85)), w2 = eio(seg(t, tA2, tA2 + 0.55)), w3 = eio(seg(t, tA3, tA3 + 0.6)), w4 = eio(seg(t, tG - 0.1, tM + 0.45));
@@ -319,7 +325,7 @@ function build(logoImg) {
     let C = mixC(C1, C2, w2); C = mixC(C, C3, w3);
     const push = seg(t, tA3 + 0.5, tG); C.pos[2] -= 3.0 * push * (1 - w4);                       // slow push-in while the pile grows
     C = mixC(C, C4, w4);
-    const endPush = seg(t, tC + 0.5, DUR); C.pos[2] -= 1.2 * eo3(endPush);
+    const zo = eio(seg(t, tX, s[9] + 0.05)); C.pos[2] += 4.2 * zo + 0.7 * eo3(seg(t, s[9], DUR)); C.pos[1] += 0.25 * zo;   // dolly out with the card->logo morph, keeps drifting back
     const dk = (1 - 0.8 * w2 * (1 - w3)), cu = w2 * (1 - w3), ch = seg(t, tA2 + 0.3, tA3 + 0.35);
     C.pos[0] += 0.9 * ch * cu; C.pos[1] += 0.35 * ch * cu; C.pos[2] += 0.5 * ch * cu; C.look[0] += 0.12 * ch * cu;
     C.pos[0] += 0.28 * Math.sin(0.55 * t + 0.4) * dk; C.pos[1] += 0.2 * Math.sin(0.41 * t + 1.3) * dk; C.pos[2] -= 0.5 * seg(t, 0.5, tA2) * (1 - w2);
@@ -343,10 +349,10 @@ function build(logoImg) {
       PILE.forEach((q, j) => { if (j <= i) return; const e = eo3(seg(t, q.ts, q.ts + 0.4)); const dx = o.p[0] - q.p[0], dy = o.p[1] - q.p[1], LL = Math.hypot(dx, dy) || 1; const f = 0.34 / (j - i); p[0] += dx / LL * f * e; p[1] += dy / LL * f * e; p[2] -= 0.25 * e; rz += (i % 2 ? -1 : 1) * 0.045 * e; });
       const live = 1 - zf, sw = seg(t, T.s[6], s[7]);                              // restless while "Also full…" is spoken
       p[0] += (0.07 + 0.1 * sw) * Math.sin(1.9 * t + i * 2.1) * live; p[1] += (0.08 + 0.1 * sw) * Math.sin(1.5 * t + i * 1.3) * live; p[2] += 0.5 * sw * (i / 4); rz += (0.015 + 0.03 * sw) * Math.sin(2.3 * t + i) * live;
-      { const dx = p[0] - GP[0], dy = p[1] - GP[1], dd = Math.hypot(dx, dy) || 1, push = 1.7 * Math.exp(-dd / 2.2);   // part around her pill + step back
-        p = lv(p, [p[0] + dx / dd * push, p[1] + dy / dd * push * 1.15, p[2] - 1.3], zf); }
+      { const PT = [[-1.15, 3.85, 0.8], [1.2, 3.1, 1.6], [0.35, 1.8, 2.3], [-0.75, -2.0, 3.0], [0.45, -3.35, 3.9]][i];   // "Wait.": the pile parts above/below her pill, inside the frame
+        const pp = lv(PT, [PT[0] + 0.05 * Math.sin(1.1 * t + i), PT[1] + 0.05 * Math.sin(0.9 * t + i * 2), PT[2]], 1); p = lv(p, pp, zf); }
       p = lv(p, [GP[0], GP[1], GP[2] - 0.6], g);
-      const sc = ks * o.sc * (1 - 0.08 * zf) * (1 - g);
+      const sc = ks * o.sc * (1 - 0.16 * zf) * (1 - g);
       const m = o.b.userData.mat; m.color.copy(o.c0).multiplyScalar(1 - 0.72 * zf); m.emissiveIntensity = o.e0 * (1 - 0.86 * zf); o.b.userData.fm.opacity = 1 - 0.55 * zf;
       o.b.visible = sc > 0.004; o.b.position.set(...p); o.b.rotation.set(-0.08, o.ry * (1 - g), rz * (1 - 0.5 * zf)); o.b.scale.setScalar(Math.max(1e-3, sc));
     });
@@ -356,22 +362,21 @@ function build(logoImg) {
     const fp = lv(GP, CP, mp); fp[1] += 0.06 * Math.sin(2 * t) * (1 - mp); fp[2] += 1.3 * Math.sin(Math.PI * mp);   // arc toward camera
     const land = eo5(seg(t, tM + 0.25, tM + 1.0));
     const chk = seg(t, tK, tK + 0.42), dip = Math.sin(Math.PI * seg(t, tK - 0.04, tK + 0.3));
-    const f = eio(seg(t, tC + 0.1, tC + 0.6));                                     // card -> tile flip
-    mo.userData.update(am, m, chk, t);
-    const cs = q * (1 + 0.06 * Math.sin(Math.PI * seg(t, tG - 0.13, tG + 0.3))) * (1 - 0.035 * dip) * lerp(1, 0.62, f);
-    const cpos = lv(fp, TP, f); cpos[1] += 0.05 * Math.sin(1.1 * t + 0.5) * land * (1 - f);
+    const m2 = seg(t, tX, s[9]), f = eio(m2);                                   // card -> logo tile: one body, lands on "OpenTable"
+    mo.userData.update(am, m, chk, t, m2);
+    const ov = 1 + 0.034 * Math.sin(Math.PI * eo3(seg(t, tM + 0.42, tM + 1.05)));   // soft single overshoot of the object on landing
+    const cs = q * (1 + 0.06 * Math.sin(Math.PI * seg(t, tG - 0.13, tG + 0.3))) * (1 - 0.035 * dip) * ov * lerp(1, 0.9, f);
+    const cpos = lv(fp, TP, f); cpos[1] += 0.06 * Math.sin(1.1 * t + 0.5) * land; cpos[0] += 0.05 * Math.sin(0.7 * t) * land;
     mo.position.set(...cpos);
-    mo.rotation.set(lerp(-0.05, -0.06, land) - 0.16 * Math.sin(Math.PI * mp) + 0.012 * Math.sin(0.9 * t), lerp(-0.12, 0.2, mp) - 0.09 * seg(t, tM + 0.5, tC) + (Math.PI / 2 - 0.11) * f, lerp(0.03, -0.03, mp));
-    mo.scale.setScalar(Math.max(1e-3, cs)); mo.visible = q > 0.002 && f < 0.5;
+    const R0 = [0.12, -0.3, 0.035];                                            // ONE tilt for pill, card and tile (no orientation jump)
+    mo.rotation.set(R0[0] - 0.1 * Math.sin(Math.PI * mp) + 0.05 * Math.sin(0.8 * t + 0.4) * land,
+                    R0[1] + 0.1 * Math.sin(0.55 * t + 0.3) * land + 0.12 * Math.sin(Math.PI * f),
+                    R0[2] + 0.015 * Math.sin(0.9 * t) * land);
+    mo.scale.setScalar(Math.max(1e-3, cs)); mo.visible = q > 0.002;
     // heart reply
-    const h = eo3(seg(t, s[8] - 0.03, s[8] + 0.3)), hx = ei3(seg(t, tC - 0.1, tC + 0.22));
+    const h = eo3(seg(t, s[8] - 0.03, s[8] + 0.3)), hx = ei3(seg(t, tX - 0.12, tX + 0.2));
     const hp = lv([-1.25, -1.2, 8.9], [0, 0.4, 8.1], hx); hp[1] += 0.05 * Math.sin(1.6 * t);
     hrt.visible = h > 0.001 && hx < 0.999; hrt.position.set(...hp); hrt.rotation.set(-0.05, 0.28 + 0.4 * (1 - h), 0.1 + 0.03 * Math.sin(1.2 * t)); hrt.scale.setScalar(Math.max(1e-3, 1.25 * h * (1 - hx)));
-    // end tile
-    tile.visible = f >= 0.5; const tl2 = eo5(seg(t, tC + 0.35, tC + 1.1));
-    tile.position.set(TP[0], TP[1] + 0.04 * Math.sin(0.9 * t), TP[2]);
-    tile.rotation.set(-0.04 + 0.02 * Math.sin(0.8 * t + 1), -(Math.PI / 2) * (1 - f) + 0.1 * tl2 - 0.16 * seg(t, tC + 0.6, DUR + 0.5), 0.0);
-    tile.scale.setScalar(lerp(0.52, 0.76, eo3(seg(f, 0.5, 1))) * (1 + 0.03 * seg(t, tC + 0.6, DUR)));
 
     const ap = 0.2 * w2 * (1 - w3);
     return { C, ap, fb: 9.5 * w3 + 8 * seg(t, tG, tM), nearOn: t > tA3 + 0.1, farOn: phone.visible,

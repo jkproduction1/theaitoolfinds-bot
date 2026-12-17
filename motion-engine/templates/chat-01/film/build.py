@@ -45,9 +45,10 @@ s[8] = tK + 0.5                     # "You're the best." + heart
 READ = 6 / 3 + 0.3                  # card: six words
 tC = max(s[8] + d[8] + 0.2, tM + 0.58 + READ - 0.1)   # card text is fully in at tM+0.58, flip starts at tC+0.1
 s[9] = tC + 0.5                     # tile faces the camera on the word "OpenTable"
+tX = s[8] + d[8] + 0.05             # card starts morphing into the logo tile right after "You're the best." (fills the gap)
 DUR = round(s[9] + d[9] + 0.65, 2)
 T = dict(s=[round(v, 3) for v in s], d=[round(v, 3) for v in d], tA2=round(s[1] - 0.47, 3), tA3=round(s[2] - 0.5, 3),
-         tG=round(tG, 3), tM=round(tM, 3), tK=round(tK, 3), tC=round(tC, 3), got_off=round(got_off, 3))
+         tG=round(tG, 3), tM=round(tM, 3), tK=round(tK, 3), tC=round(tC, 3), tX=round(tX, 3), got_off=round(got_off, 3))
 print(json.dumps(T), 'DUR', DUR)
 
 vo = np.zeros(int((DUR + 0.5) * SR))
@@ -71,7 +72,7 @@ ev += [[s[7] - 0.02, 'pop_soft_2', -9, -2, 0.0], [s[7] + 0.0, 'snap_soft', -13, 
        [tM + 0.0, 'whoosh_soft_a', -6, -2, 0.0], [tM + 0.2, 'word_flick', -15, 0, -0.2], [tM + 0.36, 'word_flick', -15, 3, 0.2], [tM + 0.56, 'snap_soft', -12, -3, 0.0],
        [tK, 'click_soft', -6, 0, -0.1], [tK + 0.16, 'ping_done', -9, 0, 0.0],
        [s[8] - 0.02, 'pop_soft_1', -9, 4, -0.2],
-       [tC + 0.02, 'whoosh_soft_a', -8, 1, 0.0], [tC + 0.5, 'snap_soft', -10, -2, 0.0], [tC + 0.6, 'ping_done', -17, 5, 0.0],
+       [tX + 0.0, 'whoosh_soft_a', -8, 1, 0.0], [tX + 0.42, 'word_flick', -16, 2, 0.0], [s[9] - 0.03, 'snap_soft', -10, -2, 0.0], [s[9] + 0.07, 'ping_done', -17, 5, 0.0],
        [s[9] + d[9] + 0.1, 'word_flick', -21, 6, 0.0]]
 ev.sort(key=lambda e: e[0])
 plan = dict(dur=DUR, music=MUSIC, music_start=MUSIC_START, music_lufs=-25, vo='vo.mp3', T=T, events=ev,
