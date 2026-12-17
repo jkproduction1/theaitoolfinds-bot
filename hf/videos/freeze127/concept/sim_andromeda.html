@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
-// freeze127 r1 (round 3): /simulate Andromeda's real size in our night sky. A real-looking night sky over a small town; Andromeda (M31)
+// freeze127 r1 (round 4: now the /scale result): /scale Andromeda's real size in our night sky. A real-looking night sky over a small town; Andromeda (M31)
 // brightens from a faint smudge to full view at its TRUE apparent size next to a full Moon at the same scale.
 // Facts: M31 spans about 3.2 x 1 degrees on the sky (Wikipedia "Andromeda Galaxy", apparent size 3.167 x 1.0 deg); the full Moon is
 // about 0.5 deg wide -> roughly 6 Moons across (APOD 2020-09-25 "Moon over Andromeda"; Bad Astronomy/SYFY "Yes, that picture of the
@@ -92,6 +92,6 @@ function draw(lt){ g.setTransform(1,0,0,1,0,0);
   cap('','6× wider than the Moon',250,CL((lt-3.7)/0.35));
   pill('Andromeda','2.5 million light-years away',330,1130,GX-150,GY+110,'#ffb547',CL((lt-2.4)/0.4));
   pill('Full Moon','',830,1440,MX,MY+MR+6,'#7fd4ff',CL((lt-2.8)/0.4));
-  g.save(); g.globalAlpha=CL((lt-.5)/.5); g.textAlign='center'; g.font='25px '+MONO; g.fillStyle='rgba(220,228,240,.7)'; g.fillText('simulate · true size, brightened',540,1800); g.restore(); }
+  g.save(); g.globalAlpha=CL((lt-.5)/.5); g.textAlign='center'; g.font='25px '+MONO; g.fillStyle='rgba(220,228,240,.7)'; g.fillText('scale · true size, brightened',540,1800); g.restore(); }
 window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
 </script></body></html>
