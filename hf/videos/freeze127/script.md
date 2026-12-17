@@ -15,9 +15,9 @@ Comment FREEZE and I'll send you the prompts.
 3. /scale the Titanic vs the biggest cruise ship today
 
 ## On-screen text in the results
-- r0 flat-science (concept/flat_freeze.html): title "Why you get / brain freeze"; tags: "cold hits your palate — the roof of your mouth" → "vessels squeeze… — then rush wide open" → "a nerve sounds the alarm — your trigeminal nerve" → "you feel it up here — fix: tongue on the roof of your mouth".
-- r1 simulate (concept/sim_thames.html): "Bull sharks can swim up rivers" (pill "Bull shark · salt AND fresh water") → "But the Thames is too cold for one" (pill "Real Thames sharks · tope · smooth-hound · spurdog"); note "simulate · what-if".
-- r2 scale (concept/scale_titanic.html): "1912's giant: 269 m long" (pill "Titanic · 269 m · 882 ft") → "Today's giant: 96 m longer" (pill "Legend of the Seas · 2026 · 365 m · 1,198 ft"; pill "~10,000 aboard · Titanic: 2,224").
+- r0 flat-science, cell level in the styles33 tattoo look (concept/flat_freeze.html, round 2): headline "Brain freeze starts in / your **blood vessels**"; ice crystals chill the palate tissue band; labels "Cold hits the roof of your mouth" → "The blood vessel squeezes…" → "…then floods wide open" (red blood cells rush in) → "A nerve fires" → "You feel it in your forehead".
+- r1 simulate (concept/sim_thames.html): "Bull sharks can swim up rivers" (pill "Bull shark · salt AND fresh water") → "The Thames? Probably too cold" (pill "Real Thames sharks · tope · smooth-hound · spurdog"); note "simulate · what-if".
+- r2 scale (concept/scale_titanic.html): "1912's giant: 269 m long" (pill "Titanic · 269 m · 882 ft") → "Today's giant carries 4× more people" (pill "Legend of the Seas · world's largest cruise ship · 2026"; pill "~10,000 aboard · Titanic: 2,224"). The 365 m length is not shown as a number: no page with it could be opened.
 - End card: keyword FREEZE, series pill "Type it, get it #110", FOLLOW_LINE.
 
 ## Caption (draft)
@@ -32,7 +32,7 @@ Comment FREEZE and the three prompts land in your DMs.
 ## Facts
 - Brain freeze: cold on the palate → vessels constrict then dilate fast → trigeminal nerve → pain felt in the forehead (referred); press tongue to the roof of the mouth. Cleveland Clinic, Johns Hopkins Medicine, Houston Methodist.
 - Bull sharks live in salt and fresh water and swim far up rivers (Florida Museum, Oceana); warm-water species, so the Thames is a what-if. Real sharks in the Greater Thames estuary: tope, starry smooth-hound, spurdog (ZSL, Time Out London).
-- Titanic 882 ft 9 in = 269 m, ~2,224 aboard (Royal Museums Greenwich fact sheet). Legend of the Seas = world's largest cruise ship, maiden voyage July 2026 (Cruise Industry News), "nearly 10,000 people" (royalcaribbeanblog 2026-06-10); Icon class 365 m / 1,198 ft (Wikipedia Icon-class). 365 − 269 = 96 m.
+- Titanic 882 ft 9 in = 269 m, ~2,224 aboard (Royal Museums Greenwich fact sheet). Legend of the Seas = world's largest cruise ship, maiden voyage July 2026 (Cruise Industry News), "nearly 10,000 people" (royalcaribbeanblog 2026-06-10); 10,000 / 2,224 ≈ 4.5 → "4× more people". Length not stated on screen (unverified).
 
 ## Status
-Concept stills only (freeze127_stills.jpg). No voice, no render, no post.json yet — waiting for Jan's OK on stills.
+Concept stills round 2: freeze127_stills_r2.jpg (round 1 freeze127_stills.jpg rejected by Jan: brain freeze must be cell level). No voice, no render, no post.json yet — waiting for Jan's OK on stills.

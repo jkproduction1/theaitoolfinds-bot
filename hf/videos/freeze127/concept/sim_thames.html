@@ -16,7 +16,7 @@
   <div id="ov">
     <svg id="lines" width="1080" height="1920"></svg>
     <div class="cap" id="c1">Bull sharks can <span class="hb">swim up rivers</span></div>
-    <div class="cap" id="c2">But the Thames is <span class="hb">too cold</span> for one</div>
+    <div class="cap" id="c2">The Thames? <span class="hb">Probably too cold</span></div>
     <div class="pill hot" id="pS">Bull shark<small>salt AND fresh water</small></div>
     <div class="pill" id="pR">Real Thames sharks<small>tope · smooth-hound · spurdog</small></div>
     <div id="note">simulate · what-if</div>
@@ -44,10 +44,11 @@ const sky = new THREE.Mesh(new THREE.PlaneGeometry(4000, 1100), new THREE.MeshBa
 const nC = document.createElement('canvas'); nC.width = nC.height = 512; const ng = nC.getContext('2d'); ng.fillStyle = 'rgb(128,128,255)'; ng.fillRect(0, 0, 512, 512);
 for (let i = 0; i < 900; i++) { const x = rnd() * 512, y = rnd() * 512, w = 20 + rnd() * 60; ng.strokeStyle = `rgba(${100 + rnd() * 60},${150 + rnd() * 40},255,.5)`; ng.lineWidth = 1 + rnd() * 2; ng.beginPath(); ng.moveTo(x, y); ng.quadraticCurveTo(x + w / 2, y - 3, x + w, y); ng.stroke(); }
 const nT = new THREE.CanvasTexture(nC); nT.wrapS = nT.wrapT = THREE.RepeatWrapping; nT.repeat.set(30, 60);
-const water = new THREE.Mesh(new THREE.PlaneGeometry(260, 3000), new THREE.MeshStandardMaterial({ color: '#1d1a26', roughness: .45, metalness: .15, normalMap: nT, normalScale: new THREE.Vector2(.5, .5) }));
+const water = new THREE.Mesh(new THREE.PlaneGeometry(260, 3000), new THREE.MeshStandardMaterial({ color: '#1d1a26', roughness: .55, metalness: .12, normalMap: nT, normalScale: new THREE.Vector2(.6, .6), transparent: true, opacity: .8 }));
 water.rotation.x = -Math.PI / 2; water.position.z = -1200; scene.add(water);
+const bed = new THREE.Mesh(new THREE.PlaneGeometry(260, 3000), new THREE.MeshBasicMaterial({ color: '#2b1f2a' })); bed.rotation.x = -Math.PI / 2; bed.position.set(0, -3.5, -1200); scene.add(bed);
 // sunset glow streak on the water
-const gl = new THREE.Mesh(new THREE.PlaneGeometry(40, 1400), new THREE.MeshBasicMaterial({ color: '#ff9a5a', transparent: true, opacity: .07, blending: THREE.AdditiveBlending, depthWrite: false }));
+const gl = new THREE.Mesh(new THREE.PlaneGeometry(40, 1400), new THREE.MeshBasicMaterial({ color: '#ff9a5a', transparent: true, opacity: .04, blending: THREE.AdditiveBlending, depthWrite: false }));
 gl.rotation.x = -Math.PI / 2; gl.position.set(6, .05, -900); scene.add(gl);
 // ---- embankments with buildings + warm windows on both banks
 const bMat = new THREE.MeshStandardMaterial({ color: '#1a1622', roughness: .9 }), winMat = new THREE.MeshBasicMaterial({ color: '#ffcf7a' });
@@ -73,24 +74,27 @@ const deck = new THREE.Mesh(new THREE.BoxGeometry(70, 3, 16), steel); deck.posit
 BR.position.z = BZ; scene.add(BR);
 // ---- shark fin (curved dorsal) + tail tip + wake
 const finShape = new THREE.Shape(); finShape.moveTo(0, 0); finShape.quadraticCurveTo(.6, 2.4, 2.6, 4.4); finShape.quadraticCurveTo(2.1, 2.2, 3.6, 0); finShape.closePath();
-const fMat = new THREE.MeshStandardMaterial({ color: '#4c5560', roughness: .55, metalness: .1 });
+const fMat = new THREE.MeshPhysicalMaterial({ color: '#5a6470', roughness: .32, metalness: .05, clearcoat: .8, clearcoatRoughness: .25 });
 const FIN = new THREE.Group();
-const f1 = new THREE.Mesh(new THREE.ExtrudeGeometry(finShape, { depth: .35, bevelEnabled: true, bevelSize: .12, bevelThickness: .12, bevelSegments: 3 }), fMat); f1.rotation.y = Math.PI / 2; f1.position.set(-.17, 0, 1.8); FIN.add(f1);
+const f1 = new THREE.Mesh(new THREE.ExtrudeGeometry(finShape, { depth: .22, bevelEnabled: true, bevelSize: .18, bevelThickness: .2, bevelSegments: 6, curveSegments: 24 }), fMat); f1.rotation.y = Math.PI / 2; f1.position.set(-.11, -.15, 1.8); FIN.add(f1);
 const tShape = new THREE.Shape(); tShape.moveTo(0, 0); tShape.quadraticCurveTo(.3, 1.2, 1.2, 2); tShape.quadraticCurveTo(1, 1, 1.6, 0); tShape.closePath();
 const f2 = new THREE.Mesh(new THREE.ExtrudeGeometry(tShape, { depth: .2, bevelEnabled: false }), fMat); f2.rotation.y = Math.PI / 2; f2.position.set(-.1, 0, 8.5); FIN.add(f2);
-const body = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshStandardMaterial({ color: '#232831', roughness: .6, transparent: true, opacity: .5 })); body.scale.set(1.3, .45, 5); body.position.set(0, -.55, 3.5); FIN.add(body);
+const prof = []; for (let k = 0; k <= 40; k++) { const u = k / 40; const r = u < .2 ? .25 + 1.3 * (u / .2) : u < .6 ? 1.55 : 1.55 * Math.sqrt(Math.max(0, 1 - Math.pow((u - .6) / .4, 2))); prof.push(new THREE.Vector2(Math.max(r, .001), 9 - 18 * u)); }
+const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), new THREE.MeshPhysicalMaterial({ color: '#3b4552', roughness: .4, clearcoat: .6 })); body.rotation.x = Math.PI / 2; body.scale.set(1, 1, .75); body.position.set(0, -1.75, 3.2); FIN.add(body);
+for (const sd of [-1, 1]) { const pf = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), body.material); pf.scale.set(2.6, .18, .9); pf.position.set(sd * 2.2, -2.3, .6); pf.rotation.y = sd * .5; FIN.add(pf); }
+const foam = new THREE.Mesh(new THREE.RingGeometry(1.9, 3.0, 48), new THREE.MeshBasicMaterial({ color: '#fff2e6', transparent: true, opacity: .55, depthWrite: false })); foam.rotation.x = -Math.PI / 2; foam.scale.set(.7, 1.6, 1); foam.position.set(0, .12, 2.4); FIN.add(foam);
 FIN.scale.setScalar(.12); scene.add(FIN);   // dorsal fin ~0.5 m tall (bull shark ~2-3 m long)
 const wakeMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55, depthWrite: false });
 const WAKE = []; for (let i = 0; i < 26; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(.9, 1.15, 40, 1, Math.PI * .15, Math.PI * .7), wakeMat.clone()); r.rotation.x = -Math.PI / 2; scene.add(r); WAKE.push(r); }
 // ---- lights
 scene.add(new THREE.HemisphereLight('#ffb38a', '#120c1a', .9));
-const sun = new THREE.DirectionalLight('#ffa060', 1.2); sun.position.set(30, 40, -400); scene.add(sun);
+const sun = new THREE.DirectionalLight('#ffa060', .8); sun.position.set(30, 40, -400); scene.add(sun);
 const fill = new THREE.DirectionalLight('#8090ff', .6); fill.position.set(-50, 60, 100); scene.add(fill);
 const E = id => document.getElementById(id);
 const finPos = t => V(4 + .6 * Math.sin(t * 1.3), 0, BZ + 560 - 6 * t);   // swims upriver (-z) at ~6 m/s, bridge ~300 m ahead
 const lab = labels(camera, [
   { el: E('pS'), t0: .9, t1: 3.2, at: t => { const p = finPos(t); return [p.x, .45, p.z + .2]; }, pos: (x, y) => [cl(x - 60, 300, 780), cl(y - 260, 560, 1550)], col: '#ffb547' },
-  { el: E('pR'), t0: 4.4, at: () => [-45, 30, BZ], pos: () => [540, 1380], col: '#7fd4ff' },
+  { el: E('pR'), t0: 4.4, at: t => { const p = finPos(t); return [p.x - 3, 0, p.z - 14]; }, pos: () => [540, 1500], col: '#7fd4ff' },
 ]);
 function render(t) { t = cl(t * 1.1, 0, DUR);
   nT.offset.set(0, -t * .06);
