@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Titanic versus the biggest cruise ship today</title>
+<!-- freeze127 r2: /scale the Titanic vs the biggest cruise ship today. Same scale look as earth73 (whale vs jumbo jet): true-to-scale
+  objects pop in with name + size labels, then a pull-back.
+  Facts: Titanic 882 ft 9 in = 269 m long, 92.5 ft = 28 m wide, ~2,224 people aboard on the maiden voyage (Royal Museums Greenwich
+  RMS Titanic fact sheet; Titanic Belfast). Biggest cruise ship today = Legend of the Seas (Royal Caribbean Icon class, maiden voyage
+  July 2026 from Malaga, "nearly 10,000 people", Icon class 365 m / 1,198 ft long, ~65 m beam; Cruise Industry News 2026-07,
+  royalcaribbeanblog 2026-06-10, Wikipedia Icon-class). 365 - 269 = 96 m. Both ships are generic code-built shapes (no livery, no
+  logo); Titanic's black hull + 4 buff funnels is the historic ship's general look. 1 unit = 1 m. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">1912's giant: <span class="hb">269 m long</span></div>
+    <div class="cap" id="c2">Today's giant: <span class="hb">96 m longer</span></div>
+    <div class="pill" id="pT">Titanic<small>269 m · 882 ft</small></div>
+    <div class="pill hot" id="pL">Legend of the Seas<small>2026 · 365 m · 1,198 ft</small></div>
+    <div class="pill red" id="pX">~10,000 aboard<small>Titanic: 2,224</small></div>
+    <div id="note">scale · true proportions</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:60px;right:60px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(30, [.02, .05, .09], [.1, .22, .34]);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// ---- sea with a faint 20 m grid
+const gC = document.createElement('canvas'); gC.width = gC.height = 1024; const gg = gC.getContext('2d'); gg.fillStyle = '#123650'; gg.fillRect(0, 0, 1024, 1024);
+gg.strokeStyle = 'rgba(160,210,255,.15)'; gg.lineWidth = 3; for (let i = 0; i <= 1024; i += 64) { gg.beginPath(); gg.moveTo(i, 0); gg.lineTo(i, 1024); gg.stroke(); gg.beginPath(); gg.moveTo(0, i); gg.lineTo(1024, i); gg.stroke(); }
+const gT = new THREE.CanvasTexture(gC); gT.colorSpace = THREE.SRGBColorSpace; gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.repeat.set(10, 10);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(3200, 3200), new THREE.MeshStandardMaterial({ map: gT, roughness: .5, metalness: .1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// hull plan: length L along +z (bow at +z), half-beam b; pointed bow, rounded stern
+function hullShape(L, b, bowLen, sternR) {
+  const s = new THREE.Shape(); s.moveTo(-b, -L / 2 + sternR);
+  s.quadraticCurveTo(-b, -L / 2, 0, -L / 2); s.quadraticCurveTo(b, -L / 2, b, -L / 2 + sternR);
+  s.lineTo(b, L / 2 - bowLen); s.quadraticCurveTo(b * .9, L / 2 - bowLen * .25, 0, L / 2);
+  s.quadraticCurveTo(-b * .9, L / 2 - bowLen * .25, -b, L / 2 - bowLen); s.closePath(); return s; }
+function slab(shape, y0, h, mat, sx = 1, sz = 1) {
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelSize: .4, bevelThickness: .4, bevelSegments: 2, curveSegments: 24 }), mat);
+  m.rotation.x = -Math.PI / 2; m.position.y = y0; m.scale.set(sx, sz, 1); m.castShadow = true; m.receiveShadow = true; return m; }
+// Note: ExtrudeGeometry extrudes along +z of the shape; after rotation.x=-PI/2 the shape's y becomes -z, so bow (+y in shape) points to -z.
+// We build bows toward -z and keep that convention for both ships.
+const M = (c, r = .45, m = .1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+// ---- Titanic: 269 m x 28 m, black hull ~ 19 m above water, white superstructure, wood deck, 4 buff funnels
+const T = new THREE.Group(), TL = 269, TB = 14;
+T.add(slab(hullShape(TL, TB, 46, 10), 0, 19, M('#16181c', .55)));
+T.add(slab(hullShape(TL, TB, 46, 10), 0, 3.2, M('#8a2a22', .6)));                       // red waterline band
+T.add(slab(hullShape(TL * .985, TB * .96, 44, 9), 19, .8, M('#b8936a', .7)));          // wooden deck
+const sup = new THREE.Mesh(new THREE.BoxGeometry(22, 9, 160), M('#f2f0ea', .5)); sup.position.set(0, 24, 8); sup.castShadow = true; T.add(sup);
+const sup2 = new THREE.Mesh(new THREE.BoxGeometry(18, 4, 120), M('#f6f4ee', .5)); sup2.position.set(0, 30.5, 4); sup2.castShadow = true; T.add(sup2);
+const fMat = M('#d9a441', .5), fTop = M('#141414', .6);
+for (let i = 0; i < 4; i++) { const z = -56 + i * 30.5;
+  const f = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 19, 32), fMat); f.scale.z = 1.35; f.position.set(0, 42, z + 4); f.rotation.x = -.16; f.castShadow = true; T.add(f);
+  const ft = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 3.4, 32), fTop); ft.scale.z = 1.35; ft.position.set(0, 50.5, z + 2.6); ft.rotation.x = -.16; T.add(ft); }
+for (const z of [-105, 100]) { const mst = new THREE.Mesh(new THREE.CylinderGeometry(.6, .8, 50, 10), M('#c8a27a')); mst.position.set(0, 44, z); mst.castShadow = true; T.add(mst); }
+T.position.set(-34, 0, 0); scene.add(T);
+// ---- Legend of the Seas (generic modern mega cruise ship): 365 m x ~50 m hull, superstructure to ~65 m, no livery / logo
+const L = new THREE.Group(), LL = 365, LB = 24;
+L.add(slab(hullShape(LL, LB, 70, 16), 0, 14, M('#f4f6f8', .4)));
+L.add(slab(hullShape(LL, LB, 70, 16), 0, 3.5, M('#1b2a44', .5)));                      // dark boot-top
+const bal = M('#3b6f9e', .25, .35), wht = M('#f7f8fa', .38);
+// stacked decks following the hull plan: white deck slabs with thin blue balcony glass bands, stepping in toward the bow
+for (let k = 0; k < 15; k++) { const y = 14 + k * 3.4, sc = 1 - k * .006, len = (LL - 40) * (1 - k * .012), bw = (LB + 2) * sc, bowL = 90 + k * 3;
+  const sh = hullShape(len, bw, bowL, 18); const z0 = 14 - k * 1.2;
+  const d = slab(sh, y, 2.6, wht); d.position.z = z0; L.add(d);
+  const g = slab(hullShape(len - 2, bw + .25, bowL, 18), y + 2.6, .8, bal); g.position.z = z0; L.add(g); }
+const top = slab(hullShape(280, 22, 100, 16), 65, 1, M('#d9dee4', .6)); top.position.z = 20; L.add(top);
+for (const [x, z, w, d, c] of [[-8, -40, 14, 30, '#39b7e8'], [9, 10, 12, 24, '#3cc6e0'], [-6, 60, 16, 20, '#45c0e6']]) {
+  const p = new THREE.Mesh(new THREE.BoxGeometry(w, .6, d), M(c, .15, .1)); p.position.set(x, 66.2, z); L.add(p); }
+const stack = new THREE.Mesh(new THREE.BoxGeometry(14, 10, 26), wht); stack.position.set(0, 71, 80); stack.castShadow = true; L.add(stack);
+L.position.set(40, 0, 0); scene.add(L);
+// line both bows up (bows point to -z): Titanic bow at z = -134.5, mega ship bow at -182.5 -> shift Titanic so bows align
+T.position.z = -(LL - TL) / 2;
+// ---- lights
+const key = new THREE.DirectionalLight('#fff1dc', 3.2); key.position.set(-260, 320, -160); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 1200 }); scene.add(key);
+scene.add(new THREE.HemisphereLight('#cfe4ff', '#0b1a2a', 1.0));
+// ---- length bars along the sea
+function bar(x, z0, z1, col) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, .3, 1), new THREE.MeshBasicMaterial({ color: col })); m.position.set(x, .4, 0); scene.add(m);
+  return t => { m.scale.z = Math.max(.001, (z1 - z0) * t); m.position.z = z0 + (z1 - z0) * t / 2; m.visible = t > .001; }; }
+const bowZ = -LL / 2;
+const barT = bar(-58, bowZ, bowZ + TL, '#9fd4ff'), barL = bar(76, bowZ, bowZ + LL, '#ffb547');
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pT'), t0: .6, at: () => [T.position.x, 30, T.position.z - 40], pos: (x, y) => [cl(x - 40, 270, 810), cl(y + 300, 560, 1560)], col: '#9fd4ff' },
+  { el: E('pL'), t0: 2.9, at: () => [L.position.x, 66, 40], pos: (x, y) => [cl(x + 20, 330, 750), cl(y - 250, 560, 1560)], col: '#ffb547' },
+  { el: E('pX'), t0: 4.5, at: () => [L.position.x - 10, 66, 120], pos: (x, y) => [cl(x - 60, 300, 780), cl(y + 220, 560, 1600)], col: '#ff4a4a' },
+]);
+function render(t) { t = cl(t * 1.32, 0, DUR);
+  const pt = popS(ramp(t, .15, .75)), pl = ramp(t, 2.3, 3.1);
+  T.scale.setScalar(Math.max(.001, pt));
+  L.visible = t > 2.3; L.scale.set(1, Math.max(.001, eout(pl)), 1); L.position.y = -12 * (1 - eout(pl));
+  barT(eio(ramp(t, .7, 1.6))); barL(eio(ramp(t, 3.0, 4.0)));
+  // camera: close 3/4 on the Titanic, then a high pull-back so both ships fit
+  const a = eio(ramp(t, 1.9, 4.3));
+  const near = V(-230, 330, 260), far = V(-140, 680, 500);
+  camera.position.copy(near.lerp(far, a)).add(V(1.2 * Math.sin(t * .6), .8 * Math.cos(t * .5), 0));
+  camera.lookAt(V(-34, 10, T.position.z).lerp(V(16, 10, -10), a)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const c1 = sm(ramp(t, .2, .55)) * (1 - sm(ramp(t, 2.5, 2.8))), c2 = sm(ramp(t, 2.85, 3.2));
+  E('c1').style.opacity = c1; E('c1').style.transform = `translateY(${(1 - sm(ramp(t, .2, .55))) * 30}px)`;
+  E('c2').style.opacity = c2; E('c2').style.transform = `translateY(${(1 - c2) * 30}px)`;
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
