@@ -153,44 +153,87 @@ function build3D() {
   const desk = new THREE.Mesh(new THREE.BoxGeometry(80, 1.4, 56), new THREE.MeshPhysicalMaterial({ map: wood, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.5 }));
   desk.position.set(0, deskY - 0.7, 22); desk.receiveShadow = true; scene.add(desk);
   const pl = plasterTex(); pl.repeat.set(3, 2);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(140, 90), new THREE.MeshStandardMaterial({ map: pl, color: 0xf1ebe2, roughness: 0.95, envMapIntensity: 0.4 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(140, 90), new THREE.MeshStandardMaterial({ map: pl, color: 0xfbefe0, roughness: 0.95, envMapIntensity: 0.4 }));
   wall.position.set(0, 20, -6); wall.receiveShadow = true; scene.add(wall);
-  // contact shadow under the foot
-  const cs = new THREE.Mesh(new THREE.PlaneGeometry(9, 5.2), new THREE.MeshBasicMaterial({ map: radialTex('rgba(40,28,15,.75)', 'rgba(40,28,15,0)', 1.7, 1), transparent: true, depthWrite: false }));
-  cs.rotation.x = -Math.PI / 2; cs.position.set(0, deskY + 0.01, -ZF - 0.1); scene.add(cs);
-  // small objects for scale: a ceramic cup and a closed notebook (generic)
-  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.85, 2.3, 48), new THREE.MeshPhysicalMaterial({ color: 0xece7df, roughness: 0.35, clearcoat: 0.6 }));
-  cup.position.set(6.6, deskY + 1.15, 7.5); cup.castShadow = true; cup.receiveShadow = true; scene.add(cup);
-  const book = slab(5.4, 7.4, 0.25, 0.32, 0.06, new THREE.MeshStandardMaterial({ color: 0x3d4150, roughness: 0.8 }));
-  book.rotation.set(-Math.PI / 2, 0, 0.32); book.position.set(-10.5, deskY + 0.38, 5.5); book.castShadow = true; book.receiveShadow = true;
+  // contact / ambient-occlusion shadows under the stand foot (tight + wide)
+  const blob = (w, d, a, x0, z0, yOff = 0.012) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: radialTex(`rgba(38,26,14,${a})`, 'rgba(38,26,14,0)', w / d, 1), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x0, deskY + yOff, z0); scene.add(m); return m; };
+  blob(7.6, 4.4, 0.95, 0, -ZF - 0.1, 0.012); blob(13, 7.5, 0.42, 0.4, -ZF + 0.2, 0.011);
+
+  /* props: our own generic designs */
+  const shade = (m) => { m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return m; };
+  // desk mat (felt)
+  const mat = shade(slab(17.2, 7.0, 0.8, 0.06, 0.03, new THREE.MeshStandardMaterial({ color: 0x4b4a50, roughness: 0.95 })));
+  mat.rotation.x = -Math.PI / 2; mat.position.set(0.4, deskY + 0.1, 7.3); scene.add(mat);
+  blob(18, 8.2, 0.25, 0.4, 7.3, 0.008);
+  // keyboard: low aluminium base + key grid
+  const kb = new THREE.Group(); scene.add(kb);
+  const kbBase = slab(13.2, 4.3, 0.35, 0.22, 0.08, new THREE.MeshPhysicalMaterial({ color: 0xd9dadf, metalness: 0.6, roughness: 0.35, envMapIntensity: 0.9 }));
+  kbBase.rotation.x = -Math.PI / 2; kb.add(kbBase);
+  const keyMat = new THREE.MeshStandardMaterial({ color: 0xf3f3f5, roughness: 0.55 });
+  const keyG = new THREE.BoxGeometry(0.74, 0.16, 0.66);
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) { if (r === 4 && c > 3 && c < 11) continue; const k = new THREE.Mesh(keyG, keyMat); k.position.set(-6.1 + c * 0.87 + (r % 2) * 0.12, 0.42, -1.65 + r * 0.82); kb.add(k); }
+  const space = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.16, 0.66), keyMat); space.position.set(0.05, 0.42, -1.65 + 4 * 0.82); kb.add(space);
+  shade(kb); kb.position.set(-1.0, deskY + 0.2, 7.0); kb.rotation.y = 0.0;
+  blob(14.5, 5.4, 0.45, -1.0, 7.1, 0.2);
+  // mouse
+  const mouse = shade(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshPhysicalMaterial({ color: 0xf2f2f4, roughness: 0.3, clearcoat: 0.8 })));
+  mouse.scale.set(0.95, 0.42, 1.55); mouse.position.set(7.4, deskY + 0.32, 7.6); scene.add(mouse);
+  blob(2.6, 3.8, 0.6, 7.45, 7.6, 0.2);
+  // cup
+  const cup = shade(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.85, 2.3, 48), new THREE.MeshPhysicalMaterial({ color: 0xece7df, roughness: 0.35, clearcoat: 0.6 })));
+  cup.position.set(9.4, deskY + 1.15, 1.6); scene.add(cup); blob(3.2, 3.2, 0.6, 9.4, 1.6);
+  // potted plant: matte ceramic pot + leaves
+  const plant = new THREE.Group(); scene.add(plant);
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.05, 2.6, 48), new THREE.MeshPhysicalMaterial({ color: 0xe9e2d6, roughness: 0.6, clearcoat: 0.2 })); pot.position.y = 1.3; plant.add(pot);
+  const soil = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.05, 32), new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 1 })); soil.position.y = 2.5; plant.add(soil);
+  const leafShape = new THREE.Shape(); leafShape.moveTo(0, 0); leafShape.bezierCurveTo(0.55, 0.7, 0.55, 2.0, 0, 2.9); leafShape.bezierCurveTo(-0.55, 2.0, -0.55, 0.7, 0, 0);
+  const leafG = new THREE.ShapeGeometry(leafShape, 16);
+  const leafM = [0x4f7a4a, 0x5d8a52, 0x456d42].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, side: THREE.DoubleSide }));
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.39996, tilt = 0.25 + (i % 4) * 0.16, h = 1.0 + (i % 3) * 0.25;
+    const stem = new THREE.Group(); stem.position.y = 2.5; stem.rotation.y = a; plant.add(stem);
+    const leaf = new THREE.Mesh(leafG, leafM[i % 3]); leaf.scale.setScalar(h); leaf.rotation.set(0, 0, 0); leaf.rotation.x = -tilt; stem.add(leaf);
+  }
+  shade(plant); plant.position.set(-8.4, deskY, 0.6); scene.add(plant); blob(4.2, 4.2, 0.7, -8.4, 0.6);
+  // framed abstract picture (own: two colour fields + a circle)
+  const art = document.createElement('canvas'); art.width = 900; art.height = 1150; { const x = art.getContext('2d');
+    x.fillStyle = '#F6F1E8'; x.fillRect(0, 0, 900, 1150);
+    x.fillStyle = '#D9A47E'; x.fillRect(150, 640, 600, 360);
+    x.fillStyle = '#5E6AD2'; x.globalAlpha = 0.85; x.beginPath(); x.arc(470, 470, 190, 0, 7); x.fill(); x.globalAlpha = 1;
+    x.fillStyle = '#2B2A35'; x.fillRect(150, 620, 600, 10); }
+  const frameM = new THREE.MeshStandardMaterial({ color: 0xb99872, roughness: 0.6 });
+  const pic = new THREE.Group(); scene.add(pic);
+  const fr = slab(6.2, 7.9, 0.06, 0.32, 0.04, frameM); pic.add(fr);
+  const canvasP = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 7.2), new THREE.MeshStandardMaterial({ map: tex(art), roughness: 0.9 })); canvasP.position.z = 0.012; pic.add(canvasP);
+  shade(pic); pic.position.set(5.4, 11.4, -6 + 0.37); 
 
   // window light: warm sun through a window (occluder with an opening + mullions, invisible to camera)
-  const target = new THREE.Vector3(6.5, 0.5, -6);
-  const sunDir = new THREE.Vector3(-0.78, 0.5, 0.38).normalize();
-  const sun = new THREE.DirectionalLight(0xffe2b8, 8.0); sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
-  const sc = sun.shadow.camera; sc.left = -75; sc.right = 75; sc.top = 75; sc.bottom = -75; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix();
+  const target = new THREE.Vector3(3.0, -8.5, 2.0);
+  const sunDir = new THREE.Vector3(-0.72, 0.6, 0.36).normalize();
+  const sun = new THREE.DirectionalLight(0xffe2b8, 7.5); sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
+  const sc = sun.shadow.camera; sc.left = -60; sc.right = 60; sc.top = 60; sc.bottom = -60; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix();
   sun.target.position.copy(target); scene.add(sun); scene.add(sun.target);
   const sunBase = target.clone().addScaledVector(sunDir, 80); sun.position.copy(sunBase);
   const occ = new THREE.Group(); scene.add(occ);
   const hide = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
-  const WWd = 8.5, WHt = 13, OUT = 120;
+  const WWd = 13, WHt = 22, OUT = 120;
   for (const [w, h, px, py] of [[OUT * 2, OUT, 0, WHt / 2 + OUT / 2], [OUT * 2, OUT, 0, -WHt / 2 - OUT / 2], [OUT, WHt, -WWd / 2 - OUT / 2, 0], [OUT, WHt, WWd / 2 + OUT / 2, 0]]) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.5), hide); m.position.set(px, py, 0); m.castShadow = true; occ.add(m); }
   const bar = (w, h, x0, y0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.4), hide); b.position.set(x0, y0, 0); b.castShadow = true; occ.add(b); };
-  bar(0.7, WHt, 0, 0); bar(WWd, 0.7, 0, 1.3);
-  occ.position.copy(target).addScaledVector(sunDir, 42); occ.lookAt(sunBase); occ.rotateZ(0.06);
-  scene.add(new THREE.HemisphereLight(0xe8ebf6, 0xb59a78, 0.72));
-  const fill = new THREE.DirectionalLight(0xdfe6ff, 0.25); fill.position.set(20, 8, 30); scene.add(fill);
+  bar(0.8, WHt, 0, 0); bar(WWd, 0.8, 0, 3.0);
+  occ.position.copy(target).addScaledVector(sunDir, 45); occ.lookAt(sunBase); occ.rotateZ(0.05);
+  scene.add(new THREE.HemisphereLight(0xfff3e4, 0xb59a78, 0.78));
+  const fill = new THREE.DirectionalLight(0xfff0e0, 0.3); fill.position.set(20, 10, 40); scene.add(fill);
 
-  const words = [['Plan.', [-4.4, 9.4, 5.0]], ['Build.', [5.0, 7.2, 8.5]], ['Ship.', [-4.6, -6.4, 13]]].map(([t, p]) => { const m = inkWord(t, 190); m.userData.p = p; scene.add(m); m.visible = false; return m; });
+  const words = [['Plan.', [-5.2, 14.2, 2.0]], ['Build.', [-4.8, 11.0, 2.0]], ['Ship.', [-5.2, 7.8, 2.0]]].map(([t, p]) => { const m = inkWord(t, 170); m.userData.p = p; scene.add(m); m.visible = false; return m; });
 
   const cam = new THREE.PerspectiveCamera(30, OW / OH, 0.1, 400);
   const shots = {
-    c1() { mon.rotation.set(0, -0.32, 0); words.forEach(w => { w.visible = false; });
-      return { pos: [9.0, 3.6, 63], look: [0.8, 1.4, 0], fov: 30, ap: 0.1, n: 24, focus: [0, 0, 1], vig: 0.18 }; },
-    c2() { mon.rotation.set(0, -0.2, 0); words.forEach(w => { w.visible = true; w.position.set(...w.userData.p); w.rotation.set(0, -0.12, 0); });
-      return { pos: [4.0, 2.0, 70], look: [0.3, 1.0, 0], fov: 30, ap: 0.08, n: 20, focus: [0, 0, 5], vig: 0.18 }; },
+    c1() { mon.rotation.set(0, 0, 0); words.forEach(w => { w.visible = false; });
+      return { pos: [0, 6.6, 55], look: [0, 0.2, 0], fov: 40, ap: 0.08, n: 24, focus: [0, 0, 1], vig: 0.16 }; },
+    c2() { mon.rotation.set(0, 0, 0); words.forEach(w => { w.visible = true; w.position.set(...w.userData.p); w.rotation.set(0, 0, 0); });
+      return { pos: [0, 7.5, 56], look: [0, 2.2, 0], fov: 40, ap: 0.06, n: 20, focus: [0, 0, 3], vig: 0.16 }; },
   };
   function shoot(name, out) {
     const s = shots[name](); const ctx = out.getContext('2d');
@@ -304,7 +347,7 @@ function draw2D(logoImg) {
     const rim = x.createLinearGradient(X, Y, X + W, Y + H); rim.addColorStop(0, '#F3B6F0'); rim.addColorStop(0.45, '#9C8CFF'); rim.addColorStop(1, '#8FD3FF');
     x.fillStyle = rim; rrPath(x, X, Y, W, H, R); x.fill();
     const ins = 14; x.save(); rrPath(x, X + ins, Y + ins, W - 2 * ins, H - 2 * ins, R - ins); x.clip();
-    const sw = room.width * 0.86, sh = sw * (H - 2 * ins) / (W - 2 * ins), sx = (room.width - sw) / 2 + 40, sy = 560;
+    const sw = room.width * 0.86, sh = sw * (H - 2 * ins) / (W - 2 * ins), sx = (room.width - sw) / 2, sy = 650;
     x.drawImage(room, sx, sy, sw, sh, X + ins, Y + ins, W - 2 * ins, H - 2 * ins);
     const ig = x.createLinearGradient(0, Y, 0, Y + H); ig.addColorStop(0, 'rgba(255,255,255,.10)'); ig.addColorStop(0.5, 'rgba(255,255,255,0)'); x.fillStyle = ig; x.fillRect(X, Y, W, H);
     x.restore();

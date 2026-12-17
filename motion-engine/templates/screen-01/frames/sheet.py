@@ -14,5 +14,5 @@ for i, f in enumerate(fs):
     sh.paste(Image.open(f).convert('RGB').resize((FW, FH), Image.LANCZOS), (x, y))
     dr.rounded_rectangle((x+16, y+16, x+82, y+58), 10, fill=(0, 0, 0))
     dr.text((x+26, y+20), f'B{i+1}', font=font, fill=(255, 255, 255))
-sh.save(here/'screen_stills_r3.jpg', quality=92)
+sh.save(here/'screen_stills_r4.jpg', quality=92)
 print(len(fs), fs)
