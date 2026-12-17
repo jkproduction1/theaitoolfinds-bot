@@ -74,26 +74,69 @@ function drawIssueCard(pw, ph) {
   // header: small mark + label
   x.strokeStyle = ACC; x.lineWidth = 5; x.beginPath(); x.arc(70, 72, 16, 0, 7); x.stroke();
   x.fillStyle = ACC; x.beginPath(); x.moveTo(70, 72); x.arc(70, 72, 16, -Math.PI / 2, Math.PI * 0.9); x.closePath(); x.fill();
-  x.fillStyle = '#6B6A85'; x.font = F(500, 32); x.fillText('New issue', 102, 73);
-  x.fillStyle = '#1C1B2E'; x.font = F(500, 58); x.fillText('Ship onboarding v2', 52, 168);
+  x.fillStyle = '#6B6A85'; x.font = F(500, 38); x.fillText('New issue', 104, 73);
+  x.fillStyle = '#1C1B2E'; x.font = F(500, 66); x.fillText('Ship onboarding v2', 52, 172);
   // chips
-  const chip = (cx, t, dot) => { x.font = F(500, 30); const w = x.measureText(t).width + (dot ? 70 : 44); x.fillStyle = 'rgba(94,106,210,.09)'; x.beginPath(); x.roundRect(cx, 222, w, 56, 28); x.fill(); if (dot) { x.fillStyle = dot; x.beginPath(); x.arc(cx + 30, 250, 8, 0, 7); x.fill(); } x.fillStyle = '#4A4A68'; x.fillText(t, cx + (dot ? 50 : 22), 251); return cx + w + 14; };
+  const chip = (cx, t, dot) => { x.font = F(500, 40); const w = x.measureText(t).width + (dot ? 84 : 52); x.fillStyle = 'rgba(94,106,210,.10)'; x.beginPath(); x.roundRect(cx, 232, w, 70, 35); x.fill(); if (dot) { x.fillStyle = dot; x.beginPath(); x.arc(cx + 34, 267, 10, 0, 7); x.fill(); } x.fillStyle = '#3E3E5C'; x.fillText(t, cx + (dot ? 58 : 26), 268); return cx + w + 16; };
   let cx = chip(52, 'Cycle 24', '#5E6AD2'); chip(cx, 'High', '#F0806A');
   // button
-  const bw = 196, bh = 76, bx = pw - 52 - bw, by = ph - 52 - bh;
+  const bw = 220, bh = 84, bx = pw - 52 - bw, by = ph - 52 - bh;
   x.save(); x.shadowColor = 'rgba(94,106,210,.45)'; x.shadowBlur = 26; x.shadowOffsetY = 8;
   x.fillStyle = grad(x, bx, by, bx + bw, by + bh); x.beginPath(); x.roundRect(bx, by, bw, bh, 38); x.fill(); x.restore();
-  x.fillStyle = '#fff'; x.font = F(500, 34); x.textAlign = 'center'; x.fillText('Create', bx + bw / 2, by + bh / 2 + 1); x.textAlign = 'left';
+  x.fillStyle = '#fff'; x.font = F(500, 40); x.textAlign = 'center'; x.fillText('Create', bx + bw / 2, by + bh / 2 + 1); x.textAlign = 'left';
   return { c, btn: [(bx + bw / 2) / pw, (by + bh / 2) / ph] };
 }
 function drawChip(pw, ph) {
   const c = document.createElement('canvas'); c.width = pw * 2; c.height = ph * 2; const x = c.getContext('2d'); x.scale(2, 2);
   x.fillStyle = grad(x, 0, 0, pw, ph); x.beginPath(); x.roundRect(2, 2, pw - 4, ph - 4, ph / 2 - 2); x.fill();
   x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 3; x.beginPath(); x.roundRect(4, 4, pw - 8, ph - 8, ph / 2 - 4); x.stroke();
-  const cy = ph / 2; x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(56, cy, 26, 0, 7); x.fill();
-  x.strokeStyle = ACC; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(44, cy + 1); x.lineTo(53, cy + 10); x.lineTo(69, cy - 9); x.stroke();
-  x.fillStyle = '#fff'; x.font = F(500, 36); x.textBaseline = 'middle'; x.fillText('Added to Cycle 24', 100, cy + 1);
+  const cy = ph / 2; x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(62, cy, 32, 0, 7); x.fill();
+  x.strokeStyle = ACC; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(47, cy + 1); x.lineTo(58, cy + 12); x.lineTo(78, cy - 11); x.stroke();
+  x.fillStyle = '#fff'; x.font = F(500, 46); x.textBaseline = 'middle'; x.fillText('Added to Cycle 24', 112, cy + 1);
   return c;
+}
+
+
+/* ---------- flat card faces (stack / carousel) ---------- */
+const KW = 1300, KH = 680;
+function cardBase(x, dim) {
+  const g = x.createLinearGradient(0, 0, 0, KH); g.addColorStop(0, '#1A1B2E'); g.addColorStop(1, '#0E0F1B');
+  x.fillStyle = g; x.beginPath(); x.roundRect(3, 3, KW - 6, KH - 6, 44); x.fill();
+  const s = x.createLinearGradient(0, 0, KW * 0.35, KH); s.addColorStop(0, 'rgba(255,255,255,.55)'); s.addColorStop(0.5, 'rgba(255,255,255,.07)'); s.addColorStop(1, 'rgba(160,150,255,.40)');
+  x.strokeStyle = s; x.lineWidth = 4; x.beginPath(); x.roundRect(5, 5, KW - 10, KH - 10, 42); x.stroke();
+}
+function dimOver(x, dim) { if (!dim) return; x.fillStyle = `rgba(14,14,30,${dim})`; x.beginPath(); x.roundRect(3, 3, KW - 6, KH - 6, 44); x.fill(); }
+function drawStatCard(screenCanvas, dim) {        // the screen's own card, lifted out 1:1 (match cut)
+  const c = document.createElement('canvas'); c.width = KW; c.height = KH; const x = c.getContext('2d');
+  cardBase(x);
+  x.save(); x.beginPath(); x.roundRect(3, 3, KW - 6, KH - 6, 44); x.clip();
+  x.drawImage(screenCanvas, 150, 150, KW, TH - 300, 0, 0, KW, KH); x.restore();
+  const s = x.createLinearGradient(0, 0, KW * 0.35, KH); s.addColorStop(0, 'rgba(255,255,255,.55)'); s.addColorStop(0.5, 'rgba(255,255,255,.07)'); s.addColorStop(1, 'rgba(160,150,255,.40)');
+  x.strokeStyle = s; x.lineWidth = 4; x.beginPath(); x.roundRect(5, 5, KW - 10, KH - 10, 42); x.stroke();
+  dimOver(x, dim); return c;
+}
+function drawPlanCard(dim) {
+  const c = document.createElement('canvas'); c.width = KW; c.height = KH; const x = c.getContext('2d'); cardBase(x);
+  x.textBaseline = 'alphabetic'; x.fillStyle = MUTE; x.font = F(500, 34); x.fillText('PLAN', 70, 100);
+  x.fillStyle = INK; x.font = F(500, 72); x.fillText('Q1 roadmap', 70, 186);
+  const rows = [[0.00, 0.38], [0.18, 0.62], [0.42, 0.78], [0.60, 1.0]];
+  rows.forEach(([a, b], i) => { const y = 270 + i * 86, x0 = 70 + (KW - 140) * a, x1 = 70 + (KW - 140) * b;
+    x.fillStyle = 'rgba(255,255,255,.05)'; x.beginPath(); x.roundRect(70, y, KW - 140, 50, 25); x.fill();
+    x.fillStyle = grad(x, x0, 0, x1, 0, i % 2 ? '#7C83F0' : ACC, ACC2); x.globalAlpha = 0.95 - i * 0.12; x.beginPath(); x.roundRect(x0, y, x1 - x0, 50, 25); x.fill(); x.globalAlpha = 1; });
+  x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3; x.setLineDash([8, 10]); x.beginPath(); x.moveTo(70 + (KW - 140) * 0.5, 250); x.lineTo(70 + (KW - 140) * 0.5, 630); x.stroke(); x.setLineDash([]);
+  dimOver(x, dim); return c;
+}
+function drawShipCard(dim) {
+  const c = document.createElement('canvas'); c.width = KW; c.height = KH; const x = c.getContext('2d'); cardBase(x);
+  x.textBaseline = 'alphabetic'; x.fillStyle = MUTE; x.font = F(500, 34); x.fillText('SHIP', 70, 100);
+  x.fillStyle = INK; x.font = F(500, 72); x.fillText('v2.4 released', 70, 186);
+  const cx = KW / 2, cy = 440;
+  const gl = x.createRadialGradient(cx, cy, 0, cx, cy, 230); gl.addColorStop(0, 'rgba(139,124,246,.55)'); gl.addColorStop(1, 'rgba(139,124,246,0)'); x.fillStyle = gl; x.fillRect(cx - 230, cy - 230, 460, 460);
+  x.fillStyle = grad(x, cx - 90, cy - 90, cx + 90, cy + 90); x.beginPath(); x.arc(cx, cy, 92, 0, 7); x.fill();
+  x.strokeStyle = '#fff'; x.lineWidth = 16; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(cx - 40, cy + 2); x.lineTo(cx - 10, cy + 32); x.lineTo(cx + 44, cy - 30); x.stroke();
+  x.font = F(500, 40); const t = 'Live'; const w = x.measureText(t).width + 86; x.fillStyle = 'rgba(94,106,210,.22)'; x.beginPath(); x.roundRect(KW - 70 - w, 132, w, 70, 35); x.fill();
+  x.fillStyle = '#8EF0B4'; x.beginPath(); x.arc(KW - 70 - w + 36, 167, 10, 0, 7); x.fill(); x.fillStyle = INK; x.fillText(t, KW - 70 - w + 58, 181);
+  dimOver(x, dim); return c;
 }
 
 /* ---------- environment + backgrounds ---------- */
@@ -153,11 +196,11 @@ function build(logoImg) {
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene(), 0.02).texture;
 
   const dyn = []; const add = (o, parent) => { (parent || scene).add(o); dyn.push(o); return o; };
-  const screenTex = tex(drawScreen());
+  const screenCanvas = drawScreen(); const screenTex = tex(screenCanvas);
 
   /* monitor */
   const mon = add(new THREE.Group());
-  const metal = new THREE.MeshPhysicalMaterial({ color: 0x3a3c46, metalness: 1, roughness: 0.32, envMapIntensity: 1.25 });
+  const metal = new THREE.MeshPhysicalMaterial({ color: 0x5a5d6c, metalness: 1, roughness: 0.28, envMapIntensity: 1.6 });
   const bt = 0.08;
   const bodyG = new THREE.ExtrudeGeometry(rr(MW - 2 * bt, MH - 2 * bt, MR - bt), { depth: MD - 2 * bt, bevelEnabled: true, bevelThickness: bt, bevelSize: bt, bevelSegments: 6, curveSegments: 24 });
   bodyG.translate(0, 0, -(MD - 2 * bt) / 2); mon.add(new THREE.Mesh(bodyG, metal));
@@ -183,6 +226,7 @@ function build(logoImg) {
   // back glow behind monitor (screen light on the wall)
   const backGlow = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshBasicMaterial({ map: radialTex('rgba(90,100,240,.55)', 'rgba(90,100,240,0)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   backGlow.position.set(0, 1, -8); mon.add(backGlow);
+  const envBits = [desk, pool, cshadow, backGlow];
 
   /* words */
   const words = [['Plan.', [-4.6, 8.6, 5.0]], ['Build.', [5.2, 6.6, 8.5]], ['Ship.', [-4.7, -6.9, 13]]].map(([t, p]) => { const m = add(wordPlane(t, 190, 'rgba(140,150,255,.85)')); m.userData.p = p; return m; });
@@ -195,8 +239,18 @@ function build(logoImg) {
   const cEdge = document.createElement('canvas'); cEdge.width = 1600; cEdge.height = 1000; { const x = cEdge.getContext('2d'); const s = x.createLinearGradient(0, 0, 500, 1000); s.addColorStop(0, 'rgba(255,255,255,.75)'); s.addColorStop(.5, 'rgba(255,255,255,.08)'); s.addColorStop(1, 'rgba(160,150,255,.5)'); x.strokeStyle = s; x.lineWidth = 7; x.beginPath(); x.roundRect(6, 6, 1588, 988, 80); x.stroke(); }
   const cedge = new THREE.Mesh(flat(MW, MH, 0.9), new THREE.MeshBasicMaterial({ map: tex(cEdge), transparent: true, toneMapped: false, depthWrite: false })); cedge.position.z = 0.012; card.add(cedge);
 
+
+  /* flat stack (front-facing, no tilt) */
+  const fk = 0.0069;
+  const flatCard = (canvas, z) => { const g = new THREE.Group();
+    g.add(slab(KW * fk, KH * fk, 44 * fk, 0.12, 0.05, new THREE.MeshPhysicalMaterial({ color: 0x14152a, roughness: 0.2, clearcoat: 1, envMapIntensity: 0.8 })));
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(KW * fk, KH * fk), new THREE.MeshBasicMaterial({ map: tex(canvas), transparent: true, toneMapped: false, depthWrite: false })); f.position.z = 0.006; g.add(f);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(KW * fk * 1.4, KH * fk * 1.9), new THREE.MeshBasicMaterial({ map: radialTex('rgba(60,50,140,.38)', 'rgba(60,50,140,0)', 1.5, 1), transparent: true, depthWrite: false, toneMapped: false })); sh.position.set(0, -0.55, -0.9); g.add(sh);
+    return add(g); };
+  const stStat = flatCard(drawStatCard(screenCanvas, 0)), stPlan = flatCard(drawPlanCard(0.38)), stShip = flatCard(drawShipCard(0.38));
+
   /* B4 light world: issue card, cursor, result chip */
-  const IW = 900, IH = 400, k4 = 0.0118;
+  const IW = 900, IH = 430, k4 = 0.0100;
   const issue = add(new THREE.Group());
   const whiteMat = new THREE.MeshPhysicalMaterial({ color: 0xf4f2ff, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0xd8d4f4, emissiveIntensity: 0.55, envMapIntensity: 0.7 });
   issue.add(slab(IW * k4, IH * k4, 46 * k4, 0.22, 0.09, whiteMat));
@@ -204,7 +258,7 @@ function build(logoImg) {
   const iface = new THREE.Mesh(new THREE.PlaneGeometry(IW * k4, IH * k4), new THREE.MeshBasicMaterial({ map: tex(ic.c), transparent: true, toneMapped: false, depthWrite: false })); iface.position.z = 0.006; issue.add(iface);
   const ishadow = new THREE.Mesh(new THREE.PlaneGeometry(IW * k4 * 1.5, IH * k4 * 1.9), new THREE.MeshBasicMaterial({ map: radialTex('rgba(70,60,150,.32)', 'rgba(70,60,150,0)', 1, 1.6), transparent: true, depthWrite: false, toneMapped: false }));
   ishadow.position.set(0.5, -0.9, -1.4); issue.add(ishadow);
-  const CW = 520, CH = 104;
+  const CW = 640, CH = 120;
   const chip = add(new THREE.Group());
   const chipMat = new THREE.MeshPhysicalMaterial({ color: 0x6a6ee0, roughness: 0.25, clearcoat: 1, emissive: 0x4a4fc8, emissiveIntensity: 0.6 });
   chip.add(slab(CW * k4, CH * k4, (CH / 2) * k4, 0.16, 0.07, chipMat));
@@ -232,32 +286,39 @@ function build(logoImg) {
 
   const shots = {
     c1() {   // B1 hero: own monitor on a dark desk, small rising chart on screen
-      scene.background = tex(bgDark(560, 860)); mon.visible = true;
+      scene.background = tex(bgDark(560, 860)); mon.visible = true; envBits.forEach(o => { o.visible = true; });
       mon.position.set(0, 0, 0); mon.rotation.set(0, -0.32, 0);
       return { pos: [7.5, 4.6, 64], look: [0.6, -2.0, 0], fov: 30, ap: 0.12, n: 16, focus: [0, 0, 1], vig: 0.55 };
     },
     c2() {   // B2 Plan. Build. Ship. floating in depth around it
-      scene.background = tex(bgDark(540, 900)); mon.visible = true;
+      scene.background = tex(bgDark(540, 900)); mon.visible = true; envBits.forEach(o => { o.visible = true; });
       mon.position.set(0, 0, 0); mon.rotation.set(0, -0.2, 0);
       words.forEach(w => { w.visible = true; w.position.set(...w.userData.p); w.rotation.set(0, -0.12, 0); });
       return { pos: [3.6, 2.4, 70], look: [0.3, -0.8, 0], fov: 30, ap: 0.1, n: 14, focus: [0, 0, 5], vig: 0.55 };
     },
-    c3() {   // B3 mid-morph: monitor collapsed into a dark glass card, world turning pastel
-      scene.background = tex(bgLight(0.82));
-      card.visible = true; card.position.set(0, 0.2, 0); card.rotation.set(0.08, -0.34, 0.03); card.scale.setScalar(0.58);
-      return { pos: [1.4, 0.8, 44], look: [0, 0, 0], fov: 30, ap: 0.08, n: 12, focus: [0, 0, 0], vig: 0 };
+    c3() {   // B3 push into the screen, straight on; the studio dissolves into pastel
+      scene.background = tex(bgLight(0.7)); mon.visible = true; envBits.forEach(o => { o.visible = false; }); backGlow.visible = true;
+      mon.position.set(0, 0, 0); mon.rotation.set(0, 0, 0);
+      return { pos: [0, 0.15, 47], look: [0, 0.15, 0], fov: 30, ap: 0.0, n: 1, focus: [0, 0, 0], vig: 0 };
     },
-    c4() {   // B4 light world: small issue card, 3D cursor clicks Create, result chip lifts off
+    c4() {   // B4 match cut: the screen's card is now a flat card; Plan + Ship cards slide out of it (vertical stack)
+      scene.background = tex(bgLight(0.18));
+      stStat.visible = true; stStat.position.set(0, 0, 0); stStat.rotation.set(0, 0, 0); stStat.scale.setScalar(1);
+      stPlan.visible = true; stPlan.position.set(0, 5.6, -1.8); stPlan.rotation.set(0, 0, 0); stPlan.scale.setScalar(0.84);
+      stShip.visible = true; stShip.position.set(0, -5.6, -1.8); stShip.rotation.set(0, 0, 0); stShip.scale.setScalar(0.84);
+      return { pos: [0, 0, 40], look: [0, 0, 0], fov: 30, ap: 0.22, n: 14, focus: [0, 0, 0], vig: 0 };
+    },
+    c5() {   // B5 stack rolls; centre is the action card: cursor clicks Create, result chip slides out below
       scene.background = tex(bgLight(0));
-      issue.visible = true; issue.position.set(0, -0.2, 0); issue.rotation.set(-0.12, -0.26, 0.02);
+      issue.visible = true; issue.position.set(0, 1.3, 0); issue.rotation.set(0, 0, 0);
       issue.updateMatrixWorld(true);
       const bp = new THREE.Vector3((ic.btn[0] - 0.5) * IW * k4, (0.5 - ic.btn[1]) * IH * k4, 0.02).applyMatrix4(issue.matrixWorld);
-      cursor.visible = true; cursor.position.copy(bp).add(new THREE.Vector3(0.95, -0.36, 0.9)); cursor.rotation.set(-0.12, -0.26, 0.02); cursor.scale.setScalar(1.25);
-      ring.visible = true; ring.position.copy(bp).add(new THREE.Vector3(0.95, -0.36, 0.3)); ring.rotation.copy(issue.rotation); ring.scale.setScalar(0.6);
-      chip.visible = true; chip.position.set(1.4, 3.85, 2.2); chip.rotation.set(-0.1, -0.3, 0.05);
-      return { pos: [0.6, 1.0, 40], look: [0.5, 0.9, 0], fov: 30, ap: 0.12, n: 16, focus: [0, 0, 0.6], vig: 0 };
+      cursor.visible = true; cursor.position.copy(bp).add(new THREE.Vector3(0.98, -0.42, 0.6)); cursor.rotation.set(0, 0, 0); cursor.scale.setScalar(1.15);
+      ring.visible = true; ring.position.copy(bp).add(new THREE.Vector3(0.98, -0.42, 0.3)); ring.rotation.set(0, 0, 0); ring.scale.setScalar(0.55);
+      chip.visible = true; chip.position.set(0, -2.05, 0.4); chip.rotation.set(0, 0, 0);
+      return { pos: [0, 0, 40], look: [0, 0, 0], fov: 30, ap: 0.0, n: 1, focus: [0, 0, 0], vig: 0 };
     },
-    c5() {   // B5 end: Linear logo centred (Jan's file, unchanged)
+    c6() {   // B6 end: Linear logo centred (Jan's file, unchanged)
       scene.background = tex(bgLight(0));
       logo.visible = true; logo.position.set(0, 0, 0); logo.rotation.set(0, 0, 0);
       halo.visible = true; halo.position.set(0, 0, -0.5);

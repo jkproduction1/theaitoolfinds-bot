@@ -18,10 +18,10 @@ canvas.sh{position:absolute;inset:0;width:1080px;height:1920px}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 100%);pointer-events:none}
 .pre{position:absolute;opacity:0;font-family:Geist}
 """
-scenes = ''.join(f'<canvas class="sh" id="c{i}" width="1080" height="1920"></canvas>' for i in range(1, 6))
+scenes = ''.join(f'<canvas class="sh" id="c{i}" width="1080" height="1920"></canvas>' for i in range(1, 7))
 scenes += '<canvas id="grain" width="1080" height="1920"></canvas>'
 scenes += '<span class="pre" style="font-weight:400">a</span><span class="pre" style="font-weight:500">a</span>'
-N = 5
+N = 6
 JS = "const tl=gsap.timeline({paused:true});" + "".join(
     f"tl.set('#c{i}',{{opacity:{1 if i==1 else 0}}},0);" for i in range(1, N+1)) + "".join(
     f"tl.set('#c{i}',{{opacity:0}},{i});tl.set('#c{i+1}',{{opacity:1}},{i});" for i in range(1, N)) + (
