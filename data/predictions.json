@@ -9714,7 +9714,7 @@
  {
   "name": "freeze127",
   "date": "2026-12-17",
-  "score": 73,
+  "score": 72,
   "mode": "full",
   "features": {
    "hook": 0.4,
@@ -9722,15 +9722,15 @@
    "hook_end_s": 4.09,
    "tool_named_s": null,
    "payoff": 1.0,
-   "wps": 1.58,
-   "dur_s": 31.4,
+   "wps": 1.57,
+   "dur_s": 31.6,
    "words": 47,
    "pace": 0.0,
-   "length": 0.92,
+   "length": 0.87,
    "filler_hits": 0,
    "filler": 1.0,
-   "longest_static_s": 2.0,
-   "visual_changes": 90,
+   "longest_static_s": 2.25,
+   "visual_changes": 94,
    "visuals": 1.0,
    "ending": 0.9,
    "angle": "app-demo",
@@ -9739,7 +9739,7 @@
    "soft_words": 0
   },
   "flags": [
-   "video má 31 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
    "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
    "první prompt není virální téma (ten je hook)"
   ],

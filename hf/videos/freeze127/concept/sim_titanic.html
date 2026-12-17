@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>The Titanic hitting the iceberg</title>
-<!-- freeze127 r1 (round 6): /simulate the Titanic hitting the iceberg, night aerial "drone" view (own reconstruction, time compressed).
-  Facts (British Wreck Commissioner's Inquiry report "The Collision", titanicinquiry.org; US Senate Inquiry report; National Geographic
-  "Despite the warning 'Iceberg, Right Ahead!'"; Encyclopedia Titanica): 14 April 1912, ~11:40 pm ship's time; lookout: "Iceberg right
-  ahead"; Murdoch ordered "hard a-starboard" (old tiller order: bow swings to PORT / left); clear, calm, moonless night; speed ~22 knots;
-  the berg scraped along the starboard side; she sank at about 2:20 am on 15 April 1912 (2 h 40 min later).
-  Titanic 269 m long, 28 m wide (Royal Museums Greenwich). Ship, berg, sea and sky are our own procedural drawing (no film frame copied). -->
+<!-- freeze127 r1 (round 7, after director review): /simulate the Titanic hitting the iceberg, night aerial (own reconstruction, time compressed).
+  Verified facts only on screen: 14 April 1912, 11:40 pm; "Iceberg right ahead!"; "hard a-starboard" (old tiller order = bow swings to
+  PORT / left); the berg scraped the starboard side; she foundered about 2:20 am, 2 h 40 min later (British Wreck Commissioner's report;
+  Royal Museums Greenwich fact sheet). Titanic 269 m long. Geometry: the berg starts on the bow line a few degrees to starboard; the bow
+  swings ~25 deg to port; the berg slides down the starboard side. One continuous camera. Ship, berg, sea and sky are our own procedural
+  drawing (no film frame copied). -->
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head>
 <body>
@@ -33,111 +33,128 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .cap{position:absolute;left:60px;right:60px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:64px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.9)}
 .hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
-#hudt{position:absolute;left:0;right:0;top:170px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:26px;letter-spacing:2px;color:rgba(255,214,130,.9);text-shadow:0 2px 12px rgba(0,0,0,.8)}
-#note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.75)}</style>`);
-const { renderer, scene, camera } = setup(34, [.01, .016, .035], [.03, .05, .1]);
-renderer.toneMappingExposure = 1.35; scene.environment = null;
-scene.fog = new THREE.FogExp2('#070b18', .00022);
+#hudt{position:absolute;left:0;right:0;top:170px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:28px;letter-spacing:2px;color:rgba(255,214,130,.95);text-shadow:0 2px 12px rgba(0,0,0,.9)}
+#note{position:absolute;left:0;right:0;top:1790px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:30px;font-weight:700;color:rgba(235,240,250,.92);text-shadow:0 2px 10px rgba(0,0,0,1),0 0 18px rgba(0,0,0,.9)}</style>`);
+const { renderer, scene, camera } = setup(32, [.02, .035, .07], [.06, .09, .16]);
+renderer.toneMappingExposure = 1.3; scene.environment = null;
+scene.fog = new THREE.Fog('#0c1426', 900, 5200);
 const rnd = mulberry32(1415);
-// ---------- sea: black glass with mirrored stars, starlight sheen, faint swell
-const SEA = 40000;
-const sC = document.createElement('canvas'); sC.width = sC.height = 2048; { const g = sC.getContext('2d'); g.fillStyle = '#03050b'; g.fillRect(0, 0, 2048, 2048);
-  const R = mulberry32(5); for (let i = 0; i < 9000; i++) { const m = Math.pow(R(), 8); const a = .15 + .85 * Math.min(1, m * 4 + R() * .3); g.fillStyle = `rgba(${200 + R() * 55},${210 + R() * 45},255,${a * .55})`; g.beginPath(); g.arc(R() * 2048, R() * 2048, .5 + m * 2.2, 0, 7); g.fill(); } }
-const sT = new THREE.CanvasTexture(sC); sT.colorSpace = THREE.SRGBColorSpace; sT.wrapS = sT.wrapT = THREE.RepeatWrapping; sT.repeat.set(25, 25);
-const nC = document.createElement('canvas'); nC.width = nC.height = 512; { const g = nC.getContext('2d'); g.fillStyle = 'rgb(128,128,255)'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 700; i++) { const x = rnd() * 512, y = rnd() * 512, w = 30 + rnd() * 90; g.strokeStyle = `rgba(${110 + rnd() * 40},${140 + rnd() * 30},255,.3)`; g.lineWidth = 1.5 + rnd() * 2.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 4, x + w, y); g.stroke(); } }
-const nT = new THREE.CanvasTexture(nC); nT.wrapS = nT.wrapT = THREE.RepeatWrapping; nT.repeat.set(300, 300);
-const sea = new THREE.Mesh(new THREE.PlaneGeometry(SEA, SEA), new THREE.MeshStandardMaterial({ map: sT, emissiveMap: sT, emissive: new THREE.Color('#ffffff'), emissiveIntensity: .9, color: '#05070d', roughness: .25, metalness: .6, normalMap: nT, normalScale: new THREE.Vector2(.18, .18) }));
+// ---------- sky: stars on a dome above the horizon + horizon haze glow
+{ const pos = [], col = []; const R = mulberry32(31); for (let i = 0; i < 6000; i++) { const az = R() * Math.PI * 2, el = Math.asin(.02 + .98 * Math.pow(R(), .8)); const r = 9000;
+    pos.push(r * Math.cos(el) * Math.sin(az), r * Math.sin(el), -r * Math.cos(el) * Math.cos(az)); const b = .35 + .65 * Math.pow(R(), 6); col.push(b, b, b * 1.05); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, fog: false, transparent: true, depthWrite: false }))); }
+const hzC = document.createElement('canvas'); hzC.width = 4; hzC.height = 256; { const g = hzC.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(80,100,150,0)'); gr.addColorStop(.55, 'rgba(95,118,170,.55)'); gr.addColorStop(.62, 'rgba(70,90,135,.35)'); gr.addColorStop(1, 'rgba(20,30,50,0)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); }
+const haze = new THREE.Mesh(new THREE.CylinderGeometry(7000, 7000, 1400, 64, 1, true), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hzC), transparent: true, side: THREE.BackSide, depthWrite: false, fog: false })); haze.position.y = 120; scene.add(haze);
+// ---------- sea: dark navy water with subtle swell normals and a soft sheen (no painted stars)
+const nC = document.createElement('canvas'); nC.width = nC.height = 1024; { const g = nC.getContext('2d'); g.fillStyle = 'rgb(128,128,255)'; g.fillRect(0, 0, 1024, 1024); g.filter = 'blur(3px)';
+  for (let i = 0; i < 1600; i++) { const x = rnd() * 1024, y = rnd() * 1024, w = 40 + rnd() * 160; g.strokeStyle = `rgba(${105 + rnd() * 50},${140 + rnd() * 30},255,.45)`; g.lineWidth = 2 + rnd() * 5; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + w * .3, y - 6, x + w * .7, y + 6, x + w, y); g.stroke(); } }
+const nT = new THREE.CanvasTexture(nC); nT.wrapS = nT.wrapT = THREE.RepeatWrapping; nT.repeat.set(120, 120);
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshStandardMaterial({ color: '#15263f', roughness: .42, metalness: .45, normalMap: nT, normalScale: new THREE.Vector2(.35, .35) }));
 sea.rotation.x = -Math.PI / 2; scene.add(sea);
-scene.add(new THREE.HemisphereLight('#5d78b8', '#05070c', .55));
-const key = new THREE.DirectionalLight('#aebfff', .9); key.position.set(-400, 900, -300); scene.add(key);
-// ---------- ship trajectory: straight, then the bow swings to port (heading theta > 0 = left). s = metres along the path.
-const S_TURN = 110, TURN_LEN = 200, THMAX = .62;
-function heading(s) { return s < S_TURN ? 0 : THMAX * sm(cl((s - S_TURN) / TURN_LEN, 0, 1)); }
-const PATH = []; { let x = 0, z = 0; for (let s = -1600; s <= 900; s += 2) { PATH.push({ s, x, z, th: heading(s) }); const th = heading(s); x += -Math.sin(th) * 2; z += -Math.cos(th) * 2; } }
-function at(s) { const i = cl(Math.round((s + 1600) / 2), 0, PATH.length - 1); return PATH[i]; }
-const sAt = t => -40 + 72 * t;   // film time -> metres travelled (time compressed)
-// ---------- the Titanic (local: bow at -z), 269 m x 28 m
+scene.add(new THREE.HemisphereLight('#6f86c4', '#04060c', .75));
+const sheen = new THREE.DirectionalLight('#9fb6ff', 1.4); sheen.position.set(200, 500, -2500); scene.add(sheen);   // starlight glint toward camera
+const key = new THREE.DirectionalLight('#b8c8ff', .8); key.position.set(-500, 800, 300); scene.add(key);
+// ---------- story clock: heading (bow swings ~25 deg to port during the "turn left" beat) + position
+const DEG = Math.PI / 180, V0 = 95;                      // compressed speed (m per film second)
+const thAt = t => 25 * DEG * eio(ramp(t, 1.4, 3.1));
+const PATH = []; { let x = 0, z = 0; for (let t = -20; t <= 7; t += .01) { PATH.push([t, x, z]); const th = thAt(t); x += -Math.sin(th) * V0 * .01; z += -Math.cos(th) * V0 * .01; } }
+function shipAt(t) { const i = cl(Math.round((t + 20) / .01), 0, PATH.length - 1); return PATH[i]; }
+// ---------- the Titanic (local: bow at -z), 269 m x 28 m: dark hull, white superstructure band, buff funnels with black tops
 const LEN = 269, BEAM = 28, SHIP = new THREE.Group(); scene.add(SHIP);
 function hullShape(L, b, bowLen, sternR) { const s = new THREE.Shape(); s.moveTo(-b, -L / 2 + sternR); s.quadraticCurveTo(-b, -L / 2, 0, -L / 2); s.quadraticCurveTo(b, -L / 2, b, -L / 2 + sternR);
   s.lineTo(b, L / 2 - bowLen); s.quadraticCurveTo(b * .9, L / 2 - bowLen * .25, 0, L / 2); s.quadraticCurveTo(-b * .9, L / 2 - bowLen * .25, -b, L / 2 - bowLen); s.closePath(); return s; }
-const M = (c, r = .5, m = .1, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e ? { emissive: new THREE.Color(e[0]), emissiveIntensity: e[1] } : {}) });
-function slab(shape, y0, h, mat) { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 24 }), mat); m.rotation.x = -Math.PI / 2; m.position.y = y0; return m; }
-SHIP.add(slab(hullShape(LEN, BEAM / 2, 46, 10), 0, 18, M('#0b0c10', .4, .3)));
-SHIP.add(slab(hullShape(LEN * .99, BEAM / 2 * .97, 45, 10), 18, .6, M('#a5865f', .7)));
-const sup = new THREE.Mesh(new THREE.BoxGeometry(22, 9, 168), M('#e9e6de', .5, 0, ['#2a2418', .3])); sup.position.set(0, 23, -4); SHIP.add(sup);
-const sup2 = new THREE.Mesh(new THREE.BoxGeometry(18, 4, 128), M('#efece4', .5, 0, ['#2a2418', .3])); sup2.position.set(0, 29.5, -8); SHIP.add(sup2);
-const fMat = M('#c99a4a', .55, 0, ['#2a1e08', .3]), fTop = M('#111', .6);
-for (let i = 0; i < 4; i++) { const z = -62 + i * 30.5; const f = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 19, 24), fMat); f.scale.z = 1.35; f.position.set(0, 41, z); f.rotation.x = .16; SHIP.add(f);
-  const ft = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 3.4, 24), fTop); ft.scale.z = 1.35; ft.position.set(0, 49.5, z + 1.4); ft.rotation.x = .16; SHIP.add(ft); }
-for (const z of [-100, 105]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.6, .8, 54, 8), M('#b89a72')); m.position.set(0, 45, z); SHIP.add(m); }
-// lit portholes + windows (instanced warm quads on both sides + superstructure)
+const M = (c, r = .5, m = .1) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+function slab(shape, y0, h, mat, bevel) { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: !!bevel, bevelSize: .6, bevelThickness: .6, bevelSegments: 2, curveSegments: 32 }), mat); m.rotation.x = -Math.PI / 2; m.position.y = y0; return m; }
+SHIP.add(slab(hullShape(LEN, BEAM / 2, 46, 10), 0, 17.4, M('#121419', .38, .35), true));
+SHIP.add(slab(hullShape(LEN * .985, BEAM / 2 * .95, 45, 10), 17.4, .5, M('#5b5046', .8)));   // dark wooden decks
+// superstructure: long white band (boat deck) + upper house
+const white = M('#e9e7e1', .45);
+const sup = new THREE.Mesh(new THREE.BoxGeometry(23, 8, 176), white); sup.position.set(0, 21.8, -2); SHIP.add(sup);
+const sup2 = new THREE.Mesh(new THREE.BoxGeometry(17, 3.6, 124), white); sup2.position.set(0, 27.6, -8); SHIP.add(sup2);
+const bridge = new THREE.Mesh(new THREE.BoxGeometry(26, 3, 8), white); bridge.position.set(0, 27.2, -78); SHIP.add(bridge);
+// lifeboat rows (small light grey boxes along the boat deck edges)
+for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const lb = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, 9), M('#cfccc4', .6)); lb.position.set(s * 9.8, 26.6, -70 + i * (i < 4 ? 11 : 11) + (i >= 4 ? 52 : 0)); SHIP.add(lb); }
+const fMat = M('#c99a4a', .55), fTop = M('#0e0e0e', .6);
+for (let i = 0; i < 4; i++) { const z = -60 + i * 30.5; const f = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 19, 28), fMat); f.scale.z = 1.35; f.position.set(0, 39, z); f.rotation.x = .16; SHIP.add(f);
+  const ft = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 3.4, 28), fTop); ft.scale.z = 1.35; ft.position.set(0, 47.5, z + 1.4); ft.rotation.x = .16; SHIP.add(ft); }
+for (const z of [-100, 105]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.6, .8, 54, 8), M('#b89a72')); m.position.set(0, 44, z); SHIP.add(m); }
+// lit portholes + windows: small warm emissive quads (no bokeh)
 const PH = []; { const R = mulberry32(9); for (const side of [-1, 1]) {
-  for (const y of [5.5, 9, 12.5, 16]) for (let z = -112; z <= 118; z += 3.1) { if (R() < .28) continue; const halfW = Math.abs(z) > 85 ? (BEAM / 2) * Math.sqrt(Math.max(0, 1 - Math.pow((Math.abs(z) - 85) / 52, 2))) : BEAM / 2; if (halfW < 3) continue; PH.push([side * (halfW + .05), y, z, side, .9 + R() * .5]); }
-  for (const y of [20.5, 23.5, 26.5]) for (let z = -86; z <= 78; z += 2.6) { if (R() < .22) continue; PH.push([side * 11.05, y, z, side, 1.2 + R() * .4]); } } }
-const phMat = new THREE.MeshBasicMaterial({ color: '#ffd28a', toneMapped: false });
-const phI = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.1, .75), phMat, PH.length); { const o = new THREE.Object3D(); PH.forEach(([x, y, z, side, s], i) => { o.position.set(x, y, z); o.rotation.set(0, side * Math.PI / 2, 0); o.scale.setScalar(s); o.updateMatrix(); phI.setMatrixAt(i, o.matrix); }); }
-SHIP.add(phI);
-// soft warm glow around the ship + deck lights (sprites)
+  for (const y of [6, 9.5, 13]) for (let z = -110; z <= 118; z += 3.2) { if (R() < .35) continue; const halfW = Math.abs(z) > 85 ? (BEAM / 2) * Math.sqrt(Math.max(0, 1 - Math.pow((Math.abs(z) - 85) / 52, 2))) : BEAM / 2; if (halfW < 4) continue; PH.push([side * (halfW + .1), y, z, side, .8 + R() * .3]); }
+  for (const y of [19.5, 22.5]) for (let z = -88; z <= 82; z += 2.8) { if (R() < .3) continue; PH.push([side * 11.6, y, z, side, 1.0]); } } }
+const phI = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.0, .7), new THREE.MeshBasicMaterial({ color: '#ffcf86', toneMapped: false }), PH.length);
+{ const o = new THREE.Object3D(); PH.forEach(([x, y, z, side, s], i) => { o.position.set(x, y, z); o.rotation.set(0, side * Math.PI / 2, 0); o.scale.setScalar(s); o.updateMatrix(); phI.setMatrixAt(i, o.matrix); }); } SHIP.add(phI);
+const shipLight = new THREE.PointLight('#ffc98c', 2600, 260, 1.7); shipLight.position.set(0, 55, 0); SHIP.add(shipLight);
+// faint warm glow on the water next to the hull
 function glowTex(c0, c1) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const rg = g.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, c0); rg.addColorStop(1, c1); g.fillStyle = rg; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
-const warm = glowTex('rgba(255,200,120,1)', 'rgba(255,150,60,0)');
-for (let z = -118; z <= 118; z += 16) for (const x of [-12, 12]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: warm, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: .4 })); s.scale.set(14, 14, 1); s.position.set(x, 21, z); SHIP.add(s); }
-const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: warm, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .28 })); halo.scale.set(380, 380, 1); halo.position.set(0, 10, 0); /* halo removed: square seam */
-// warm light reflections in the water beside the hull (long soft streaks)
-
-const shipLight = new THREE.PointLight('#ffc27a', 4000, 420, 1.6); shipLight.position.set(0, 60, 0); SHIP.add(shipLight);
-// ---------- wake: foam ribbon along the past path behind the stern (+ bow wave at the stem)
-const fC = document.createElement('canvas'); fC.width = 256; fC.height = 1024; { const g = fC.getContext('2d'); const R = mulberry32(3); for (let i = 0; i < 16000; i++) { const x = R() * 256, y = R() * 1024; const c = Math.abs(x - 128) / 128; g.fillStyle = `rgba(235,245,255,${(1 - c * c * c) * (.35 + R() * .65)})`; g.beginPath(); g.arc(x, y, .6 + R() * 2.2, 0, 7); g.fill(); } }
-const fT = new THREE.CanvasTexture(fC); fT.wrapS = fT.wrapT = THREE.RepeatWrapping;
-const WAKE_N = 260, wakeGeo = new THREE.BufferGeometry(); const wPos = new Float32Array(WAKE_N * 2 * 3), wUV = new Float32Array(WAKE_N * 2 * 2), wCol = new Float32Array(WAKE_N * 2 * 4); const wIdx = [];
-for (let i = 0; i < WAKE_N - 1; i++) { const a = i * 2; wIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-wakeGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wakeGeo.setAttribute('uv', new THREE.BufferAttribute(wUV, 2)); wakeGeo.setAttribute('color', new THREE.BufferAttribute(wCol, 4)); wakeGeo.setIndex(wIdx);
-const wake = new THREE.Mesh(wakeGeo, new THREE.MeshBasicMaterial({ map: fT, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); scene.add(wake);
-function buildWake(sNow) { const sStern = sNow - LEN / 2 + 6; for (let i = 0; i < WAKE_N; i++) { const u = i / (WAKE_N - 1); const s = sStern - u * 1300; const p = at(s); const q = at(s - 4); const dx = p.x - q.x, dz = p.z - q.z; const l = Math.hypot(dx, dz) || 1; const nx = -dz / l, nz = dx / l;
-    const w = 12 + 120 * Math.pow(u, .7); const a = Math.pow(1 - u, 1.1); for (const k of [0, 1]) { const sg = k ? 1 : -1; const j = (i * 2 + k); wPos[j * 3] = p.x + nx * w * sg; wPos[j * 3 + 1] = .4; wPos[j * 3 + 2] = p.z + nz * w * sg; wUV[j * 2] = k; wUV[j * 2 + 1] = s / 260; wCol[j * 4] = 1; wCol[j * 4 + 1] = 1; wCol[j * 4 + 2] = 1; wCol[j * 4 + 3] = a; } }
-  wakeGeo.attributes.position.needsUpdate = true; wakeGeo.attributes.uv.needsUpdate = true; wakeGeo.attributes.color.needsUpdate = true; }
-const bowWave = []; for (const side of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 90), new THREE.MeshBasicMaterial({ map: fT, transparent: true, opacity: .7, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); bowWave.push([m, side]); }
-// ---------- the iceberg: pale soft-edged form, placed so the starboard bow grazes it
-const T_HIT = 4.5;
-function bergGeo() { const geo = new THREE.IcosahedronGeometry(1, 3); const p = geo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i);
-    const n = .4 * Math.sin(v.x * 2.3 + 1) * Math.sin(v.z * 1.9) + .25 * Math.sin(v.y * 4 + v.x * 2) + .12 * Math.sin(v.z * 7 + v.y * 5); v.multiplyScalar(1 + .38 * n); v.x *= 34; v.z *= 26; const pk = Math.max(Math.exp(-Math.pow((v.x + 8) / 9, 2)), .55 * Math.exp(-Math.pow((v.x - 14) / 7, 2)), .25); v.y = v.y > 0 ? v.y * (8 + 26 * pk) : v.y * 8; p.setXYZ(i, v.x, v.y, v.z); }
-  geo.computeVertexNormals(); return geo; }
-const berg = new THREE.Mesh(bergGeo(), new THREE.MeshStandardMaterial({ color: '#e6f2ff', roughness: .5, emissive: new THREE.Color('#3a5c7c'), emissiveIntensity: .55, flatShading: true }));
-const hitP = at(sAt(T_HIT) + LEN / 2 - 30); { const th = hitP.th; const rx = Math.cos(th), rz = -Math.sin(th);  // starboard unit vector (right of heading)
-  berg.position.set(hitP.x + rx * (BEAM / 2 + 30), 0, hitP.z + rz * (BEAM / 2 + 30) - 20); berg.rotation.y = .4; }
+const warm = glowTex('rgba(255,190,110,.55)', 'rgba(255,150,60,0)');
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(120, 380), new THREE.MeshBasicMaterial({ map: warm, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); /* warm pool removed (edge artefact) */
+// ---------- foam texture: soft streaks along the flow (not noise)
+function foamTex(seed, dens) { const c = document.createElement('canvas'); c.width = 256; c.height = 1024; const g = c.getContext('2d'); const R = mulberry32(seed); g.filter = 'blur(1.6px)';
+  for (let i = 0; i < dens; i++) { const x = 128 + (R() - .5) * 250 * Math.pow(R(), .6); const y = R() * 1024; const len = 20 + R() * 90; const a = (1 - Math.abs(x - 128) / 128) * (.15 + R() * .5);
+    g.strokeStyle = `rgba(240,248,255,${a})`; g.lineWidth = 1.5 + R() * 4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (R() - .5) * 10, y + len / 2, x + (R() - .5) * 8, y + len); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+const fT = foamTex(3, 2600), armT = foamTex(4, 1400);
+// ribbon along the ship's past track: centre wake + two Kelvin arms (diverging ~19.5 deg)
+function ribbon(tex) { const N = 200, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 2 * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2 * 2), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 2 * 4), 4));
+  const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.renderOrder = 2; scene.add(m); return { m, g, N }; }
+const WK = ribbon(fT), ARM = [ribbon(armT), ribbon(armT)];
+function trackPoint(tBack, t) { const [, x, z] = shipAt(t - tBack); const th = thAt(t - tBack); return { x, z, th }; }
+function buildWake(t) { const sternOff = LEN / 2 - 8;
+  // centre: follows the stern's past positions
+  { const { g, N } = WK; const P = g.attributes.position.array, U = g.attributes.uv.array, C = g.attributes.color.array;
+    for (let i = 0; i < N; i++) { const u = i / (N - 1), back = u * 16; const p = trackPoint(back, t); const sx = p.x + Math.sin(p.th) * sternOff, sz = p.z + Math.cos(p.th) * sternOff; const nx = Math.cos(p.th), nz = -Math.sin(p.th);
+      const w = 11 + 34 * Math.pow(u, .6), a = Math.pow(1 - u, 1.3) * .95; for (const k of [0, 1]) { const s = k ? 1 : -1, j = i * 2 + k; P[j * 3] = sx + nx * w * s; P[j * 3 + 1] = .35; P[j * 3 + 2] = sz + nz * w * s; U[j * 2] = k; U[j * 2 + 1] = -back * V0 / 300; C[j * 4] = C[j * 4 + 1] = C[j * 4 + 2] = 1; C[j * 4 + 3] = a; } }
+    g.attributes.position.needsUpdate = g.attributes.uv.needsUpdate = g.attributes.color.needsUpdate = true; }
+  // Kelvin arms: start at the bow, spread outwards at ~19.5 deg from the track behind the ship
+  ARM.forEach(({ g, N }, ai) => { const side = ai ? 1 : -1; const P = g.attributes.position.array, U = g.attributes.uv.array, C = g.attributes.color.array;
+    for (let i = 0; i < N; i++) { const u = i / (N - 1), back = u * 12; const p = trackPoint(back, t); const bx = p.x - Math.sin(p.th) * (LEN / 2 - 4), bz = p.z - Math.cos(p.th) * (LEN / 2 - 4); const nx = Math.cos(p.th), nz = -Math.sin(p.th);
+      const lat = BEAM / 2 + back * V0 * Math.tan(19.5 * DEG); const cx = bx + nx * lat * side, cz = bz + nz * lat * side; const w = 3 + 10 * u, a = Math.pow(1 - u, 1.6) * .75 * cl(back / .2, 0, 1) + (u < .02 ? .5 : 0);
+      for (const k of [0, 1]) { const s = k ? 1 : -1, j = i * 2 + k; P[j * 3] = cx + nx * w * s; P[j * 3 + 1] = .32; P[j * 3 + 2] = cz + nz * w * s; U[j * 2] = k; U[j * 2 + 1] = -back * V0 / 200; C[j * 4] = C[j * 4 + 1] = C[j * 4 + 2] = 1; C[j * 4 + 3] = Math.min(1, a); } }
+    g.attributes.position.needsUpdate = g.attributes.uv.needsUpdate = g.attributes.color.needsUpdate = true; }); }
+// ---------- the iceberg: smooth, pale, softly lit; no disc under it
+function bergGeo() { const geo = new THREE.IcosahedronGeometry(1, 6); const p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = .32 * Math.sin(v.x * 2.3 + 1) * Math.sin(v.z * 1.9) + .2 * Math.sin(v.y * 4 + v.x * 2) + .08 * Math.sin(v.z * 9 + v.y * 7) * Math.sin(v.x * 8);
+    v.multiplyScalar(1 + n); v.x *= 34; v.z *= 24; const pk = Math.max(Math.exp(-Math.pow((v.x + 6) / 12, 2)), .5 * Math.exp(-Math.pow((v.x - 16) / 9, 2)), .3); v.y = v.y > 0 ? v.y * (6 + 22 * pk) : v.y * 6; p.setXYZ(i, v.x, v.y, v.z); }
+  geo.computeVertexNormals();
+  { const n = geo.attributes.normal, acc = new Map(), key = i => p.getX(i).toFixed(2) + ',' + p.getY(i).toFixed(2) + ',' + p.getZ(i).toFixed(2);
+    for (let i = 0; i < p.count; i++) { const k = key(i), a = acc.get(k) || [0, 0, 0]; a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); acc.set(k, a); }
+    for (let i = 0; i < p.count; i++) { const a = acc.get(key(i)), l = Math.hypot(...a) || 1; n.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); } }
+  return geo; }
+const berg = new THREE.Mesh(bergGeo(), new THREE.MeshPhysicalMaterial({ color: '#dfeaf6', roughness: .55, sheen: .6, sheenColor: new THREE.Color('#bfe4ff'), emissive: new THREE.Color('#2a4058'), emissiveIntensity: .45 }));
 scene.add(berg);
-const bergFoam = new THREE.Mesh(new THREE.RingGeometry(30, 42, 64), new THREE.MeshBasicMaterial({ map: fT, transparent: true, opacity: .55, depthWrite: false })); bergFoam.rotation.x = -Math.PI / 2; bergFoam.scale.set(1.15, .9, 1); bergFoam.position.copy(berg.position).setY(.5); scene.add(bergFoam);
-const bergGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(190,225,255,.9)', 'rgba(120,170,230,0)'), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: .22 })); bergGlow.scale.set(170, 170, 1); bergGlow.position.copy(berg.position).setY(14); scene.add(bergGlow);
-// scrape: spray/foam line along the starboard side + sparkles of ice
-const SP = 500, spPos = new Float32Array(SP * 3), spSeed = []; { const R = mulberry32(21); for (let i = 0; i < SP; i++) spSeed.push([R(), R(), R(), R()]); }
+// place: the starboard side brushes the berg at T_HIT (berg on the bow line, a few degrees to starboard at t = 0)
+const T_HIT = 3.75; { const [, x, z] = shipAt(T_HIT), th = thAt(T_HIT); const fwd = -70, lat = BEAM / 2 + 30;
+  berg.position.set(x + Math.cos(th) * lat - Math.sin(th) * fwd, 0, z - Math.sin(th) * lat - Math.cos(th) * fwd); berg.rotation.y = .5; }
+// scrape: foam/spray line where the hull meets the berg
+const SP = 420, spPos = new Float32Array(SP * 3), spSeed = []; { const R = mulberry32(21); for (let i = 0; i < SP; i++) spSeed.push([R(), R(), R(), R()]); }
 const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
-const spray = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: glowTex('rgba(235,248,255,1)', 'rgba(170,220,255,0)'), size: 5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(spray);
-const scrape = new THREE.Mesh(new THREE.PlaneGeometry(10, 120), new THREE.MeshBasicMaterial({ map: fT, transparent: true, opacity: 0, depthWrite: false, color: '#f2f8ff' })); scrape.rotation.x = -Math.PI / 2; scene.add(scrape);
+const spray = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: glowTex('rgba(240,250,255,1)', 'rgba(170,220,255,0)'), size: 4.5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); scene.add(spray);
 const E = id => document.getElementById(id);
 const lab = labels(camera, [
-  { el: E('pT'), t0: .6, t1: 3.6, at: () => [SHIP.position.x, 50, SHIP.position.z], pos: (x, y) => [cl(x - 150, 300, 780), cl(y + 260, 560, 1560)], col: '#ffb547' },
-  { el: E('pB'), t0: .9, t1: 3.6, at: () => [berg.position.x, 26, berg.position.z], pos: (x, y) => [cl(x + 300, 300, 780), cl(y + 40, 560, 1560)], col: '#7fd4ff' },
+  { el: E('pT'), t0: .3, t1: 2.9, at: () => [SHIP.position.x, 30, SHIP.position.z + 40], pos: (x, y) => [cl(x - 170, 300, 780), cl(y + 170, 560, 1560)], col: '#ffb547' },
+  { el: E('pB'), t0: .45, t1: 2.6, at: () => [berg.position.x, 24, berg.position.z], pos: (x, y) => [cl(x + 190, 330, 750), cl(y - 140, 560, 1560)], col: '#7fd4ff' },
 ]);
 function render(t) { t = cl(t, 0, DUR);
-  const sNow = Math.min(sAt(t), sAt(T_HIT + .9) + (sAt(t) - sAt(T_HIT + .9)) * .5); const c = at(sNow);
-  SHIP.position.set(c.x, 0, c.z); SHIP.rotation.y = c.th; buildWake(sNow); fT.offset.y = -t * .12; nT.offset.set(t * .01, -t * .02);
-  const bow = new THREE.Vector3(0, 0, -LEN / 2).applyAxisAngle(V(0, 1, 0), c.th).add(SHIP.position);
-  bowWave.forEach(([m, side]) => { const off = new THREE.Vector3(side * 16, .45, -LEN / 2 + 52).applyAxisAngle(V(0, 1, 0), c.th).add(SHIP.position); m.position.copy(off); m.rotation.z = c.th + side * .28; });
-  // scrape spray along the starboard side while the berg passes
-  const scr = cl((t - T_HIT + .15) / .25, 0, 1) * (1 - cl((t - T_HIT - 1.3) / .4, 0, 1));
-  for (let i = 0; i < SP; i++) { const [a, b, cc, d] = spSeed[i]; const life = ((t * 1.4 + d) % 1); const zl = -LEN / 2 + 25 + a * 110; const p = new THREE.Vector3(BEAM / 2 + 1 + life * 9 * b, 2 + life * 14 * cc - life * life * 10, zl + life * 6).applyAxisAngle(V(0, 1, 0), c.th).add(SHIP.position);
-    spPos[i * 3] = p.x; spPos[i * 3 + 1] = scr > 0 ? p.y : -99; spPos[i * 3 + 2] = p.z; } spGeo.attributes.position.needsUpdate = true; spray.material.opacity = .9 * scr;
-  { const o = new THREE.Vector3(BEAM / 2 + 4, .5, -LEN / 2 + 85).applyAxisAngle(V(0, 1, 0), c.th).add(SHIP.position); scrape.position.copy(o); scrape.rotation.z = c.th; scrape.material.opacity = .95 * cl((t - T_HIT + .1) / .3, 0, 1); }
-  // drone camera: wide high -> drifting -> closer aerial on the starboard bow -> pull back
-  const mid = SHIP.position.clone().lerp(berg.position, .3).add(V(0, 0, 150));
-  const camWide = mid.clone().add(V(-220, 820, 920)), camClose = bow.clone().add(V(300, 560, 520)), camBack = SHIP.position.clone().add(V(-500, 760, 700));
-  const k2 = eio(ramp(t, 3.4, 4.4)), k3 = eio(ramp(t, 5.3, 6.3));
-  const pos = camWide.clone().add(V(40 * t, -12 * t, -30 * t)).lerp(camClose, k2).lerp(camBack, k3);
-  const look = mid.clone().lerp(bow.clone().add(V(40, 0, 70)), k2).lerp(SHIP.position.clone().lerp(berg.position, .3), k3);
-  camera.position.copy(pos); camera.lookAt(look); camera.updateMatrixWorld();
+  const [, x, z] = shipAt(t), th = thAt(t); SHIP.position.set(x, 0, z); SHIP.rotation.y = th; buildWake(t); fT.offset.y = t * .25; armT.offset.y = t * .2; nT.offset.set(t * .004, -t * .01);
+  // scrape spray along the starboard bow while touching
+  const scr = cl((t - T_HIT + .35) / .3, 0, 1) * (1 - cl((t - T_HIT - 1.4) / .5, 0, 1));
+  for (let i = 0; i < SP; i++) { const [a, b, cc, d] = spSeed[i]; const life = (t * 1.3 + d) % 1; const zl = -LEN / 2 + 30 + a * 120;
+    const lx = BEAM / 2 + 1 + life * 8 * b, ly = 1 + life * 12 * cc - life * life * 9, lz = zl + life * 5; const px = x + Math.cos(th) * lx + Math.sin(th) * lz, pz = z - Math.sin(th) * lx + Math.cos(th) * lz;
+    spPos[i * 3] = px; spPos[i * 3 + 1] = scr > 0 ? ly : -99; spPos[i * 3 + 2] = pz; } spGeo.attributes.position.needsUpdate = true; spray.material.opacity = .9 * scr;
+  // ONE continuous drone camera: high behind-right, slowly descending toward the starboard bow for the scrape, then a slow pull-back (no roll)
+  const mid = new THREE.Vector3(x, 0, z).lerp(berg.position, .35);
+  const a = eio(ramp(t, 0, 4.0)), b = eio(ramp(t, 4.55, 6.33));
+  const p0 = new THREE.Vector3(x + 300, 900, z + 1050), p1 = new THREE.Vector3(x + 420, 560, z + 560), p2 = new THREE.Vector3(x + 600, 1050, z + 1250);
+  camera.position.copy(p0.lerp(p1, a)).lerp(p2, b); camera.up.set(0, 1, 0);
+  const l0 = mid.clone().add(V(0, 0, -60)), l1 = berg.position.clone().lerp(new THREE.Vector3(x, 0, z), .55);
+  camera.lookAt(l0.lerp(l1, a)); camera.updateMatrixWorld();
   renderer.render(scene, camera); lab(t);
-  const c1 = sm(ramp(t, .4, .75)) * (1 - sm(ramp(t, 1.9, 2.2))), c2 = sm(ramp(t, 2.25, 2.6)) * (1 - sm(ramp(t, 3.85, 4.1))), c3 = sm(ramp(t, 4.15, 4.5)) * (1 - sm(ramp(t, 5.3, 5.5))), c4 = sm(ramp(t, 5.55, 5.9));
-  for (const [id, a] of [['c1', c1], ['c2', c2], ['c3', c3], ['c4', c4]]) { E(id).style.opacity = a; E(id).style.transform = `translateY(${(1 - a) * 30}px)`; }
-  E('hudt').style.opacity = sm(ramp(t, .1, .5)); E('note').style.opacity = sm(ramp(t, .5, 1)); }
+  const c1 = sm(ramp(t, .2, .45)) * (1 - sm(ramp(t, 1.2, 1.38))), c2 = sm(ramp(t, 1.4, 1.62)) * (1 - sm(ramp(t, 2.8, 2.98))), c3 = sm(ramp(t, 3.0, 3.22)) * (1 - sm(ramp(t, 4.4, 4.58))), c4 = sm(ramp(t, 4.6, 4.82));
+  for (const [id, al] of [['c1', c1], ['c2', c2], ['c3', c3], ['c4', c4]]) { E(id).style.opacity = al; E(id).style.transform = `translateY(${(1 - al) * 30}px)`; }
+  E('hudt').style.opacity = sm(ramp(t, .1, .4)); E('note').style.opacity = sm(ramp(t, .4, .8)); }
 await ready(render);
 </script>
 </body>

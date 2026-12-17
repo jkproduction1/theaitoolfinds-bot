@@ -69,10 +69,10 @@ function pill(big,small,x,y,tx,ty,col,a){ if(a<=0) return; g.save(); g.globalAlp
   g.fillStyle='rgba(6,14,26,.84)'; g.shadowColor=col; g.shadowBlur=26; g.beginPath(); g.roundRect(x-W/2,y-H/2,W,H,18); g.fill(); g.shadowBlur=0; g.strokeStyle=col; g.lineWidth=2.5; g.stroke();
   g.textAlign='center'; g.fillStyle='#fff'; g.font='800 46px '+SANS; g.fillText(big,x,y-(small?6:-15)); if(small){ g.fillStyle='#cfd6e0'; g.font='600 31px '+SANS; g.fillText(small,x,y+36); } g.restore(); }
 function draw(lt){ g.setTransform(1,0,0,1,0,0);
-  const Z=1+0.035*EIO(lt/6.3); g.save(); g.translate(540,1000); g.scale(Z,Z); g.translate(-540,-1000);
+  const Z=1+0.10*(lt/6.33)+0.02*EIO(lt/6.33); g.save(); g.translate(540,1000); g.scale(Z,Z); g.translate(-540,-1000);
   g.drawImage(SKY,0,0); g.save(); g.globalAlpha=.85+.15*Math.sin(lt*1.7); g.drawImage(STARS,0,0); g.restore();
   // galaxy brightness: faint smudge -> full view (as if your eyes could see it)
-  const b=0.11+0.89*EIO((lt-1.4)/2.0);
+  const b=0.26+0.74*EIO((lt-1.2)/2.0);
   g.save(); g.globalCompositeOperation='lighter'; g.translate(GX,GY);
   g.globalAlpha=b*0.95; g.drawImage(GAL,-GW/2,-GH/2); g.globalAlpha=b*0.55; g.drawImage(GALBLUR,-GW/2,-GH/2); g.globalAlpha=b*0.35; g.drawImage(GALBLUR,-GW/2-6,-GH/2-6,GW+12,GH+12);
   g.restore();
@@ -88,10 +88,10 @@ function draw(lt){ g.setTransform(1,0,0,1,0,0);
   g.restore();
   // text
   cap("It's always there…",'',250,CL((lt-0.15)/0.35)*(1-CL((lt-1.9)/0.3)));
-  cap('…just','too faint to see',250,CL((lt-2.0)/0.35)*(1-CL((lt-3.55)/0.3)));
+  cap('…your eyes only','catch its core',250,CL((lt-2.0)/0.35)*(1-CL((lt-3.55)/0.3)));
   cap('','6× wider than the Moon',250,CL((lt-3.9)/0.35));
   pill('Andromeda','2.5 million light-years away',330,1130,GX-150,GY+110,'#ffb547',CL((lt-2.4)/0.4));
   pill('Full Moon','',830,1440,MX,MY+MR+6,'#7fd4ff',CL((lt-2.8)/0.4));
-  g.save(); g.globalAlpha=CL((lt-.5)/.5); g.textAlign='center'; g.font='25px '+MONO; g.fillStyle='rgba(220,228,240,.7)'; g.fillText('scale · true size, brightened',540,1800); g.restore(); }
+  g.save(); g.globalAlpha=CL((lt-.5)/.5); g.textAlign='center'; g.font='700 30px '+MONO; g.fillStyle='rgba(235,240,250,.92)'; g.shadowColor='rgba(0,0,0,1)'; g.shadowBlur=12; g.fillText('scale · true size, brightened',540,1800); g.restore(); }
 window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
 </script></body></html>

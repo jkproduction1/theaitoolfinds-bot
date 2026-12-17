@@ -11,7 +11,7 @@ from house import Film, series, FOLLOW_LINE
 
 W = HERE.parent.parent / "work" / "freeze127"
 A = W / "assets"
-SPEED = {"r0": 1.25, "r1": 1.2, "r2": 1.18}
+SPEED = {"r0": 1.25, "r1": 1.05, "r2": 1.18}
 for f in (HERE / "media").iterdir():
     if f.suffix == ".mp4":  # results sped up x1.45 so every payoff fits the gap
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-filter:v", f"setpts=PTS/{SPEED[f.stem]}", "-an", "-c:v", "libx264", "-crf", "18",
@@ -24,7 +24,7 @@ for k in range(3):
         Image.new("RGB", (280, 430), (34, 34, 34)).save(A / f"th{k}.jpg")
 
 # --- gaps after each "this." so the 3D result plays
-GAPS = {12: 4.6, 24: 4.8, 38: 5.2}
+GAPS = {12: 4.6, 24: 5.65, 38: 4.6}
 if not (A / "voice_raw.mp3").exists():
     shutil.copy(A / "voice.mp3", A / "voice_raw.mp3"); shutil.copy(A / "voice.json", A / "voice_raw.json")
 VT = 1.05  # voice 4 % faster (atempo) to make room for longer result holds
@@ -84,6 +84,7 @@ for k, (a, (ci0, ci1), (pi0, pi1), andi, cmd, prompt, title, cap, hi, desc) in e
     send = round(S[andi] - 0.12, 3)
     p0, p1 = S[pi0], min(E[pi1] - 0.05, send - 0.3)
     if k: p1 = min(p1, p0 + 2.4)
+    if k == 0: c0, c1, p0, p1 = 0.05, 0.4, 0.45, 1.05  # v9 rule 5: the question is typed and readable by ~1 s
     TY.append({"T": T, "slash": t_slash, "c0": c0, "c1": c1, "p0": p0, "p1": p1, "send": send, "card": send + 0.3,
                "full": send + 0.66, "end": nxt, "prompt": prompt, "cap": [w for w in cap.split() if w != "/"], "hi": hi, "cmd": cmd, "desc": desc})
     F.sfx.append((T, "whoosh")); F.sfx.append((send, "click")); F.sfx.append((send + 0.3, "pop"))
@@ -119,7 +120,7 @@ ui = ['<div style="position:absolute;opacity:0;pointer-events:none"><span style=
       '<div id="chipc">' + SPARK + '<div><div class="n" id="chn">/how-its-made</div><div class="d" id="chd"></div></div></div>',
       '<div id="inp"><span id="it"></span><span class="car"></span><span class="plus">+</span><div class="snd" id="snd"></div></div>',
       '<div id="kbw"><div id="kb"></div><div id="sug"></div>' + "".join(keys_html) + '<div id="pop"></div></div>',
-      '<div id="bot">Reply…</div></div>']
+      '<div id="bot">Reply…</div><div id="bigq">Why do you get<br><b>brain freeze?</b></div></div>']
 stages = ""
 for k, (a, _c, _p, _a, cmd, prompt, title, cap, hi, desc) in enumerate(DEMOS):
     _d = TY[k]
@@ -191,6 +192,8 @@ html,body,#root{background:#121212!important}
 .ttl b{display:block;font-weight:700;font-size:44px;color:#fff}.ttl i{display:block;font-family:var(--serif);font-size:44px;color:#bdbdbd}
 #glow{position:absolute;left:-200px;top:200px;width:1500px;height:1500px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,40,.20) 0%,rgba(255,90,40,.07) 40%,rgba(255,90,40,0) 70%);pointer-events:none}
 #serl{z-index:25}
+#bigq{position:absolute;left:70px;right:70px;top:380px;text-align:center;font-family:var(--sans);font-weight:800;font-size:96px;line-height:1.08;letter-spacing:-.03em;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+#bigq b{color:#ff6a3d;font-weight:900}
 #serl .series{background:rgba(18,18,18,.88)!important;color:#ececec!important;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #end{position:absolute;inset:0;background:#121212;opacity:0;font-family:var(--sans);z-index:30}
 #end svg{position:absolute;left:490px;top:300px;width:100px;height:100px}
@@ -252,7 +255,7 @@ TY.forEach((d,k)=>{
   F2('#hk'+k,{y:0,rotation:0},{y:-24,rotation:-1.5,duration:Math.max(.5,d.send-d.T-0.3),ease:'sine.inOut'},d.T+0.37);
   F2('#hk'+k,{opacity:1},{opacity:0,duration:.14,ease:'none'},d.send-0.18);});
 /* series pill stays visible during results (director 11-27) */
-tl.set(['#st0','#st1','#st2'],{opacity:0},0); tl.set(['#kbw','#inp'],{y:0,opacity:1},0); tl.set('#snd',{backgroundColor:'#3a3a3a'},0);
+tl.set(['#st0','#st1','#st2'],{opacity:0},0); tl.set('#bigq',{opacity:1,y:0},0); F2('#bigq',{opacity:1,y:0},{opacity:0,y:-40,duration:.25,ease:'power2.in'},TY[0].send-0.2); tl.set(['#kbw','#inp'],{y:0,opacity:1},0); tl.set('#snd',{backgroundColor:'#3a3a3a'},0);
 tl.set('#st2',{opacity:0},END+0.3); tl.set('#ui',{opacity:0},END);
 F2('#end',{opacity:0},{opacity:1,duration:.1,ease:'none'},END);
 F2('#end svg',{scale:0,rotation:-90},{scale:1,rotation:0,duration:.45,ease:'back.out(2)'},END+0.05);
