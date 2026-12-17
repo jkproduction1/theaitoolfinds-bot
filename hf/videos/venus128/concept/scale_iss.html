@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><title>scale iss</title><style>html,body{margin:0;background:#000}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{display:block}
+@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(inter-latin-600-normal.woff2)}@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(jetbrains-mono-latin-400-normal.woff2)}</style>
+</head><body><div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div><script>
+// venus128 r2: /scale the space station versus a football field. Own drawing (generic ISS silhouette, generic field, no team/league marks).
+// Facts: NASA "International Space Station Facts and Figures" (nasa.gov, updated 2024-07-16): "356 feet (109 meters) end-to-end, one yard shy of
+// the full length of an American football field including the end zones"; "five miles per second"; "16 orbits of Earth" in 24 hours.
+// American football field incl. end zones = 120 yd = 360 ft (110 m) long, 160 ft wide. Array/module sizes approximate, for the look.
+const g = document.getElementById('c').getContext('2d'), W = 1080, H = 1920;
+const CL = x => x < 0 ? 0 : x > 1 ? 1 : x, RAMP = (t, a, b) => CL((t - a) / (b - a)), SM = x => x * x * (3 - 2 * x);
+const EIO = x => (x = CL(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), EO = x => 1 - Math.pow(1 - CL(x), 4);
+const POP = x => { x = CL(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const STARS = [...Array(300)].map(() => [R() * W, R() * H, R() * 1.6 + .3, R()]);
+const PX = 3.55; // px per foot at scale 1
+const CX = 540, CY = 1080;
+function cap(t, t0, t1, pre, hb, post) { const a = SM(RAMP(t, t0, t0 + .3)) * (t1 ? 1 - SM(RAMP(t, t1, t1 + .25)) : 1); if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.translate(0, (1 - SM(RAMP(t, t0, t0 + .35))) * 30); g.font = '800 64px Inter'; g.textBaseline = 'middle';
+  const w1 = g.measureText(pre).width, w2 = g.measureText(hb).width, w3 = g.measureText(post).width, sp = 16; let x = 540 - (w1 + w2 + w3 + (pre ? sp : 0) + (post ? sp : 0) + 24) / 2; const y = 250;
+  g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 30; g.fillStyle = '#fff'; g.fillText(pre, x, y); x += w1 + (pre ? sp : 0); g.shadowBlur = 0;
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(x - 12, y - 42, w2 + 24, 84, 12); g.fill(); g.fillStyle = '#141414'; g.fillText(hb, x, y + 2); x += w2 + 24 + sp;
+  g.shadowBlur = 30; g.fillStyle = '#fff'; g.fillText(post, x, y); g.restore(); }
+function pill(x, y, a, sc, title, sub, col) {
+  if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(sc, sc);
+  g.font = '800 46px Inter'; const w1 = g.measureText(title).width; g.font = '600 31px Inter'; const w2 = sub ? g.measureText(sub).width : 0;
+  const w = Math.max(w1, w2) + 60, h = sub ? 108 : 72;
+  g.shadowColor = col; g.shadowBlur = 30; g.fillStyle = 'rgba(6,14,26,.88)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 18); g.fill();
+  g.shadowBlur = 0; g.lineWidth = 2.5; g.strokeStyle = col; g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 46px Inter'; g.fillText(title, 0, sub ? -h / 2 + 52 : 16);
+  if (sub) { g.font = '600 31px Inter'; g.fillStyle = '#cfd6e0'; g.fillText(sub, 0, 34); } g.restore(); }
+function field(s, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.translate(CX, CY); g.scale(s, s);
+  const L = 360 * PX, Wd = 160 * PX;
+  g.fillStyle = '#2f7a3a'; g.fillRect(-Wd / 2 - 60, -L / 2 - 60, Wd + 120, L + 120);
+  for (let i = 0; i < 24; i++) { g.fillStyle = i % 2 ? '#358442' : '#2c7136'; g.fillRect(-Wd / 2, -L / 2 + i * L / 24, Wd, L / 24); }
+  g.fillStyle = '#25602f'; g.fillRect(-Wd / 2, -L / 2, Wd, 30 * PX); g.fillRect(-Wd / 2, L / 2 - 30 * PX, Wd, 30 * PX);
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5; g.strokeRect(-Wd / 2, -L / 2, Wd, L);
+  for (let y = 0; y <= 100; y += 5) { const yy = -L / 2 + (30 + y * 3) * PX * 1; g.lineWidth = y % 10 ? 2.5 : 4.5; g.beginPath(); g.moveTo(-Wd / 2, yy); g.lineTo(Wd / 2, yy); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '800 46px Inter'; g.textAlign = 'center';
+  [10, 20, 30, 40, 50, 40, 30, 20, 10].forEach((n, i) => { const yy = -L / 2 + (30 + (i + 1) * 30) * PX; g.save(); g.translate(-Wd / 2 + 70, yy); g.rotate(Math.PI / 2); g.fillText(n, 0, 16); g.restore(); g.save(); g.translate(Wd / 2 - 70, yy); g.rotate(-Math.PI / 2); g.fillText(n, 0, 16); g.restore(); });
+  g.restore(); }
+function wing(x, y, w, h) { const gr = g.createLinearGradient(x, y, x + w, y); gr.addColorStop(0, '#5a3d14'); gr.addColorStop(.5, '#b58a3a'); gr.addColorStop(1, '#5a3d14');
+  g.fillStyle = gr; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(30,20,8,.8)'; g.lineWidth = 1.5; for (let k = 1; k < 10; k++) { g.beginPath(); g.moveTo(x + w * k / 10, y); g.lineTo(x + w * k / 10, y + h); g.stroke(); }
+  g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke(); }
+function iss(s, rot, sh) { g.save(); g.translate(CX, CY); g.rotate(rot); g.scale(s, s);
+  if (sh) { g.save(); g.translate(30, 40); g.globalAlpha = sh; g.filter = 'blur(10px)'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(-14, -178 * PX, 28, 356 * PX); g.fillRect(-120 * PX, -10, 240 * PX, 20); g.restore(); }
+  const T = 178 * PX; // half truss
+  // arrays: 4 per end, sticking out sideways
+  [-T + 8, -T + 8 + 46 * PX, T - 8 - 14 * PX - 46 * PX, T - 8 - 14 * PX].forEach(y => { wing(-118 * PX, y, 112 * PX, 14 * PX); wing(6 * PX, y, 112 * PX, 14 * PX); });
+  // truss
+  g.fillStyle = '#c9ccd2'; g.fillRect(-7 * PX, -T, 14 * PX, 2 * T); g.strokeStyle = 'rgba(80,85,95,.9)'; g.lineWidth = 2;
+  for (let y = -T; y < T; y += 18) { g.beginPath(); g.moveTo(-7 * PX, y); g.lineTo(7 * PX, y + 18); g.stroke(); }
+  // radiators
+  g.fillStyle = '#eef0f2'; [[-60, 1], [40, 1]].forEach(([y]) => { g.fillRect(8 * PX, y * PX, 45 * PX, 6 * PX); g.fillRect(-53 * PX, (y + 14) * PX, 45 * PX, 6 * PX); });
+  // pressurized modules (cross the truss)
+  const mod = (x, y, w, h) => { const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, '#f4f4f2'); gr.addColorStop(.5, '#d9dadc'); gr.addColorStop(1, '#9fa3aa'); g.fillStyle = gr; g.beginPath(); g.roundRect(x, y, w, h, h / 2.2); g.fill(); g.strokeStyle = 'rgba(90,95,105,.7)'; g.lineWidth = 2; g.stroke(); };
+  mod(-8 * PX, -95 * PX, 16 * PX, 90 * PX); mod(-8 * PX, 6 * PX, 16 * PX, 100 * PX); mod(-55 * PX, -8 * PX, 110 * PX, 15 * PX);
+  g.restore(); }
+function bar(x, y0, y1, a, col, top, sub) { if (a <= 0) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = 5; const yy = y0 + (y1 - y0) * EO(a);
+  g.beginPath(); g.moveTo(x, y0); g.lineTo(x, yy); g.stroke(); g.beginPath(); g.moveTo(x - 20, y0); g.lineTo(x + 20, y0); g.moveTo(x - 20, yy); g.lineTo(x + 20, yy); g.stroke(); g.restore(); }
+function draw(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const fa = SM(RAMP(t, 2.0, 2.8)); // space -> field
+  const bg = g.createRadialGradient(540, 900, 100, 540, 900, 1300); bg.addColorStop(0, '#0d1830'); bg.addColorStop(1, '#03050c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  STARS.forEach(([x, y, r, s]) => { g.globalAlpha = (.35 + .4 * Math.sin(t * 2 + s * 20) ** 2) * (1 - fa); g.fillStyle = '#cfe0ff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); g.globalAlpha = 1;
+  // Earth limb below in the space shot
+  if (fa < 1) { g.save(); g.globalAlpha = 1 - fa; const eg = g.createRadialGradient(540, 3400, 1500, 540, 3400, 1720); eg.addColorStop(0, '#1d5d9a'); eg.addColorStop(.93, '#4aa3e8'); eg.addColorStop(.97, 'rgba(140,210,255,.7)'); eg.addColorStop(1, 'rgba(140,210,255,0)');
+    g.fillStyle = eg; g.beginPath(); g.arc(540, 3400 + 200 * EIO(RAMP(t, 0, 2.4)), 1720, 0, 7); g.fill(); g.restore(); }
+  const z = 1.25 - .27 * EIO(RAMP(t, 0, 2.6)) - .08 * EIO(RAMP(t, 4.3, 6.3));
+  field(z, fa);
+  const rot = (1 - EIO(RAMP(t, 0, 2.6))) * .5 + Math.sin(t * .8) * .01;
+  iss(z, rot, fa * .8);
+  // measurement bars
+  const L = 360 * PX * z, Li = 356 * PX * z, ba = SM(RAMP(t, 2.9, 3.5)) * (1 - SM(RAMP(t, 4.3, 4.6)));
+  bar(110, CY - L / 2, CY + L / 2, ba, '#ffffff'); bar(970, CY - Li / 2, CY + Li / 2, ba, '#ffb547');
+  pill(270, CY + 60, ba, .86 + .14 * POP(RAMP(t, 2.9, 3.35)), 'Field', '360 ft · 110 m', '#ffffff');
+  pill(800, CY - 160, ba, .86 + .14 * POP(RAMP(t, 3.05, 3.5)), 'Space station', '356 ft · 109 m', '#ffb547');
+  pill(540, 1560, SM(RAMP(t, .5, .9)) * (1 - SM(RAMP(t, 1.9, 2.2))), .86 + .14 * POP(RAMP(t, .5, .95)), 'Space station', 'circling Earth', '#7fd4ff');
+  // speed streaks for the last beat
+  const sa = SM(RAMP(t, 4.4, 4.9)); if (sa > 0) { g.save(); g.globalAlpha = sa * .6; g.strokeStyle = '#ffffff'; g.lineWidth = 3;
+    for (let i = 0; i < 26; i++) { const x = (i * 97 + 30) % 1080, y = ((i * 211 + t * 2600) % 2300) - 200; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 160); g.stroke(); } g.restore();
+    pill(540, 1600, SM(RAMP(t, 4.7, 5.1)), .86 + .14 * POP(RAMP(t, 4.7, 5.15)), '16 laps of Earth', 'every 24 hours', '#ffb547'); }
+  cap(t, .1, 2.0, '', '356 feet', 'of space station');
+  cap(t, 2.2, 4.15, 'One', 'yard', 'short of a full field');
+  cap(t, 4.35, 0, 'Flying', '5 miles', 'every second');
+  g.globalAlpha = SM(RAMP(t, .5, 1)); g.font = '500 25px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(230,235,245,.8)'; g.textAlign = 'center';
+  g.fillText('scale · lengths to scale, field incl. end zones', 540, 1820); g.globalAlpha = 1; g.textAlign = 'left';
+}
+window.DUR = 6.33; window.draw = draw; window.renderAt = draw; document.fonts.load('800 64px Inter').then(() => { draw(3); document.title = 'ok'; });
+</script></body></html>

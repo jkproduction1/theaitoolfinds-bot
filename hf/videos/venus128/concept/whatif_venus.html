@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if you stepped outside on Venus</title>
+<!-- venus128 r0: /zack-d-films what if you stepped outside on Venus. An astronaut steps onto the flat volcanic plain under a thick
+  orange sky; the air presses down, the suit heats up, a crushed robot lander lies nearby.
+  Facts (science.nasa.gov/venus/venus-facts, 2026-12): surface "about 872 degrees Fahrenheit (467 Celsius)", "hot enough to melt lead";
+  pressure "about 93 times" Earth's, "the same force as being more than 3,000 feet underwater on Earth (930 meters)"; ten probes reached
+  the surface, "The longest survivor lasted two hours". Lander, astronaut and terrain are our own drawing (generic, no real probe copied). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">The air crushes like <span class="hb">3,000&nbsp;ft</span> under the sea</div>
+    <div class="cap" id="c2"><span class="hb">872&nbsp;°F</span> (467&nbsp;°C): hot enough to melt lead</div>
+    <div class="cap" id="c3">The best robot lander lasted <span class="hb">2&nbsp;hours</span></div>
+    <div class="pill hot" id="pA">You<small>93× Earth's air pressure</small></div>
+    <div class="pill red" id="pB">Lander<small>dead in 2 hours</small></div>
+    <div id="note">what-if · Venus surface, our reconstruction</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(42, [.42, .24, .07], [1.0, .78, .38]);
+bgU.uT.value.set(.12, .06, .0);
+renderer.toneMappingExposure = 1.05;
+const rnd = mulberry32(12801);
+scene.fog = new THREE.FogExp2('#d49a4c', .05);
+// ---- ground: flat volcanic plain with cracked slabs (like the plains photographed on Venus, own drawing)
+function groundTex() { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#6e5238'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 9000; i++) { const x = rnd() * 1024, y = rnd() * 1024, r = 1 + rnd() * 6; g.fillStyle = rnd() < .5 ? 'rgba(40,20,8,.25)' : 'rgba(210,140,70,.18)'; g.fillRect(x, y, r, r); }
+  g.strokeStyle = 'rgba(25,12,4,.75)'; g.lineWidth = 3;
+  for (let i = 0; i < 160; i++) { let x = rnd() * 1024, y = rnd() * 1024; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd() - .5) * 120; y += (rnd() - .5) * 120; g.lineTo(x, y); } g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 14); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const gGeo = new THREE.PlaneGeometry(400, 400, 160, 160); gGeo.rotateX(-Math.PI / 2);
+{ const p = gGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i);
+  p.setY(i, .15 * Math.sin(x * .7) * Math.cos(z * .5) + .5 * Math.sin(x * .09 + z * .07) + (z < -60 ? (Math.sin(x * .05) * 6 + 7) * sm(cl((-z - 60) / 60)) : 0)); } gGeo.computeVertexNormals(); }
+const ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ map: groundTex(), roughness: .95, color: '#9c7a58' })); scene.add(ground);
+// slabs
+const slabMat = new THREE.MeshStandardMaterial({ color: '#5e3518', roughness: .9 });
+for (let i = 0; i < 90; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.6 + rnd() * 2.4, .08 + rnd() * .18, .5 + rnd() * 2), slabMat);
+  s.position.set((rnd() - .5) * 40, .02, -rnd() * 45 + 1); s.rotation.set((rnd() - .5) * .15, rnd() * 3, (rnd() - .5) * .15); scene.add(s); }
+// light: dim, orange, from a hidden sun behind thick clouds
+scene.add(new THREE.HemisphereLight('#ffb35a', '#3a1a08', 1.3));
+const key = new THREE.DirectionalLight('#ffcf8a', 1.4); key.position.set(-6, 14, -10); scene.add(key);
+// ---- astronaut (standing, seen from behind)
+const suit = new THREE.MeshStandardMaterial({ color: '#eceae4', roughness: .55, emissive: '#ff3a0a', emissiveIntensity: 0 });
+const dark = new THREE.MeshStandardMaterial({ color: '#3a3d44', roughness: .6, emissive: '#ff3a0a', emissiveIntensity: 0 });
+const gold = new THREE.MeshStandardMaterial({ color: '#d9a441', metalness: 1, roughness: .25 });
+const astro = new THREE.Group(); scene.add(astro);
+const body = new THREE.Group(); astro.add(body);
+const cap = (r, l, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 8, 16), m);
+const torso = cap(.36, .55, suit); torso.position.y = 1.55; body.add(torso);
+const pack = new THREE.Mesh(new THREE.BoxGeometry(.62, .7, .3), suit); pack.position.set(0, 1.6, .36); body.add(pack);
+[-.17, .17].forEach(x => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .62, 20), new THREE.MeshStandardMaterial({ color: '#d7d9dd', metalness: .5, roughness: .35 })); c.position.set(x, 1.62, .55); body.add(c); });
+const packD = new THREE.Mesh(new THREE.BoxGeometry(.5, .14, .31), dark); packD.position.set(0, 1.37, .38); body.add(packD);
+const helm = new THREE.Mesh(new THREE.SphereGeometry(.3, 32, 24), suit); helm.position.set(0, 2.25, 0); body.add(helm);
+const visor = new THREE.Mesh(new THREE.SphereGeometry(.24, 32, 24, 0, Math.PI * 2, 0, Math.PI * .55), gold); visor.position.set(0, 2.25, -.12); visor.rotation.x = -Math.PI / 2 + .3; body.add(visor);
+const rim = new THREE.Mesh(new THREE.TorusGeometry(.27, .045, 12, 32), dark); rim.position.set(0, 2.03, 0); rim.rotation.x = Math.PI / 2; body.add(rim);
+const limb = (x, y, l) => { const g = new THREE.Group(); const c = cap(.13, l, suit); c.position.y = -l / 2 - .1; g.add(c);
+  const h = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 12), dark); h.position.y = -l - .22; g.add(h);
+  [.3, .62].forEach(f => { const r = new THREE.Mesh(new THREE.TorusGeometry(.135, .028, 8, 24), dark); r.rotation.x = Math.PI / 2; r.position.y = -.1 - l * f; g.add(r); });
+  g.position.set(x, y, 0); body.add(g); return g; };
+const arms = [limb(-.45, 1.9, .62), limb(.45, 1.9, .62)], legs = [limb(-.18, 1.1, .78), limb(.18, 1.1, .78)];
+// ---- generic lander lying tilted on the plain (own design: ring skirt + round body + dish)
+const lander = new THREE.Group(); scene.add(lander);
+const lm = new THREE.MeshStandardMaterial({ color: '#b9b2a6', metalness: .6, roughness: .5 });
+const lmD = new THREE.MeshStandardMaterial({ color: '#3b3632', metalness: .4, roughness: .6 });
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .16, 12, 40), lmD); ring.rotation.x = Math.PI / 2; ring.position.y = .2; lander.add(ring);
+const skirt = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.1, .5, 32), lm); skirt.position.y = .35; lander.add(skirt);
+const ball = new THREE.Mesh(new THREE.SphereGeometry(.75, 32, 24), lm); ball.position.y = 1.1; lander.add(ball);
+const dish = new THREE.Mesh(new THREE.ConeGeometry(.5, .25, 24, 1, true), lmD); dish.position.y = 1.95; dish.rotation.x = Math.PI; lander.add(dish);
+const ant = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.1, 8), lmD); ant.position.set(.3, 2.2, 0); ant.rotation.z = -.3; lander.add(ant);
+lander.position.set(4.2, 0, -6.5); lander.rotation.set(.12, .6, -.18); lander.scale.setScalar(.95);
+const scorch = glowSprite(scene, 3, 'rgba(255,120,30,.6)', 0); scorch.position.set(4.2, 1, -6.5);
+// heat shimmer dust
+const ND = 500, dg = new THREE.BufferGeometry(), dp = new Float32Array(ND * 3), ds = [];
+for (let i = 0; i < ND; i++) ds.push([(rnd() - .5) * 30, rnd() * 8, -rnd() * 30 + 6, .2 + rnd() * .6]);
+dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: '#ffd29a', size: 3, sizeAttenuation: false, transparent: true, opacity: .55, depthWrite: false })); scene.add(dust);
+const heatGlow = glowSprite(scene, 4, 'rgba(255,170,90,.9)', 0);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: .9, t1: 2.2, at: () => [astro.position.x, 2.3, astro.position.z], pos: (x, y) => [cl(x - 230, 280, 800), y - 230], col: '#ffb547' },
+  { el: E('pB'), t0: 4.55, t1: null, at: () => [4.2, 1.4, -6.5], pos: (x, y) => [cl(x, 260, 820), y - 260], col: '#ff4a4a' }]);
+function render(t) { t = cl(t, 0, DUR);
+  // walk: a few slow, heavy steps forward, then sink to the knees
+  const walk = eio(ramp(t, 0, 4.4)), kneel = sm(ramp(t, 4.3, 5.6));
+  astro.position.set(-.3 + .6 * walk, 0, 1.2 - 2.6 * walk);
+  const ph = t * 3.2 * (1 - kneel);
+  legs[0].rotation.x = Math.sin(ph) * .35 * (1 - kneel) - 1.2 * kneel; legs[1].rotation.x = -Math.sin(ph) * .35 * (1 - kneel) - 1.2 * kneel;
+  arms[0].rotation.x = -Math.sin(ph) * .25 + .2 * kneel; arms[1].rotation.x = Math.sin(ph) * .25 + .2 * kneel;
+  arms[0].rotation.z = -.25 - .15 * kneel; arms[1].rotation.z = .25 + .15 * kneel;
+  body.position.y = -0.62 * kneel + Math.abs(Math.sin(ph)) * .04; body.rotation.x = .25 * kneel;
+  // heat on the suit
+  const heat = sm(ramp(t, 2.2, 4.4));
+  suit.emissive.set('#ff4a10'); suit.emissiveIntensity = 1.1 * heat; dark.emissiveIntensity = .9 * heat;
+  heatGlow.material.opacity = .45 * heat; heatGlow.scale.setScalar(3 + 1.5 * heat); heatGlow.position.set(astro.position.x, 1.6 + body.position.y, astro.position.z);
+  scorch.material.opacity = .25 + .15 * Math.sin(t * 3);
+  const da = dg.attributes.position.array;
+  ds.forEach(([x, y0, z, s], i) => da.set([x + Math.sin(t * s + i) * .4, (y0 + t * s * .6) % 8, z], i * 3)); dg.attributes.position.needsUpdate = true;
+  // camera: low behind the astronaut, slow push-in; shimmer grows with heat
+  const push = eio(ramp(t, 0, 6.3)), sh = .015 + .03 * heat;
+  camera.position.set(-2.6 + .8 * push + Math.sin(t * 23) * sh, 3.4 - .5 * push + Math.cos(t * 19) * sh, 9.5 - 2.4 * push);
+  camera.lookAt(V(.7 + .4 * push, 1.1, -3)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.1], [2.3, 4.15], [4.35, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)) * (1 - sm(ramp(t, 4.2, 4.6))); }
+await ready(render);
+</script>
+</body>
+</html>
