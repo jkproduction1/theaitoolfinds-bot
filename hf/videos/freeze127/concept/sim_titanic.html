@@ -19,9 +19,9 @@
     <div class="cap" id="c2">“Hard a-starboard” <span class="hb">= turn left</span></div>
     <div class="cap" id="c3">Too late: <span class="hb">it scrapes the side</span></div>
     <div class="cap" id="c4"><span class="hb">2 h 40 min</span> later, she was gone</div>
-    <div class="pill hot" id="pT">Titanic<small>269 m · ~22 knots</small></div>
+    <div class="pill hot" id="pT">Titanic<small>269 m long</small></div>
     <div class="pill" id="pB">Iceberg<small>dead ahead</small></div>
-    <div id="hudt">14 APRIL 1912 · 11:40 PM · MOONLESS · CALM</div>
+    <div id="hudt">14 APRIL 1912 · 11:40 PM</div>
     <div id="note">simulate · own reconstruction · time compressed</div>
   </div>
 </div>
@@ -37,7 +37,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #note{position:absolute;left:0;right:0;top:1800px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.75)}</style>`);
 const { renderer, scene, camera } = setup(34, [.01, .016, .035], [.03, .05, .1]);
 renderer.toneMappingExposure = 1.35; scene.environment = null;
-scene.fog = new THREE.FogExp2('#070b18', .00055);
+scene.fog = new THREE.FogExp2('#070b18', .00022);
 const rnd = mulberry32(1415);
 // ---------- sea: black glass with mirrored stars, starlight sheen, faint swell
 const SEA = 40000;
@@ -51,7 +51,7 @@ sea.rotation.x = -Math.PI / 2; scene.add(sea);
 scene.add(new THREE.HemisphereLight('#5d78b8', '#05070c', .55));
 const key = new THREE.DirectionalLight('#aebfff', .9); key.position.set(-400, 900, -300); scene.add(key);
 // ---------- ship trajectory: straight, then the bow swings to port (heading theta > 0 = left). s = metres along the path.
-const S_TURN = 160, TURN_LEN = 220, THMAX = .34;
+const S_TURN = 110, TURN_LEN = 200, THMAX = .62;
 function heading(s) { return s < S_TURN ? 0 : THMAX * sm(cl((s - S_TURN) / TURN_LEN, 0, 1)); }
 const PATH = []; { let x = 0, z = 0; for (let s = -1600; s <= 900; s += 2) { PATH.push({ s, x, z, th: heading(s) }); const th = heading(s); x += -Math.sin(th) * 2; z += -Math.cos(th) * 2; } }
 function at(s) { const i = cl(Math.round((s + 1600) / 2), 0, PATH.length - 1); return PATH[i]; }
@@ -86,14 +86,14 @@ const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: warm, blending: TH
 
 const shipLight = new THREE.PointLight('#ffc27a', 4000, 420, 1.6); shipLight.position.set(0, 60, 0); SHIP.add(shipLight);
 // ---------- wake: foam ribbon along the past path behind the stern (+ bow wave at the stem)
-const fC = document.createElement('canvas'); fC.width = 256; fC.height = 1024; { const g = fC.getContext('2d'); const R = mulberry32(3); for (let i = 0; i < 9000; i++) { const x = R() * 256, y = R() * 1024; const c = Math.abs(x - 128) / 128; g.fillStyle = `rgba(230,240,255,${(1 - c * c) * R() * .55})`; g.beginPath(); g.arc(x, y, .6 + R() * 2.2, 0, 7); g.fill(); } }
+const fC = document.createElement('canvas'); fC.width = 256; fC.height = 1024; { const g = fC.getContext('2d'); const R = mulberry32(3); for (let i = 0; i < 16000; i++) { const x = R() * 256, y = R() * 1024; const c = Math.abs(x - 128) / 128; g.fillStyle = `rgba(235,245,255,${(1 - c * c * c) * (.35 + R() * .65)})`; g.beginPath(); g.arc(x, y, .6 + R() * 2.2, 0, 7); g.fill(); } }
 const fT = new THREE.CanvasTexture(fC); fT.wrapS = fT.wrapT = THREE.RepeatWrapping;
 const WAKE_N = 260, wakeGeo = new THREE.BufferGeometry(); const wPos = new Float32Array(WAKE_N * 2 * 3), wUV = new Float32Array(WAKE_N * 2 * 2), wCol = new Float32Array(WAKE_N * 2 * 4); const wIdx = [];
 for (let i = 0; i < WAKE_N - 1; i++) { const a = i * 2; wIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
 wakeGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wakeGeo.setAttribute('uv', new THREE.BufferAttribute(wUV, 2)); wakeGeo.setAttribute('color', new THREE.BufferAttribute(wCol, 4)); wakeGeo.setIndex(wIdx);
 const wake = new THREE.Mesh(wakeGeo, new THREE.MeshBasicMaterial({ map: fT, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); scene.add(wake);
 function buildWake(sNow) { const sStern = sNow - LEN / 2 + 6; for (let i = 0; i < WAKE_N; i++) { const u = i / (WAKE_N - 1); const s = sStern - u * 1300; const p = at(s); const q = at(s - 4); const dx = p.x - q.x, dz = p.z - q.z; const l = Math.hypot(dx, dz) || 1; const nx = -dz / l, nz = dx / l;
-    const w = 12 + 120 * Math.pow(u, .7); const a = (1 - u) * (1 - u) * .95; for (const k of [0, 1]) { const sg = k ? 1 : -1; const j = (i * 2 + k); wPos[j * 3] = p.x + nx * w * sg; wPos[j * 3 + 1] = .4; wPos[j * 3 + 2] = p.z + nz * w * sg; wUV[j * 2] = k; wUV[j * 2 + 1] = s / 260; wCol[j * 4] = 1; wCol[j * 4 + 1] = 1; wCol[j * 4 + 2] = 1; wCol[j * 4 + 3] = a; } }
+    const w = 12 + 120 * Math.pow(u, .7); const a = Math.pow(1 - u, 1.1); for (const k of [0, 1]) { const sg = k ? 1 : -1; const j = (i * 2 + k); wPos[j * 3] = p.x + nx * w * sg; wPos[j * 3 + 1] = .4; wPos[j * 3 + 2] = p.z + nz * w * sg; wUV[j * 2] = k; wUV[j * 2 + 1] = s / 260; wCol[j * 4] = 1; wCol[j * 4 + 1] = 1; wCol[j * 4 + 2] = 1; wCol[j * 4 + 3] = a; } }
   wakeGeo.attributes.position.needsUpdate = true; wakeGeo.attributes.uv.needsUpdate = true; wakeGeo.attributes.color.needsUpdate = true; }
 const bowWave = []; for (const side of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 90), new THREE.MeshBasicMaterial({ map: fT, transparent: true, opacity: .7, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); bowWave.push([m, side]); }
 // ---------- the iceberg: pale soft-edged form, placed so the starboard bow grazes it
@@ -110,7 +110,8 @@ const bergGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(
 // scrape: spray/foam line along the starboard side + sparkles of ice
 const SP = 500, spPos = new Float32Array(SP * 3), spSeed = []; { const R = mulberry32(21); for (let i = 0; i < SP; i++) spSeed.push([R(), R(), R(), R()]); }
 const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
-const spray = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: glowTex('rgba(235,248,255,1)', 'rgba(170,220,255,0)'), size: 3.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(spray);
+const spray = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: glowTex('rgba(235,248,255,1)', 'rgba(170,220,255,0)'), size: 5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(spray);
+const scrape = new THREE.Mesh(new THREE.PlaneGeometry(10, 120), new THREE.MeshBasicMaterial({ map: fT, transparent: true, opacity: 0, depthWrite: false, color: '#f2f8ff' })); scrape.rotation.x = -Math.PI / 2; scene.add(scrape);
 const E = id => document.getElementById(id);
 const lab = labels(camera, [
   { el: E('pT'), t0: .6, t1: 3.6, at: () => [SHIP.position.x, 50, SHIP.position.z], pos: (x, y) => [cl(x - 150, 300, 780), cl(y + 260, 560, 1560)], col: '#ffb547' },
@@ -125,12 +126,13 @@ function render(t) { t = cl(t, 0, DUR);
   const scr = cl((t - T_HIT + .15) / .25, 0, 1) * (1 - cl((t - T_HIT - 1.3) / .4, 0, 1));
   for (let i = 0; i < SP; i++) { const [a, b, cc, d] = spSeed[i]; const life = ((t * 1.4 + d) % 1); const zl = -LEN / 2 + 25 + a * 110; const p = new THREE.Vector3(BEAM / 2 + 1 + life * 9 * b, 2 + life * 14 * cc - life * life * 10, zl + life * 6).applyAxisAngle(V(0, 1, 0), c.th).add(SHIP.position);
     spPos[i * 3] = p.x; spPos[i * 3 + 1] = scr > 0 ? p.y : -99; spPos[i * 3 + 2] = p.z; } spGeo.attributes.position.needsUpdate = true; spray.material.opacity = .9 * scr;
+  { const o = new THREE.Vector3(BEAM / 2 + 4, .5, -LEN / 2 + 85).applyAxisAngle(V(0, 1, 0), c.th).add(SHIP.position); scrape.position.copy(o); scrape.rotation.z = c.th; scrape.material.opacity = .95 * cl((t - T_HIT + .1) / .3, 0, 1); }
   // drone camera: wide high -> drifting -> closer aerial on the starboard bow -> pull back
-  const mid = SHIP.position.clone().lerp(berg.position, .38).add(V(0, 0, 60));
-  const camWide = mid.clone().add(V(-260, 640, 760)), camClose = bow.clone().add(V(230, 240, 300)), camBack = SHIP.position.clone().add(V(-500, 760, 700));
+  const mid = SHIP.position.clone().lerp(berg.position, .3).add(V(0, 0, 150));
+  const camWide = mid.clone().add(V(-220, 820, 920)), camClose = bow.clone().add(V(300, 560, 520)), camBack = SHIP.position.clone().add(V(-500, 760, 700));
   const k2 = eio(ramp(t, 3.4, 4.4)), k3 = eio(ramp(t, 5.3, 6.3));
   const pos = camWide.clone().add(V(40 * t, -12 * t, -30 * t)).lerp(camClose, k2).lerp(camBack, k3);
-  const look = mid.clone().lerp(bow.clone().add(V(14, 0, 30)), k2).lerp(SHIP.position.clone().lerp(berg.position, .3), k3);
+  const look = mid.clone().lerp(bow.clone().add(V(40, 0, 70)), k2).lerp(SHIP.position.clone().lerp(berg.position, .3), k3);
   camera.position.copy(pos); camera.lookAt(look); camera.updateMatrixWorld();
   renderer.render(scene, camera); lab(t);
   const c1 = sm(ramp(t, .4, .75)) * (1 - sm(ramp(t, 1.9, 2.2))), c2 = sm(ramp(t, 2.25, 2.6)) * (1 - sm(ramp(t, 3.85, 4.1))), c3 = sm(ramp(t, 4.15, 4.5)) * (1 - sm(ramp(t, 5.3, 5.5))), c4 = sm(ramp(t, 5.55, 5.9));
