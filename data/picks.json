@@ -1,52 +1,52 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "category": "ideas",
   "items": [],
   "demos": [
     {
-      "title": "You on another planet (08:00 PROMPTS, Zack D. Films)",
+      "title": "You in deep space (08:00 PROMPTS, Zack D. Films)",
       "commands": [
-        "/zack-d-films what if you stood on the surface of Venus",
-        "/simulate a rogue planet flying through our Solar System",
-        "/scale Saturn versus the distance from Earth to the Moon"
+        "/zack-d-films what if you rode a comet as it flew past the Sun",
+        "/simulate the Milky Way crashing into Andromeda",
+        "/scale Pluto versus the USA"
       ],
-      "why": "space121 (pád do Jupiteru) má 41k a sun123 19k: „co když TY…“ ve vesmíru je teď jediný vzorec, co táhne."
-    },
-    {
-      "title": "Nature at its deadliest (PROMPTS)",
-      "commands": [
-        "/zack-d-films what if you stood in the eye of a hurricane",
-        "/simulate Iceland's volcano splitting the town of Grindavik in two",
-        "/scale the biggest wave ever surfed versus the Statue of Liberty"
-      ],
-      "why": "Nebezpečná příroda (storm45 127k, earth73 256k) patří k nejsilnějším tématům na IG."
+      "why": "space121 (pád do Jupiteru) má 42k a sun123 20k na IG: „co když TY…“ ve vesmíru je teď nejsilnější vzorec."
     },
     {
       "title": "Earth what-if + what's inside (PROMPTS)",
       "commands": [
-        "/what-if every volcano on Earth erupted at once",
-        "/deep-dive inside the magma chamber of a supervolcano",
-        "/x-ray the International Space Station"
+        "/zack-d-films what if Earth had no Moon",
+        "/simulate a gamma-ray burst hitting Earth",
+        "/x-ray Old Faithful geyser right before it erupts"
       ],
-      "why": "Earth what-if (earth8 1,17M) a „co je uvnitř“ 3D (inside3 144k) jsou naše největší hity."
+      "why": "Earth what-if (earth8 1,17M, earth73 257k) a „co je uvnitř“ 3D (inside3 145k) jsou naše největší hity."
     },
     {
-      "title": "Money secrets of famous things (21:00 SYSTEM buyer)",
+      "title": "Nature at its deadliest (PROMPTS)",
       "commands": [
-        "/paper-collage why IKEA makes you walk through the whole store",
-        "/explain-3d how a US dollar bill is printed",
-        "/painted-story how the Hunt brothers tried to corner the world's silver"
+        "/zack-d-films what if you were stung by a box jellyfish",
+        "/simulate Lake Nyos releasing its deadly gas cloud in 1986",
+        "/scale the El Reno tornado versus Manhattan"
       ],
-      "why": "Pro dospělé z USA/EU: peníze přes slavné značky a příběhy; obecné „how X works“ dělá jen 4-5k, tak konkrétní slavné věci."
+      "why": "Nebezpečná příroda (storm45 127k) patří k nejsilnějším tématům na IG, jedno velké nebezpečné obrazové „wow“."
     },
     {
-      "title": "The tech behind your day (21:00 SYSTEM buyer)",
+      "title": "Secrets of famous brands (21:00 SYSTEM buyer)",
       "commands": [
-        "/x-ray the Large Hadron Collider at CERN",
-        "/explain-3d how Netflix streams one movie to millions at once",
-        "/flat-science why your laptop fan gets so loud"
+        "/paper-collage why Coca-Cola keeps its recipe in a vault",
+        "/explain-3d how the London Tube moves millions of people every day",
+        "/painted-story how Monopoly began as a game against landlords"
       ],
-      "why": "„Co je uvnitř“ slavného stroje + známá firma (Netflix) pro tech publikum v USA/EU, x-ray drží lepší čísla než obecné vysvětlovačky."
+      "why": "Slavné věci v explainer stylech (styles33 176k, styles92 25k) fungují líp než obecné „jak funguje X“ (money83 ~4k)."
+    },
+    {
+      "title": "Tech you use but never see (21:00 SYSTEM buyer)",
+      "commands": [
+        "/x-ray a SpaceX Falcon 9 booster landing itself",
+        "/explain-3d how Google Maps knows there's traffic ahead",
+        "/flat-science why airplane mode exists"
+      ],
+      "why": "„Co je uvnitř“ x-ray (inside3 145k) + slavné US značky pro dospělé kupce; čisté tech-buyer témata zatím jen 1-5k, tak stavíme na silném obrazu."
     }
   ],
   "tutorials": [],
