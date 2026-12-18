@@ -20,6 +20,8 @@ for f in (HERE / "media").iterdir():
     else:
         shutil.copy(f, A / f.name)
 from PIL import Image
+for k in range(3):  # history cards show the result's last frame (no replay, no impact flash; director r1)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.1", "-i", str(A / f"r{k}.mp4"), "-frames:v", "1", "-q:v", "3", str(A / f"last{k}.jpg")], check=True)
 for k in range(3):
     if not (A / f"th{k}.jpg").exists():
         Image.new("RGB", (280, 430), (34, 34, 34)).save(A / f"th{k}.jpg")
@@ -83,7 +85,8 @@ for k, (a, (ci0, ci1), (pi0, pi1), andi, cmd, prompt, title, cap, hi, desc) in e
     c0, c1 = (0.08 if k == 0 else S[ci0]), E[ci1]
     if k: c1 = round(c0 + 0.12, 3)  # autocomplete tap
     send = round(S[andi] - 0.12, 3)
-    if k == 0: c0, c1 = 0.05, 0.75
+    if k == 0: c0, c1 = 0.05, 0.45
+    else: c0 = round(t_slash + 0.1, 3); c1 = round(c0 + 0.12, 3)
     p0 = round(c1 + 0.1, 3); p1 = round(send - 0.3, 3)   # Jan 12-18: the whole prompt is typed visibly, never pops in
     assert (p1 - p0) / len(prompt) >= 0.045, (k, (p1 - p0) / len(prompt))
     TY.append({"T": T, "slash": t_slash, "c0": c0, "c1": c1, "p0": p0, "p1": p1, "send": send, "card": send + 0.3,
@@ -130,7 +133,7 @@ for k, (a, _c, _p, _a, cmd, prompt, title, cap, hi, desc) in enumerate(DEMOS):
 hist = ""
 for k in range(1, 3):
     _d = TY[k]
-    hist += (f'<div class="hist" id="hk{k}"><video class="clip" src="assets/r{k-1}.mp4" data-start="{round(_d["T"], 2)}" data-duration="{round(_d["send"] + 0.4 - _d["T"], 2)}" data-track-index="{40 + k}" muted playsinline></video>'
+    hist += (f'<div class="hist" id="hk{k}"><img src="assets/last{k-1}.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">'
              f'<div class="hl"><b>{DEMOS[k-1][6]}</b> · done</div></div>')
 thumbs = "".join(f'<div class="th" id="th{k}" style="left:{x}px"><img src="assets/th{k}.jpg" alt=""></div>' for k, x in enumerate([98, 407, 716]))
 end = ('<div id="end">' + SPARK + '<div class="c" id="e1">Comment</div><div class="kw" id="e2">“VENUS”</div>'
