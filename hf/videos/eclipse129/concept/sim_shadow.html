@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Moon's shadow racing across America</title>
+<!-- eclipse129 r2: /simulate the Moon's shadow racing across America. Own drawing in code. Coastlines Natural Earth 1:50m and US state
+  borders (US Census, public domain). Path of totality = approximate centre line of the 8 April 2024 eclipse (Mexico -> Texas -> Maine),
+  umbra width to scale (~115 miles), penumbra softened. Time sped up.
+  Facts: NASA Earth Observatory "Total Solar Eclipse Darkens North America": "115-mile-wide (185-kilometer-wide) path of totality",
+  path through Texas, Oklahoma, Arkansas, Missouri, Illinois, Kentucky, Indiana, Ohio, Pennsylvania, New York, Vermont, New Hampshire,
+  Maine (13 states). Space.com (citing NASA): shadow "more than 1,500 miles (2,400 kilometers) per hour"; 1,597 mph entering Texas. -->
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script>
+<script src="land_50m.js"></script><script src="states48.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div id="ov">
+    <div class="cap" id="c1">The Moon's shadow races for <span class="hb">Texas</span></div>
+    <div class="cap" id="c2">Racing at over <span class="hb">1,500&nbsp;mph</span></div>
+    <div class="cap" id="c3">Day turns to <span class="hb">night</span> in 13 states</div>
+    <div class="pill" id="pA">115 miles wide<small>185 km of total darkness</small></div>
+    <div class="pill hot" id="pB">April 8, 2024<small>Mexico → Texas → Maine</small></div>
+    <div id="note">simulate · real 2024 path · time sped up</div>
+  </div>
+</div>
+<script type="module">
+import { CAPCSS, caps } from './jup.js';
+import { injectCSS, pill as placePill } from './studio.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const g = document.getElementById('c').getContext('2d'), W = 1080, H = 1920;
+const CL = x => x < 0 ? 0 : x > 1 ? 1 : x, RAMP = (t, a, b) => CL((t - a) / (b - a)), SM = x => x * x * (3 - 2 * x);
+const EIO = x => (x = CL(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), EO = x => 1 - Math.pow(1 - CL(x), 4);
+const LAND = topojson.feature(LAND_50M, LAND_50M.objects.land);
+const STATES = topojson.feature(US48, US48.objects.states);
+const BORD = topojson.mesh(US48, US48.objects.states, (a, b) => a !== b);
+const R0 = 960;
+const proj = d3.geoOrthographic().scale(R0).translate([540, 1200]).clipAngle(90).precision(.3);
+const path = d3.geoPath(proj, g);
+let seed = 24; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const STARS = [...Array(320)].map(() => [rnd() * W, rnd() * 900, rnd() * 1.5 + .3, rnd()]);
+// centre line of totality, 8 April 2024 (approximate, lon/lat)
+const LINE = [[-112, 20.4], [-106.4, 23.2], [-103.6, 26.1], [-100.5, 28.7], [-98.3, 30.6], [-96.8, 32.8], [-94.4, 33.8], [-92.3, 34.9], [-90.4, 36.4],
+  [-89.2, 37.7], [-87.6, 38.9], [-86.2, 39.8], [-84.2, 40.8], [-81.7, 41.6], [-78.9, 42.9], [-76.2, 43.9], [-72.6, 44.9], [-69.6, 45.6], [-67.8, 46.1], [-62, 47.4], [-56, 48.6]];
+const CITIES = [['Dallas', -96.8, 32.8], ['Indianapolis', -86.2, 39.8], ['Cleveland', -81.7, 41.5], ['Buffalo', -78.9, 42.9]];
+const cum = [0]; for (let i = 1; i < LINE.length; i++) cum.push(cum[i - 1] + d3.geoDistance(LINE[i - 1], LINE[i]));
+function along(f) { const d = f * cum[cum.length - 1]; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const k = (d - cum[i - 1]) / (cum[i] - cum[i - 1]); return d3.geoInterpolate(LINE[i - 1], LINE[i])(CL(k)); }
+const EARTH_KM = 6371, UMBRA = 185 / EARTH_KM; // radians
+// clouds (fixed in lon/lat)
+const CLOUDS = []; for (let b = 0; b < 26; b++) { const lo0 = -135 + rnd() * 90, la0 = 12 + rnd() * 45, ang = (rnd() - .5) * 1.2, n = 10 + rnd() * 18 | 0;
+  for (let i = 0; i < n; i++) { const d = (i - n / 2) * (.6 + rnd() * .5); CLOUDS.push([lo0 + Math.cos(ang) * d + (rnd() - .5) * 1.2, la0 + Math.sin(ang) * d * .6 + (rnd() - .5) * .9, .35 + rnd() * .9, rnd()]); } }
+
+function globe(t, sp) {
+  const [cx, cy] = proj.translate(), r = proj.scale();
+  // ocean
+  const oc = g.createRadialGradient(cx - r * .35, cy - r * .45, r * .1, cx, cy, r); oc.addColorStop(0, '#2b6fa8'); oc.addColorStop(.6, '#0f3f6e'); oc.addColorStop(1, '#06203d');
+  g.fillStyle = oc; g.beginPath(); path({ type: 'Sphere' }); g.fill();
+  // land: desert west -> green east
+  g.save(); g.beginPath(); path(LAND); g.clip();
+  const lg = g.createLinearGradient(proj([-120, 38])[0], 0, proj([-85, 38])[0], 0); lg.addColorStop(0, '#b8955f'); lg.addColorStop(.45, '#9a8a55'); lg.addColorStop(.7, '#5f7a3c'); lg.addColorStop(1, '#46682f');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  // texture speckle
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,240,200' : '30,40,20'},${.05 + rnd() * .06})`; const x = rnd() * W, y = 300 + rnd() * 1600; g.fillRect(x, y, 3 + rnd() * 9, 2 + rnd() * 5); }
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.2; g.beginPath(); path(LAND); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1; g.beginPath(); path(BORD); g.stroke();
+  // clouds
+  g.save(); g.filter = 'blur(5px)'; CLOUDS.forEach(([lo, la, s, k]) => { const p = proj([lo, la]); if (!p) return; const vis = d3.geoDistance([lo, la], proj.rotate().map(v => -v).slice(0, 2)); if (vis > 1.45) return;
+    g.fillStyle = `rgba(255,255,255,${.10 + .22 * k})`; g.beginPath(); g.ellipse(p[0], p[1], 16 * s * 2.2, 16 * s, -.3, 0, 7); g.fill(); }); g.restore();
+  // lighting: soft shade toward the lower right + rim
+  const sh = g.createRadialGradient(cx - r * .5, cy - r * .6, r * .2, cx, cy, r * 1.02); sh.addColorStop(0, 'rgba(255,250,235,.10)'); sh.addColorStop(.55, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,5,20,.55)');
+  g.fillStyle = sh; g.beginPath(); path({ type: 'Sphere' }); g.fill();
+}
+function atmosphere() { const [cx, cy] = proj.translate(), r = proj.scale(); const a = g.createRadialGradient(cx, cy, r * .985, cx, cy, r * 1.06);
+  a.addColorStop(0, 'rgba(120,190,255,.0)'); a.addColorStop(.2, 'rgba(120,190,255,.55)'); a.addColorStop(1, 'rgba(60,120,255,0)'); g.fillStyle = a; g.beginPath(); g.arc(cx, cy, r * 1.06, 0, 7); g.fill(); }
+
+function draw(t) { t = Math.max(0, Math.min(6.33, t));
+  // shadow progress: enters Mexico at ~.4 s, leaves Maine ~5.9 s
+  const f = EIO(RAMP(t, .3, 6.1)) * .93 + .02;
+  const sp = along(f);
+  // camera: rotate to follow, slow zoom in
+  const z = EIO(RAMP(t, 0, 6.33));
+  const c0 = [-100, 27], c1 = [-84, 33];
+  const cen = [c0[0] + (c1[0] - c0[0]) * f, c0[1] + (c1[1] - c0[1]) * f];
+  proj.rotate([-cen[0], -cen[1], 0]).scale(R0 * (1 + .3 * z));
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  STARS.forEach(([x, y, s, k]) => { g.fillStyle = `rgba(220,230,255,${.35 + .5 * k})`; g.fillRect(x, y, s, s); });
+  atmosphere(); globe(t, sp);
+  // path already swept: dark band with glowing edges
+  const done = []; for (let k = 0; k <= 60; k++) { const ff = .02 + (f - .02) * k / 60; done.push(along(ff)); }
+  const pxPerRad = proj.scale(); const wpx = UMBRA * pxPerRad;
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(255,120,40,.35)'; g.lineWidth = wpx + 10; g.beginPath(); path({ type: 'LineString', coordinates: done }); g.stroke();
+  g.strokeStyle = 'rgba(10,12,24,.55)'; g.lineWidth = wpx; g.beginPath(); path({ type: 'LineString', coordinates: done }); g.stroke(); g.restore();
+  // penumbra: huge soft darkening around the shadow (partial eclipse)
+  const P = proj(sp);
+  if (P) { const pr = 2600 / EARTH_KM * pxPerRad; const pg = g.createRadialGradient(P[0], P[1], wpx * .4, P[0], P[1], pr);
+    pg.addColorStop(0, 'rgba(0,0,10,.85)'); pg.addColorStop(.2, 'rgba(0,0,10,.62)'); pg.addColorStop(.5, 'rgba(0,0,10,.3)'); pg.addColorStop(1, 'rgba(0,0,10,0)');
+    g.save(); g.beginPath(); path({ type: 'Sphere' }); g.clip(); g.fillStyle = pg; g.fillRect(0, 0, W, H);
+    // umbra: dark core, slightly elongated along the path
+    const nx = along(Math.min(.99, f + .01)), N = proj(nx); const ang = N ? Math.atan2(N[1] - P[1], N[0] - P[0]) : 0;
+    g.translate(P[0], P[1]); g.rotate(ang); const ug = g.createRadialGradient(0, 0, 0, 0, 0, wpx * 1.1); ug.addColorStop(0, 'rgba(0,0,0,.95)'); ug.addColorStop(.7, 'rgba(0,0,0,.85)'); ug.addColorStop(1, 'rgba(0,0,0,0)');
+    g.scale(1.7, 1); g.fillStyle = ug; g.beginPath(); g.arc(0, 0, wpx * 1.1, 0, 7); g.fill(); g.restore();
+    // corona ring hint around the umbra (glow)
+    g.save(); g.globalCompositeOperation = 'lighter'; const cg = g.createRadialGradient(P[0], P[1], wpx * .55, P[0], P[1], wpx * 1.6); cg.addColorStop(0, 'rgba(255,140,60,0)'); cg.addColorStop(.4, 'rgba(255,150,70,.25)'); cg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = cg; g.beginPath(); g.arc(P[0], P[1], wpx * 1.6, 0, 7); g.fill(); g.restore(); }
+  // cities on the path light up as darkness passes
+  g.font = '700 30px Inter'; g.textAlign = 'left';
+  CITIES.forEach(([n, lo, la]) => { const p = proj([lo, la]); if (!p) return; const d = d3.geoDistance([lo, la], sp); const hit = d3.geoDistance(LINE[0], [lo, la]) < d3.geoDistance(LINE[0], sp) + .01;
+    const dark = Math.exp(-Math.pow(d / (UMBRA * 2.2), 2)); if (dark > .05) { g.save(); g.globalCompositeOperation = 'lighter'; const cg2 = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], 46); cg2.addColorStop(0, `rgba(255,210,120,${.9 * dark})`); cg2.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = cg2; g.beginPath(); g.arc(p[0], p[1], 46, 0, 7); g.fill(); g.restore(); }
+    const a = hit ? 1 : .55; g.fillStyle = `rgba(255,230,160,${a})`; g.beginPath(); g.arc(p[0], p[1], 6, 0, 7); g.fill();
+    g.fillStyle = `rgba(255,255,255,${.75 * a})`; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 8; g.fillText(n, p[0] + 12, p[1] - 10); g.shadowBlur = 0; });
+  // pills
+  const pA = document.getElementById('pA'), pB = document.getElementById('pB');
+  const aA = SM(RAMP(t, 2.3, 2.7)) * (1 - SM(RAMP(t, 4.2, 4.5))); if (P) placePill(pA, Math.min(800, Math.max(280, P[0] + 40)), P[1] + 300, aA, 1);
+  const aB = SM(RAMP(t, .5, .9)) * (1 - SM(RAMP(t, 2.0, 2.3))); placePill(pB, 540, 1560, aB, 1);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.05], [2.25, 4.3], [4.5, null]]);
+  document.getElementById('note').style.opacity = SM(RAMP(t, .5, 1));
+}
+window.DUR = 6.33; window.draw = draw; window.renderAt = draw;
+document.fonts.load('800 64px Inter').then(() => { draw(3); document.title = 'ok'; });
+</script>
+</body>
+</html>

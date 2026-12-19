@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Solar eclipse seen from the Moon</title>
+<!-- eclipse129 r0: /simulate a solar eclipse seen from the Moon. Own 3D drawing, telephoto view from the lunar surface (Earth's true
+  angular size ~1.9 deg, shown through a narrow lens). Coastlines Natural Earth 1:50m (public domain), city lights = own dots on land.
+  Facts: NASA SVS 4341 / 4157 (view from the Moon during a total lunar eclipse): "the Earth passes in front of the Sun, revealing the red
+  ring of sunrises and sunsets"; "A red ring, the sum of all Earth's sunrises and sunsets, lines the Earth's limb and casts a ruddy light
+  on the lunar landscape"; "With the darkness of the eclipse, the stars come out." EarthSky 2012: Earth looks nearly 4x bigger than the
+  Moon in our sky; the Sun can take about five hours to pass behind Earth (here sped up). -->
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">From the Moon, Earth <span class="hb">swallows</span> the Sun</div>
+    <div class="cap" id="c2">Every <span class="hb">sunrise and sunset</span> on Earth at once</div>
+    <div class="cap" id="c3">And the whole Moon turns <span class="hb">red</span></div>
+    <div class="pill hot" id="pA">The Sun<small>about to vanish</small></div>
+    <div class="pill red" id="pB">Earth's atmosphere<small>lit from behind</small></div>
+    <div id="note">simulate · view from the Moon, telephoto · time sped up</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps, stars, glowSprite } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(9, [0, 0, 0], [0, 0, .004]);
+camera.near = .5; camera.far = 200000; camera.updateProjectionMatrix();
+renderer.toneMappingExposure = 1.0; scene.environment = null;
+const rnd = mulberry32(1290);
+const E = id => document.getElementById(id);
+
+// ---------- geometry of the view ----------
+const D = 20000, RE = D * Math.tan(1.9 * Math.PI / 360); // Earth at 1.9 deg
+const elev = 3.5 * Math.PI / 180, az = 0;
+const eDir = V(Math.sin(az) * Math.cos(elev), Math.sin(elev), -Math.cos(az) * Math.cos(elev));
+const earth = new THREE.Group(); earth.position.copy(eDir.clone().multiplyScalar(D)).add(V(0, 9, 0)); scene.add(earth);
+
+// stars (behind everything)
+const ST = stars(scene, rnd, 5200, 150000, 1.6);
+
+// ---------- Earth: night side with city lights ----------
+function nightTex() { const TW = 4096, TH = 2048, c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d');
+  g.fillStyle = '#010204'; g.fillRect(0, 0, TW, TH);
+  const eq = d3.geoEquirectangular().scale(TW / (2 * Math.PI)).translate([TW / 2, TH / 2]); const p = d3.geoPath(eq, g);
+  const mask = document.createElement('canvas'); mask.width = TW; mask.height = TH; const mg = mask.getContext('2d'); const mp = d3.geoPath(eq, mg);
+  mg.beginPath(); mp(topojson.feature(LAND_50M, LAND_50M.objects.land)); mg.fillStyle = '#fff'; mg.fill();
+  const md = mg.getImageData(0, 0, TW, TH).data;
+  g.beginPath(); p(topojson.feature(LAND_50M, LAND_50M.objects.land)); g.fillStyle = '#05070b'; g.fill();
+  // city dots: denser at mid northern latitudes and near coasts (look only)
+  for (let i = 0; i < 90000; i++) { const x = rnd() * TW | 0, lat = (rnd() * 2 - 1); const y = (TH / 2 - lat * TH / 2.2) | 0; if (y < 0 || y >= TH) continue;
+    if (!md[(y * TW + x) * 4]) continue; const la = 90 - y / TH * 180; const w = la > 20 && la < 60 ? 1 : la > -40 && la < 20 ? .45 : .12; if (rnd() > w) continue;
+    const b = rnd(); g.fillStyle = `rgba(255,${190 + b * 50 | 0},${110 + b * 60 | 0},${.25 + .6 * b})`; g.fillRect(x, y, 1 + (b > .93), 1 + (b > .93)); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const eMat = new THREE.MeshStandardMaterial({ color: '#000', emissive: '#ffffff', emissiveMap: nightTex(), emissiveIntensity: .9, roughness: 1 });
+const eMesh = new THREE.Mesh(new THREE.SphereGeometry(RE, 160, 120), eMat); earth.add(eMesh);
+eMesh.rotation.set(.35, -1.25, .15); // Atlantic, Europe/Africa and the Americas towards us
+
+// ---------- the red ring: atmosphere shell lit from behind ----------
+const sunDir = V(); // direction from Earth centre to the Sun's position projected on the sky plane (for the bright side)
+const ringMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide,
+  uniforms: { uE: { value: 0 }, uSun: { value: V(1, 0, 0) }, uBias: { value: 1 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); vN = normalize(normalMatrix*normal); vP = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform float uE, uBias; uniform vec3 uSun; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+    void main(){ float r = 1.0 - abs(dot(vN, vV));
+      float core = pow(r, 9.0), wide = pow(r, 3.2);
+      float side = mix(1.0, pow(max(dot(normalize(vP), uSun), 0.0), 2.0)*1.6 + .05, uBias);
+      vec3 red = vec3(1.0,.22,.05), orange = vec3(1.0,.55,.18), blue = vec3(.35,.55,1.0);
+      vec3 c = red*core*2.6 + orange*pow(r,16.0)*2.2 + blue*wide*.12;
+      gl_FragColor = vec4(c*uE*side, 1.0); }` });
+const ring = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.035, 160, 120), ringMat); earth.add(ring);
+const halo = glowSprite(earth, RE * 3.2, 'rgba(255,70,30,.55)', 0); halo.renderOrder = 2;
+
+// ---------- the Sun (behind Earth, occluded by the Earth's depth) ----------
+const SD = 120000, RS = SD * Math.tan(.53 * Math.PI / 360);
+const sunG = new THREE.Group(); scene.add(sunG);
+const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(RS, 48, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 8.5, 7.5) })); sunG.add(sunDisc);
+const sunGlow = glowSprite(sunG, RS * 14, 'rgba(255,235,200,.95)', 1); const sunGlow2 = glowSprite(sunG, RS * 46, 'rgba(255,200,150,.35)', 1);
+sunGlow.material.depthTest = true; sunGlow2.material.depthTest = true;
+const flare = glowSprite(scene, 1, 'rgba(255,245,230,1)', 0); flare.material.depthTest = false; flare.renderOrder = 5; // diamond ring flash at the limb
+
+// ---------- lunar surface (near patch + far hills) ----------
+function hN(x, z) { const s = (a, b) => Math.sin(a) * Math.cos(b); return 0; }
+// value noise
+const perm = new Uint8Array(512); for (let i = 0; i < 256; i++) perm[i] = i; for (let i = 255; i > 0; i--) { const j = rnd() * (i + 1) | 0; [perm[i], perm[j]] = [perm[j], perm[i]]; } for (let i = 0; i < 256; i++) perm[i + 256] = perm[i];
+const hash = (x, y) => perm[(perm[x & 255] + y) & 255] / 255;
+function vn(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  return (hash(xi, yi) * (1 - u) + hash(xi + 1, yi) * u) * (1 - v) + (hash(xi, yi + 1) * (1 - u) + hash(xi + 1, yi + 1) * u) * v; }
+function fbm(x, y, o = 6) { let a = .5, s = 0; for (let i = 0; i < o; i++) { s += a * vn(x, y); x *= 2.03; y *= 2.03; a *= .5; } return s; }
+const craters = [...Array(160)].map(() => [(rnd() - .5) * 1600, -rnd() * 1500 - 20, 6 + Math.pow(rnd(), 3) * 120]);
+function height(x, z) { let h = (fbm(x * .004 + 7, z * .004 + 3) - .5) * 5 + (fbm(x * .03, z * .03, 4) - .5) * 3.2 + (fbm(x * .2, z * .2, 3) - .5) * .5;
+  for (const [cx, cz, r] of craters) { const d = Math.hypot(x - cx, z - cz) / r; if (d < 1.6) { h += .35 * (d < 1 ? -r * .22 * (1 - d * d) + r * .07 * d ** 6 : r * .07 * Math.max(0, 1.6 - d) ** 2 * 2.6); } }
+  return h; }
+function terrain(size, seg, cx, cz, farHills) { const g = new THREE.PlaneGeometry(size, size, seg, seg); g.rotateX(-Math.PI / 2); g.translate(cx, 0, cz);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let h = height(x, z);
+    if (farHills) { const dist = Math.hypot(x, z); h += Math.max(0, dist - 1400) * .0 + (fbm(x * .0009, z * .0009, 5) - .35) * 150 * sm(ramp(dist, 1200, 4200)); }
+    p.setY(i, h); } g.computeVertexNormals(); return g; }
+const regolith = (() => { const c = document.createElement('canvas'); c.width = c.height = 1024; const q = c.getContext('2d'); q.fillStyle = '#8d8a86'; q.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 60000; i++) { const v = 85 + rnd() * 80 | 0; q.fillStyle = `rgba(${v},${v},${v - 4},${.25 + rnd() * .4})`; q.fillRect(rnd() * 1024, rnd() * 1024, 1 + rnd() * 2.5, 1 + rnd() * 2.5); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(24, 24); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+const groundMat = new THREE.MeshStandardMaterial({ color: '#b9b6b1', map: regolith, roughness: .97, metalness: 0 });
+const near = new THREE.Mesh(terrain(900, 360, 0, -380, false), groundMat); scene.add(near);
+const far = new THREE.Mesh(terrain(16000, 420, 0, -7000, true), groundMat); scene.add(far); far.position.y = -1.0;
+// boulders in the foreground
+for (let i = 0; i < 70; i++) { const x = (rnd() - .5) * 120, z = -rnd() * 160 - 8, s = .2 + Math.pow(rnd(), 3) * 3.2;
+  const geo = new THREE.IcosahedronGeometry(s, 2); const pp = geo.attributes.position; for (let k = 0; k < pp.count; k++) { const v = V(pp.getX(k), pp.getY(k), pp.getZ(k)); v.multiplyScalar(1 + (vn(v.x * 3 + i, v.y * 3 + v.z * 2) - .5) * .5); pp.setXYZ(k, v.x, v.y * .7, v.z); } geo.computeVertexNormals();
+  const b = new THREE.Mesh(geo, groundMat); b.position.set(x, height(x, z) + s * .25, z); b.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); scene.add(b); }
+
+// ---------- lights ----------
+const sunL = new THREE.DirectionalLight('#fff4e6', 4.0); scene.add(sunL); scene.add(sunL.target);
+const amb = new THREE.HemisphereLight('#c8ccd6', '#000000', .2); scene.add(amb);
+const redL = new THREE.HemisphereLight('#ff6a3a', '#1a0602', 0); scene.add(redL);
+const redKey = new THREE.DirectionalLight('#ff7a46', 0); scene.add(redKey); scene.add(redKey.target);
+
+const proj = (() => { const tv = V(); return p => { tv.copy(p).project(camera); return [(tv.x + 1) / 2 * W, (1 - tv.y) / 2 * H]; }; })();
+const lab = labels(camera, [
+  { el: E('pA'), t0: .5, t1: 1.75, at: () => sunG.position.toArray(), pos: (x, y) => [cl(x - 40, 280, 800), y + 560], col: '#ffb547' },
+  { el: E('pB'), t0: 3.9, t1: null, at: () => earth.position.clone().add(V(RE * .74, -RE * .72, 0)).toArray(), pos: () => [540, 1560], col: '#ff4a4a' }]);
+
+// sun path on the sky: from the lower right of Earth to straight behind it
+const right = V().crossVectors(eDir, V(0, 1, 0)).normalize(), upv = V().crossVectors(right, eDir).normalize();
+function render(t) { t = cl(t, 0, DUR);
+  const k = eio(ramp(t, 0, 3.0)); // 0 = Sun beside Earth, 1 = centred behind
+  const off = (1 - k) * 2.6; // in Earth radii (angular)
+  const ang = RE / D; // radians per Earth radius
+  const sdir = eDir.clone().add(right.clone().multiplyScalar(off * ang * .82)).add(upv.clone().multiplyScalar(off * ang * .57)).normalize();
+  sunG.position.copy(sdir.clone().multiplyScalar(SD));
+  // how much of the sun is hidden (sun angular radius vs Earth limb distance)
+  const sep = off, rsE = (RS / SD) / ang; // in Earth radii
+  const cover = cl((1 + rsE - sep) / (2 * rsE)); // 0 visible .. 1 hidden
+  const tot = sm(ramp(t, 2.05, 3.2)); // totality look
+  const ringE = sm(ramp(t, 1.4, 2.4)) * (.55 + .45 * tot);
+  ringMat.uniforms.uE.value = ringE * 1.15; ringMat.uniforms.uBias.value = 1 - tot;
+  ringMat.uniforms.uSun.value.copy(right.clone().multiplyScalar(.82).add(upv.clone().multiplyScalar(.57)).normalize());
+  halo.material.opacity = .8 * tot;
+  // diamond ring flash right as the last sliver disappears
+  const fl = Math.exp(-Math.pow((t - 2.05) / .22, 2));
+  const limb = earth.position.clone().add(right.clone().multiplyScalar(RE * .82 * 1.03)).add(upv.clone().multiplyScalar(RE * .57 * 1.03));
+  flare.position.copy(limb); flare.scale.setScalar(RE * (.9 + 2.6 * fl)); flare.material.opacity = fl * .95;
+  sunGlow.material.opacity = 1 - cover; sunGlow2.material.opacity = (1 - cover) * .8;
+  // terrain light: bright grey -> ruddy red
+  const lit = 1 - cl(cover * 1.05);
+  sunL.position.copy(sdir.clone().multiplyScalar(500)); sunL.target.position.set(0, 0, 0); sunL.intensity = 3.6 * lit; amb.intensity = .12 + .5 * lit;
+  redL.intensity = .5 * tot; redKey.position.copy(eDir.clone().multiplyScalar(500)); redKey.intensity = 1.3 * tot;
+  groundMat.color.set(tot > .5 ? '#9c8d86' : '#a9a6a1');
+  ST.material.opacity = .25 + .75 * tot; ST.material.size = 1.4 + 1.4 * tot;
+  eMat.emissiveIntensity = .4 + 1.6 * tot;
+  // camera: on the surface, slow push-in (lens narrowing) and a tiny rise
+  const z = eio(ramp(t, 0, 6.33));
+  camera.position.set(0, 9 + 1.5 * z, 0);
+  const look = earth.position.clone().add(V(0, -RE * (1.05 - .2 * z), 0));
+  camera.lookAt(look); camera.fov = 9.5 - 2.6 * z; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.15], [2.35, 4.35], [4.55, null]]); }
+await ready(render);
+</script>
+</body>
+</html>

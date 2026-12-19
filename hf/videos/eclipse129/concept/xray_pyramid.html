@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Secret corridor inside the Great Pyramid</title>
+<!-- eclipse129 r1: /x-ray the secret corridor hidden inside the Great Pyramid. Own 3D drawing, 1 unit = 1 m. Pyramid 230 m base,
+  146.6 m original height, drawn as today's stepped core courses. Interior layout approximate (look only): descending + ascending
+  passage, Grand Gallery, Queen's and King's chambers.
+  Facts: Procureur et al., Nature Communications 14, 1144 (2023), via Sci.News 2023-03-06: corridor "about 9 m in length" with a
+  "transverse section of about 2 m by 2 m", "behind the North Face Chevron", found with cosmic-ray muons, first hints 2016-2017;
+  Discover 2023: "a hidden, 30-foot corridor ... above the main entrance", an endoscope camera was pushed into it, chevron roof. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Sealed for <span class="hb">4,500 years</span></div>
+    <div class="cap" id="c2">Cosmic rays saw <span class="hb">through</span> the stone</div>
+    <div class="cap" id="c3">A <span class="hb">hidden corridor</span> nobody knew was there</div>
+    <div class="pill" id="pA">King's Chamber</div>
+    <div class="pill" id="pB">Grand Gallery</div>
+    <div class="pill red" id="pC">Hidden corridor<small>~30 ft · 9 m long · found 2023</small></div>
+    <div id="note">x-ray · interior layout approximate</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps, glowSprite } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(26, [.25, .35, .55], [.95, .72, .48]);
+camera.near = 1; camera.far = 30000; camera.updateProjectionMatrix();
+renderer.shadowMap.enabled = true; scene.environment = null; renderer.toneMappingExposure = 1.15; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(4500);
+const E = id => document.getElementById(id);
+
+// ---------- sky ----------
+const SUN = V(.75, .16, -.25).normalize();
+const sky = new THREE.Mesh(new THREE.SphereGeometry(20000, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+  uniforms: { uSun: { value: SUN }, uX: { value: 0 } },
+  vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `varying vec3 vD; uniform vec3 uSun; uniform float uX;
+    void main(){ float h = clamp(vD.y,-.2,1.0);
+      vec3 top = vec3(.10,.22,.48), mid = vec3(.50,.58,.72), hor = vec3(1.0,.70,.42);
+      vec3 c = mix(hor, mid, smoothstep(0.0,.10,h)); c = mix(c, top, smoothstep(.06,.45,h));
+      float s = max(dot(normalize(vD), uSun), 0.0); c += vec3(1.0,.7,.38)*pow(s,6.0)*.6 + vec3(1.0,.9,.7)*pow(s,400.0)*4.0;
+      vec3 night = vec3(.01,.02,.05) + vec3(.02,.06,.12)*(1.0-h);
+      gl_FragColor = vec4(mix(c, night, uX), 1.0);} ` }));
+sky.renderOrder = -9; scene.add(sky);
+
+// ---------- desert ----------
+const sandTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 1024; const q = c.getContext('2d'); q.fillStyle = '#c9a26b'; q.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 70000; i++) { const v = rnd(); q.fillStyle = `rgba(${150 + v * 90 | 0},${110 + v * 70 | 0},${60 + v * 50 | 0},.35)`; q.fillRect(rnd() * 1024, rnd() * 1024, 1.5, 1.5); }
+  for (let i = 0; i < 120; i++) { q.strokeStyle = 'rgba(120,85,45,.12)'; q.lineWidth = 2 + rnd() * 4; q.beginPath(); const y = rnd() * 1024; q.moveTo(0, y); for (let x = 0; x <= 1024; x += 64) q.lineTo(x, y + Math.sin(x * .01 + i) * 14); q.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(40, 40); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+const groundG = new THREE.PlaneGeometry(9000, 9000, 220, 220); groundG.rotateX(-Math.PI / 2);
+{ const p = groundG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z);
+  p.setY(i, d < 260 ? 0 : (Math.sin(x * .004 + Math.cos(z * .003) * 2) * 9 + Math.sin(z * .006 + x * .002) * 6) * sm(ramp(d, 260, 900))); } groundG.computeVertexNormals(); }
+const sandMat = new THREE.MeshStandardMaterial({ color: '#e0b77c', map: sandTex, roughness: .95 });
+const ground = new THREE.Mesh(groundG, sandMat); ground.receiveShadow = true; scene.add(ground);
+
+// ---------- the pyramid: stepped core courses (1 unit = 1 m) ----------
+const B = 230.3, HP = 146.6, N = 120; // courses drawn (real ones ~200, fewer for the look)
+const stoneTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const q = c.getContext('2d'); q.fillStyle = '#c9ab80'; q.fillRect(0, 0, 1024, 1024);
+  const rows = 16, rh = 1024 / rows;
+  for (let r = 0; r < rows; r++) { let x = -rnd() * 60; while (x < 1024) { const w = 30 + rnd() * 60, v = rnd();
+      q.fillStyle = `rgb(${178 + v * 46 | 0},${150 + v * 40 | 0},${110 + v * 34 | 0})`; q.fillRect(x + 1, r * rh + 1, w - 2, rh - 2);
+      q.fillStyle = 'rgba(60,40,20,.25)'; q.fillRect(x + 1, r * rh + rh - 6, w - 2, 5); x += w; } }
+  for (let i = 0; i < 30000; i++) { q.fillStyle = `rgba(70,50,30,${rnd() * .2})`; q.fillRect(rnd() * 1024, rnd() * 1024, 2, 2); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; })();
+const stoneMat = new THREE.MeshStandardMaterial({ color: '#ffe9cc', map: stoneTex, roughness: .92, transparent: true });
+const xEdge = new THREE.LineBasicMaterial({ color: '#7fd6ff', transparent: true, opacity: 0 });
+const pyr = new THREE.Group(); scene.add(pyr);
+function pyramidGeo(base, h) { let g = new THREE.ConeGeometry(base / Math.SQRT2, h, 4, 1, true); g.rotateY(Math.PI / 4); g.translate(0, h / 2, 0); g = g.toNonIndexed();
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i += 3) { const ax = Math.abs(p.getX(i) + p.getX(i + 1) + p.getX(i + 2)), az = Math.abs(p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2));
+    for (let k = i; k < i + 3; k++) uv.setXY(k, (az > ax ? p.getX(k) : p.getZ(k)) / 19, p.getY(k) / 19); }
+  g.computeVertexNormals(); return g; }
+const solid = new THREE.Mesh(pyramidGeo(B, HP), stoneMat); solid.castShadow = true; solid.receiveShadow = true; pyr.add(solid); const solids = [solid];
+// the two neighbours (Khafre, Menkaure), far behind to the south-west (look only)
+[[-540, -360, 215, 143], [-950, -680, 103, 65]].forEach(([x, z, b2, h2]) => { const m = new THREE.Mesh(pyramidGeo(b2, h2), stoneMat); m.position.set(x, 0, z); m.castShadow = true; scene.add(m); solids.push(m); });
+const hCourse = HP / 120;
+// x-ray volume (one smooth pyramid shell)
+const shellG = new THREE.ConeGeometry(B / Math.SQRT2, HP, 4, 1, true); shellG.rotateY(Math.PI / 4); shellG.translate(0, HP / 2, 0);
+const shellMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vV = -mv.xyz; vN = normalMatrix*normal; vY = position.y; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform float uA; varying vec3 vN; varying vec3 vV; varying float vY;
+    void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.5); float lines = smoothstep(.93,1.0, fract(vY/14.0));
+      gl_FragColor = vec4(vec3(.2,.6,1.0)*(.05 + .35*f + .18*lines)*uA, 1.0); }` });
+const shell = new THREE.Mesh(shellG, shellMat); pyr.add(shell);
+const edgeLines = new THREE.LineSegments(new THREE.EdgesGeometry(shellG), new THREE.LineBasicMaterial({ color: '#9fe2ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); pyr.add(edgeLines);
+
+// ---------- interior (approximate layout; north face = +z) ----------
+const inner = new THREE.Group(); pyr.add(inner);
+const innerMat = new THREE.MeshBasicMaterial({ color: '#6fd8ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const innerEdge = new THREE.LineBasicMaterial({ color: '#d6f4ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+function boxBetween(a, b, w, h, mat = innerMat) { const d = b.clone().sub(a), L = d.length(); const g = new THREE.BoxGeometry(w, h, L); const m = new THREE.Mesh(g, mat);
+  m.position.copy(a).add(b).multiplyScalar(.5); m.lookAt(b); inner.add(m); const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), innerEdge); e.position.copy(m.position); e.quaternion.copy(m.quaternion); inner.add(e); return m; }
+function room(c, sx, sy, sz) { const g = new THREE.BoxGeometry(sx, sy, sz); const m = new THREE.Mesh(g, innerMat); m.position.copy(c); inner.add(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), innerEdge); e.position.copy(c); inner.add(e); return m; }
+const zFace = y => B / 2 * (1 - y / HP);
+const ent = V(7, 17, zFace(17) - 1.5);
+const desc = V(7, -30, ent.z - 47 / Math.tan(26.5 * Math.PI / 180));
+boxBetween(ent, desc, 1.05, 1.2);
+const ascA = V(7, 4.5, ent.z - 12.5 / Math.tan(26.5 * Math.PI / 180)), ascB = V(7, 21.5, 28);
+boxBetween(ascA, ascB, 1.05, 1.2);
+const galA = V(7, 21.5, 28), galB = V(7, 43, -15); boxBetween(galA, galB, 2.1, 8.6);
+boxBetween(V(7, 21.5, 28), V(0, 21.5, 4), 1.05, 1.2); // to the Queen's Chamber
+const queens = room(V(0, 24, 0), 5.2, 6.2, 5.8);
+const kings = room(V(-2, 46, -20), 10.5, 5.8, 5.2);
+// the hidden corridor: just above the entrance, behind the chevrons, running south ~9 m
+const corMat = new THREE.MeshBasicMaterial({ color: '#ff4a12', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const corEdgeM = new THREE.LineBasicMaterial({ color: '#ffd0a0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const corA = V(7, 22.5, zFace(22.5) - 2.2), corB = V(7, 22.5, zFace(22.5) - 11.3);
+const corG = new THREE.Group(); pyr.add(corG);
+{ const g = new THREE.BoxGeometry(2, 2.1, 9.1); const m = new THREE.Mesh(g, corMat); m.position.copy(corA).add(corB).multiplyScalar(.5); corG.add(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), corEdgeM); e.position.copy(m.position); corG.add(e);
+  // gabled (chevron) roof
+  const r = new THREE.Shape(); r.moveTo(-1.15, 0); r.lineTo(0, 1.1); r.lineTo(1.15, 0); r.lineTo(-1.15, 0);
+  const rg = new THREE.ExtrudeGeometry(r, { depth: 9.1, bevelEnabled: false }); rg.translate(0, 1.05, -4.55); const rm = new THREE.Mesh(rg, corMat); rm.position.copy(m.position); corG.add(rm);
+  const re = new THREE.LineSegments(new THREE.EdgesGeometry(rg), corEdgeM); re.position.copy(m.position); corG.add(re); }
+const corGlow = glowSprite(corG, 34, 'rgba(255,110,40,.9)', 0); corGlow.position.copy(corA).add(corB).multiplyScalar(.5);
+
+// ---------- cosmic-ray muons raining through ----------
+const MU = 140; const muG = new THREE.BufferGeometry(); const muP = new Float32Array(MU * 6); muG.setAttribute('position', new THREE.BufferAttribute(muP, 3));
+const muons = [...Array(MU)].map(() => ({ x: (rnd() - .5) * 320, z: (rnd() - .5) * 320, dx: (rnd() - .5) * .5, dz: (rnd() - .5) * .5, ph: rnd(), sp: .55 + rnd() * .5 }));
+const muMat = new THREE.LineBasicMaterial({ color: '#b9e8ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const mu = new THREE.LineSegments(muG, muMat); scene.add(mu);
+
+// ---------- lights ----------
+const sun = new THREE.DirectionalLight('#ffcf98', 4.2); sun.position.copy(SUN.clone().multiplyScalar(1800)); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1100, right: 1100, top: 1100, bottom: -1100, near: 10, far: 4000 }); sun.shadow.bias = -.0005; scene.add(sun);
+const hemi = new THREE.HemisphereLight('#7f9ad0', '#c08a50', 1.1); scene.add(hemi);
+
+const lab = labels(camera, [
+  { el: E('pA'), t0: 2.7, t1: 4.4, at: () => pyr.localToWorld(kings.position.clone()).toArray(), pos: (x, y) => [cl(x - 220, 220, 860), y - 190], col: '#7fd4ff' },
+  { el: E('pB'), t0: 3.0, t1: 4.4, at: () => pyr.localToWorld(V(7, 33, 6)).toArray(), pos: (x, y) => [cl(x + 240, 220, 860), y - 120], col: '#7fd4ff' },
+  { el: E('pC'), t0: 4.6, t1: null, at: () => pyr.localToWorld(corA.clone().add(corB).multiplyScalar(.5)).toArray(), pos: () => [540, 1540], col: '#ff4a4a' }]);
+
+function render(t) { t = cl(t, 0, DUR);
+  const xr = sm(ramp(t, 1.8, 2.6)); // to x-ray
+  // camera: golden-hour wide from the north-east -> orbit + push in on the north face
+  const a = eio(ramp(t, 0, 2.4)), b = eio(ramp(t, 2.4, 6.33));
+  const corC = corA.clone().add(corB).multiplyScalar(.5);
+  const P0 = V(560, 8, 840), P1 = V(380, 120, 420), P2 = V(150, 62, 205);
+  const F0 = V(-120, 58, -60), F1 = V(0, 28, 25), F2 = corC.clone().add(V(-4, 2, -12));
+  const P = t < 2.4 ? P0.clone().lerp(P1, a) : P1.clone().lerp(P2, b), F = t < 2.4 ? F0.clone().lerp(F1, a) : F1.clone().lerp(F2, b);
+  camera.position.copy(P); camera.lookAt(F); camera.fov = 26 - 2 * b; camera.updateProjectionMatrix();
+  // materials
+  stoneMat.opacity = 1 - xr; solids.forEach(m => { m.visible = xr < .98; m.castShadow = xr < .5; }); solids.slice(1).forEach(m => m.visible = true);
+  shellMat.uniforms.uA.value = xr; edgeLines.material.opacity = .8 * xr; xEdge.opacity = .22 * xr;
+  innerMat.opacity = .45 * sm(ramp(t, 2.3, 3.0)); innerEdge.opacity = .9 * sm(ramp(t, 2.3, 3.0));
+  const cr = sm(ramp(t, 3.9, 4.5)); const pulse = .75 + .25 * Math.sin(t * 7);
+  corMat.opacity = .55 * cr * pulse; corEdgeM.opacity = cr; corGlow.material.opacity = .85 * cr * pulse;
+  sky.material.uniforms.uX.value = xr; sandMat.color.set(xr > .5 ? '#1c2533' : '#e8bf86'); sun.intensity = 4.2 * (1 - .9 * xr); hemi.intensity = 1.1 - .9 * xr;
+  // muons: fall from the sky through the pyramid
+  const mo = sm(ramp(t, 1.9, 2.5)) * (1 - .6 * sm(ramp(t, 4.0, 4.6)));
+  muons.forEach((m, i) => { const ph = (t * m.sp + m.ph) % 1; const y = 420 - ph * 520; const L = 40;
+    muP.set([m.x + m.dx * y, y, m.z + m.dz * y, m.x + m.dx * (y + L), y + L, m.z + m.dz * (y + L)], i * 6); });
+  muG.attributes.position.needsUpdate = true; muMat.opacity = .55 * mo;
+  camera.updateMatrixWorld(); renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 1.9], [2.1, 4.25], [4.45, null]]);
+  E('note').style.opacity = sm(ramp(t, 2.4, 2.9)); }
+await ready(render);
+</script>
+</body>
+</html>
