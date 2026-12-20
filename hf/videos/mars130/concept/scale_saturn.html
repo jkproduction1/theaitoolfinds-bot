@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saturn between Earth and the Moon</title>
+<!-- mars130 r2: /scale Saturn between Earth and the Moon. 1 unit = 1,000 km, everything to true scale.
+  Facts (NASA science.nasa.gov/saturn/facts): Saturn equatorial diameter 74,897 mi (120,500 km), about 9x Earth (7,918 mi);
+  Moon 2,159 mi; average Earth-Moon distance 238,855 mi (384,400 km); main rings reach ~85,000 mi (~136,800 km) from Saturn's centre
+  and are typically only about 30 feet (~10 m) thick. Ring sub-boundaries approximate. Coastlines: Natural Earth 1:50m (public domain).
+  Textures are our own procedural drawing. -->
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <div style="position:absolute;left:0;right:0;top:0;height:560px;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0))"></div>
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Saturn is <span class="hb">74,897&nbsp;miles</span> wide</div>
+    <div class="cap" id="c2">It <span class="hb">fits</span> between Earth and the Moon</div>
+    <div class="cap" id="c3">Yet its main rings are only about <span class="hb">30&nbsp;feet</span> thick</div>
+    <div class="pill hot" id="pS">9× wider than Earth</div>
+    <div class="pill" id="pE">Earth</div>
+    <div class="pill" id="pM">Moon<small>238,855 mi away</small></div>
+    <div class="pill hot" id="pR">≈10 m</div>
+    <div id="note">true scale · NASA data · our reconstruction</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { stars, glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(30, [.003, .004, .01], [.012, .018, .04]);
+renderer.toneMappingExposure = 1.05;
+camera.near = .5; camera.far = 8000; camera.updateProjectionMatrix();
+const rnd = mulberry32(13002);
+const ST = stars(scene, rnd, 3000, 4000, 1.7);
+const RE = 6.371, RMO = 1.737, DEM = 384.4, RS = 60.25, RSP = 54.36;
+const EP = V(0, -DEM / 2, 0), MP = V(0, DEM / 2, 0);
+const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+// ---------------- Earth ----------------
+function earthCanvas() { const TW = 4096, TH = 2048, c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d');
+  const og = g.createLinearGradient(0, 0, 0, TH); og.addColorStop(0, '#0a2446'); og.addColorStop(.5, '#0d3a6e'); og.addColorStop(1, '#0a2446'); g.fillStyle = og; g.fillRect(0, 0, TW, TH);
+  const eq = d3.geoEquirectangular().scale(TW / (2 * Math.PI)).translate([TW / 2, TH / 2]); const p = d3.geoPath(eq, g);
+  g.save(); g.beginPath(); p(topojson.feature(LAND_50M, LAND_50M.objects.land)); g.clip();
+  const lg = g.createLinearGradient(0, 0, 0, TH); [[0, '#e8eef2'], [.12, '#6d7a5a'], [.25, '#3f5f2e'], [.36, '#8a7a4e'], [.42, '#b59a62'], [.5, '#3e6a2c'], [.58, '#a58d5a'], [.7, '#4c6a34'], [.86, '#cfd8dc'], [1, '#f2f5f7']].forEach(([o, s]) => lg.addColorStop(o, s));
+  g.fillStyle = lg; g.fillRect(0, 0, TW, TH);
+  for (let i = 0; i < 6000; i++) { g.fillStyle = rnd() < .5 ? 'rgba(20,30,10,.12)' : 'rgba(200,180,130,.08)'; g.beginPath(); g.arc(rnd() * TW, rnd() * TH, 2 + rnd() * 14, 0, 7); g.fill(); }
+  g.restore();
+  g.fillStyle = '#eef3f6'; g.fillRect(0, TH * .955, TW, TH * .045); return c; }
+function cloudCanvas() { const TW = 2048, TH = 1024, c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d');
+  for (let i = 0; i < 1600; i++) { const y = TH * (.08 + .84 * rnd()), x = rnd() * TW, r = 4 + rnd() * 22; const lat = Math.abs(y / TH - .5);
+    const a = (lat > .12 && lat < .32 ? .5 : .22) * rnd(); g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.ellipse(x, y, r * 3.2, r, (rnd() - .5) * .5, 0, 7); g.fill(); }
+  const o = document.createElement('canvas'); o.width = TW; o.height = TH; const q = o.getContext('2d'); q.filter = 'blur(5px)'; q.drawImage(c, 0, 0); return o; }
+const earth = new THREE.Group(); earth.position.copy(EP); scene.add(earth);
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(RE, 128, 96), new THREE.MeshStandardMaterial({ map: tex(earthCanvas()), roughness: .75, metalness: 0, envMapIntensity: .2 })));
+const clouds = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.008, 96, 64), new THREE.MeshStandardMaterial({ map: tex(cloudCanvas()), transparent: true, depthWrite: false, roughness: 1, envMapIntensity: 0 }));
+earth.add(clouds);
+const rimMat = (col, p) => new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `varying vec3 vN; void main(){ float k=pow(1.0-abs(vN.z),${p.toFixed(1)}); gl_FragColor=vec4(vec3(${col})*k,1.0);}` });
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(RE * 1.05, 96, 64), rimMat('.22,.42,.8', 4)));
+earth.rotation.set(.35, -1.2, 0);
+const eGlow = glowSprite(scene, 40, 'rgba(110,170,255,1)', 0); eGlow.position.copy(EP);
+// ---------------- Moon ----------------
+function moonCanvas() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#8d8b86'; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(60,60,62,.35)'; g.beginPath(); g.ellipse(200 + rnd() * 500, 120 + rnd() * 250, 30 + rnd() * 90, 20 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 900; i++) { const x = rnd() * 1024, y = rnd() * 512, r = 1 + rnd() * 8; g.strokeStyle = 'rgba(40,40,40,.3)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }
+  return c; }
+const moon = new THREE.Mesh(new THREE.SphereGeometry(RMO, 64, 48), new THREE.MeshStandardMaterial({ map: tex(moonCanvas()), roughness: 1, envMapIntensity: .1 }));
+moon.position.copy(MP); scene.add(moon);
+const mGlow = glowSprite(scene, 14, 'rgba(230,230,220,1)', 0); mGlow.position.copy(MP);
+// ---------------- Saturn ----------------
+function saturnCanvas() { const Wd = 2048, Ht = 1024, c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const g = c.getContext('2d');
+  const stops = [[0, '#6f7a86'], [.07, '#8f8f88'], [.15, '#b8a988'], [.24, '#d6c49c'], [.3, '#c9ae7e'], [.36, '#e6d6b0'], [.42, '#d8bf8e'], [.47, '#efe2c0'],
+    [.53, '#e9d9b4'], [.58, '#cfb282'], [.64, '#e2cfa6'], [.7, '#c4a676'], [.78, '#d4c19a'], [.86, '#b3a17f'], [.94, '#988c78'], [1, '#857c70']];
+  const gr = g.createLinearGradient(0, 0, 0, Ht); stops.forEach(([o, s]) => gr.addColorStop(o, s)); g.fillStyle = gr; g.fillRect(0, 0, Wd, Ht);
+  for (let i = 0; i < 2600; i++) { const y = rnd() * Ht; g.fillStyle = rnd() < .5 ? 'rgba(255,248,225,.06)' : 'rgba(110,80,40,.07)'; g.fillRect(0, y, Wd, 1 + rnd() * 4); }
+  for (let i = 0; i < 900; i++) { const y = rnd() * Ht, x = rnd() * Wd, l = 100 + rnd() * 500; g.strokeStyle = rnd() < .5 ? 'rgba(255,245,220,.06)' : 'rgba(120,90,50,.06)'; g.lineWidth = 2 + rnd() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y); g.stroke(); }
+  return c; }
+const sat = new THREE.Group(); scene.add(sat);
+const sBall = new THREE.Mesh(new THREE.SphereGeometry(RS, 160, 120), new THREE.MeshStandardMaterial({ map: tex(saturnCanvas()), roughness: .9, envMapIntensity: .2 }));
+sBall.scale.y = RSP / RS; sat.add(sBall);
+const R0 = 74.5, R1 = 136.8;
+const ringMat = new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { uSun: { value: V(1, 0, 0) }, uC: { value: V(0, 0, 0) } },
+  vertexShader: `varying vec3 vL; varying vec3 vW; void main(){ vL=position; vW=(modelMatrix*vec4(position,1.0)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.0);}`,
+  fragmentShader: `varying vec3 vL; varying vec3 vW; uniform vec3 uSun, uC;
+    float h(float x){ return fract(sin(x*127.1)*43758.5453); }
+    void main(){ float r=length(vL.xy); float a; vec3 col;
+      if(r<92.0){ a=.22+.12*smoothstep(74.5,92.0,r); col=vec3(.55,.5,.44); }
+      else if(r<117.6){ a=.92; col=mix(vec3(.86,.78,.64),vec3(.95,.89,.76),smoothstep(92.0,110.0,r)); }
+      else if(r<122.2){ a=.07; col=vec3(.4,.38,.35); }
+      else { a=.72; col=vec3(.8,.74,.64); if(abs(r-133.6)<.35) a=.08; }
+      float fine = .82 + .18*h(floor(r*3.0)) + .06*sin(r*5.7);
+      a *= fine; col *= .9+.15*h(floor(r*1.3));
+      a *= smoothstep(74.5,75.5,r)*(1.0-smoothstep(136.3,136.8,r));
+      // planet shadow on the rings
+      vec3 p=vW-uC; float along=dot(p,uSun); vec3 perp=p-along*uSun;
+      float sh = (along<0.0) ? smoothstep(${(RS - 3).toFixed(2)}, ${(RS + 1).toFixed(2)}, length(perp)) : 1.0;
+      gl_FragColor=vec4(col*(.25+.85*sh), a); }` });
+const ring = new THREE.Mesh(new THREE.RingGeometry(R0, R1, 512, 4), ringMat); ring.rotation.x = -Math.PI / 2; sat.add(ring);
+// orientation: ring plane opened ~22 deg towards the viewer, rolled a little
+const B = .38, ROLL = -.22;
+const nrm = V(0, Math.cos(B), Math.sin(B)).applyAxisAngle(V(0, 0, 1), ROLL);
+sat.quaternion.setFromUnitVectors(V(0, 1, 0), nrm);
+// ---------------- lights ----------------
+const sunDir = V(-1, .25, .55).normalize();
+const sun = new THREE.DirectionalLight('#fff6ea', 3.4); sun.position.copy(sunDir).multiplyScalar(1000); scene.add(sun);
+scene.add(new THREE.AmbientLight('#26324a', .25));
+ringMat.uniforms.uSun.value.copy(sunDir);
+// ---------------- camera ----------------
+const E = id => document.getElementById(id);
+const viewA = V(0, 0, 1);
+const edgeDir = viewA.clone().sub(nrm.clone().multiplyScalar(nrm.dot(viewA))).normalize().addScaledVector(nrm, .022).normalize();
+const lab = labels(camera, [
+  { el: E('pS'), t0: 1.35, t1: 2.2, at: () => sat.position.clone().add(V(RS * .55, -RS * .5, 0)).toArray(), pos: (x, y) => [cl(x + 60, 330, 750), cl(y + 330, 900, 1680)], col: '#ffb547' },
+  { el: E('pE'), t0: 2.55, t1: 4.2, at: EP.toArray(), pos: (x, y) => [cl(x - 290, 200, 880), y], col: '#7fd4ff' },
+  { el: E('pM'), t0: 2.8, t1: 4.2, at: MP.toArray(), pos: (x, y) => [cl(x + 270, 200, 800), y + 40], col: '#7fd4ff' },
+  { el: E('pR'), t0: 5.05, t1: null, at: () => { const side = nrm.clone().cross(camera.getWorldDirection(V(0, 0, 0))).normalize(); return sat.position.clone().addScaledVector(side, -128).toArray(); },
+    pos: (x, y) => [cl(x, 200, 880), y + 230], col: '#ffb547' }]);
+function render(t) { t = cl(t, 0, DUR);
+  // Saturn slides into the gap from the right
+  const si = eout(ramp(t, .55, 2.1)); sat.position.set(900 * (1 - si), 60 * (1 - si), -150 * (1 - si)); sat.visible = si > 0;
+  sBall.rotation.y = t * .08; earth.rotation.y = -1.2 + t * .05; clouds.rotation.y = t * .02;
+  ringMat.uniforms.uC.value.copy(sat.position); ringMat.uniforms.uSun.value.copy(sunDir);
+  // pull back from Earth (log distance), drift, then swing edge-on to the rings
+  const p = eio(ramp(t, 0, 2.35)); const d0 = 54, d1 = 1300;
+  const dist = d0 * Math.pow(d1 / d0, p);
+  const tgt = EP.clone().lerp(V(0, 52, 0), sm(p)).add(V(0, 0, 0));
+  const az = .55 * (1 - p) + .05 - .07 * sm(ramp(t, 2.0, 4.3));
+  let dir = V(Math.sin(az), .12 * (1 - p), Math.cos(az)).normalize();
+  let up = V(0, 1, 0), dd = dist * (1 - .04 * sm(ramp(t, 2.3, 4.3)));
+  const sw = eio(ramp(t, 4.05, 5.6));
+  if (sw > 0) { dir = dir.clone().lerp(edgeDir, sw).normalize(); up = up.clone().lerp(nrm, sw).normalize();
+    tgt.lerp(sat.position, sw); dd = dd * (1 - sw) + (1320 - 120 * ramp(t, 4.05, 6.33)) * sw; }
+  camera.position.copy(tgt).addScaledVector(dir, dd); camera.up.copy(up); camera.lookAt(tgt);
+  camera.updateMatrixWorld();
+  // keep tiny Earth/Moon findable when far
+  const far = sm(ramp(t, 1.2, 2.2)) * (1 - sm(ramp(t, 4.1, 4.8)));
+  eGlow.material.opacity = .55 * far; mGlow.material.opacity = .45 * far;
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.2], [2.45, 4.2], [4.45, null]]);
+  E('note').style.opacity = sm(ramp(t, .4, .9)); }
+await ready(render);
+</script>
+</body>
+</html>

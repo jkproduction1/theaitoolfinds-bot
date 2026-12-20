@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diamond rain inside Neptune</title>
+<!-- mars130 r1: /simulate diamond rain inside Neptune. Own procedural Neptune (bands, cirrus streaks, dark spot), cutaway wedge:
+  atmosphere -> hot icy mantle -> rocky core; carbon glints become diamonds that sink and pile up around the core.
+  Facts (SLAC National Accelerator Laboratory): pressure squeezes carbon and hydrogen into solid diamonds more than 5,000 miles down;
+  scientists think they sink toward the core. A long-held hypothesis, recreated in labs. Layer thicknesses approximate (look only). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Crushing pressure squeezes <span class="hb">carbon</span> and hydrogen</div>
+    <div class="cap" id="c2">into solid <span class="hb">diamonds</span></div>
+    <div class="cap" id="c3">Scientists think they <span class="hb">sink</span> toward the core</div>
+    <div class="pill" id="pM">Hot icy mantle</div>
+    <div class="pill hot" id="pC">Rocky core</div>
+    <div class="pill" id="pD">Diamond rain<small>more than 5,000 miles down</small></div>
+    <div id="shade" style="position:absolute;left:0;right:0;top:0;height:640px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0))"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.65))"></div>
+    <div id="note">simulation · a long-held hypothesis,<br>recreated in labs · our reconstruction</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { stars, glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+document.head.insertAdjacentHTML('beforeend', '<style>#note{left:70px;right:70px;top:1765px;line-height:1.4}</style>');
+const { renderer, scene, camera, bgU } = setup(30, [.004, .006, .014], [.015, .025, .055]);
+renderer.toneMappingExposure = 1.1;
+camera.near = .03; camera.far = 4000; camera.updateProjectionMatrix();
+const rnd = mulberry32(13001);
+stars(scene, rnd, 2400, 1400, 1.8);
+const R = 10, RM = 9.3, RD = 3.9, RC = 3.5, PHI = 1.75; // shell, mantle top, diamond layer top, core, wedge angle
+// ---------------- Neptune texture (own drawing) ----------------
+function neptuneTex() { const Wd = 2048, Ht = 1024, c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const g = c.getContext('2d');
+  const stops = [[0, '#1f356f'], [.1, '#27468f'], [.22, '#3563bf'], [.34, '#4479da'], [.46, '#4f86e4'], [.54, '#4c83e2'], [.64, '#3d6dcf'],
+    [.71, '#2c52a8'], [.75, '#3e6bc6'], [.79, '#2a4c9c'], [.88, '#22407f'], [1, '#1a2f63']];
+  const gr = g.createLinearGradient(0, 0, 0, Ht); stops.forEach(([o, s]) => gr.addColorStop(o, s)); g.fillStyle = gr; g.fillRect(0, 0, Wd, Ht);
+  for (let i = 0; i < 2200; i++) { const y = rnd() * Ht, x = rnd() * Wd, l = 80 + rnd() * 500; g.strokeStyle = rnd() < .5 ? 'rgba(170,205,255,.07)' : 'rgba(10,25,70,.10)'; g.lineWidth = 1 + rnd() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + (rnd() - .5) * 3); g.stroke(); }
+  // dark spot + bright companion cloud
+  const gx = Wd * .55, gy = Ht * .63; const ds = g.createRadialGradient(gx, gy, 3, gx, gy, 70); ds.addColorStop(0, 'rgba(12,22,60,.95)'); ds.addColorStop(.7, 'rgba(18,32,80,.7)'); ds.addColorStop(1, 'rgba(18,32,80,0)');
+  g.save(); g.translate(gx, gy); g.scale(1.9, 1); g.fillStyle = ds; g.beginPath(); g.arc(0, 0, 70, 0, 7); g.fill(); g.restore();
+  // white methane cirrus streaks (blurred)
+  const cc = document.createElement('canvas'); cc.width = Wd; cc.height = Ht; const q = cc.getContext('2d');
+  for (let i = 0; i < 70; i++) { const band = [.3, .36, .68, .72, .2][i % 5]; const y = Ht * (band + (rnd() - .5) * .03), x = rnd() * Wd, l = 60 + rnd() * 260;
+    q.strokeStyle = `rgba(245,250,255,${.35 + rnd() * .5})`; q.lineWidth = 3 + rnd() * 8; q.lineCap = 'round'; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + l / 2, y - 6, x + l, y + (rnd() - .5) * 8); q.stroke(); }
+  q.fillStyle = 'rgba(240,248,255,.9)'; q.beginPath(); q.ellipse(gx + 20, gy + 70, 60, 12, 0, 0, 7); q.fill();
+  g.filter = 'blur(4px)'; g.drawImage(cc, 0, 0); g.filter = 'none';
+  const src = g.getImageData(0, 0, Wd, Ht).data, out = g.createImageData(Wd, Ht), d = out.data;
+  for (let y = 0; y < Ht; y++) { const v = y / Ht; for (let x = 0; x < Wd; x++) {
+    const dy = 5 * Math.sin(x * .009 + v * 30) + 3 * Math.sin(x * .027 + v * 80 + 1.3), dx = 18 * Math.sin(y * .04 + x * .003);
+    const sx = (x + dx + Wd) % Wd | 0, sy = Math.min(Ht - 1, Math.max(0, y + dy | 0)); const i = (y * Wd + x) * 4, j = (sy * Wd + sx) * 4;
+    d[i] = src[j]; d[i + 1] = src[j + 1]; d[i + 2] = src[j + 2]; d[i + 3] = 255; } }
+  g.putImageData(out, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+// ---------------- clipping: remove wedge 0 < azimuth < phi ----------------
+const P1 = new THREE.Plane(V(0, 0, -1), 0), P2 = new THREE.Plane(V(-1, 0, 0), 0);
+const setPhi = phi => { P2.normal.set(-Math.sin(phi), 0, Math.cos(phi)); };
+const clip = { clippingPlanes: [P1, P2], clipIntersection: true };
+const shell = new THREE.Mesh(new THREE.SphereGeometry(R, 160, 120), new THREE.MeshStandardMaterial({ map: neptuneTex(), roughness: .85, metalness: 0, envMapIntensity: .25, ...clip }));
+shell.rotation.z = -.49; scene.add(shell); // axial tilt look
+const atm = new THREE.Mesh(new THREE.SphereGeometry(R * 1.035, 96, 64), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending, ...clip,
+  vertexShader: `varying vec3 vN;
+#include <clipping_planes_pars_vertex>
+    void main(){ vN=normalize(normalMatrix*normal); vec4 mvPosition = modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mvPosition;
+#include <clipping_planes_vertex>
+ }`,
+  fragmentShader: `varying vec3 vN;
+#include <clipping_planes_pars_fragment>
+    void main(){
+#include <clipping_planes_fragment>
+ float k=pow(1.0-abs(vN.z),2.6); gl_FragColor=vec4(vec3(.35,.6,1.0)*k*1.3,1.0);}` }));
+atm.material.clipping = true; scene.add(atm);
+// cut faces: half-disks with layered cross-section shader
+const capMat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uT: { value: 0 } },
+  vertexShader: `varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `varying vec2 vP; uniform float uT;
+    float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+    void main(){ float r=length(vP); vec3 c;
+      float nn = n(vP*1.3)*.6 + n(vP*3.7)*.3 + n(vP*9.0)*.1;
+      if(r>${RM.toFixed(2)}){ float k=smoothstep(${RM.toFixed(2)},10.0,r); c=mix(vec3(.08,.18,.45),vec3(.30,.50,.92),k)*(.85+.3*nn); }
+      else if(r>${RD.toFixed(2)}){ float k=(r-${RD.toFixed(2)})/${(RM - RD).toFixed(2)};
+        vec3 hot=vec3(.42,.86,.98), cold=vec3(.04,.16,.38);
+        c=mix(hot,cold,pow(k,.55)); c*= .78+.45*n(vec2(r*2.2, atan(vP.y,vP.x)*6.0 + nn*2.0));
+        c+= vec3(.0,.05,.08)*sin(r*9.0+nn*6.0); }
+      else if(r>${RC.toFixed(2)}){ vec2 cell=floor(vP*34.0); float s=h(cell); float tw=pow(max(0.0,sin(uT*5.0+s*40.0)),12.0);
+        c=vec3(.10,.22,.36)+vec3(.65,.85,1.0)*step(.6,s)*(.35+tw*1.6); }
+      else { float k=r/${RC.toFixed(2)}; c=mix(vec3(1.0,.62,.30),vec3(.40,.24,.15),smoothstep(0.0,1.0,k))*(.75+.5*nn); }
+      c += vec3(.5,.85,1.0)*(1.0-smoothstep(0.0,.05,abs(r-${RM.toFixed(2)})))*.5;
+      c += vec3(.8,.95,1.0)*(1.0-smoothstep(0.0,.04,abs(r-${RD.toFixed(2)})))*.4;
+      c *= 1.0-smoothstep(9.9,10.0,r)*.4;
+      gl_FragColor=vec4(c,1.0); }` });
+const capGeo = new THREE.CircleGeometry(R * .998, 160, -Math.PI / 2, Math.PI);
+const cap1 = new THREE.Mesh(capGeo, capMat), cap2 = new THREE.Mesh(capGeo, capMat); scene.add(cap1, cap2);
+// rocky core (hot)
+function rockTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#6a4630'; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 7000; i++) { const v = rnd(); g.fillStyle = v < .5 ? `rgba(30,16,8,${.2 + rnd() * .3})` : `rgba(230,140,70,${.1 + rnd() * .25})`; g.beginPath(); g.arc(rnd() * 1024, rnd() * 512, 1 + rnd() * 9, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const core = new THREE.Mesh(new THREE.SphereGeometry(RC, 96, 64), new THREE.MeshStandardMaterial({ map: rockTex(), roughness: .9, emissive: '#c45a20', emissiveIntensity: .35 }));
+scene.add(core);
+const coreGlow = glowSprite(scene, 13, 'rgba(255,150,80,1)', .35);
+// dust/haze specks in the open mantle
+{ const n = 900, p = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const th = .05 + rnd() * (PHI - .1), la = (rnd() - .5) * 2.6, r = RD + .2 + rnd() * (RM - RD - .3); p.set([Math.cos(la) * Math.cos(th) * r, Math.sin(la) * r, Math.cos(la) * Math.sin(th) * r], i * 3);
+    const b = .15 + rnd() * .25; col.set([b * .5, b * .85, b], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  var dust = new THREE.Points(g, new THREE.PointsMaterial({ size: .05, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(dust); }
+// ---------------- diamonds ----------------
+const dGeo = new THREE.OctahedronGeometry(1, 0); dGeo.scale(1, 1.25, 1);
+const dMat = new THREE.MeshPhysicalMaterial({ color: '#f4fbff', metalness: .35, roughness: .08, envMapIntensity: 3.5, emissive: '#6fb4dc', emissiveIntensity: .55, flatShading: true, clearcoat: 1, iridescence: .6 });
+const NF = 320, NP = 1500;
+const fall = [...Array(NF)].map((_, i) => { const focus = i % 3 !== 0;
+  const th = focus ? .35 + rnd() * 1.0 : .1 + rnd() * (PHI - .2), la = focus ? .6 + rnd() * .75 : (rnd() - .5) * 2.2;
+  return { d: V(Math.cos(la) * Math.cos(th), Math.sin(la), Math.cos(la) * Math.sin(th)), r0: 4.6 + rnd() * 4.3, tb: .9 + rnd() * 4.2, v: .55 + rnd() * .9,
+    s: .035 + rnd() * .07, stop: RC + .12 + rnd() * .3, sp: rnd() * 6, ax: V(rnd() - .5, rnd() - .5, rnd() - .5).normalize() }; });
+const pile = [...Array(NP)].map((_, i) => { const th = .03 + rnd() * (PHI - .06), la = (rnd() - .5) * 2.9;
+  return { d: V(Math.cos(la) * Math.cos(th), Math.sin(la), Math.cos(la) * Math.sin(th)), r: RC + .02 + Math.pow(rnd(), 2) * .32, tb: 2.0 + rnd() * 4.2, s: .025 + rnd() * .04, sp: rnd() * 6 }; });
+const fMesh = new THREE.InstancedMesh(dGeo, dMat, NF), pMesh = new THREE.InstancedMesh(dGeo, dMat, NP); scene.add(fMesh, pMesh);
+// glints (additive points, vertex colour = brightness)
+const gN = NF + 220, gPos = new Float32Array(gN * 3), gCol = new Float32Array(gN * 3);
+const gGeo = new THREE.BufferGeometry(); gGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3)); gGeo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
+function spark() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.15, 'rgba(200,235,255,.6)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(62, 4, 4, 120); g.fillRect(4, 62, 120, 4); return new THREE.CanvasTexture(c); }
+const glints = new THREE.Points(gGeo, new THREE.PointsMaterial({ size: .55, map: spark(), vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); scene.add(glints);
+const pileG = pile.slice(0, 220);
+// ---------------- lights ----------------
+const sun = new THREE.DirectionalLight('#f2f6ff', 3.2); sun.position.set(-40, 25, 60); scene.add(sun);
+const coreLight = new THREE.PointLight('#ffb070', 30, 14, 1.6); scene.add(coreLight);
+const cool = new THREE.PointLight('#8fe0ff', 40, 16, 1.5); cool.position.set(6, 3, 6); scene.add(cool);
+scene.add(new THREE.AmbientLight('#203050', .4));
+// ---------------- camera path ----------------
+const sph = (az, el, d) => V(Math.cos(az) * Math.cos(el) * d, Math.sin(el) * d, Math.sin(az) * Math.cos(el) * d);
+const camPts = new THREE.CatmullRomCurve3([sph(1.25, .2, 90), sph(1.05, .26, 52), sph(.9, .3, 27), sph(.86, .42, 15.5), sph(.8, .5, 10.8)]);
+const tgtPts = new THREE.CatmullRomCurve3([V(.6, 3.4, -.3), V(1.2, 2.6, 1.4), V(2.0, 2.2, 2.4), V(1.3, 3.7, 1.6), V(.95, 4.35, 1.25)]);
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V(1, 1, 1), tmp = V(0, 0, 0), E = id => document.getElementById(id);
+let tNow = 0;
+const fpos = (f, t) => { const u = t - f.tb; const r = Math.max(f.stop, f.r0 - f.v * u * (0.6 + .25 * u)); return f.d.clone().multiplyScalar(u < 0 ? f.r0 : r); };
+const lab = labels(camera, [
+  { el: E('pM'), t0: 1.35, t1: 2.2, at: [6.4, 2.2, .02], pos: (x, y) => [cl(x - 60, 300, 780), cl(y - 260, 520, 1500)], col: '#7fd4ff' },
+  { el: E('pC'), t0: 1.55, t1: 2.2, at: () => core.localToWorld(V(.62, -.45, .64).normalize().multiplyScalar(RC)).toArray(), pos: (x, y) => [cl(x + 40, 260, 800), cl(y + 230, 600, 1650)], col: '#ffb547' },
+  { el: E('pD'), t0: 2.75, t1: 4.2, at: () => fpos(fall[7], tNow).toArray(), pos: (x, y) => [cl(x - 40, 380, 700), cl(y + 300, 700, 1640)], col: '#7fd4ff' }]);
+// make sure label diamond is in a good place
+Object.assign(fall[7], { d: V(.5, .85, .55).normalize(), r0: 7.0, tb: 1.9, v: .5, s: .13 });
+function render(t) { t = cl(t, 0, DUR); tNow = t;
+  const u = eio(t / DUR) * .55 + (t / DUR) * .45;
+  camera.position.copy(camPts.getPoint(u)); camera.up.set(0, 1, 0); camera.lookAt(tgtPts.getPoint(u));
+  camera.fov = 30 - 4 * sm(ramp(t, 3.5, 6.33)); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  const phi = PHI * eio(ramp(t, .45, 1.75)); setPhi(Math.max(.001, phi));
+  cap1.visible = cap2.visible = phi > .01; cap2.rotation.y = -phi;
+  shell.rotation.y = .4 + t * .06; capMat.uniforms.uT.value = t;
+  coreGlow.material.opacity = .35 * sm(ramp(t, .8, 1.8)); dust.material.opacity = sm(ramp(t, 1.2, 2.2));
+  // falling diamonds
+  let gi = 0;
+  fall.forEach((f, i) => { const a = t - f.tb; const inW = phi > 1.7;
+    let sc = f.s * eout(cl((a + .1) / .5)) * (inW ? 1 : 0); const p = fpos(f, t);
+    const dc = p.distanceTo(camera.position); if (dc < 1.4) sc *= cl((dc - .6) / .8);
+    Q.setFromAxisAngle(f.ax, f.sp + t * 1.6); S.setScalar(Math.max(sc, 1e-5)); M.compose(p, Q, S); fMesh.setMatrixAt(i, M);
+    // glint: formation flare, then twinkle
+    const form = Math.exp(-Math.pow((a + .05) / .16, 2)) * 2.2, tw = Math.pow(Math.max(0, Math.sin(t * 7 + f.sp * 9)), 10) * .9;
+    const b = inW ? (form + (a > 0 ? tw : 0)) * (dc < 1.4 ? cl((dc - .6) / .8) : 1) : 0;
+    gPos.set([p.x, p.y, p.z], gi * 3); gCol.set([b * .8, b * .93, b], gi * 3); gi++; });
+  pile.forEach((q, i) => { const a = t - q.tb; const sc = q.s * eout(cl(a / .35)) * (phi > 1.7 ? 1 : 0);
+    Q.setFromAxisAngle(V(0, 1, 0), q.sp); S.setScalar(Math.max(sc, 1e-5)); M.compose(tmp.copy(q.d).multiplyScalar(q.r), Q, S); pMesh.setMatrixAt(i, M); });
+  pileG.forEach(q => { const a = t - q.tb; const b = a > 0 ? Math.pow(Math.max(0, Math.sin(t * 6 + q.sp * 13)), 14) * 1.1 : 0;
+    const p = tmp.copy(q.d).multiplyScalar(q.r + .03); gPos.set([p.x, p.y, p.z], gi * 3); gCol.set([b * .85, b * .95, b], gi * 3); gi++; });
+  fMesh.instanceMatrix.needsUpdate = true; pMesh.instanceMatrix.needsUpdate = true; gGeo.attributes.position.needsUpdate = true; gGeo.attributes.color.needsUpdate = true;
+  glints.material.size = .55 + .25 * sm(ramp(t, 3.5, 6.3));
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.15], [2.4, 4.2], [4.45, null]]);
+  E('note').style.opacity = sm(ramp(t, .4, .9)); }
+await ready(render);
+</script>
+</body>
+</html>
