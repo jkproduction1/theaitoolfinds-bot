@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// brands131 r0: /paper-collage why McDonald's is really a real estate company. Generic paper burger shop (no logo, no arches, no brand colours, no mascot).
+// Source: McDonald's FY2025 10-K (about 95% of restaurants franchised; franchisees pay rent + royalties based on a percent of sales;
+// the company owns the land and building or secures long-term leases for franchised sites -> "often owns").
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function label(lt,t0,t1,txt,x,y,rot,size,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.35), out=CL((lt-t1)/0.25); if(out>=1) return; const j=jit(lt,x|0,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(a,a); g.globalAlpha=1-out; g.font=size+"px "+MK; g.fillStyle=col; g.textAlign='center'; g.fillText(txt,0,0); g.restore(); }
+const INK='#2b1d12', TEAL='#1f7a6e', NAVY='#24324a', c0='#17222b';
+const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#eef0ea');gr.addColorStop(.5,'#e3e6de');gr.addColorStop(1,'#d3d8cf');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(60,70,60,.08)';p.beginPath();p.arc(x,y,0.4+2.0*(y/h),0,7);p.fill();}
+  const R=R0(9);p.strokeStyle='rgba(60,70,60,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
+  tornPath(p,40,700,1000,480,31,14);p.fillStyle='rgba(120,170,210,.32)';p.fill();
+  [[180,780,.8],[820,800,.6]].forEach(([x,y,s])=>{p.save();p.translate(x,y);p.scale(s,s);p.fillStyle='rgba(255,255,255,.9)';p.beginPath();p.arc(-50,10,40,0,7);p.arc(0,-10,55,0,7);p.arc(55,10,40,0,7);p.fill();p.restore();});});
+// land plot (green paper strip) + grass
+const LAND=sticker(off(940,120,(p,w,h)=>{tornPath(p,0,6,w,h-6,44,10);p.fillStyle='#86a05a';p.fill();p.save();p.clip();dotsOn(p,w,h,'rgba(40,60,20,.16)',10,1.8);
+  p.fillStyle='#6f8a48';p.fillRect(0,h-34,w,34);p.restore();}),6);
+// generic burger shop: cream walls, teal awning, navy sign "BURGERS"
+const SHOP=sticker(off(420,360,(p,w,h)=>{
+  p.fillStyle=NAVY;p.fillRect(40,0,340,92);p.fillStyle='#f3e6c4';p.font="400 66px "+DISP;p.textAlign='center';p.fillText('BURGERS',210,68);
+  p.fillStyle='#4a4038';p.fillRect(90,92,12,30);p.fillRect(318,92,12,30);
+  p.fillStyle='#efe3c8';p.fillRect(0,120,420,240);p.fillStyle='#d9c9a6';p.fillRect(0,120,420,18);
+  p.fillStyle='#8fb6c8';p.fillRect(30,200,120,110);p.fillRect(270,200,120,110);p.strokeStyle='#efe3c8';p.lineWidth=6;[[30,200],[270,200]].forEach(([x,y])=>{p.beginPath();p.moveTo(x+60,y);p.lineTo(x+60,y+110);p.stroke();});
+  p.fillStyle='rgba(255,255,255,.35)';p.beginPath();p.moveTo(40,210);p.lineTo(80,210);p.lineTo(40,260);p.fill();p.beginPath();p.moveTo(280,210);p.lineTo(320,210);p.lineTo(280,260);p.fill();
+  p.fillStyle='#5b4632';p.fillRect(170,210,80,150);p.fillStyle='#8fb6c8';p.fillRect(184,226,52,60);p.fillStyle='#e9c46a';p.beginPath();p.arc(236,300,5,0,7);p.fill();
+  for(let i=0;i<7;i++){p.fillStyle=i%2?'#f6f1e4':TEAL;p.beginPath();p.moveTo(i*60,150);p.lineTo(i*60+60,150);p.lineTo(i*60+60,184);p.quadraticCurveTo(i*60+30,200,i*60,184);p.closePath();p.fill();}
+  dotsOn(p,w,h,'rgba(0,0,0,.07)',9,1.4);}),7);
+// the company: grey-blue office block
+const TOWER=sticker(off(170,400,(p,w,h)=>{p.fillStyle='#6f7f92';p.fillRect(0,30,170,370);p.fillStyle='#5a687a';p.fillRect(-0,0,170,34);
+  for(let r=0;r<8;r++)for(let c=0;c<3;c++){p.fillStyle=(r*3+c)%4?'#c9d8e4':'#f3e7b0';p.fillRect(18+c*50,56+r*38,34,24);}
+  p.fillStyle='#3e4a58';p.fillRect(60,350,50,50);dotsOn(p,w,h,'rgba(0,0,0,.10)',9,1.4);}),7);
+// owner (paper person with apron + cap)
+const OWNER=sticker(off(110,230,(p,w,h)=>{p.fillStyle='#e2b48c';p.beginPath();p.arc(55,40,30,0,7);p.fill();p.fillStyle=TEAL;p.beginPath();p.arc(55,30,30,Math.PI,0);p.fill();p.fillRect(55,24,46,10);
+  p.fillStyle='#3d5a80';p.beginPath();p.moveTo(18,82);p.lineTo(92,82);p.lineTo(100,170);p.lineTo(10,170);p.closePath();p.fill();p.fillStyle='#f6f1e4';p.fillRect(32,92,46,78);
+  p.fillStyle='#2b2b33';p.fillRect(24,170,26,60);p.fillRect(60,170,26,60);p.fillStyle=INK;p.beginPath();p.arc(46,40,3.5,0,7);p.arc(66,40,3.5,0,7);p.fill();}),6);
+// mini shop icon (franchised = teal, company-run = ink)
+function mini(col){return sticker(off(56,52,(p)=>{p.fillStyle=col;p.beginPath();p.moveTo(0,20);p.lineTo(28,0);p.lineTo(56,20);p.lineTo(56,52);p.lineTo(0,52);p.closePath();p.fill();
+  p.fillStyle='#f6f1e4';p.fillRect(21,30,14,22);}),4);}
+const MG=mini('#9aa39a'), MT=mini(TEAL), MI=mini(INK);
+const ENV=sticker(off(110,72,(p,w,h)=>{p.fillStyle='#f6f1e4';p.fillRect(0,0,w,h);p.strokeStyle='#b9ab8c';p.lineWidth=3;p.beginPath();p.moveTo(2,2);p.lineTo(55,40);p.lineTo(108,2);p.stroke();
+  p.fillStyle=TEAL;p.font="400 30px "+DISP;p.textAlign='center';p.fillText('RENT',55,64);}),4);
+const SLIP=sticker(off(96,60,(p,w,h)=>{p.fillStyle='#e9e2a8';p.fillRect(0,0,w,h);p.fillStyle=c0;p.font="400 26px "+DISP;p.textAlign='center';p.fillText('% sales',48,38);}),4);
+const DEED=sticker(off(220,150,(p,w,h)=>{p.fillStyle='#f4ecd6';p.fillRect(0,0,w,h);p.strokeStyle='#a08a5c';p.lineWidth=4;p.strokeRect(8,8,w-16,h-16);
+  p.fillStyle=c0;p.font="400 44px "+DISP;p.textAlign='center';p.fillText('DEED',110,58);p.font="italic 500 26px "+SERIF;p.fillText('land + building',110,96);
+  p.fillStyle=TEAL;p.beginPath();p.arc(170,118,16,0,7);p.fill();}),5);
+const flyP=(u,a,b,peak)=>{const x=a[0]+(b[0]-a[0])*u, y=a[1]+(b[1]-a[1])*u-peak*4*u*(1-u);return [x,y];};
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
+  const S=1+0.04*EIO(lt/6.3); g.save(); g.translate(540,960); g.scale(S,S); g.translate(-540,-960);
+  // 20 mini shops: pop in, then all but one turn teal (franchised)
+  for(let i=0;i<20;i++){ const r=Math.floor(i/10), c=i%10, x=128+c*92, y=548+r*82, t0=0.35+i*0.03; if(lt<t0) continue;
+    const a=EBK((lt-t0)/0.35), tc=0.95+i*0.035, f=CL((lt-tc)/0.15), j=jit(lt,70+i,0.8), comp=i===13;
+    g.save(); g.translate(x+j[0],y+j[1]-6*Math.sin(Math.PI*f)); g.scale(a,a); const im=comp?MI:(f>=1?MT:MG);
+    g.drawImage(im,-im.ox-28,-im.oy-26); if(!comp&&f>0&&f<1){g.globalAlpha=f;g.drawImage(MT,-MT.ox-28,-MT.oy-26);} g.restore(); }
+  if(lt>1.6) label(lt,1.65,1.95,'all but a few: franchised',540,722,-0.02,36,TEAL);
+  // ground + shop + tower + owner
+  const la=EBK((lt-0.05)/0.45); g.save(); g.translate(540,1185); g.scale(la,1); g.drawImage(LAND,-470-LAND.ox,-60-LAND.oy); g.restore();
+  const sa=EBK((lt-0.2)/0.5), sj=jit(lt,3,1); g.save(); g.translate(470+sj[0],1160+sj[1]); g.scale(sa,sa); g.drawImage(SHOP,-210-SHOP.ox,-360-SHOP.oy); g.restore();
+  const ta=EBK((lt-0.45)/0.5), tj=jit(lt,4,1); g.save(); g.translate(905+tj[0],1160+tj[1]+(1-ta)*80); g.globalAlpha=CL(ta*3); g.drawImage(TOWER,-85-TOWER.ox,-400-TOWER.oy); g.restore();
+  const oa=EBK((lt-0.6)/0.45), oj=jit(lt,5,1), bob=Math.abs(Math.sin(lt*5))*6*(lt>1.95&&lt<4?1:0.3);
+  g.save(); g.translate(170+oj[0],1172+oj[1]-bob); g.scale(oa,oa); g.drawImage(OWNER,-55-OWNER.ox,-230-OWNER.oy); g.restore();
+  label(lt,0.75,99,'owner',170,912,-0.05,38,'#3d5a80'); label(lt,0.85,99,'the company',850,738,0.04,38,NAVY);
+  // c2: rent envelopes + sales slips fly owner -> company
+  if(lt>1.95){ const pf=EIO((lt-1.95)/0.5); const e=marker(g,[[215,930],[380,790],[600,760],[800,800],[870,830]],pf,6,'rgba(31,122,110,.75)',[14,12]); if(pf>0.98) arrowHead(g,e[0],e[1],e[2],22,6,'rgba(31,122,110,.85)');
+    for(let k=0;k<24;k++){ const t0=2.05+k*0.2; const u=(lt-t0)/0.75; if(u<0||u>1) continue; const ue=EIO(u), [x,y]=flyP(ue,[235,1010],[880,880],260), im=k%2?SLIP:ENV;
+      g.save(); g.translate(x,y); g.rotate(Math.sin(u*6+k)*0.3); const sc=0.6+0.4*Math.sin(Math.PI*u); g.scale(sc,sc); g.drawImage(im,-im.ox-im.width/2+im.ox,-im.oy-30); g.restore(); }
+    // company glows a little as money arrives
+    const pulse=0.5+0.5*Math.sin(lt*10); g.save(); g.globalAlpha=0.25*pulse*CL((lt-2.4)/0.3); g.fillStyle='#f3e7b0'; g.beginPath(); g.arc(905,830,60,0,7); g.fill(); g.restore(); }
+  // c3: deed flies from company to the plot, dashed plot outline + flag
+  if(lt>3.6){ const u=EIO((lt-3.6)/0.6), [x,y]=flyP(u,[905,800],[470,765],160), da=EBK((lt-3.6)/0.4);
+    const pf=EIO((lt-4.1)/0.7); if(pf>0){ g.save(); g.strokeStyle=TEAL; g.lineWidth=7; g.setLineDash([18,12]); g.lineDashOffset=-lt*40; g.beginPath();
+      const P=[[240,770],[700,770],[700,1215],[240,1215],[240,770]]; let L=0; const segs=[]; for(let i=0;i<4;i++){const d=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);segs.push(d);L+=d;}
+      let rem=L*pf; g.moveTo(...P[0]); for(let i=0;i<4&&rem>0;i++){const f=Math.min(1,rem/segs[i]); g.lineTo(P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f); rem-=segs[i];} g.stroke(); g.restore(); }
+    const fl=EBK((lt-4.6)/0.4); if(fl>0){ g.save(); g.translate(700,1215); g.scale(fl,fl); g.rotate(Math.sin(lt*3)*0.03); g.fillStyle=INK; g.fillRect(-4,-130,8,130); g.fillStyle=TEAL;
+      g.beginPath(); g.moveTo(4,-130); g.quadraticCurveTo(50,-130+Math.sin(lt*7)*8,96,-118); g.lineTo(96,-86); g.quadraticCurveTo(50,-96+Math.sin(lt*7+1)*8,4,-86); g.closePath(); g.fill(); g.restore(); }
+    // deed lands top-right of the plot, keeps a gentle float
+    const fy=lt>4.2?Math.sin((lt-4.2)*3)*6:0; g.save(); g.translate(x,y+fy); g.rotate(-0.08+(1-u)*0.4); g.scale(0.4+0.35*da,0.4+0.35*da); g.drawImage(DEED,-DEED.ox-110,-DEED.oy-75); g.restore();
+    label(lt,4.75,99,'land + building',470,1265,-0.02,40,TEAL); }
+  g.restore();
+  // headline
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("Why McDonald's is",100+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 80px "+SERIF;const hw=g.measureText("a real estate company").width/2+40;g.save();g.translate(104+hw+j[0],410+j[1]);g.rotate(-0.03+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-68,2*hw,132,19,8);g.fillStyle=TEAL;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.textAlign='center';g.fillText("a real estate company",0,30);g.textAlign='left';g.restore();}}
+  const D="400 ",red='#8e2f1c';
+  tag(lt,0.45,1.85,110,1330,-0.03,560,[{t:'About 95%',f:D+"96px "+DISP,s:96,c:c0,hl:0.3},{t:'of the restaurants are franchised',f:"italic 500 52px "+SERIF,s:52,c:red}],21,0);
+  tag(lt,2.0,3.45,110,1330,0.02,560,[{t:'Owners pay rent',f:D+"84px "+DISP,s:84,c:c0,hl:0.3},{t:'+ a cut of sales',f:D+"84px "+DISP,s:84,c:c0,hl:0.75}],12,1);
+  tag(lt,3.6,99,110,1330,-0.02,600,[{t:'The company often owns',f:D+"70px "+DISP,s:70,c:c0},{t:'the land and building',f:D+"70px "+DISP,s:70,c:c0,hl:0.35}],17,0);
+  {const a=CL((lt-0.3)/0.4); g.save(); g.globalAlpha=0.6*a; g.fillStyle=INK; g.font="italic 500 34px "+SERIF; g.textAlign='center'; g.fillText("paper-collage · McDonald's 10-K, our illustration",540,1760); g.restore();}
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

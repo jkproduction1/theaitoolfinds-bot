@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// brands131 r1: /flat-science why screens tire your eyes. Generic eye + laptop, no brand, no real UI.
+// Source: American Academy of Ophthalmology (aao.org, computers/digital devices and your eyes): screens reduce a person's blink rate by a third to a half
+// on screens -> eyes dry out; 20-20-20 rule: every 20 minutes look at something 20 feet away for 20 seconds.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const CY='#7ff3ff', GOLD='#ffd36a', RED='#ff6b7d', GREEN='#6dffb0', STEEL='#c9d6ff';
+const lerp=(a,b,t)=>a+(b-a)*t;
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#050a24'); gr.addColorStop(.5,'#0c1640'); gr.addColorStop(1,'#120f36'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(110px)'; [[220,800,300,'rgba(90,170,255,.20)'],[880,1000,320,'rgba(120,230,255,.14)'],[540,1450,340,'rgba(140,110,255,.14)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  p.strokeStyle='rgba(120,160,255,.07)'; p.lineWidth=2; for(let x=0;x<w;x+=60){p.beginPath();p.moveTo(x,0);p.lineTo(x,h);p.stroke();} for(let y=0;y<h;y+=60){p.beginPath();p.moveTo(0,y);p.lineTo(w,y);p.stroke();} });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+// blinks: frequent before the screen, sparse while staring, normal again after the 20-20-20 break
+const BL=[0.12,0.5,2.25,4.55,5.15,5.85];
+function lid(lt){ let c=0; BL.forEach(b=>{ const u=(lt-b)/0.2; if(u>0&&u<1) c=Math.max(c,Math.sin(Math.PI*u)); }); return c; }
+function eye(cx,cy,W,close,gx,gy,red,lt){ const h=W*0.3; g.save(); g.translate(cx,cy);
+  const alm=()=>{ g.beginPath(); g.moveTo(-W/2,0); g.quadraticCurveTo(0,-2*h,W/2,0); g.quadraticCurveTo(0,2*h,-W/2,0); g.closePath(); };
+  g.shadowColor=CY; g.shadowBlur=40; alm(); g.fillStyle='#eef4ff'; g.fill(); g.shadowBlur=0;
+  g.save(); alm(); g.clip();
+  // red veins as it dries
+  if(red>0){ g.strokeStyle='rgba(255,90,110,'+(0.7*red)+')'; g.lineWidth=W/170; const R=R0(5); for(let i=0;i<10;i++){ const s=i<5?-1:1, y0=(R()-.5)*h; g.beginPath(); g.moveTo(s*W/2,y0); g.quadraticCurveTo(s*W*0.36,y0+(R()-.5)*h*.6,s*W*(0.2+R()*0.08),(R()-.5)*h*.8); g.stroke(); } }
+  const ix=gx*h*0.8, iy=gy*h*0.4, ir=h*0.78; g.fillStyle='#1fb3c9'; g.beginPath(); g.arc(ix,iy,ir,0,7); g.fill();
+  g.strokeStyle='rgba(10,40,80,.5)'; g.lineWidth=W/140; for(let i=0;i<18;i++){ const a=i/18*6.283; g.beginPath(); g.moveTo(ix+Math.cos(a)*ir*0.45,iy+Math.sin(a)*ir*0.45); g.lineTo(ix+Math.cos(a)*ir*0.95,iy+Math.sin(a)*ir*0.95); g.stroke(); }
+  g.fillStyle='#071028'; g.beginPath(); g.arc(ix,iy,ir*0.42,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(ix-ir*0.3,iy-ir*0.32,ir*0.16,0,7); g.fill();
+  // eyelid
+  const cy2=-2*h+4*h*close; g.fillStyle='#2a3b86'; g.beginPath(); g.moveTo(-W/2,0); g.quadraticCurveTo(0,cy2,W/2,0); g.lineTo(W/2,-2*h-10); g.lineTo(-W/2,-2*h-10); g.closePath(); g.fill(); g.restore();
+  g.strokeStyle=CY; g.lineWidth=W/55; g.lineCap='round'; g.shadowColor=CY; g.shadowBlur=24;
+  g.beginPath(); g.moveTo(-W/2,0); g.quadraticCurveTo(0,cy2,W/2,0); g.stroke(); g.beginPath(); g.moveTo(-W/2,0); g.quadraticCurveTo(0,2*h,W/2,0); g.stroke(); g.shadowBlur=0;
+  for(let i=0;i<7;i++){ const u=0.2+i*0.1, x=-W/2+W*u, yy=(1-u)*(1-u)*0+2*(1-u)*u*cy2+u*u*0; const a=-Math.PI/2+(u-0.5)*1.4; g.beginPath(); g.moveTo(x,yy); g.lineTo(x+Math.cos(a)*W*0.06,yy+Math.sin(a)*W*0.06); g.stroke(); }
+  g.restore(); }
+function laptop(x,y,s,on,lt){ g.save(); g.translate(x,y); g.scale(s,s);
+  if(on>0){ g.save(); g.globalCompositeOperation='lighter'; const rg=g.createRadialGradient(0,-90,10,0,-150,420); rg.addColorStop(0,'rgba(140,200,255,'+(0.35*on)+')'); rg.addColorStop(1,'rgba(140,200,255,0)'); g.fillStyle=rg; g.beginPath(); g.moveTo(-170,-10); g.lineTo(170,-10); g.lineTo(360,-460); g.lineTo(-360,-460); g.closePath(); g.fill(); g.restore(); }
+  g.fillStyle='#1a2458'; g.strokeStyle=STEEL; g.lineWidth=6; g.beginPath(); g.roundRect(-180,-200,360,200,18); g.fill(); g.stroke();
+  g.fillStyle='rgba(127,243,255,'+(0.15+0.75*on)+')'; g.beginPath(); g.roundRect(-160,-182,320,164,10); g.fill();
+  if(on>0){ g.fillStyle='rgba(10,20,60,.55)'; for(let i=0;i<5;i++){ const w=(160+((i*73+Math.floor(lt*4)*31)%110)); g.fillRect(-136,-160+i*28,w,12); } }
+  g.fillStyle='#24307a'; g.beginPath(); g.moveTo(-210,0); g.lineTo(210,0); g.lineTo(190,26); g.lineTo(-190,26); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+function tree(x,y,s,a){ if(a<=0) return; g.save(); g.translate(x,y); g.scale(s*a,s*a); g.fillStyle='#7a5a3a'; g.fillRect(-10,-60,20,60);
+  g.fillStyle=GREEN; g.shadowColor=GREEN; g.shadowBlur=24; g.beginPath(); g.arc(0,-110,58,0,7); g.arc(-40,-80,40,0,7); g.arc(40,-80,40,0,7); g.fill(); g.shadowBlur=0; g.restore(); }
+// cross-section of the eye surface: tear film over the cornea
+const PX=520,PY=650,PW=490,PH=360;
+function section(lt,a,dry){ if(a<=0) return; g.save(); g.globalAlpha=CL(a*1.4); const s=0.85+0.15*EBK(a); g.translate(PX+PW/2,PY+PH/2); g.scale(s,s); g.translate(-PX-PW/2,-PY-PH/2);
+  g.fillStyle='rgba(10,14,50,.92)'; g.strokeStyle=CY; g.lineWidth=5; g.shadowColor=CY; g.shadowBlur=20; g.beginPath(); g.roundRect(PX,PY,PW,PH,30); g.fill(); g.stroke(); g.shadowBlur=0;
+  g.save(); g.beginPath(); g.roundRect(PX,PY,PW,PH,30); g.clip();
+  const sy=(x)=>PY+250-70*Math.sin(Math.PI*(x-PX)/PW);
+  g.fillStyle='#2a3b86'; g.beginPath(); g.moveTo(PX,PY+PH); for(let x=PX;x<=PX+PW;x+=10) g.lineTo(x,sy(x)); g.lineTo(PX+PW,PY+PH); g.closePath(); g.fill();
+  g.fillStyle='rgba(201,214,255,.18)'; const R=R0(3); for(let i=0;i<40;i++){ const x=PX+R()*PW, y=sy(x)+30+R()*80; g.beginPath(); g.ellipse(x,y,16,9,0,0,7); g.fill(); }
+  // tear film: thins and breaks into dry spots
+  const th=26*(1-0.55*dry); g.lineCap='round';
+  for(let i=0;i<24;i++){ const x0=PX+i*PW/24, x1=x0+PW/24, n=R0(40+i)(), keep=n>dry*1.15-0.05; if(!keep) continue;
+    g.strokeStyle='rgba(127,243,255,.85)'; g.lineWidth=th; g.shadowColor=CY; g.shadowBlur=16; g.beginPath(); g.moveTo(x0+2,sy(x0)-th/2); g.lineTo(x1-2,sy(x1)-th/2); g.stroke(); g.shadowBlur=0; }
+  if(dry>0.15){ for(let i=0;i<24;i++){ const x0=PX+i*PW/24+PW/48, n=R0(40+i)(); if(n>dry*1.15-0.05) continue; g.fillStyle=RED; g.beginPath(); g.arc(x0,sy(x0)-6,7,0,7); g.fill(); } }
+  // evaporation
+  if(dry>0.05) for(let k=0;k<26;k++){ const R2=R0(90+k), x=PX+30+R2()*(PW-60), ph=R2(), u=((lt*0.9+ph)%1); g.fillStyle='rgba(127,243,255,'+(0.6*(1-u)*CL(dry*3))+')'; g.beginPath(); g.arc(x+Math.sin(u*6+k)*8,sy(x)-30-u*150,3+3*(1-u),0,7); g.fill(); }
+  g.restore();
+  g.font='700 34px '+SANS; g.textAlign='left'; g.fillStyle=CY; g.fillText('tear film',PX+30,PY+56);
+  if(dry>0.45){ g.globalAlpha=CL(a*1.4)*CL((dry-0.45)/0.2); g.fillStyle=RED; g.fillText('dry spots',PX+PW-200,PY+56); }
+  g.restore(); }
+function tag(big,small,y,col,a,bs){ if(a<=0) return; g.save(); g.globalAlpha=CL(a*1.5); const s=0.7+0.3*EBK(a); bs=bs||68;
+  g.font='900 '+bs+'px '+SANS; let w1=g.measureText(big).width; if(w1>840){ bs=Math.floor(bs*840/w1); g.font='900 '+bs+'px '+SANS; w1=g.measureText(big).width; }
+  g.font='italic 500 38px '+SANS; const w2=g.measureText(small).width; const w=Math.min(960,Math.max(w1,w2)+100), hh=bs+96;
+  g.translate(540,y+(1-E3(a))*40); g.scale(s,s); g.fillStyle='rgba(10,10,44,.95)'; g.beginPath(); g.roundRect(-w/2,-hh/2,w,hh,40); g.fill(); g.strokeStyle=col; g.lineWidth=5; g.shadowColor=col; g.shadowBlur=24; g.stroke(); g.shadowBlur=0;
+  g.textAlign='center'; g.fillStyle=col; g.font='900 '+bs+'px '+SANS; g.fillText(big,0,-hh/2+bs+18); g.fillStyle='rgba(255,255,255,.88)'; g.font='italic 500 38px '+SANS; g.fillText(small,0,hh/2-30); g.restore(); }
+function badge(lt,t0,x,y,txt,col,ring){ if(lt<t0) return; const a=EBK((lt-t0)/0.4); g.save(); g.translate(x,y+Math.sin(lt*3+x)*5); g.scale(a,a);
+  g.fillStyle='rgba(10,10,44,.95)'; g.strokeStyle=col; g.lineWidth=6; g.shadowColor=col; g.shadowBlur=22; g.beginPath(); g.arc(0,0,82,0,7); g.fill(); g.stroke(); g.shadowBlur=0;
+  if(ring){ const u=((lt-t0-0.3)/1.8); if(u>0){ g.strokeStyle=col; g.lineWidth=12; g.lineCap='round'; g.beginPath(); g.arc(0,0,98,-Math.PI/2,-Math.PI/2+6.283*CL(u)); g.stroke(); } }
+  g.fillStyle=col; g.font='900 58px '+SANS; g.textAlign='center'; g.fillText('20',0,12); g.font='700 30px '+SANS; g.fillStyle='rgba(255,255,255,.9)'; g.fillText(txt,0,50); g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const Z=1+0.04*EIO(lt/6.3); g.save(); g.translate(540,900); g.scale(Z,Z); g.translate(-540,-900);
+  const mB=EIO((lt-1.95)/0.5), mC=EIO((lt-3.55)/0.5), on=CL((lt-0.7)/0.25);
+  const dry=EIO((lt-2.2)/1.1)*(1-EIO((lt-4.5)/0.8));
+  // eye position: centre -> left (section) -> left-up looking at the tree
+  const ex=lerp(540,290,mB), ey=lerp(770,820,mB)-40*mC, eW=lerp(520,330,mB), a0=EBK(lt/0.45);
+  // laptop
+  const lA=1-mC; if(lA>0){ g.save(); g.globalAlpha=lA*CL(lt/0.3); laptop(lerp(540,290,mB),lerp(1165,1060,mB)+60*mC,lerp(1,0.65,mB),on*(1-mC),lt); g.restore(); }
+  // gaze: down at the screen, then right toward the tree
+  const gx=lerp(0,0.85,mC)+Math.sin(lt*7)*0.03*on*(1-mC), gy=lerp(0.6*on,-0.1,mC);
+  g.save(); g.translate(ex,ey); g.scale(a0,a0); eye(0,0,eW,lid(lt),gx,gy,dry,lt); g.restore();
+  // magnifier lines from the eye surface to the section panel
+  const sA=mB*(1-mC); if(sA>0){ g.save(); g.globalAlpha=sA*0.6; g.strokeStyle=CY; g.lineWidth=3; g.setLineDash([10,10]); g.lineDashOffset=-lt*30; g.beginPath(); g.moveTo(ex+eW*0.3,ey-eW*0.15); g.lineTo(PX,PY+40); g.moveTo(ex+eW*0.3,ey+eW*0.1); g.lineTo(PX,PY+PH-40); g.stroke(); g.restore(); }
+  section(lt,sA,dry);
+  // 20 ft sightline + tree
+  if(mC>0){ tree(890,1000,1,EBK((lt-3.7)/0.45)); const f=EIO((lt-3.85)/0.6); g.save(); g.strokeStyle=GOLD; g.lineWidth=5; g.setLineDash([16,14]); g.lineDashOffset=-lt*60;
+    const x0=ex+eW*0.5, y0=ey, x1=lerp(x0,820,f), y1=lerp(y0,900,f); g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke(); g.setLineDash([]);
+    if(f>0.9){ g.fillStyle=GOLD; g.font='800 44px '+SANS; g.textAlign='center'; g.globalAlpha=CL((f-0.9)*10); g.fillText('20 ft away',(x0+820)/2+10,(y0+900)/2-30); } g.restore();
+    badge(lt,3.75,250,1120,'min',CY); badge(lt,3.95,540,1120,'ft',GOLD); badge(lt,4.15,830,1120,'sec',GREEN,1); }
+  // blink-rate meter
+  const mA=CL(lt/0.4)*(1-mC); if(mA>0){ const bx=170,bw=740,by=1232; const v=1-0.42*EIO((lt-0.8)/0.9); g.save(); g.globalAlpha=mA;
+    g.font='700 32px '+SANS; g.fillStyle='rgba(255,255,255,.85)'; g.textAlign='left'; g.fillText('blink rate',bx,by-24);
+    g.fillStyle='rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(bx,by,bw,30,15); g.fill();
+    const col=v>0.7?GREEN:GOLD; g.fillStyle=col; g.shadowColor=col; g.shadowBlur=18; g.beginPath(); g.roundRect(bx,by,bw*v,30,15); g.fill(); g.shadowBlur=0;
+    [[1/2,'½'],[2/3,'⅔']].forEach(([f,t])=>{ g.fillStyle='#fff'; g.fillRect(bx+bw*f-2,by-8,4,46); g.font='700 34px '+SANS; g.textAlign='center'; g.fillText(t,bx+bw*f,by+78); });
+    g.textAlign='right'; g.fillStyle='rgba(255,255,255,.6)'; g.font='600 28px '+SANS; g.fillText(lt<0.8?'normal':'on screen',bx+bw,by-24); g.restore(); }
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.35),t1?CL((t1-lt)/0.15):1);
+  tag('Blink ⅓ to ½ less','on screens you blink a third to half less often',1420,GOLD,fo(0.35,1.85),68);
+  tag('So your eyes dry out','fewer blinks, thinner tear film',1420,RED,fo(1.95,3.45),70);
+  tag('20 min · 20 ft · 20 s','fix: every 20 min, look 20 ft away for 20 s',1420,GREEN,fo(3.55),70);
+  g.save(); g.globalAlpha=0.55*CL((lt-0.3)/0.4); g.fillStyle='#fff'; g.font='italic 500 30px '+SANS; g.textAlign='center'; g.fillText('flat-science · AAO, our illustration',540,1760); g.restore();
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.textAlign='center'; g.fillText('Why screens',540,300);
+  g.font='900 96px '+SANS; g.translate(540,420); g.fillStyle=CY; g.shadowColor='rgba(120,230,255,.9)'; g.shadowBlur=30; g.fillText('tire your eyes',0,0); g.restore(); }
+window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

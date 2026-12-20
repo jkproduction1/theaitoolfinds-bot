@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// brands131 r2: /painted-story how IKEA invented the flat-pack (own painting; generic man, generic car, no logos, no brand colours).
+// Source: ikea.com history (designer Gillis Lundgren took the legs off a table so it would fit in a car; 1953 IKEA adopts flat packs).
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const lerp=(a,b,t)=>a+(b-a)*t, G=1180;
+// street at dusk
+const STREET=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#141a26');s.addColorStop(.3,'#2c3448');s.addColorStop(.55,'#7a5a46');s.addColorStop(.62,'#3a2a20');s.addColorStop(1,'#0c0907');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,1500,R,-40,0,w+80,h*0.6,['#3a4258','#4c4a5a','#8a6a50','#2a3040'],160,30,0,0.06,0.18);
+  // distant painted houses
+  [[0,760,200,300,'#3a2e2a'],[190,820,180,240,'#4a3226'],[360,740,220,320,'#2f2a2c'],[570,800,170,260,'#45302a'],[730,770,230,290,'#33292a'],[950,830,160,230,'#3d2c26']].forEach(([x,y,ww,hh,c],i)=>{
+    p.fillStyle=c;p.fillRect(x,y,ww,hh+200);p.beginPath();p.moveTo(x-10,y);p.lineTo(x+ww/2,y-70);p.lineTo(x+ww+10,y);p.fill();
+    for(let k=0;k<3;k++){p.fillStyle=R()<.6?'rgba(255,200,120,.75)':'rgba(40,30,30,.8)';p.fillRect(x+24+k*(ww-48)/3,y+60,30,42);}});
+  p.save();p.beginPath();p.rect(0,700,w,500);p.clip();strokes(p,900,R,0,700,w,500,['#1a1210','#3a2a22','#5a4030'],70,10,1.5,0.06,0.2);p.restore();
+  p.fillStyle='#1e1612';p.fillRect(0,G,w,h-G);strokes(p,900,R,-40,G,w+80,h-G,['#2a1e16','#14100c','#3a2a1e'],180,24,0,0.08,0.25);
+  p.filter='blur(60px)';p.fillStyle='rgba(255,180,100,.35)';p.beginPath();p.arc(150,640,120,0,7);p.fill();p.filter='none';
+  p.strokeStyle='#120c0a';p.lineWidth=12;p.beginPath();p.moveTo(150,G);p.lineTo(150,640);p.stroke();p.fillStyle='#ffd9a0';p.beginPath();p.arc(150,640,16,0,7);p.fill();});
+// warehouse interior
+const WARE=off(1080,1920,(p,w,h)=>{const R=R0(21);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#1a1712');s.addColorStop(.5,'#3a3024');s.addColorStop(1,'#120e0a');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,1600,R,-40,0,w+80,h,['#4a3e2e','#2a2218','#5a4a36','#1a140e'],160,30,0,0.06,0.2);
+  p.filter='blur(70px)';[[300,620],[780,620]].forEach(([x,y])=>{p.fillStyle='rgba(255,210,150,.28)';p.beginPath();p.arc(x,y,160,0,7);p.fill();});p.filter='none';
+  p.fillStyle='#1e1612';p.fillRect(0,G,w,h-G);strokes(p,700,R,-40,G,w+80,h-G,['#2a1e16','#14100c','#3a2a1e'],180,24,0,0.08,0.25);
+  // racks
+  [110,397,683,970].forEach(x=>{p.fillStyle='#5a3a28';p.fillRect(x-9,600,18,G-600);});
+  [760,900,1040,G].forEach(y=>{p.fillStyle='#6e4a30';p.fillRect(101,y,878,12);});});
+const CAR=off(440,200,(p,w,h)=>{const R=R0(33);p.fillStyle='#5e7f74';p.beginPath();p.moveTo(10,95);p.quadraticCurveTo(14,70,40,70);p.lineTo(100,70);p.quadraticCurveTo(130,8,220,6);p.quadraticCurveTo(310,8,340,70);
+  p.lineTo(410,78);p.quadraticCurveTo(436,84,432,130);p.lineTo(432,150);p.lineTo(10,150);p.closePath();p.fill();p.save();p.clip();strokes(p,500,R,0,0,w,h,['#7fa092','#466258','#93b4a6','#3a5248'],40,8,0,0.15,0.3);p.restore();
+  p.fillStyle='#d9e6e6';p.globalAlpha=.75;p.beginPath();p.moveTo(130,66);p.quadraticCurveTo(150,24,215,22);p.lineTo(215,66);p.closePath();p.fill();p.beginPath();p.moveTo(228,66);p.lineTo(228,22);p.quadraticCurveTo(300,24,322,66);p.closePath();p.fill();p.globalAlpha=1;
+  p.strokeStyle='#c9c2a8';p.lineWidth=5;p.beginPath();p.moveTo(10,118);p.lineTo(432,118);p.stroke();p.fillStyle='#ffe2a0';p.beginPath();p.arc(424,100,9,0,7);p.fill();p.fillStyle='#ff6a4a';p.fillRect(8,96,10,16);});
+function wheel(x,y,r,rot){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle='#0e0b09';g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle='#b8b09a';g.beginPath();g.arc(0,0,r*0.45,0,7);g.fill();g.strokeStyle='#5e564a';g.lineWidth=4;g.beginPath();g.moveTo(-r*.45,0);g.lineTo(r*.45,0);g.stroke();g.restore();}
+// table pieces
+const WOOD='#a8743f', WOOD2='#7a5028';
+function plank(x,y,w,h,rot,col){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=col||WOOD;g.fillRect(-w/2,-h/2,w,h);g.strokeStyle='rgba(60,30,10,.5)';g.lineWidth=2;g.beginPath();g.moveTo(-w/2+6,-h/6);g.lineTo(w/2-6,-h/6+2);g.stroke();g.restore();}
+function man(x,y,s,lean,armY,wave,lt){g.save();g.translate(x,y);g.scale(s,s);g.rotate(lean);g.fillStyle='#120c09';
+  g.beginPath();g.moveTo(-34,-200);g.quadraticCurveTo(0,-214,34,-200);g.lineTo(46,-60);g.lineTo(-46,-60);g.closePath();g.fill();
+  g.fillRect(-36,-62,28,62);g.fillRect(8,-62,28,62);g.fillStyle='#d2a07a';g.beginPath();g.arc(0,-232,26,0,7);g.fill();
+  g.fillStyle='#120c09';g.fillRect(-40,-254,80,8);g.fillRect(-24,-282,48,30);
+  g.strokeStyle='#120c09';g.lineWidth=18;g.lineCap='round';g.beginPath();g.moveTo(20,-190);g.lineTo(96,armY);g.stroke();
+  g.beginPath();g.moveTo(-20,-190);if(wave>0){g.lineTo(-60,-250-Math.sin(lt*14)*20*wave);}else g.lineTo(60,armY+14);g.stroke();g.restore();}
+function card(lt,t0,t1,big,small,y,col,bigc){if(lt<t0||lt>t1+0.3)return;const a=EBK((lt-t0)/0.45),o=CL((lt-t1)/0.25);g.save();g.globalAlpha=CL((lt-t0)/0.15)*(1-o);
+  g.font="400 80px "+DISP;const w1=g.measureText(big).width;g.font="italic 500 48px "+SERIF;const w2=g.measureText(small).width;const W=Math.min(940,Math.max(w1,w2)+90),H=190;
+  g.translate(540,y+o*40);g.scale(0.6+0.4*a,0.6+0.4*a);g.fillStyle='rgba(244,236,214,.96)';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30;g.shadowOffsetY=12;tornPath(g,-W/2,-H/2,W,H,7+t0*10|0,6);g.fill();g.shadowColor='transparent';
+  g.textAlign='center';g.fillStyle=bigc||'#1a1410';g.font="400 80px "+DISP;g.fillText(big,0,-6);g.fillStyle=col;g.font="italic 500 48px "+SERIF;g.fillText(small,0,58);g.restore();}
+function keyed(lt,K){ if(lt<=K[0][0]) return K[0][1]; for(let i=0;i<K.length-1;i++){ if(lt<=K[i+1][0]){ const u=(lt-K[i][0])/(K[i+1][0]-K[i][0]); return lerp(K[i][1],K[i+1][1],EIO(u)); } } return K[K.length-1][1]; }
+const TX=[[0,310],[0.3,310],[0.62,415],[0.88,355],[1.02,355],[1.3,415],[1.6,400],[9,400]];
+const IMP=[0.62,1.3];
+function shake(lt){let s=0;IMP.forEach(t=>{const u=lt-t;if(u>0&&u<0.35)s+=Math.sin(u*70)*(1-u/0.35)*8;});return s;}
+const LEGS=[[-130,0],[-110,1],[110,1],[130,0]];
+function draw(lt){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(STREET,0,0);
+  const wA=EIO((lt-4.45)/0.5);
+  const Z=1+0.05*EIO(lt/6.3);g.save();g.translate(540,960);g.scale(Z,Z);g.translate(-540,-960);
+  if(wA<1){
+    // car
+    const drive=EIO((lt-4.35)/0.7)*700, rock=shake(lt)*0.003+(lt>4.35&&lt<5?Math.sin(lt*30)*0.004:0), cx0=560+drive;
+    const lidOpen=EIO((lt-0.05)/0.3)*(1-EIO((lt-4.05)/0.25));
+    // box (phase 3) goes behind the car body
+    const tcx=keyed(lt,TX), sh=shake(lt);
+    let boxX=400, boxY=G-31, boxA=0;
+    if(lt>3.0){ boxA=EIO((lt-3.0)/0.3); }
+    if(lt>3.5){ const up=EIO((lt-3.5)/0.25), sl=EIO((lt-3.75)/0.35); boxY=lerp(G-31,G-80,up); boxX=lerp(400,760,sl); }
+    if(lt>4.1) boxX=760+drive;
+    const inTrunk=lt>3.75;
+    const drawBox=()=>{ if(boxA<=0) return; g.save(); g.translate(boxX,boxY); const hh=62*boxA; g.fillStyle='#b48a58'; g.fillRect(-160,31-hh,320,hh); g.strokeStyle='#6e5030'; g.lineWidth=3; g.strokeRect(-160,31-hh,320,hh);
+      if(boxA>0.6){ g.fillStyle='rgba(230,215,170,.8)'; g.fillRect(-160,-4,320,10); g.fillStyle='#3a2a18'; g.font="italic 500 26px "+SERIF; g.textAlign='center'; g.fillText('table',-90,24); } g.restore(); };
+    if(inTrunk) drawBox();
+    g.save(); g.translate(cx0,G-40); g.rotate(rock); g.drawImage(CAR,0,-140);
+    // trunk lid
+    g.save(); g.translate(100,-70); g.rotate(-lidOpen*1.3); g.fillStyle='#4e6e63'; g.beginPath(); g.moveTo(0,0); g.lineTo(-88,6); g.quadraticCurveTo(-94,20,-88,34); g.lineTo(-80,34); g.lineTo(0,8); g.closePath(); g.fill(); g.restore();
+    if(lidOpen>0.05){ g.fillStyle='rgba(10,8,6,'+(0.9*lidOpen)+')'; g.fillRect(14,-66,84,30); }
+    g.restore();
+    const wr=drive/40; wheel(cx0+90,G-40,40,wr); wheel(cx0+350,G-40,40,wr);
+    if(lt>4.35&&lt<5.4) for(let k=0;k<6;k++){ const u=((lt-4.35)*2+k/6)%1; g.fillStyle='rgba(200,190,170,'+(0.35*(1-u))+')'; g.beginPath(); g.arc(cx0-10-u*120,G-50-u*30,10+u*26,0,7); g.fill(); }
+    // table: phase 1 carried, phase 2 legs come off
+    const lift=lt<2.8?20:lerp(20,0,EIO((lt-2.8)/0.25));
+    const tilt=(sh*0.004);
+    const topY=lt<2.8?G-20-172+11:lerp(G-20-172+11,G-36-11,EIO((lt-2.8)/0.25));
+    LEGS.forEach(([dx,back],i)=>{ const t0=2.05+i*0.17, u=CL((lt-t0)/0.4), ue=EIO(u);
+      const sx=tcx+dx+sh, sy=G-20-75, ex=400-75+(i%2)*150, ey=G-9-18*Math.floor(i/2);
+      const x=lerp(sx,ex,ue), y=lerp(sy,ey,ue)-Math.sin(Math.PI*u)*120, r=lerp(Math.PI/2,(i%2?0:Math.PI),ue)+(u>0&&u<1?Math.sin(u*9)*0.2:0);
+      if(lt<2.9||boxA<0.98) plank(x,y,150,18,r+Math.PI/2*(u>=1?0:0)+(u<=0?0:0),back&&u<=0?WOOD2:WOOD);
+      if(u>0&&u<0.4){ g.save(); g.globalAlpha=1-u/0.4; g.fillStyle='#ffe2a0'; for(let k=0;k<6;k++){ const a=k/6*6.283; g.beginPath(); g.arc(sx+Math.cos(a)*u*120,G-20-150+Math.sin(a)*u*120,5,0,7); g.fill(); } g.restore(); } });
+    if(boxA<0.98){ g.save(); g.translate(tcx+sh,topY); g.rotate(tilt); plank(0,0,300,22,0); g.restore(); }
+    if(!inTrunk) drawBox();
+    // the man
+    const manX=lt<3.5?tcx+sh-210:lerp(190,330,EIO((lt-3.5)/0.5)), bend=lt>2.75&&lt<3.2?Math.sin(Math.PI*(lt-2.75)/0.45)*0.18:0;
+    const armY=lt<3.5?topY-G+6:-120, wave=CL((lt-4.4)/0.2);
+    const walk=(lt<1.6||lt>3.5&&lt<4.1)?Math.abs(Math.sin(lt*12))*6:0;
+    man(manX,G-walk,1,bend+(lt<1.6?0.06:0),armY,wave,lt);
+    // "won't fit" marks at the impacts
+    IMP.forEach((t,k)=>{ const u=(lt-t)/0.5; if(u<0||u>1.3) return; const a=EBK(u*1.5)*(1-CL((u-1)/0.3)); g.save(); g.translate(560,G-250-k*20); g.rotate(-0.1+k*0.15); g.scale(a,a);
+      g.strokeStyle='#e04a32'; g.lineWidth=14; g.lineCap='round'; g.beginPath(); g.moveTo(-34,-34); g.lineTo(34,34); g.moveTo(34,-34); g.lineTo(-34,34); g.stroke(); g.restore(); });
+    if(lt>1.35&&lt<2.0){ const a=EBK((lt-1.35)/0.35)*(1-CL((lt-1.8)/0.2)); g.save(); g.translate(600,G-330); g.scale(a,a); g.fillStyle='#ffd9b0'; g.font="italic 500 56px "+SERIF; g.textAlign='center'; g.fillText("won't fit",0,0); g.restore(); }
+  }
+  // warehouse: flat boxes stack up
+  if(wA>0){ g.save(); g.globalAlpha=wA; g.drawImage(WARE,0,0);
+    const lv=[G,1040,900,760]; let i=0;
+    for(let L=0;L<4;L++) for(let b=0;b<3;b++) for(let st=0;st<2;st++) for(let k=0;k<3;k++){ const t0=4.75+i*0.019; i++; if(lt<t0) continue; const u=CL((lt-t0)/0.3), e=EBK(u);
+      const x=110+b*287+40+st*132+65, y=lv[L]-k*42-21, yy=lerp(y-240,y,e); g.save(); g.globalAlpha=wA*CL(u*4); g.translate(x,yy); g.rotate((1-e)*0.2*(k%2?1:-1));
+      g.fillStyle=(i%3)?'#b48a58':'#a67c4a'; g.fillRect(-62,-19,124,38); g.strokeStyle='#6e5030'; g.lineWidth=3; g.strokeRect(-62,-19,124,38); g.fillStyle='rgba(230,215,170,.75)'; g.fillRect(-62,-3,124,7); g.restore(); }
+    g.restore(); }
+  g.restore();
+  // headline
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=20;g.textAlign='center';g.fillStyle='#e8dcc0';g.font="italic 500 74px "+SERIF;g.fillText('How IKEA invented',540,260);
+  const a=EBK((lt-0.1)/0.5);g.translate(540,385);g.scale(a,a);g.fillStyle='#f0a24a';g.font="400 112px "+DISP;g.fillText('the flat-pack',0,0);g.restore();
+  card(lt,0.3,1.85,"A table that wouldn't fit",'in the car',1440,'#8a2a1e');
+  card(lt,2.0,3.4,'So he took the legs off','designer Gillis Lundgren',1440,'#7a4a1e');
+  card(lt,3.55,99,'1953','IKEA adopts the flatpack',1440,'#1f4a3a','#c8641e');
+  g.save(); g.globalAlpha=0.6*CL((lt-0.3)/0.4); g.fillStyle='#e8dcc0'; g.font="italic 500 34px "+SERIF; g.textAlign='center'; g.fillText('painted-story · IKEA history, our illustration',540,1760); g.restore();
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

@@ -5,6 +5,15 @@ Mapped by caption first line -> hf/videos/*/post.json. Stories excluded. Not in 
 earth111, styles115, tech116. Posts from 12-10..12-11 have only 1-2 days of data. Watch time: data/retention.md still EMPTY.
 No web research pass this run (time); data/viral_inbox.md has no links.
 
+## Sunday 2026-12-20 update (morning run, stats pulled 2026-12-19; short pass, no full rewrite: time went to the 2 videos)
+- v9 week (IG reels 12-14..12-18, n=6): space121 43,587 / 1,438 saves (Zack D. Films "what if you fell into Jupiter") · sun123 20,591 ·
+  venus128 8,728 (1-2 days of data) · freeze127 3,963 · money120 2,517 (SYSTEM) · plus styles114 4,421 (12-11). Median ~6.3k, best-week
+  shape since 11-28. v9 target (median >= 10k) not reached yet, but the three "what if YOU …" space posts are the top 3 (guess-level, n=3).
+- SYSTEM 21:00 stays lowest (money120 2.5k). Still no sales split per video in stats.
+- Predictor: no weight change this Sunday (only ~6 new IG rows with full data; recalibrated 12-13). mars130 79, brands131 ~56 (0 hot words:
+  the regex has no money/brand words, so SYSTEM topics always score low; not evidence they flop).
+- Test next: keep "what if YOU + planet" as the 08:00 hook (mars130 today); compare brands131 (McDonald's/eyes/IKEA) with gate125/money120.
+
 ## This week (IG reels published 12-06..12-11, n=9)
 - Median **2.7k** views (v8 weeks 11-26..12-10 median ~5.2k, 11-15..11-21 ~52k). Best: jupiter103 12,653 (PROMPTS, Jupiter over a
   city) · styles100 12,080 (PROMPTS, spit boiling in space). Worst: space108 1,081 · tech109 1,086 (SYS) · money110 1,527 (SYS).
