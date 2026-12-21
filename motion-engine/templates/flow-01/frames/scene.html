@@ -55,10 +55,10 @@ body{width:1080px;height:1920px;overflow:hidden;background:#1b1b1c;font-family:I
 #ptx .ca{display:inline-block;width:5px;height:84px;background:#a6d96a;vertical-align:-12px;margin-left:4px}
 #pplus{position:absolute;left:52px;bottom:44px;font-size:56px;color:rgba(255,255,255,.6)}
 /* answer */
-.tool{position:absolute;left:110px;display:flex;align-items:center;gap:18px;font-size:30px;color:rgba(255,255,255,.55)}
-.tool i{width:40px;height:40px;border-radius:12px;background:#95bf47;color:#11140c;font-style:normal;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
+.tool{position:absolute;left:110px;display:flex;align-items:center;gap:18px;font-size:36px;color:rgba(255,255,255,.55)}
+.tool i{width:48px;height:48px;border-radius:12px;background:#95bf47;color:#11140c;font-style:normal;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
 .tool .ok{margin-left:10px;color:#a6d96a;font-weight:600}
-#ans{position:absolute;left:110px;right:110px;top:690px;font-size:42px;font-weight:600;letter-spacing:-.02em;color:rgba(255,255,255,.9)}
+#ans{position:absolute;left:110px;right:110px;top:680px;font-size:52px;font-weight:600;letter-spacing:-.02em;color:rgba(255,255,255,.9)}
 #rev{left:110px;top:780px;width:860px;height:560px;padding:44px}
 #rev .lab{font-size:30px;color:rgba(255,255,255,.5)}
 #rev .num{font-size:140px;font-weight:800;letter-spacing:-.055em;margin-top:6px;font-variant-numeric:tabular-nums}
@@ -92,15 +92,15 @@ body{width:1080px;height:1920px;overflow:hidden;background:#1b1b1c;font-family:I
 <div class="L" id="s3"><div class="ui" id="ui3"><div class="card" id="pbox"><div id="ptx"></div><div id="pplus">+</div></div></div></div>
 <!-- B6 answer -->
 <div class="L" id="s4"><div class="ui" id="ui4">
- <div class="tool" id="t0" style="top:520px"><i>S</i>Get orders · Dec 15–21<span class="ok">✓</span></div>
- <div class="tool" id="t1" style="top:590px"><i>S</i>Get top products<span class="ok">✓</span></div>
+ <div class="tool" id="t0" style="top:500px"><i>S</i>Get orders · Dec 15–21<span class="ok">✓</span></div>
+ <div class="tool" id="t1" style="top:580px"><i>S</i>Get top products<span class="ok">✓</span></div>
  <div id="ans">Your best week this year.</div>
  <div class="card" id="rev"><div class="lab">Revenue · Christmas week</div><div class="num" id="rnum">$0</div><div id="up">▲ 32% vs last week</div>
   <div id="bars"></div></div>
  <div class="card" id="top"><div class="orb" id="topo" style="width:86px;height:86px"></div><div><b>Wool scarf</b><small>Top seller</small></div><div class="n" id="tn">0 sold</div></div>
 </div></div>
 <!-- B7 end -->
-<div class="L" id="s5"><div class="lk" id="e1">Your store.</div><div class="lk" id="e2">Just ask.</div><div class="lk" id="e3">Shopify</div></div>
+<div class="L" id="s5"><div id="eo"></div><div class="lk" id="e1">Your store.</div><div class="lk" id="e2">Just ask.</div><div class="lk" id="e3">Shopify</div></div>
 <canvas id="grain" width="540" height="960"></canvas>
 </div>
 <script>
@@ -115,8 +115,8 @@ function vis(id,t,a,b,fi=.2,fo=.2){const o=Math.min(r(t,a,a+fi),1-r(t,b-fo,b));$
 const OC=[['#ffd39a','#ff7a45','#c2185b'],['#b8f0ff','#2f8cff','#1b3fae'],['#e6ffb0','#7fc241','#1f6b3a'],['#ffe1f0','#ff6fa8','#7a2bd1'],['#fff3b0','#ffb200','#d9480f'],['#c9fff1','#22c3a6','#0b5d73']];
 const orbBG=(k)=>{const c=OC[k%OC.length];return `radial-gradient(circle at 34% 30%,#fff 0%,${c[0]} 14%,${c[1]} 48%,${c[2]} 88%)`};
 // B1 wheel of order pills
-const ORD=[['Wool scarf','$49'],['Ceramic mug set','$64'],['Gift card','$100'],['Leather wallet','$89'],['Candle trio','$42'],['Knit beanie','$35'],['Wool scarf','$49'],['Coffee beans','$28']];
-const NW=ORD.length, RAD=255;
+const ORD=[['Wool scarf','$49'],['Ceramic mug set','$64'],['Gift card','$100'],['Leather wallet','$89'],['Candle trio','$42'],['Knit beanie','$35'],['Wool scarf','$49'],['Coffee beans','$28'],['Wool scarf','$49'],['Wool socks','$24'],['Gift card','$50'],['Tea sampler','$32']];
+const NW=ORD.length, RAD=265;
 $('wheel').innerHTML=ORD.map((o,i)=>`<div class="pill" id="pl${i}"><div class="orb" style="width:76px;height:76px;background:${orbBG(i)}"></div><div><b>New order</b><small>${o[0]}</small></div><div class="amt">${o[1]}</div></div>`).join('');
 // burst orbs
 const NB=14, BO=[];{let s=7;const rn=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
@@ -126,6 +126,8 @@ $('burst').innerHTML=BO.map((b,i)=>`<div class="orbF" id="bo${i}" style="width:$
 const BV=[.42,.5,.47,.63,.78,.92,1], BD=['15','16','17','18','19','20','21'];
 $('bars').innerHTML=BV.map((v,i)=>`<div id="b${i}" class="${i>=5?'hi':''}"><span>Dec ${BD[i]}</span></div>`).join('');
 $('topo').style.background=orbBG(0);
+const EO=[[200,560,150,0],[880,650,110,1],[130,1330,120,2],[930,1420,190,3],[560,470,70,4],[740,1580,80,5],[330,1720,60,1]];
+$('eo').innerHTML=EO.map((e,i)=>`<div class="orbF" id="eo${i}" style="left:${e[0]-e[2]/2}px;top:${e[1]-e[2]/2}px;width:${e[2]}px;height:${e[2]}px;background:${orbBG(e[3])}"></div>`).join('');
 const g=$('grain').getContext('2d');
 function grain(seed){const im=g.createImageData(540,960);let s=seed*9301+49297;for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)}
 const fmt=v=>Math.round(v).toLocaleString('en-US');
@@ -138,7 +140,7 @@ window.setT=function(t){
  // ---- B1 wheel (0-1.25): spins like a slot machine, decelerates; ka-ching on each pill passing the front
  const s1=vis('s1',t,0,3.05,.01,.25);
  { const spin=eo(r(t,0,1.3)); const ang=-200+spin*560; const col=io(r(t,1.0,1.4)); // collapse: pills shrink to orbs
-   const wz=mix(1.0,1.2,eo(r(t,0,1.2)));
+   const wz=mix(1.15,1.4,eo(r(t,0,1.2)));
    S('wheel',{transform:`scale(${wz}) rotateY(${mix(-16,10,r(t,0,1.4))}deg) rotateZ(${mix(-4,2,r(t,0,1.4))}deg)`});
    ORD.forEach((o,i)=>{const a=(i/NW*360+ang)%360; const rad=a*Math.PI/180; const front=Math.cos(rad);
      S('pl'+i,{transform:`translateY(${Math.sin(rad)*RAD*mix(1,.15,col)}px) translateZ(${(front*RAD-RAD)*mix(1,.15,col)}px) rotateX(${-a}deg) scale(${mix(1,.13,col)})`,
@@ -152,7 +154,7 @@ window.setT=function(t){
  { const p=eo(r(t,2.15,2.9)); S('lk1',{opacity:cl(r(t,2.15,2.5))*(1-r(t,2.95,3.05)),transform:`scale(${mix(1.6,1,p)})`,filter:`blur(${(1-p)*30}px)`,letterSpacing:`${mix(.05,-.06,p)}em`}); }
  vis('s1b',t,2.95,3.75,.08,.25);
  { const p=eo(r(t,2.95,3.5)); $('lk2').querySelector('em').style.opacity=cl(r(t,3.15,3.45)); $('lk2').querySelector('.dash').style.transform=`scaleX(${eo(r(t,3.05,3.4))})`;
-   S('lk2',{transform:`translateY(${(1-p)*-20}px) scale(${mix(1.25,1,p)})`,filter:`blur(${(1-cl(p*1.4))*12}px)`}); }
+   S('lk2',{transform:`translateY(${(1-p)*-20}px) scale(${mix(1.25,1,p)*mix(1,1.07,r(t,3.2,3.8))})`,filter:`blur(${(1-cl(p*1.4))*12}px)`}); }
  // ---- B4 chat + connect (3.6-6.4): overview -> punch in on "+" -> Connectors -> the Shopify card toggles on
  vis('s2',t,3.6,6.4,.2,.2);
  { // camera keys: [time, cx, cy, zoom]
@@ -189,7 +191,9 @@ window.setT=function(t){
    { const p=bk(r(t,11.6,12.1)); S('top',{opacity:cl(r(t,11.6,11.7)),transform:`translateY(${(1-p)*60}px)`}); $('tn').textContent=fmt(412*io(r(t,11.75,12.6)))+' sold'; } }
  // ---- B7 end (13.0-15.0)
  vis('s5',t,13.0,15.0,.15,.01);
- [['e1',13.1],['e2',13.35],['e3',13.75]].forEach(([id,a])=>{const p=eo(r(t,a,a+.55)); S(id,{opacity:p,transform:`translateY(${(1-p)*50}px)`,filter:`blur(${(1-p)*14}px)`})});
+ EO.forEach((e,i)=>{const p=bk(r(t,13.0+i*.06,13.6+i*.06)); const dr=t-13; const bl=[0,2,3,10,6,1,14][i];
+   S('eo'+i,{opacity:cl(r(t,13.0+i*.06,13.1+i*.06)),transform:`translate(${(1-p)*(e[0]-540)*-.8+Math.sin(dr*.9+i)*14}px,${(1-p)*(e[1]-960)*-.8-dr*(30+i*9)+Math.cos(dr*.8+i)*14}px) scale(${p*(1+dr*.03)})`,filter:`blur(${bl}px)`})});
+ [['e1',13.1],['e2',13.35],['e3',13.75]].forEach(([id,a])=>{const p=eo(r(t,a,a+.55)); S(id,{opacity:p,transform:`translateY(${(1-p)*50}px) scale(${1+.035*r(t,13.4,15)})`,filter:`blur(${(1-p)*14}px)`})});
 };
 document.fonts.ready.then(()=>{window.setT(0);document.title='ok'});
 </script></body></html>

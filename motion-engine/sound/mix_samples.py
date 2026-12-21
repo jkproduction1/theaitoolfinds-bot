@@ -71,7 +71,8 @@ while pos < N:
 bed *= 10 ** (-26 / 20) / max(1e-6, np.sqrt((amb ** 2).mean()) / 0.1)   # quiet room tone
 
 # VO
-vo = np.zeros((N, 2)); v = load(assets / P["vo"]); place(vo, v, 0.0)
+vo = np.zeros((N, 2))
+if P.get("vo"): v = load(assets / P["vo"]); place(vo, v, 0.0)   # "vo" optional (music + sfx only films)
 env = np.abs(vo).max(1); k = int(0.08 * SR)
 env = np.convolve(env, np.ones(k) / k, "same")
 speaking = np.convolve((env > 0.02).astype(float), np.ones(int(0.25 * SR)) / int(0.25 * SR), "same").clip(0, 1)
@@ -87,7 +88,7 @@ cur = lufs(mus); mus *= 10 ** ((float(P.get("music_lufs", -21)) - cur) / 20)   #
 mus *= (10 ** (float(P.get("duck_db", -8)) * speaking / 20))[:, None]   # duck under VO (plan key duck_db, default -8 dB)
 
 # VO level ~ -16 LUFS alone, sfx relative to it as planned
-cv = lufs(vo); vo *= 10 ** ((-16 - cv) / 20)
+if P.get("vo"): cv = lufs(vo); vo *= 10 ** ((-16 - cv) / 20)
 mix = vo + sfx * 10 ** (-6 / 20) + mus + bed
 mix = mix[:int(DUR * SR)]
 wav(np.clip(mix / max(1.0, np.abs(mix).max()), -1, 1), tmp / "mix.wav")
