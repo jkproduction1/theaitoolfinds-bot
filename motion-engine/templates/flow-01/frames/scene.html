@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>flow-01 v3 · Shopify "Christmas week" (stills)</title>
+<html><head><meta charset="utf-8"><title>flow-01 v4 · Shopify "Christmas week" (stills)</title>
 <!-- Motion Engine flow-01 "Flow UI" (Jan 2026-12-21, ref: ElevenLabs MCP x Claude launch film): flat dark-grey world, the camera does
   the work (overview -> one element full screen -> back), huge typed prompt with the typed part in the accent colour.
   Story 15 s: order pills spin in a slot-machine wheel (ka-ching) -> collapse into product orbs -> orbs burst at the camera ->
@@ -137,6 +137,10 @@ function herm(K,t){if(t<=K[0][0])return K[0].slice(1);if(t>=K[K.length-1][0])ret
  return K[0].slice(1).map((_,d0)=>{const d=d0+1;return h00*K[i][d]+h10*h*tan(i,d)+h01*K[i+1][d]+h11*h*tan(i+1,d)})}
 // speed-ramp path: keys [arrive, leave, x, y, zoom]; hold (tiny push-in) between arrive and leave, eased move between leave and next arrive
 const exio=x=>{x=cl(x);return x===0?0:x===1?1:x<.5?Math.pow(2,20*x-10)/2:(2-Math.pow(2,-20*x+10))/2};
+// cubic-bezier easing like the AE graph editor / CSS: x(s)=u solved by Newton, returns y(s)
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(s,a,b)=>((A(a,b)*s+B(a,b))*s+C(a))*s,df=(s,a,b)=>3*A(a,b)*s*s+2*B(a,b)*s+C(a);
+ return x=>{x=cl(x);let s=x;for(let k=0;k<8;k++){const e=f(s,x1,x2)-x,d=df(s,x1,x2);if(Math.abs(e)<1e-6||!d)break;s-=e/d}return f(cl(s),y1,y2)}}
+const AE=bez(.62,0,.08,1);
 const qio=x=>{x=cl(x);return x<.5?16*x**5:1-Math.pow(-2*x+2,5)/2};
 function ramp(K,t,E=exio){if(t<=K[0][1]){const k=K[0];return [k[2],k[3],k[4]*(1+.015*r(t,k[0],k[1]))]}
  for(let i=0;i<K.length;i++){const k=K[i];if(t>=k[0]&&t<=k[1])return [k[2],k[3],k[4]*(1+.015*r(t,k[0],k[1]))];
@@ -168,25 +172,26 @@ window.setT=function(t){
  { const p=eo(r(t,2.95,3.5)); $('lk2').querySelector('em').style.opacity=cl(r(t,3.15,3.45)); $('lk2').querySelector('.dash').style.transform=`scaleX(${eo(r(t,3.05,3.4))})`;
    S('lk2',{transform:`translateY(${(1-p)*-20}px) scale(${mix(1.25,1,p)*mix(1,1.07,r(t,3.2,3.8))})`,filter:`blur(${(1-cl(p*1.4))*12}px)`}); }
  // ---- B4 chat + connect (3.6-6.4): overview -> punch in on "+" -> Connectors -> the Shopify card toggles on
- vis('s2',t,3.66,6.4,.12,.2);
+ vis('s2',t,3.66,6.55,.12,.15);
  { // camera keys: [time, cx, cy, zoom]
-   // v3 (Jan: "one place, stop, then a speed-ramp move to the next"): hold on each target, move with expo in-out
-   // (slow-fast-slow), a little blur only at the fast middle of a move, a barely visible push-in while holding
-   const K=[[3.6,3.8,540,960,1.0],[4.2,4.62,150,995,3.0],[4.92,5.18,260,1085,2.4],[5.5,5.72,540,1120,1.0],[6.02,6.45,905,1150,3.0]];
-   const c=ramp(K,t), c2=ramp(K,t+1/60), sp=Math.hypot(c2[0]-c[0],c2[1]-c[1])*c[2]+Math.abs(Math.log(c2[2]/c[2]))*900;
-   camUI('ui2',c[0],c[1],c[2]); S('ui2',{filter:`blur(${Math.min(7,sp*.09).toFixed(2)}px)`});
+   // v4 (Jan: "not smooth, do it like motion design"): AE-style speed ramp = graph-editor bezier, quick-ish take-off and a LONG
+   // smooth landing (cubic-bezier .62,0,.08,1, ~0.5 s per move), the camera never fully stops (slow push-in while it waits),
+   // REAL motion blur from sub-frame accumulation in render.py (no fake CSS blur)
+   const K=[[3.66,3.72,540,960,1.0],[4.22,4.42,150,995,3.0],[4.92,5.04,260,1085,2.4],[5.5,5.56,540,1120,1.0],[6.02,6.55,905,1150,3.0]];
+   const c=ramp(K,t,AE); camUI('ui2',c[0],c[1],c[2]);
    const press=(a)=>t>a&&t<a+.12?.9:1;
-   S('plus',{transform:`scale(${press(4.42)})`,background:t>4.42?'rgba(255,255,255,.12)':'transparent'});
-   const mp=bk(r(t,4.55,4.9)); S('menu',{opacity:cl(r(t,4.55,4.65))*(1-r(t,5.15,5.3)),transform:`translateY(${(1-mp)*-24}px) scale(${.9+.1*mp})`,transformOrigin:'0 0'});
-   S('m0',{background:t>5.02?'#38383b':'#2a2a2c'});
-   const cp=bk(r(t,5.22,5.6)); S('conn',{opacity:cl(r(t,5.2,5.3)),transform:`translateY(${(1-cp)*40}px) scale(${.94+.06*cp})`});
-   const on=eo(r(t,6.15,6.38)); S('tg',{background:`rgb(${mix(68,149,on)},${mix(68,191,on)},${mix(72,71,on)})`}); S('tgi',{transform:`translateX(${on*48}px) scale(${t>6.13&&t<6.23?.9:1})`}); $('tgi').textContent=on>.5?'✓':'';
-   // cursor path (UI coords)
-   const CK=[[3.6,3.85,620,1240,1],[4.25,4.5,170,1040,1],[4.88,5.12,300,1110,1],[5.95,6.45,930,1135,1]];
-   const cu=ramp(CK,t,qio);
-   S('cur2',{left:cu[0]+'px',top:cu[1]+'px',transform:`scale(${(t>4.4&&t<4.52)||(t>5.0&&t<5.12)||(t>6.13&&t<6.25)?.85:1})`,opacity:cl(r(t,3.7,3.9))}); }
+   S('plus',{transform:`scale(${press(4.32)})`,background:t>4.32?'rgba(255,255,255,.12)':'transparent'});
+   const mp=bk(r(t,4.38,4.75)); S('menu',{opacity:cl(r(t,4.38,4.48))*(1-r(t,5.04,5.18)),transform:`translateY(${(1-mp)*-24}px) scale(${.9+.1*mp})`,transformOrigin:'0 0'});
+   S('m0',{background:t>4.98?'#38383b':'#2a2a2c'});
+   const cp=bk(r(t,5.2,5.55)); S('conn',{opacity:cl(r(t,5.2,5.3)),transform:`translateY(${(1-cp)*40}px) scale(${.94+.06*cp})`});
+   const on=eo(r(t,6.1,6.32)); S('tg',{background:`rgb(${mix(68,149,on)},${mix(68,191,on)},${mix(72,71,on)})`}); S('tgi',{transform:`translateX(${on*48}px) scale(${t>6.08&&t<6.18?.9:1})`}); $('tgi').textContent=on>.5?'✓':'';
+   // cursor: same bezier, a slight arc (hands never move in straight lines), arrives just before each click
+   const CK=[[3.66,3.8,620,1240,1],[4.2,4.3,170,1040,1],[4.75,4.96,300,1110,1],[5.68,6.02,930,1135,1]];
+   const cu=ramp(CK,t,AE); let ax=0,ay=0;
+   for(let i=0;i<CK.length-1;i++){const a=CK[i],b=CK[i+1];if(t>a[1]&&t<b[0]){const u=AE(r(t,a[1],b[0])),dx=b[2]-a[2],dy=b[3]-a[3],d=Math.hypot(dx,dy)||1;ax=-dy/d*Math.sin(Math.PI*u)*d*.12;ay=dx/d*Math.sin(Math.PI*u)*d*.12}}
+   S('cur2',{left:(cu[0]+ax)+'px',top:(cu[1]+ay)+'px',transform:`scale(${(t>4.3&&t<4.42)||(t>4.96&&t<5.08)||(t>6.08&&t<6.2)?.85:1})`,opacity:cl(r(t,3.7,3.9))}); }
  // ---- B5 prompt typed huge (6.3-9.2): typed part in green, camera follows the caret slightly
- vis('s3',t,6.3,9.25,.15,.25);
+ vis('s3',t,6.45,9.25,.12,.25);
  { const n=Math.floor(PROMPT.length*r(t,6.55,8.35)); const done=PROMPT.slice(0,Math.max(0,n-7)), ty=PROMPT.slice(Math.max(0,n-7),n);
    const blink=t>8.35?(Math.floor(t*3)%2):1;
    $('ptx').innerHTML=`${done}<span class="ty">${ty}</span><span class="ca" style="opacity:${blink}"></span>`;
