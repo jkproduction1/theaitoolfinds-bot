@@ -1,52 +1,52 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "category": "ideas",
   "items": [],
   "demos": [
     {
-      "title": "You at the edge of the solar system (08:00 PROMPTS, Zack D. Films)",
+      "title": "You on an alien moon (08:00 PROMPTS, Zack D. Films)",
       "commands": [
-        "/zack-d-films what if you landed on Pluto",
-        "/simulate a gamma-ray burst hitting Earth",
-        "/scale Uranus versus Earth"
+        "/zack-d-films what if you stood on Saturn's moon Titan",
+        "/simulate two neutron stars colliding",
+        "/scale the Moon's biggest crater versus Europe"
       ],
-      "why": "„Co když TY…“ ve vesmíru jsou top 3 týdne: space121 43,6k, sun123 20,6k, venus128 8,7k, ostatní posty 2-4k."
+      "why": "„Co když TY…“ ve vesmíru jsou top 3 týdne: space121 43,6k, sun123 20,6k, venus128 8,7k, zbytek 2-4k."
     },
     {
-      "title": "Earth what-if: frozen planet (PROMPTS)",
+      "title": "Earth what-if: too much air (PROMPTS)",
       "commands": [
-        "/zack-d-films what if a new ice age started tomorrow",
-        "/x-ray a fire tornado from the inside",
-        "/scale the biggest wave ever surfed versus a 10-story building"
+        "/what-if Earth's oxygen doubled overnight",
+        "/simulate a volcano splitting an Icelandic town in two",
+        "/scale the tallest sand dune on Earth versus a 100-story skyscraper"
       ],
-      "why": "Earth what-if (earth8 1,18M, earth73 251k) a „co je uvnitř“ 3D jsou naše největší hity na IG."
+      "why": "Earth what-ify jsou náš největší hit (earth73 251k, earth8); jeden obří nemožný obraz na začátek."
     },
     {
       "title": "Nature at its deadliest (PROMPTS)",
       "commands": [
-        "/zack-d-films what if you fell into quicksand",
-        "/simulate the night Lake Nyos released a deadly gas cloud",
-        "/explain-3d how a rip current drags swimmers out to sea"
+        "/zack-d-films what if you were caught in a slot canyon flash flood",
+        "/simulate the gas crater in Turkmenistan burning since 1971",
+        "/deep-dive the cave so big it has its own jungle"
       ],
-      "why": "Nebezpečná příroda (storm45 125k) patří k nejsilnějším tématům; jeden velký nebezpečný obraz místo roztomilých otázek."
+      "why": "Příroda v nejnebezpečnější podobě + Zack D. Films styl drží nadprůměr (storm45 125k), měkká témata padají."
     },
     {
-      "title": "Money secrets adults never see (21:00 SYSTEM buyer)",
+      "title": "Money tricks you pay for (21:00 SYSTEM buyer)",
       "commands": [
-        "/paper-collage why Coca-Cola's secret recipe sits in a vault",
-        "/flat-science why your paycheck shrinks before it reaches you",
-        "/painted-story how Henry Ford's $5 workday changed jobs forever"
+        "/paper-collage why Las Vegas casinos have no clocks",
+        "/flat-science how Uber decides your surge price",
+        "/painted-story how Monopoly was born in the Great Depression"
       ],
-      "why": "SYSTEM je nejslabší slot (money120 2,5k), proto slavné US značky a otázka „proč“ jako u styles92 24,7k místo obecného „jak funguje“."
+      "why": "SYSTEM slot je nejslabší (money120 2,5k), tak sázíme na slavné US značky + styly ze styles92 (24,7k)."
     },
     {
       "title": "Famous machines of US/EU (21:00 SYSTEM buyer)",
       "commands": [
-        "/explain-3d how London's Tower Bridge lifts for ships",
-        "/x-ray a French TGV train at 200 mph",
-        "/flat-science how Netflix streams one show to millions at once"
+        "/explain-3d how CERN's Large Hadron Collider smashes atoms",
+        "/x-ray an Airbus A380 cockpit",
+        "/painted-story the Wright brothers' 12-second first flight"
       ],
-      "why": "Slavná místa a stroje (styles92 Koloseum, earth107 Saturn V) drží buyer publikum lépe než obecné tech otázky (tech109 1,1k)."
+      "why": "„Jak funguje slavná věc“ pro dospělé v US/EU; obecné buyer témata mají 4-5k, proto konkrétní ikony."
     }
   ],
   "tutorials": [],
