@@ -1,0 +1,33 @@
+{
+ "id": "motion-sky-01",
+ "title": "Motion · Sky #1 — one hero shape (light)",
+ "style": "Motion",
+ "substyle": "SaaS / builder",
+ "story": "Bright sky gradient; one small hero shape morphs through the whole film: dock icon (dock magnification, 3D cursor) -> prompt pill (the user describes the thing) -> carousel chip (the product's agents build it) -> Publish / Live pill -> brand icon. No big UI.",
+ "for": "Builder / AI-generation SaaS (sites, apps, designs, docs) whose pitch is 'describe it, it's built, it's live'.",
+ "not_for": [
+  "products whose value needs a big dashboard"
+ ],
+ "customer_needs": {
+  "required": [
+   "brand name",
+   "app icon (3D or flat)",
+   "the prompt (3-6 words)",
+   "3-5 things the agents build",
+   "the done word (Live / Published)",
+   "URL (illustrative ok)"
+  ],
+  "optional": [
+   "voice (Sarah default)",
+   "music"
+  ]
+ },
+ "mood": "light sky blue, airy blobs, small crisp elements, 3D cursor, procedural (seek-safe) motion",
+ "formats": [
+  "1080x1920"
+ ],
+ "fps": 30,
+ "preview_video": "motion-engine/templates/sky-01/film/renders/framer_full_v2.mp4",
+ "reference_brand": "brands/framer.json",
+ "status": "film v2 (built before 2026-12-20)"
+}

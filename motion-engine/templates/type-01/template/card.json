@@ -1,0 +1,33 @@
+{
+ "id": "motion-type-01",
+ "title": "Motion · Type #1 — Kinetic Type (dark)",
+ "style": "Motion",
+ "substyle": "Consumer brand / media",
+ "story": "Text-only film: every spoken word becomes readable on its word over a dark ground with a drifting brand-colour aurora; three highlight treatments (glow word, marker pill wiping behind a word, outline that fills from the bottom); one real big number as the hit; end on the brand icon.",
+ "for": "Big consumer brands with one strong real number (users, rides, songs, downloads).",
+ "not_for": [
+  "products that need UI to be understood"
+ ],
+ "customer_needs": {
+  "required": [
+   "brand name",
+   "logo (app icon)",
+   "brand colour / gradient",
+   "3 parallel lines ('X for every Y')",
+   "1 real number with its source",
+   "the closing line"
+  ],
+  "optional": [
+   "voice (Lily default)",
+   "music"
+  ]
+ },
+ "mood": "dark, kinetic, typographic, brand-colour aurora",
+ "formats": [
+  "1080x1920"
+ ],
+ "fps": 30,
+ "preview_video": "motion-engine/templates/type-01/film/renders/spotify_full.mp4",
+ "reference_brand": "brands/spotify.json",
+ "status": "film v1 (built before 2026-12-20)"
+}

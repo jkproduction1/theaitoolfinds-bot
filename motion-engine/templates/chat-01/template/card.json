@@ -1,0 +1,31 @@
+{
+ "id": "motion-chat-01",
+ "title": "Motion · Chat #1 — Chat Story",
+ "style": "Motion",
+ "substyle": "App / booking",
+ "story": "A 3D phone with a real-feeling chat between two people; bubbles pop out of the screen; the plan keeps failing (fully booked / also full) -> one tap in the app -> confirmation card 'Table for 2 · Tonight 7:00 pm' -> heart -> brand tile.",
+ "for": "Consumer apps that solve a small everyday problem between two people (booking, delivery, rides, tickets).",
+ "not_for": [
+  "B2B dashboards"
+ ],
+ "customer_needs": {
+  "required": [
+   "brand name",
+   "logo file (or neutral LOGO tile)",
+   "the everyday situation in 6-10 short chat lines",
+   "the result card (title + time)"
+  ],
+  "optional": [
+   "two voices (him/her)",
+   "music (t1 default)"
+  ]
+ },
+ "mood": "warm dark plum/orange, 3D phone, glossy chat bubbles, VO-anchored timing (every time comes from the 10 voice lines)",
+ "formats": [
+  "1080x1920"
+ ],
+ "fps": 30,
+ "preview_video": "motion-engine/templates/chat-01/film/renders/chat_full_v4.mp4",
+ "reference_brand": "brands/opentable.json",
+ "status": "film v4 (built before 2026-12-20)"
+}

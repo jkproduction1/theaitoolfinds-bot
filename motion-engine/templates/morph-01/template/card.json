@@ -1,0 +1,34 @@
+{
+ "id": "motion-morph-01",
+ "title": "Motion · Morph #1 — App (dark)",
+ "style": "Motion",
+ "substyle": "App / marketplace",
+ "story": "Dark plum aurora; a search pill 'Where to?' -> the user types in their own words (huge type close-up, match cut) -> the pill morphs into a results card (3 rows with prices, one gets a 'Guest favorite' badge) -> the chosen row morphs into a 'Reserve' button -> press -> check -> 'You're going.' -> brand app icon.",
+ "for": "Marketplace / booking / search apps (stays, travel, food, tickets).",
+ "not_for": [
+  "products without a search/choose/buy flow"
+ ],
+ "customer_needs": {
+  "required": [
+   "brand name",
+   "logo (app icon)",
+   "brand colour",
+   "the search phrase (3-4 words)",
+   "3 results with price",
+   "the buy verb (Reserve / Order / Book)",
+   "end line (2-3 words)"
+  ],
+  "optional": [
+   "voice (Sarah default)",
+   "music"
+  ]
+ },
+ "mood": "dark, brand-coloured aurora glow, one morphing glass element, serif italic end line",
+ "formats": [
+  "1080x1920"
+ ],
+ "fps": 30,
+ "preview_video": "motion-engine/templates/morph-01/film/renders/airbnb_full_v4.mp4",
+ "reference_brand": "brands/airbnb.json",
+ "status": "film v4 (built before 2026-12-20)"
+}
