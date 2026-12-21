@@ -132,42 +132,42 @@
    0
   ],
   [
-   4.45,
+   4.42,
    "click_soft",
    -9,
    0,
    0
   ],
   [
-   4.58,
+   4.56,
    "pop_soft_2",
    -16,
    1,
    0
   ],
   [
-   4.95,
+   5.02,
    "click_soft",
    -10,
    0,
    0
   ],
   [
-   5.22,
+   5.24,
    "pop_soft_1",
    -14,
    0,
    0
   ],
   [
-   5.94,
+   6.15,
    "click_soft",
    -9,
    0,
    0
   ],
   [
-   6.06,
+   6.27,
    "ping_done",
    -12,
    0,
@@ -299,6 +299,34 @@
    -15,
    2,
    0
+  ],
+  [
+   3.86,
+   "whoosh_soft_a",
+   -15,
+   3,
+   0.0
+  ],
+  [
+   4.64,
+   "whoosh_soft_a",
+   -15,
+   3,
+   0.0
+  ],
+  [
+   5.2,
+   "whoosh_soft_a",
+   -15,
+   3,
+   0.0
+  ],
+  [
+   5.74,
+   "whoosh_soft_a",
+   -15,
+   3,
+   0.0
   ]
  ],
  "sfx_dir": "/home/claude/theaitoolfinds-bot/motion-engine/sound/library"
