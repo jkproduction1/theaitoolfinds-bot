@@ -195,17 +195,17 @@ window.setT=function(t0){
  // S4 3D phone: ONE continuous camera move (Jan 12-21): rises close-up, tilts and zooms from part to part
  // (balance -> top -> chart -> transactions -> pull back); a chip pops out next to each part with a bounce
  vis('s4',t,7.55,10.75,.12,.3);
- { const K=[[7.55,1.45,42,-12,-6,0,-250,1500],[8.1,1.5,28,-10,-8,60,-300,-40],[8.7,1.58,22,10,-3,70,-260,-60],
-            [9.35,1.62,18,-14,5,-40,0,-40],[9.95,1.58,20,12,-2,50,240,-80],[10.75,1.12,14,6,0,0,-40,0]];
-   const cr=(p0,p1,p2,p3,u)=>.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u);
-   let j=0; for(let i=0;i<K.length-1;i++) if(t>=K[i][0]) j=i; j=Math.min(j,K.length-2);
-   let u=r(t,K[j][0],K[j+1][0]); if(j===0) u=1-Math.pow(1-u,3); // first segment: decelerating rise
-   const P=k=>{const a=K[Math.max(0,j-1)][k],b=K[j][k],c=K[j+1][k],d=K[Math.min(K.length-1,j+2)][k];return cr(a,b,c,d,u)};
-   const sc=P(1),rx=P(2),ry=P(3),rz=P(4),fx=P(5),fy=P(6),ty=P(7);
-   S('w4',{transform:`translateY(${ty-40}px) scale(${sc}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) translate3d(${-fx}px,${-fy}px,0)`});
+ { // v4: no keyframe stops — every parameter is ONE smooth sweep (Jan 12-21: v3 still read as cuts)
+   const sm=x=>{x=cl(x);return x*x*(3-2*x)};
+   const rise=eo(r(t,7.55,8.35)), pan=sm(r(t,7.85,10.05)), pull=sm(r(t,9.65,10.75)), sw=sm(r(t,7.55,10.75));
+   const sc=mix(1.42,1.66,sm(r(t,7.6,9.9)))-0.52*pull;
+   const ty=(1-rise)*1500-40;
+   const fy=mix(mix(-300,260,pan),-30,pull), fx=40*Math.sin(sw*Math.PI)*(1-pull);
+   const rx=mix(42,22,rise)-6*sw, ry=mix(-13,13,sw), rz=mix(-7,3,sw);
+   S('w4',{transform:`translateY(${ty}px) scale(${sc}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) translate3d(${-fx}px,${-fy}px,0)`});
    const pf=io(r(t,8.9,9.7)); const [d,a]=pathUpTo(PP,Math.max(.02,pf),260); $('pl').setAttribute('d',d); $('pa').setAttribute('d',a);
    $('pbal').textContent='€'+fmt(12480*mix(.9,1,io(r(t,7.8,8.6))),0);
-   const CH=[['c1',8.0],['c0',8.5],['c2',9.05],['c3',9.65]];
+   const CH=[['c1',8.0],['c0',8.35],['c2',8.95],['c3',9.6]];
    CH.forEach(([id,t1],i)=>{const [x,y,z]=$(id).dataset.p.split(',').map(Number), p=el(r(t,t1,t1+.8)), o=cl(r(t,t1,t1+.1));
      const fl=Math.sin(t*1.5+i)*8;
      S(id,{left:'0px',top:'0px',opacity:o,filter:`blur(${(1-cl(r(t,t1,t1+.25)))*10}px)`,
