@@ -1,9 +1,9 @@
 {
  "dur": 15.0,
- "music": "t2",
- "music_start": 86.31,
- "music_lufs": -19,
- "duck_db": 0,
+ "music": "t4",
+ "music_start": 24.0,
+ "music_lufs": -26,
+ "duck_db": -4,
  "events": [
   [
    0.0,
@@ -294,7 +294,7 @@
    0
   ],
   [
-   13.35,
+   13.9,
    "word_flick",
    -15,
    2,
@@ -329,5 +329,6 @@
    0.0
   ]
  ],
- "sfx_dir": "/home/claude/theaitoolfinds-bot/motion-engine/sound/library"
+ "sfx_dir": "/home/claude/theaitoolfinds-bot/motion-engine/sound/library",
+ "vo": "vo_flow.mp3"
 }

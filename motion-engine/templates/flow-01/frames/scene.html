@@ -212,7 +212,7 @@ window.setT=function(t){
  vis('s5',t,13.0,15.0,.15,.01);
  EO.forEach((e,i)=>{const p=bk(r(t,13.0+i*.06,13.6+i*.06)); const dr=t-13; const bl=[0,2,3,10,6,1,14][i];
    S('eo'+i,{opacity:cl(r(t,13.0+i*.06,13.1+i*.06)),transform:`translate(${(1-p)*(e[0]-540)*-.8+Math.sin(dr*.9+i)*14}px,${(1-p)*(e[1]-960)*-.8-dr*(30+i*9)+Math.cos(dr*.8+i)*14}px) scale(${p*(1+dr*.03)})`,filter:`blur(${bl}px)`})});
- [['e1',13.1],['e2',13.35],['e3',13.75]].forEach(([id,a])=>{const p=eo(r(t,a,a+.55)); S(id,{opacity:p,transform:`translateY(${(1-p)*50}px) scale(${1+.035*r(t,13.4,15)})`,filter:`blur(${(1-p)*14}px)`})});
+ [['e1',13.05],['e2',13.85],['e3',14.25]].forEach(([id,a])=>{const p=eo(r(t,a,a+.55)); S(id,{opacity:p,transform:`translateY(${(1-p)*50}px) scale(${1+.035*r(t,13.4,15)})`,filter:`blur(${(1-p)*14}px)`})});
 };
 document.fonts.ready.then(()=>{window.setT(0);document.title='ok'});
 </script></body></html>
