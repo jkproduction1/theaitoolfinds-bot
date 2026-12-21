@@ -1,0 +1,141 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>island-01 v1 · Calendly morph (stills)</title>
+<!-- Motion Engine island-01 "Island Morph" (Jan 2026-12-21, ref: one small OS-style widget in the middle that liquid-morphs from
+  shape to shape: big date type -> date tile counting to 15 -> dark event widget -> "Join" pill -> call controls -> dock; light
+  grey and dark scenes, a real cursor, push-ins). Crisp flat UI, no 3D.
+  Story 15 s (Calendly): "Thu" "Dec" -> the date tile counts 1..17 -> it morphs into a dark event widget (Intro call 3:00 pm) ->
+  into a row of time slots, the cursor picks 3:00 -> a blue "Confirmed" pill -> "Join" -> call controls -> back to light: a link
+  pill "calendly.com/anna", Copy -> Copied -> end line. Brand only as plain text, no logo, our own generic UI. -->
+<style>
+@font-face{font-family:I;font-weight:400;src:url(inter-latin-400-normal.woff2)}
+@font-face{font-family:I;font-weight:600;src:url(inter-latin-600-normal.woff2)}
+@font-face{font-family:I;font-weight:800;src:url(inter-latin-800-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#ececee;font-family:I,sans-serif}
+#bg{position:absolute;inset:0;background:#ececee}
+#stage{position:absolute;inset:0;transform-origin:540px 960px}
+#M{position:absolute;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.08)}
+.ly{position:absolute;inset:0;opacity:0}
+#big{position:absolute;left:0;right:0;top:860px;text-align:center;font-weight:600;font-size:170px;letter-spacing:-.04em;white-space:nowrap}
+#big .a{color:#006bff}#big .b{color:#9a9aa2}
+/* tile */
+#tile .h{position:absolute;left:0;right:0;top:44px;text-align:center;font-weight:600;font-size:54px;letter-spacing:-.02em}
+#tile .h .a{color:#006bff}#tile .h .b{color:#9a9aa2}
+#tile .n{position:absolute;left:0;right:0;top:100px;text-align:center;font-weight:600;font-size:230px;letter-spacing:-.06em;color:#111;font-variant-numeric:tabular-nums}
+/* event widget (dark) */
+#ev{color:#fff}
+#ev .h{position:absolute;left:44px;top:38px;font-weight:600;font-size:42px}#ev .h .a{color:#4d94ff}#ev .h .b{color:#8e8e96}
+.evc{position:absolute;left:36px;right:36px;border-radius:26px;padding:22px 26px 22px 40px}
+.evc::before{content:'';position:absolute;left:18px;top:20px;bottom:20px;width:7px;border-radius:4px;background:currentColor}
+.evc b{display:block;font-weight:600;font-size:38px}.evc small{display:block;font-size:30px;opacity:.8;margin-top:4px}
+.av{display:inline-block;width:46px;height:46px;border-radius:50%;margin-right:-10px;border:3px solid #1c1c1e;font-weight:600;font-size:22px;line-height:40px;text-align:center;color:#fff}
+.join{position:absolute;right:26px;bottom:24px;padding:10px 24px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:600;font-size:26px;color:#fff}
+/* slots */
+#sl{display:flex;align-items:center;justify-content:space-around;padding:0 26px}
+.ch{width:180px;height:96px;border-radius:48px;background:#2c2c30;color:#fff;font-weight:600;font-size:38px;display:flex;align-items:center;justify-content:center}
+/* confirmed */
+#cf{display:flex;align-items:center;justify-content:center;gap:22px;color:#fff;font-weight:600;font-size:50px}
+#cf i{width:64px;height:64px;border-radius:50%;background:#fff;color:#006bff;font-style:normal;font-weight:800;font-size:40px;display:flex;align-items:center;justify-content:center}
+/* join + call */
+#jn{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:50px}
+#call{display:flex;align-items:center;justify-content:space-around;padding:0 30px}
+.cb{width:92px;height:92px;border-radius:50%;background:#2c2c30;display:flex;align-items:center;justify-content:center}
+.cb svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.cb.end{width:150px;border-radius:46px;background:#ff3b30}
+#calltop{position:absolute;left:0;right:0;top:770px;text-align:center;color:#fff;font-weight:600;font-size:40px;opacity:0}
+#calltop small{display:block;color:#8e8e96;font-size:30px;margin-top:6px;font-variant-numeric:tabular-nums}
+/* link */
+#lk{display:flex;align-items:center;gap:22px;padding:0 26px 0 40px}
+#lk .ic{width:70px;height:70px;border-radius:20px;background:#e8f0ff;display:flex;align-items:center;justify-content:center}
+#lk .u{font-weight:600;font-size:42px;color:#111;letter-spacing:-.01em}
+#lk .cp{margin-left:auto;height:92px;padding:0 36px;border-radius:46px;background:#006bff;color:#fff;font-weight:600;font-size:38px;display:flex;align-items:center;gap:12px;white-space:nowrap}
+/* end */
+#e1{position:absolute;left:0;right:0;top:820px;text-align:center;font-weight:800;font-size:112px;line-height:1.02;letter-spacing:-.045em;color:#111;opacity:0}
+#e1 span{color:#006bff}
+#e2{position:absolute;left:0;right:0;top:1080px;text-align:center;font-weight:600;font-size:50px;color:#9a9aa2;opacity:0}
+#cur{position:absolute;width:54px;height:72px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));z-index:10}
+</style></head>
+<body><div id="bg"></div>
+<div id="stage">
+ <div id="big"><span class="a" id="bA">Thu</span> <span class="b" id="bB">Dec</span></div>
+ <div id="calltop">Intro call with Anna<small id="ctime">00:00</small></div>
+ <div id="M">
+  <div class="ly" id="tile"><div class="h"><span class="a">Thu</span> <span class="b">Dec</span></div><div class="n" id="num">1</div></div>
+  <div class="ly" id="ev"><div class="h"><span class="a">Thu 17</span> <span class="b">Dec</span></div>
+   <div class="evc" style="top:120px;color:#4d94ff;background:rgba(0,107,255,.2)"><b style="color:#fff">Intro call</b><small style="color:#cfe0ff">3:00 – 3:30 PM</small>
+    <div style="position:absolute;left:40px;bottom:-62px"><span class="av" style="background:#ff7a59">A</span><span class="av" style="background:#006bff">Y</span></div><div class="join" style="bottom:-62px">Join</div></div>
+   <div class="evc" style="top:350px;color:#ffcc00;background:rgba(255,204,0,.16)"><b style="color:#fff">Design review</b><small style="color:#fff2b3">4:30 – 5:00 PM</small></div></div>
+  <div class="ly" id="sl"><div class="ch">1:00</div><div class="ch">2:30</div><div class="ch" id="ch3">3:00</div><div class="ch">4:30</div></div>
+  <div class="ly" id="cf"><i>✓</i>Confirmed</div>
+  <div class="ly" id="jn">Join call</div>
+  <div class="ly" id="call">
+   <div class="cb"><svg viewBox="0 0 46 46"><rect x="16" y="6" width="14" height="22" rx="7"/><path d="M10 22a13 13 0 0 0 26 0M23 35v6"/></svg></div>
+   <div class="cb"><svg viewBox="0 0 46 46"><rect x="5" y="13" width="26" height="20" rx="5"/><path d="M31 20l10-6v18l-10-6"/></svg></div>
+   <div class="cb"><svg viewBox="0 0 46 46"><rect x="6" y="9" width="34" height="23" rx="4"/><path d="M16 39h14M23 32v7"/></svg></div>
+   <div class="cb end"><svg viewBox="0 0 46 46"><path d="M8 26c9-8 21-8 30 0l-4 5-6-3v-5c-3-1-7-1-10 0v5l-6 3z" fill="#fff" stroke="none"/></svg></div></div>
+  <div class="ly" id="lk"><div class="ic"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#006bff" stroke-width="4" stroke-linecap="round"><path d="M17 23a7 7 0 0 0 10 0l6-6a7 7 0 0 0-10-10l-2 2"/><path d="M23 17a7 7 0 0 0-10 0l-6 6a7 7 0 0 0 10 10l2-2"/></svg></div>
+   <div class="u">calendly.com/anna</div><div class="cp" id="cp">Copy</div></div>
+ </div>
+ <div id="e1">No more<br><span>back-and-forth.</span></div><div id="e2">Calendly</div>
+</div>
+<svg id="cur" viewBox="0 0 54 72"><path d="M5 4 L5 58 L18 46 L27 67 L36 63 L27 42 L45 42 Z" fill="#111" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>
+<script>
+const $=id=>document.getElementById(id), cl=x=>x<0?0:x>1?1:x, mix=(a,b,t)=>a+(b-a)*t;
+const eo=x=>{x=cl(x);return x===1?1:1-Math.pow(2,-10*x)}, sm=x=>{x=cl(x);return x*x*(3-2*x)};
+const r=(t,a,b)=>cl((t-a)/(b-a));
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(s,a,b)=>((A(a,b)*s+B(a,b))*s+C(a))*s,df=(s,a,b)=>3*A(a,b)*s*s+2*B(a,b)*s+C(a);
+ return x=>{x=cl(x);let s=x;for(let k=0;k<8;k++){const e=f(s,x1,x2)-x,d=df(s,x1,x2);if(Math.abs(e)<1e-6||!d)break;s-=e/d}return f(cl(s),y1,y2)}}
+const AE=bez(.6,0,.1,1);
+// a soft spring (overshoot ~4 %, settles) for the liquid morph
+const spr=x=>{x=cl(x);return 1-Math.exp(-7*x)*Math.cos(9.5*x)*(1-x)-0*x};
+const S=(id,o)=>Object.assign((typeof id==='string'?$(id):id).style,o);
+// morph states: [time, w, h, radius, bg, layer, dark]
+const ST=[
+ [0.95,380,400,72,'#ffffff','tile',0],
+ [2.0,800,560,60,'#1c1c1e','ev',1],
+ [3.75,920,150,75,'#1c1c1e','sl',1],
+ [5.85,560,150,75,'#006bff','cf',1],
+ [7.0,520,150,75,'#34c759','jn',1],
+ [7.75,860,150,75,'#1c1c1e','call',1],
+ [10.0,900,160,80,'#ffffff','lk',0]];
+const MT=.55;   // morph duration
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+window.setT=function(t){
+ // background light <-> dark
+ let dark=0;ST.forEach((s,i)=>{const p=sm(r(t,s[0]-.1,s[0]+.35));dark=mix(dark,s[6],p)});dark*=1-sm(r(t,12.55,12.9));
+ const bgc=[236,236,238].map((c,k)=>Math.round(mix(c,[20,20,22][k],dark)));S('bg',{background:`rgb(${bgc})`});
+ // opening type: "Thu" then "Dec", then it shrinks into the tile
+ {const a=eo(r(t,.05,.4)),b=eo(r(t,.3,.65)),o=1-sm(r(t,.85,1.1));S('bA',{opacity:a*o,filter:`blur(${(1-a)*14}px)`});S('bB',{opacity:b*o,filter:`blur(${(1-b)*14}px)`});
+  S('big',{transform:`scale(${mix(1,.45,AE(r(t,.85,1.15)))}) translateY(${-AE(r(t,.85,1.15))*120}px)`})}
+ // the morphing box
+ let k=-1;ST.forEach((s,i)=>{if(t>=s[0]-MT*.5)k=i});
+ const show=t>.9&&t<12.75;S('M',{display:show?'block':'none'});
+ if(show&&k>=0){const s=ST[k],p0=k>0?ST[k-1]:[0,120,120,60,'#ffffff','',0];const q=r(t,s[0]-MT*.5,s[0]+MT*.5),e=k===0?eo(r(t,.88,1.25)):spr(q);
+  const w=mix(p0[1],s[1],e),h=mix(p0[2],s[2],e),rad=mix(p0[3],s[3],e);const c0=hex(p0[4]),c1=hex(s[4]),cc=c0.map((c,i)=>Math.round(mix(c,c1[i],sm(q))));
+  const out=k===ST.length-1?sm(r(t,12.45,12.75)):0;
+  S('M',{left:(540-w/2)+'px',top:(960-h/2)+'px',width:w+'px',height:h+'px',borderRadius:rad+'px',background:`rgb(${cc})`,opacity:1-out,transform:`scale(${1-out*.2})`,filter:`blur(${out*14}px)`});
+  ST.forEach((x,i)=>{const L=$(x[5]);let o=0;if(i===k)o=sm(r(t,x[0]-.05,x[0]+.22));if(i===k-1)o=1-sm(r(t,s[0]-MT*.5,s[0]-MT*.5+.18));
+   L.style.opacity=o;L.style.filter=`blur(${(1-o)*10}px)`;L.style.transform=`scale(${mix(.92,1,o)})`})}
+ // tile counts up 1..17
+ $('num').textContent=String(Math.max(1,Math.round(1+16*eo(r(t,1.1,1.75)))));
+ // slot pick: 3:00 fills blue on the click
+ {const on=t>4.9;S('ch3',{background:on?'#006bff':'#2c2c30',transform:`scale(${t>4.86&&t<4.98?.92:1})`})}
+ // call: timer above
+ {const o=sm(r(t,7.95,8.3))*(1-sm(r(t,9.6,9.9)));S('calltop',{opacity:o,transform:`translateY(${(1-o)*20}px)`});const sec=Math.max(0,Math.floor((t-8.0)*4));$('ctime').textContent='00:'+String(Math.min(59,sec)).padStart(2,'0')}
+ // copy -> copied
+ {const c=t>11.25;$('cp').textContent=c?'✓ Copied':'Copy';S('cp',{transform:`scale(${t>11.2&&t<11.32?.92:1})`,background:c?'#34c759':'#006bff'})}
+ // cursor: keys [time,x,y]
+ const CK=[[1.6,760,1500],[2.6,880,1135],[3.2,880,1135],[4.4,700,990],[4.75,700,980],[6.4,760,1200],[6.9,560,985],[7.1,560,985],[9.6,840,1240],[10.7,880,1000],[11.1,900,975],[12.4,900,1000]];
+ let j=0;while(j<CK.length-2&&t>CK[j+1][0])j++;const A=CK[j],B=CK[j+1],cq=AE(r(t,A[0],B[0]));
+ const clk=(t>4.86&&t<4.98)||(t>6.98&&t<7.1)||(t>11.2&&t<11.32);
+ S('cur',{left:mix(A[1],B[1],cq)+'px',top:mix(A[2],B[2],cq)+'px',opacity:sm(r(t,1.6,1.9))*(1-sm(r(t,12.3,12.6))),transform:`scale(${clk?.85:1})`});
+ $('cur').querySelector('path').setAttribute('fill',dark>.5?'#fff':'#111');$('cur').querySelector('path').setAttribute('stroke',dark>.5?'#111':'#fff');
+ // camera: slow push on each state, a quick pull-back dip during each morph
+ let dip=0;ST.forEach(s=>{dip=Math.max(dip,Math.sin(Math.PI*r(t,s[0]-MT*.5,s[0]+MT*.5))*.05)});const push=1.0+.06*((t%1.6)/1.6)*0;
+ const zs=ST.reduce((z,s,i)=>t>s[0]?mix(1,1.08,sm(r(t,s[0],(ST[i+1]||[13])[0]))):z,1);
+ S('stage',{transform:`scale(${zs*(1-dip)})`});
+ // end
+ {const p=eo(r(t,12.8,13.4)),q=eo(r(t,13.4,13.9));S('e1',{opacity:p,transform:`scale(${mix(1.15,1,p)*(1+.03*r(t,13.4,15))})`,filter:`blur(${(1-p)*16}px)`});S('e2',{opacity:q,transform:`translateY(${(1-q)*24}px)`})}
+};
+document.fonts.ready.then(()=>{window.setT(0);document.title='ok'});
+</script></body></html>
