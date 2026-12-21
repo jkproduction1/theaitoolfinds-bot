@@ -1,0 +1,196 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>desk-01 v3 · Calendly "One link" (three.js desk)</title>
+<!-- Motion Engine desk-01 "Soft Mono Desk" (Jan 2026-12-21; was calm-01: the phone didn't fit the style, the calendar is the hero).
+  A monochrome 3D still life in the brand blue, rendered in three.js: desk, desk calendar with metal rings and bending pages,
+  mug, notebook. Soft VSM shadows, studio HDRI reflections, depth of field. Every other object is made of the same soft material.
+  Story 15 s (Calendly): 12 email bubbles bounce back and forth above the calendar while its months fly by ("Finding one meeting
+  time… takes 12 emails. And months go by.") -> "Or send one link." one deep-blue link bubble, the others fall away, the calendar
+  stops -> a day cell lifts out of the page and a "Booked" card pops ("They pick a time. Done.") -> "ONE LINK. DONE. with Calendly".
+  Brand only as plain text, no logo. -->
+<style>
+@font-face{font-family:O;font-weight:500;src:url(outfit-latin-500-normal.woff2)}
+@font-face{font-family:O;font-weight:600;src:url(outfit-latin-600-normal.woff2)}
+@font-face{font-family:O;font-weight:700;src:url(outfit-latin-700-normal.woff2)}
+@font-face{font-family:A;src:url(anton-latin-400-normal.woff2)}
+@font-face{font-family:IS;font-style:italic;src:url(instrument-serif-latin-400-italic.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#dfe9ff;font-family:O,sans-serif;color:#0b3fc4}
+#cv{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cap{position:absolute;left:0;right:0;top:230px;text-align:center;font-weight:600;font-size:58px;white-space:nowrap;z-index:9;text-shadow:0 2px 24px rgba(255,255,255,.6)}
+#cap span{display:inline-block;margin:0 .14em}
+#end{position:absolute;inset:0;opacity:0;background:radial-gradient(90% 60% at 50% 45%,rgba(240,246,255,.93),rgba(206,224,255,.9) 60%,rgba(140,180,255,.9))}
+#e1{position:absolute;left:0;right:0;top:700px;text-align:center;font-family:A;font-size:250px;line-height:.95;color:#0b3fc4}
+#e2{position:absolute;left:0;right:0;top:1200px;text-align:center;font-family:IS;font-style:italic;font-size:104px;color:#1f6bff}
+#grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;width:1080px;height:1920px;z-index:20}
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="cap"></div>
+<div id="end"><div id="e1">ONE LINK.<br>DONE.</div><div id="e2">with Calendly</div></div>
+<canvas id="grain" width="540" height="960"></canvas>
+<script src="lib/three.min.js"></script><script src="lib/three-extras.js"></script><script src="lib/studio_exr.js"></script>
+<script>
+Promise.all(['500 40px O','600 40px O','700 40px O','40px A','italic 40px IS'].map(f=>document.fonts.load(f))).then(()=>{
+const W=1080,H=1920,$=id=>document.getElementById(id), cl=x=>x<0?0:x>1?1:x, mix=(a,b,t)=>a+(b-a)*t;
+const eo=x=>{x=cl(x);return x===1?1:1-Math.pow(2,-10*x)}, io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}, sm=x=>{x=cl(x);return x*x*(3-2*x)};
+const bk=(x,c1=1.6)=>{x=cl(x);const c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const r=(t,a,b)=>cl((t-a)/(b-a));
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(s,a,b)=>((A(a,b)*s+B(a,b))*s+C(a))*s,df=(s,a,b)=>3*A(a,b)*s*s+2*B(a,b)*s+C(a);
+ return x=>{x=cl(x);let s=x;for(let k=0;k<8;k++){const e=f(s,x1,x2)-x,d=df(s,x1,x2);if(Math.abs(e)<1e-6||!d)break;s-=e/d}return f(cl(s),y1,y2)}}
+const AE=bez(.62,0,.08,1);
+function b64buf(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+function rrect(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function rr2d(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const FN='O, sans-serif';
+// brand palette (Calendly blue family)
+const C={deep:'#0b3fc4',mid:'#1f6bff',soft:'#8fb4ff',pale:'#e3edff',ink:'#08257a'};
+// ---------- renderer
+const ren=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(W,H,false);
+ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.92;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.VSMShadowMap;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xd6e4ff);sc.fog=new THREE.Fog(0xd6e4ff,5.5,13);
+{const d=new THREE.EXRLoader().parse(b64buf(window.STUDIO_EXR));const tx=new THREE.DataTexture(d.data,d.width,d.height,d.format,d.type);tx.mapping=THREE.EquirectangularReflectionMapping;tx.minFilter=tx.magFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.flipY=false;tx.needsUpdate=true;sc.environment=new THREE.PMREMGenerator(ren).fromEquirectangular(tx).texture}
+const cam=new THREE.PerspectiveCamera(38,W/H,.05,40);
+const hemi=new THREE.HemisphereLight(0xeef4ff,0x2f6cf0,.3);sc.add(hemi);
+const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(-2.2,3.6,2.4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-2.4,right:2.4,top:2.6,bottom:-2.2,near:.5,far:10});key.shadow.radius=8;key.shadow.blurSamples=20;key.shadow.bias=-.0005;sc.add(key);
+const fill=new THREE.DirectionalLight(0xcfe0ff,.35);fill.position.set(2.5,1.5,1.5);sc.add(fill);
+const M=(c,ro=.55,me=0,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:ro,metalness:me,envMapIntensity:.32},o));
+// desk + far wall
+{const g=new THREE.ExtrudeGeometry(rrect(8,5.4,.12),{depth:.14,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:6,curveSegments:16});g.rotateX(-Math.PI/2);g.translate(0,-.17,0.6);
+ const d=new THREE.Mesh(g,M(0x86aaf2,.7,0,{envMapIntensity:.15}));d.receiveShadow=true;sc.add(d)}
+{const w=new THREE.Mesh(new THREE.PlaneGeometry(30,14),M(0xc4d8ff,.9));w.position.set(0,3,-4.5);w.receiveShadow=true;sc.add(w)}
+// ---------- desk calendar
+const CAL=new THREE.Group();CAL.position.set(-.3,0,-.05);CAL.rotation.y=.22;sc.add(CAL);
+const CW=1.04,CHH=.86,TILT=.30;
+{const tri=new THREE.Shape();tri.moveTo(.26,0);tri.lineTo(-.26,0);tri.lineTo(.26-Math.sin(TILT)*CHH,Math.cos(TILT)*CHH);tri.lineTo(.26,0);
+ const g=new THREE.ExtrudeGeometry(tri,{depth:CW,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3});g.rotateY(Math.PI/2);g.translate(-CW/2,0,0);
+ const m=new THREE.Mesh(g,M(0x0b52e0,.42));m.castShadow=true;m.receiveShadow=true;CAL.add(m)}
+const TOP=new THREE.Vector3(0,Math.cos(TILT)*CHH,.26-Math.sin(TILT)*CHH);
+const PIV=new THREE.Group();PIV.position.copy(TOP);PIV.rotation.x=-TILT;CAL.add(PIV);
+// page stack thickness (the remaining months) under the pages
+const STACK=new THREE.Mesh(new THREE.BoxGeometry(.98,.8,.02),M(0xeef3ff,.8));STACK.position.set(0,-.4,.01);PIV.add(STACK);
+for(let k=0;k<9;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.034,.0075,10,32),M(0xe3e9f7,.2,1,{envMapIntensity:1.3}));
+ t.rotation.y=Math.PI/2;t.rotation.z=-Math.PI*.42;t.position.set(-.42+k*.105,.0,.04);t.castShadow=true;PIV.add(t)}
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PW=.98,PH=.8,ROWS=26, GX=58,GY=290,CWp=124,CHp=82,CSW=96,CSH=64;   // page grid in canvas px (1 px = 0.001 m)
+const YEAR=2026, BOOK_DAY=17;   // Thu, Dec 17 2026
+const off=i=>(new Date(YEAR,i,1).getDay()+6)%7, dim=i=>new Date(YEAR,i+1,0).getDate();
+function pageTex(i){const c=document.createElement('canvas');c.width=980;c.height=800;const g=c.getContext('2d');
+ g.fillStyle='#f7faff';g.fillRect(0,0,980,800);const tb=g.createLinearGradient(0,0,0,90);tb.addColorStop(0,C.mid);tb.addColorStop(1,'#0f58f0');g.fillStyle=tb;g.fillRect(0,0,980,84);
+ for(let k=0;k<9;k++){g.fillStyle='#062a8a';g.beginPath();g.arc(70+k*105,42,13,0,7);g.fill()}
+ g.fillStyle=C.deep;g.font=`700 80px ${FN}`;g.fillText(MON[i],62,190);g.fillStyle=C.soft;g.font=`600 40px ${FN}`;g.textAlign='right';g.fillText(String(YEAR),918,190);g.textAlign='left';
+ g.font=`600 28px ${FN}`;g.fillStyle=C.soft;['M','T','W','T','F','S','S'].forEach((d,k)=>g.fillText(d,GX+34+k*CWp,262));
+ let s=i*7+3;const o=off(i);for(let d=1;d<=dim(i);d++){s=(s*16807)%2147483647;const k=o+d-1,x=GX+(k%7)*CWp,y=GY+Math.floor(k/7)*CHp;const busy=(s%3===0)&&!(i===11&&d===BOOK_DAY);
+  g.fillStyle=busy?'#c7d9ff':'#ebf1ff';rr2d(g,x,y,CSW,CSH,14);g.fill();if(busy){g.fillStyle=C.mid;rr2d(g,x+10,y+40,CSW-20,12,6);g.fill()}
+  g.fillStyle=busy?C.deep:'#6f8fd6';g.font=`600 28px ${FN}`;g.fillText(String(d),x+14,y+32)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+const PAGES=MON.map((m,i)=>{const g=new THREE.PlaneGeometry(PW,PH,1,ROWS);g.translate(0,-PH/2,0);
+ const p=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:pageTex(i),roughness:.75,side:THREE.DoubleSide,transparent:true}));
+ p.castShadow=true;p.receiveShadow=false;p.position.z=.024+(11-i)*.0016;p.userData.base=g.attributes.position.array.slice();PIV.add(p);return p});
+function bend(p,th){const pos=p.geometry.attributes.position,b=p.userData.base;let y=0,z=0;const ds=PH/ROWS;
+ for(let row=0;row<=ROWS;row++){const a=th*(.72+.28*row/ROWS);for(let col=0;col<2;col++){const idx=row*2+col;pos.setXYZ(idx,b[idx*3],y,z)}y-=Math.cos(a)*ds;z+=Math.sin(a)*ds}
+ pos.needsUpdate=true;p.geometry.computeVertexNormals()}
+// the booked day: a 3D cell that lifts out of the December page
+const bk_k=off(11)+BOOK_DAY-1, bx=(GX+(bk_k%7)*CWp+CSW/2-490)*.001, by=-(GY+Math.floor(bk_k/7)*CHp+CSH/2)*.001;
+const CELLG=new THREE.Group();CELLG.position.set(bx,by,.05);PIV.add(CELLG);
+{const g=new THREE.ExtrudeGeometry(rrect(.096,.064,.014),{depth:.018,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:3});
+ const m=new THREE.Mesh(g,M(0x1f6bff,.35));m.castShadow=true;CELLG.add(m);
+ const c=document.createElement('canvas');c.width=192;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.font=`700 60px ${FN}`;x.fillText(String(BOOK_DAY),22,82);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const l=new THREE.Mesh(new THREE.PlaneGeometry(.096,.064),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));l.position.z=.0235;CELLG.add(l)}
+// ---------- email bubbles (same soft material, text on the front)
+function bubble(txt,mine,link){const c=document.createElement('canvas');const g=c.getContext('2d');g.font=`600 64px ${FN}`;const tw=g.measureText(txt).width;
+ c.width=Math.ceil(tw+150);c.height=150;const x=c.getContext('2d');x.font=`600 64px ${FN}`;x.fillStyle=link?'#ffffff':(mine?'#ffffff':C.ink);x.textBaseline='middle';
+ if(link){x.fillStyle='#fff';x.beginPath();x.arc(72,75,26,0,7);x.fill();x.fillStyle=C.deep;x.font=`700 40px ${FN}`;x.textAlign='center';x.fillText('↗',72,77);x.textAlign='left';x.fillStyle='#fff';x.font=`600 64px ${FN}`;x.fillText(txt,118,78)}
+ else x.fillText(txt,75,78);
+ const w=c.width/1070,h=.14;const G=new THREE.Group();
+ const g2=new THREE.ExtrudeGeometry(rrect(w,h,.062),{depth:.03,bevelEnabled:true,bevelThickness:.009,bevelSize:.009,bevelSegments:4,curveSegments:14});g2.translate(0,0,-.03);
+ const body=new THREE.Mesh(g2,M(link?0x0b3fc4:(mine?0x1f6bff:0xf3f7ff),link?.3:.45));body.castShadow=true;G.add(body);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const lab=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));lab.position.z=.0105;G.add(lab);
+ G.userData.w=w;sc.add(G);return G}
+const MSG=[['Does Tuesday work?',0],["Can't. Wednesday?",1],['Booked. Thursday?',0],['Morning or afternoon?',1],['Afternoon. 2 pm?',0],['2 pm is taken.',1],
+ ['3 pm then?',0],['Which time zone?',1],['EST. Is that ok?',0],['Let me check…',1],['Next week instead?',0],['Sure. Which day?',1]];
+const BT=[0.3,0.75,1.15,1.5,1.82,2.12,2.4,2.66,2.9,3.12,3.34,3.55];   // bubble arrival times (they speed up)
+const BUB=MSG.map(([s,m])=>bubble(s,m,false));
+const LINK=bubble('Pick a time',0,true);
+// ---------- mug + notebook (details)
+{const pts=[];for(let i=0;i<=12;i++){const y=i/12*.3;pts.push(new THREE.Vector2(.135+.01*Math.sin(i/12*Math.PI),y))}pts.push(new THREE.Vector2(.122,.3));pts.push(new THREE.Vector2(.122,.03));pts.push(new THREE.Vector2(0,.03));
+ const m=new THREE.Mesh(new THREE.LatheGeometry(pts,48),M(0x1f6bff,.32,0,{side:THREE.DoubleSide}));m.position.set(.85,0,-.45);m.castShadow=true;m.receiveShadow=true;sc.add(m);
+ const h=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,12,32,Math.PI),M(0x1f6bff,.32));h.position.set(.85+.14,.16,-.45);h.rotation.z=-Math.PI/2;h.castShadow=true;sc.add(h);
+ const cof=new THREE.Mesh(new THREE.CircleGeometry(.122,40),M(0x08257a,.2));cof.rotation.x=-Math.PI/2;cof.position.set(.85,.26,-.45);sc.add(cof)}
+{const n=new THREE.Mesh(new THREE.BoxGeometry(.62,.035,.82),M(0x6f9bf5,.6));n.position.set(.75,.018,.55);n.rotation.y=-.3;n.castShadow=true;n.receiveShadow=true;sc.add(n);
+ const n2=new THREE.Mesh(new THREE.BoxGeometry(.6,.03,.8),M(0xeef4ff,.7));n2.position.set(.76,.05,.54);n2.rotation.y=-.26;n2.castShadow=true;n2.receiveShadow=true;sc.add(n2);
+ const pc=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.55,12),M(0x0b3fc4,.4));pc.rotation.z=Math.PI/2;pc.rotation.y=.7;pc.position.set(.7,.08,.6);pc.castShadow=true;sc.add(pc)}
+// ---------- booked card (pops out of the page)
+const CARD=new THREE.Group();sc.add(CARD);
+{const c=document.createElement('canvas');c.width=1000;c.height=520;const x=c.getContext('2d');
+ x.fillStyle=C.mid;x.beginPath();x.arc(110,120,52,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=14;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(84,122);x.lineTo(104,142);x.lineTo(138,100);x.stroke();
+ x.fillStyle=C.ink;x.font=`700 76px ${FN}`;x.fillText('Booked',196,146);
+ x.fillStyle=C.deep;x.font=`600 56px ${FN}`;x.fillText('Thu, Dec 17 · 3:00 pm',70,300);x.fillStyle='#6f8fd6';x.font=`500 44px ${FN}`;x.fillText('30 min · Video call',70,380);
+ x.fillStyle='#e3edff';rr2d(x,70,420,860,6,3);x.fill();
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+ const g=new THREE.ExtrudeGeometry(rrect(.62,.32,.05),{depth:.025,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:4,curveSegments:14});g.translate(0,0,-.025);
+ const b=new THREE.Mesh(g,M(0xf6f9ff,.4));b.castShadow=true;CARD.add(b);const l=new THREE.Mesh(new THREE.PlaneGeometry(.62,.32),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));l.position.z=.0085;CARD.add(l)}
+// ---------- post: depth of field
+const comp=new THREE.EffectComposer(ren);comp.setPixelRatio(1);comp.setSize(W,H);comp.addPass(new THREE.RenderPass(sc,cam));
+const bokeh=new THREE.BokehPass(sc,cam,{focus:2,aperture:.0022,maxblur:.012,width:W,height:H});comp.addPass(bokeh);
+// ---------- captions
+const CAP=[[0.2,'Finding'],[0.5,'one'],[0.7,'meeting'],[1.0,'time…'],[1.9,'takes'],[2.15,'12'],[2.4,'emails.'],[3.6,'And'],[3.8,'months'],[4.1,'go'],[4.3,'by.'],
+ [6.55,'Or'],[6.75,'send'],[6.95,'one'],[7.15,'link.'],[9.55,'They'],[9.75,'pick'],[9.95,'a'],[10.05,'time.'],[11.25,'Done.']];
+const LINES=[[0,1.8],[1.8,3.5],[3.5,5.6],[6.4,8.9],[9.4,11.1],[11.15,12.9]];
+function caption(t){const ln=LINES.find(([a,b])=>t>=a&&t<b);if(!ln){$('cap').innerHTML='';return}
+ const ws=CAP.filter(([tt])=>tt>=ln[0]&&tt<ln[1]);
+ $('cap').innerHTML=ws.map(([tt,w])=>{const p=eo(r(t,tt-.05,tt+.3));return `<span style="opacity:${p};transform:translateY(${(1-p)*24}px);filter:blur(${(1-p)*8}px)">${w}</span>`}).join('');
+ $('cap').style.opacity=1-r(t,ln[1]-.18,ln[1])}
+// ---------- camera: keys [arrive, leave, pos, target, pos at leave]; AE speed ramp between, slow drift while holding
+const CK=[
+ [0.0,3.9,[-1.05,1.25,3.2],[-.3,.92,0],[-.85,1.2,2.85]],        // calendar + the bubble rally above it
+ [4.6,6.3,[.2,1.45,3.7],[-.3,.98,0],[.12,1.4,3.45]],           // wider: the pile, months still flying
+ [7.1,9.2,[-.8,1.05,2.75],[-.3,.8,0],[-.72,1.0,2.55]],            // closer: the calendar stops on December
+ [9.9,13.0,[-.8,1.12,2.85],[-.28,.66,.1],[-.72,1.08,2.6]]];        // the booked day + card
+function camAt(t){const V=a=>new THREE.Vector3(...a);
+ for(let i=0;i<CK.length;i++){const k=CK[i];if(t>=k[0]&&t<=k[1]){const u=sm(r(t,k[0],k[1]));return [V(k[2]).lerp(V(k[4]),u),V(k[3])]}
+  const n=CK[i+1];if(n&&t>k[1]&&t<n[0]){const u=AE(r(t,k[1],n[0]));return [V(k[4]).lerp(V(n[2]),u),V(k[3]).lerp(V(n[3]),u)]}}
+ const k=CK[CK.length-1];return [V(k[4]),V(k[3])]}
+const FLIP=[0.45,0.95,1.35,1.7,2.0,2.3,2.58,2.82,3.05,3.3,3.55];   // a month flips with (almost) every email
+const gctx=$('grain').getContext('2d');
+function grain(seed){const im=gctx.createImageData(540,960);let s=seed*9301+49297;for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}gctx.putImageData(im,0,0)}
+const tmpV=new THREE.Vector3();
+
+window.setT=function(t){
+ grain(Math.floor(t*30)+1); caption(t);
+ const [pos,tg]=camAt(t);cam.position.copy(pos);cam.lookAt(tg);
+ // pages
+ PAGES.forEach((p,i)=>{if(i>=FLIP.length){bend(p,0);p.visible=true;p.material.transparent=false;return}
+  const a=FLIP[i],d=mix(.7,.4,i/10),q=r(t,a,a+d);if(q>=1){p.visible=false;return}p.visible=true;
+  const th=io(cl(q*1.35))*3.3;bend(p,th);const fly=Math.pow(cl((q-.45)/.55),2);
+  p.position.set(-fly*.9,fly*.9,.024+(11-i)*.0016+fly*.8);p.rotation.z=fly*.7;p.material.opacity=1-fly*.9;p.material.transparent=fly>0});
+ STACK.scale.z=mix(1,.25,r(t,.4,3.8));
+ // bubbles: conversation stack above the calendar (theirs left, yours right); new ones push the old up; at 6.6 they fall away
+ const fall=r(t,6.75,7.6);
+ BUB.forEach((b,i)=>{const a=BT[i];if(t<a){b.visible=false;return}b.visible=true;
+  const p=bk(r(t,a,a+.45),1.4);const above=BT.filter(x=>x<=t).length-1-i;   // how many arrived after this one
+  const mine=MSG[i][1];const side=mine?1:-1;
+  const lift=BT.slice(i+1).reduce((s,x)=>s+eo(r(t,x,x+.35))*.175,0);
+  const X=mine?.17-b.userData.w/2:-.77+b.userData.w/2, Y=1.04+lift, Z=.25+(i%3)*.03;
+  const fromX=side*2.2;
+  b.position.set(mix(fromX,X,p),Y-(1-p)*.25-fall*fall*(2.2+(i%4)*.3)+Math.sin(t*1.7+i)*.012,Z+fall*(i%2?.3:-.2));
+  b.rotation.set(fall*(i%2?1.2:-.9),side*-.18*(1-p)+Math.sin(t+i)*.03,side*.06*(1-p)+fall*(i%2?.8:-.6));
+  const s=mix(.6,1,p);b.scale.setScalar(s);
+  b.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=cl(1-Math.max(0,lift-.3)*5)*(1-r(fall,.25,.7))}})});
+ // the link bubble
+ {const p=bk(r(t,6.6,7.2),1.5);LINK.visible=t>6.6;LINK.position.set(mix(-2.2,-.3,AE(r(t,6.6,7.2))),mix(1.2,1.12,p)-sm(r(t,8.6,9.4))*.1,.32);LINK.scale.setScalar(mix(.5,1.25,p)*(1-.3*sm(r(t,8.6,9.4))));
+  LINK.rotation.set(0,(1-p)*.4+Math.sin(t*.9)*.04,0); LINK.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=1-sm(r(t,9.2,9.6))}})}
+ // the booked day lifts out of the page, the card pops above it
+ {const u=bk(r(t,9.6,10.2),1.8);CELLG.position.z=.05+u*.07;CELLG.scale.setScalar(1+u*.25);CELLG.visible=t>9.3;
+  CELLG.updateWorldMatrix(true,false);CELLG.getWorldPosition(tmpV);
+  const c=bk(r(t,10.25,10.9),1.5);CARD.visible=t>10.2;CARD.position.set(tmpV.x+.02,tmpV.y+mix(.03,.3,c),tmpV.z+mix(.05,.28,c));CARD.scale.setScalar(mix(.15,1,c));
+  CARD.rotation.set(-.12+Math.sin(t*1.1)*.02,.2+Math.sin(t*.8)*.03,0)}
+ const fd=pos.distanceTo(tg);bokeh.uniforms.focus.value=fd;bokeh.uniforms.aperture.value=t>12.9?mix(.0022,.03,sm(r(t,12.9,13.6))):.0022;
+ comp.render();
+ const e=sm(r(t,12.95,13.5));$('end').style.opacity=e;
+ {const p=eo(r(t,13.1,13.75));Object.assign($('e1').style,{opacity:p,transform:`scale(${mix(1.25,1,p)*(1+.03*r(t,13.75,15))})`,filter:`blur(${(1-p)*20}px)`});
+  const q=eo(r(t,13.65,14.25));Object.assign($('e2').style,{opacity:q,transform:`translateY(${(1-q)*30}px)`})}
+};
+window.setT(0);document.title='ok';
+});
+</script></body></html>
