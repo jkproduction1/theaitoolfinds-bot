@@ -1,0 +1,49 @@
+{
+ "brand": "Calendly",
+ "accent": "#006bff",
+ "date": [
+  "Thu",
+  "Dec",
+  17
+ ],
+ "events": [
+  [
+   "Intro call",
+   "3:00 – 3:30 PM",
+   "#4d94ff"
+  ],
+  [
+   "Design review",
+   "4:30 – 5:00 PM",
+   "#ffcc00"
+  ],
+  [
+   "Team lunch",
+   "6:00 – 7:00 PM",
+   "#bf5af2"
+  ]
+ ],
+ "choices": {
+  "title": "Pick a time",
+  "meta": "30 min",
+  "items": [
+   "1:00",
+   "2:30",
+   "3:00",
+   "4:30"
+  ],
+  "picked": "3:00"
+ },
+ "confirm": "Confirmed",
+ "join": "Join call",
+ "call": "Intro call with Anna",
+ "link": "calendly.com/anna",
+ "toast": [
+  "New booking",
+  "Sam booked Thu, 3:00 PM"
+ ],
+ "tagline": "Scheduling without the back-and-forth.",
+ "vo": "Your next meeting. Pick a time. Confirmed. Join in one tap. Just share your link. No more back-and-forth. Calendly.",
+ "voice": "Sarah",
+ "music": "t4 @ -26 LUFS, duck -4 dB"
+}

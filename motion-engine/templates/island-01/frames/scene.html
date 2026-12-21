@@ -50,9 +50,10 @@ body{width:1080px;height:1920px;overflow:hidden;background:#ececee;font-family:I
 #lk .u{font-weight:600;font-size:36px;color:#111;letter-spacing:-.01em}
 #lk .cp{margin-left:auto;height:88px;padding:0 28px;border-radius:46px;background:#006bff;color:#fff;font-weight:600;font-size:38px;display:flex;align-items:center;gap:12px;white-space:nowrap}
 /* end */
-#e1{position:absolute;left:0;right:0;top:820px;text-align:center;font-weight:800;font-size:112px;line-height:1.02;letter-spacing:-.045em;color:#111;opacity:0}
-#e1 span{color:#006bff}
-#e2{position:absolute;left:0;right:0;top:1080px;text-align:center;font-weight:600;font-size:50px;color:#9a9aa2;opacity:0}
+#e2{position:absolute;left:0;right:0;top:1065px;text-align:center;font-weight:600;font-size:38px;color:#8e8e96;opacity:0}
+#endp{display:flex;align-items:center;justify-content:center;gap:22px}
+#shim{position:absolute;top:0;bottom:0;width:160px;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0))}
+.ch{transition:none}
 #toast{position:absolute;left:220px;top:1075px;width:640px;height:130px;border-radius:36px;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.14);display:flex;align-items:center;gap:24px;padding:0 30px;opacity:0}
 #toast i{width:70px;height:70px;border-radius:20px;background:#006bff;flex:none}
 #toast b{display:block;font-weight:600;font-size:36px;color:#111}#toast small{display:block;font-size:28px;color:#8e8e96;margin-top:2px}
@@ -75,7 +76,8 @@ body{width:1080px;height:1920px;overflow:hidden;background:#ececee;font-family:I
   <div class="ly" id="sl"><div class="st" style="position:absolute;left:44px;top:34px;color:#fff;font-weight:600;font-size:40px">Pick a time <span style="color:#8e8e96">· Thu 17</span></div>
    <div class="st" style="position:absolute;right:44px;top:40px;color:#8e8e96;font-weight:600;font-size:28px">30 min</div>
    <div style="position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:space-around;padding:0 20px"><div class="ch st">1:00</div><div class="ch st">2:30</div><div class="ch st" id="ch3">3:00</div><div class="ch st">4:30</div></div></div>
-  <div class="ly" id="cf"><i>✓</i>Confirmed</div>
+  <div class="ly" id="cf"><i id="cfi">✓</i>Confirmed<div id="shim"></div></div>
+  <div class="ly" id="endp"><div class="st" style="width:62px;height:62px;border-radius:50%;background:conic-gradient(from 200deg,#006bff,#4d94ff,#0047c2,#006bff);box-shadow:inset 0 0 0 14px #fff"></div><div class="st" style="font-weight:800;font-size:60px;letter-spacing:-.035em;color:#111">Calendly</div></div>
   <div class="ly" id="jn">Join call</div>
   <div class="ly" id="call">
    <div class="cb st"><svg viewBox="0 0 46 46"><rect x="16" y="6" width="14" height="22" rx="7"/><path d="M10 22a13 13 0 0 0 26 0M23 35v6"/></svg></div>
@@ -86,7 +88,7 @@ body{width:1080px;height:1920px;overflow:hidden;background:#ececee;font-family:I
    <div class="u st">calendly.com/anna</div><div class="cp st" id="cp">Copy</div></div>
  </div>
  <div id="toast"><i></i><div><b>New booking</b><small>Sam booked Thu, 3:00 PM</small></div></div>
- <div id="e1">No more<br><span>back-and-forth.</span></div><div id="e2">Calendly</div>
+ <div id="e2">Scheduling without the back-and-forth.</div>
 </div>
 <svg id="cur" viewBox="0 0 54 72"><path d="M5 4 L5 58 L18 46 L27 67 L36 63 L27 42 L45 42 Z" fill="#111" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>
 <script>
@@ -107,7 +109,8 @@ const ST=[
  [5.85,560,150,75,'#006bff','cf',1],
  [7.0,520,150,75,'#34c759','jn',1],
  [7.75,720,150,75,'#1c1c1e','call',1],
- [10.0,740,160,80,'#ffffff','lk',0]];
+ [10.0,740,160,80,'#ffffff','lk',0],
+ [12.75,470,150,75,'#ffffff','endp',0]];
 const MT=.55;   // morph duration
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 window.setT=function(t){
@@ -119,11 +122,11 @@ window.setT=function(t){
   S('big',{transform:`scale(${mix(1,.45,AE(r(t,.85,1.15)))}) translateY(${-AE(r(t,.85,1.15))*120}px)`})}
  // the morphing box
  let k=-1;ST.forEach((s,i)=>{if(t>=s[0]-MT*.5)k=i});
- const show=t>.9&&t<12.75;S('M',{display:show?'block':'none'});
+ const show=t>.9;S('M',{display:show?'block':'none'});
  if(show&&k>=0){const s=ST[k],p0=k>0?ST[k-1]:[0,120,120,60,'#ffffff','',0];const q=r(t,s[0]-MT*.5,s[0]+MT*.5),e=k===0?eo(r(t,.88,1.25)):spr(q);
   const w=mix(p0[1],s[1],e),h=mix(p0[2],s[2],e),rad=mix(p0[3],s[3],e);const c0=hex(p0[4]),c1=hex(s[4]),cc=c0.map((c,i)=>Math.round(mix(c,c1[i],sm(q))));
-  const out=k===ST.length-1?sm(r(t,12.45,12.75)):0;
-  S('M',{left:(540-w/2)+'px',top:(960-h/2)+'px',width:w+'px',height:h+'px',borderRadius:rad+'px',background:`rgb(${cc})`,opacity:1-out,transform:`perspective(1800px) translateY(${Math.sin(t*1.05)*10}px) rotateX(${Math.sin(t*.8)*4}deg) rotateY(${Math.cos(t*.62)*5}deg) scale(${1-out*.2})`,filter:`blur(${out*14}px)`});
+  const out=0;
+  S('M',{left:(540-w/2)+'px',top:(960-h/2)+'px',width:w+'px',height:h+'px',borderRadius:rad+'px',background:`rgb(${cc})`,opacity:1-out,transform:`translateY(${Math.sin(t*1.05)*8}px) scale(${1-out*.2})`,filter:`blur(${out*14}px)`});
   ST.forEach((x,i)=>{const L=$(x[5]);let o=0;if(i===k)o=sm(r(t,x[0]-.05,x[0]+.22));if(i===k-1)o=1-sm(r(t,s[0]-MT*.5,s[0]-MT*.5+.18));
    L.style.opacity=o;L.style.filter=`blur(${(1-o)*10}px)`;L.style.transform=`scale(${mix(.92,1,o)})`;
    if(i===k)L.querySelectorAll('.st').forEach((c,n)=>{const p=spr(r(t,x[0]-.02+n*.06,x[0]+.5+n*.06));c.style.transform=`translateY(${(1-p)*34}px) scale(${mix(.85,1,cl(p))})`;c.style.opacity=cl(p*1.6);c.style.filter=`blur(${(1-cl(p))*6}px)`})})}
@@ -139,7 +142,7 @@ window.setT=function(t){
  // copy -> copied
  {const c=t>11.25;$('cp').textContent=c?'✓ Copied':'Copy';S('cp',{transform:`scale(${t>11.2&&t<11.32?.92:1})`,background:c?'#34c759':'#006bff'})}
  // cursor: keys [time,x,y]
- const CK=[[1.6,760,1500],[2.6,880,1135],[3.2,880,1135],[4.4,700,990],[4.75,700,980],[6.4,760,1200],[6.9,560,985],[7.1,560,985],[9.6,840,1240],[10.7,830,990],[11.1,845,972],[12.4,845,1000]];
+ const CK=[[1.6,760,1500],[2.55,620,800],[3.3,640,810],[4.2,300,1035],[4.45,420,1035],[4.62,545,1035],[4.82,700,1030],[6.4,760,1200],[6.9,560,985],[7.1,560,985],[9.6,840,1240],[10.7,830,990],[11.1,845,972],[12.4,845,1000]];
  let j=0;while(j<CK.length-2&&t>CK[j+1][0])j++;const A=CK[j],B=CK[j+1],cq=AE(r(t,A[0],B[0]));
  const clk=(t>4.86&&t<4.98)||(t>6.98&&t<7.1)||(t>11.2&&t<11.32);
  S('cur',{left:mix(A[1],B[1],cq)+'px',top:mix(A[2],B[2],cq)+'px',opacity:sm(r(t,1.6,1.9))*(1-sm(r(t,12.3,12.6))),transform:`scale(${clk?.85:1})`});
@@ -149,7 +152,12 @@ window.setT=function(t){
  const zs=ST.reduce((z,s,i)=>t>s[0]?mix(1,1.07,sm(r(t,s[0],(ST[i+1]||[13])[0]))):z,1);
  S('stage',{transform:`translate(${Math.sin(t*.45)*14}px,${Math.cos(t*.38)*18}px) scale(${1.15*zs*(1-dip)})`});
  // end
- {const p=eo(r(t,12.8,13.4)),q=eo(r(t,13.4,13.9));S('e1',{opacity:p,transform:`scale(${mix(1.15,1,p)*(1+.03*r(t,13.4,15))})`,filter:`blur(${(1-p)*16}px)`});S('e2',{opacity:q,transform:`translateY(${(1-q)*24}px)`})}
+ {const q=eo(r(t,13.35,13.95));S('e2',{opacity:q,transform:`translateY(${(1-q)*24}px)`,filter:`blur(${(1-q)*8}px)`})}
+ // fill the holds: hover on the event card, hover across the slots, a shine over Confirmed, the link types itself
+ {const hv=sm(r(t,2.55,2.8))*(1-sm(r(t,3.35,3.55)));const c=$('ev').querySelector('.evc');c.style.background=`rgba(0,107,255,${.2+.22*hv})`;c.style.boxShadow=`0 0 0 ${3*hv}px rgba(77,148,255,.7)`}
+ {const chips=[...$('sl').querySelectorAll('.ch')];const hov=t<4.2?-1:t<4.45?0:t<4.62?1:2;chips.forEach((c,n)=>{if(n===2&&t>4.9)return;c.style.background=n===hov?'#3d3d44':'#2c2c30'})}
+ {S('shim',{left:mix(-200,620,sm(r(t,6.15,6.75)))+'px'});const ck=spr(r(t,5.9,6.4));S('cfi',{transform:`scale(${ck}) rotate(${(1-cl(ck))*-90}deg)`})}
+ {const U='calendly.com/anna',n=Math.round(U.length*sm(r(t,10.25,10.85)));const u=$('lk').querySelector('.u');u.textContent=t<10.25?'':U.slice(0,Math.max(1,n));u.style.borderRight=t<10.9&&t>10.2?'3px solid #006bff':'none'}
 };
 document.fonts.ready.then(()=>{window.setT(0);document.title='ok'});
 </script></body></html>

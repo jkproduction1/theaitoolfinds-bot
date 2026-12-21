@@ -1,0 +1,52 @@
+{
+ "brand": "Revolut",
+ "hook": [
+  "Send money",
+  "anywhere."
+ ],
+ "currencies_list": [
+  "Euro",
+  "US Dollar",
+  "Czech Koruna",
+  "Danish Krone",
+  "Swiss Franc"
+ ],
+ "pick": "Danish Krone",
+ "convert": {
+  "from": "€1,000",
+  "to": [
+   "$1,084.20",
+   "24,310 Kč",
+   "7,458 kr",
+   "Fr 938.40"
+  ],
+  "chart": "EUR → USD",
+  "note": "Illustrative rates"
+ },
+ "phone": {
+  "balance": "€12,480",
+  "chips": [
+   "Payments",
+   "Savings",
+   "Invest",
+   "Travel"
+  ]
+ },
+ "cards": [
+  "Metal",
+  "Travel",
+  "Virtual",
+  "Savings"
+ ],
+ "cards_title": [
+  "One app.",
+  "Every card."
+ ],
+ "end": [
+  "Your money.",
+  "No borders."
+ ],
+ "vo": "Send money anywhere. Add any currency. Convert it in a tap. Pay, save and invest, all in one app. Every card you need. Your money. No borders.",
+ "voice": "Sarah",
+ "music": "t4 @ -21 LUFS, duck -3 dB"
+}

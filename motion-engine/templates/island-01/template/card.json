@@ -1,0 +1,37 @@
+{
+ "id": "motion-island-01",
+ "title": "Motion · Island #1 — one morphing widget",
+ "style": "Motion",
+ "substyle": "Productivity / scheduling / app",
+ "story": "Big date type -> date tile counts up -> morphs into a dark event widget -> a row of choices, the cursor hovers and picks one -> confirmed pill (shine) -> 'Join' -> call bar with speaking avatars -> back to light: a link pill types itself, Copy -> Copied, a 'new booking' toast -> the widget morphs into the brand pill + tagline.",
+ "for": "Apps whose value is a flow of small states: scheduling, calls, payments, bookings, to-dos, messaging.",
+ "not_for": [
+  "products that need big visuals (photos, 3D)"
+ ],
+ "customer_needs": {
+  "required": [
+   "brand name",
+   "accent colour",
+   "a date + 3 events",
+   "4 choices + the picked one",
+   "confirmation word",
+   "share link",
+   "tagline (max ~6 words)"
+  ],
+  "optional": [
+   "voice (Sarah default)",
+   "music (t4 default)"
+  ]
+ },
+ "mood": "OS-widget clean, flat UI (never 3D-tilted), light/dark scene switch, liquid spring morphs with full motion blur, staggered content, a real cursor",
+ "formats": [
+  "1080x1920"
+ ],
+ "length_s": {
+  "default": 15
+ },
+ "fps": 30,
+ "preview_video": "motion-engine/templates/island-01/film/renders/calendly_v2.mp4",
+ "reference_brand": "brands/calendly.json",
+ "status": "v2 in review with Jan 2026-12-21"
+}

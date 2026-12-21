@@ -1,0 +1,35 @@
+{
+ "id": "motion-flow-01",
+ "title": "Motion · Connector #1 — Flow UI",
+ "style": "Motion",
+ "substyle": "SaaS / integration",
+ "story": "Slot-machine wheel of order/event pills -> pills collapse into glossy orbs that burst at the camera -> brand name forms out of the bokeh, '<Brand> — in your chat' -> connect it in a chat (+ -> Connectors -> brand card toggle ✓) with speed-ramp camera moves -> huge typed question -> the answer unfolds (number counts up, % chip, 7-day bars, top item) -> end lines with orbs.",
+ "for": "SaaS / e-commerce / data products that now work inside an AI chat or have a 'just ask' feature.",
+ "not_for": [
+  "consumer apps without data to show"
+ ],
+ "customer_needs": {
+  "required": [
+   "brand name",
+   "brand accent colour",
+   "what the wheel pills are (8-12 items with a value)",
+   "the question (max ~6 words)",
+   "the answer: 1 big number, 1 % change, 7 bar values, 1 top item"
+  ],
+  "optional": [
+   "voice (Sarah default)",
+   "music (t4 default)"
+  ]
+ },
+ "mood": "flat dark grey world, the camera does the work; AE bezier speed ramps (.62,0,.08,1) with holds, real sub-frame motion blur",
+ "formats": [
+  "1080x1920"
+ ],
+ "length_s": {
+  "default": 15
+ },
+ "fps": 30,
+ "preview_video": "motion-engine/templates/flow-01/film/renders/shopify_v5.mp4",
+ "reference_brand": "brands/shopify.json",
+ "status": "approved by Jan 2026-12-21 (v5)"
+}

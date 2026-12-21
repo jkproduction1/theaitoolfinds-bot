@@ -1,0 +1,36 @@
+{
+ "id": "motion-glow-01",
+ "title": "Motion · Fintech #1 — Glow UI",
+ "style": "Motion",
+ "substyle": "Fintech / App",
+ "story": "Hook words swirl in -> add a currency (flag list, tap Add) -> an amount converts into 4 currencies + a rate chart -> a 3D phone rises, one camera orbit + pull-back, feature chips pop out of the screen on the VO words -> metal cards cascade then fan -> end lines + brand tile.",
+ "for": "Money / fintech / wallet / banking apps (multi-currency, cards, payments, savings).",
+ "not_for": [
+  "products without an app UI",
+  "B2B dashboards (use flow-01 or saas-01)"
+ ],
+ "customer_needs": {
+  "required": [
+   "brand name",
+   "2 brand colours",
+   "4 currencies or 4 feature words",
+   "card names (4)",
+   "end lines (2 short)"
+  ],
+  "optional": [
+   "voice (Sarah default)",
+   "music (t4 default)"
+  ]
+ },
+ "mood": "dark navy, big blue glow, premium fintech; liquid spring pops; one continuous 3D phone move",
+ "formats": [
+  "1080x1920"
+ ],
+ "length_s": {
+  "default": 12.6
+ },
+ "fps": 30,
+ "preview_video": "motion-engine/templates/glow-01/film/renders/revolut_v7b_sarah.mp4",
+ "reference_brand": "brands/revolut.json",
+ "status": "approved by Jan 2026-12-21 (v7b, Sarah)"
+}

@@ -1,0 +1,91 @@
+{
+ "brand": "Shopify",
+ "accent": "#95bf47",
+ "wheel": [
+  [
+   "Wool scarf",
+   "$49"
+  ],
+  [
+   "Ceramic mug set",
+   "$64"
+  ],
+  [
+   "Gift card",
+   "$100"
+  ],
+  [
+   "Leather wallet",
+   "$89"
+  ],
+  [
+   "Candle trio",
+   "$42"
+  ],
+  [
+   "Knit beanie",
+   "$35"
+  ],
+  [
+   "Coffee beans",
+   "$28"
+  ],
+  [
+   "Wool socks",
+   "$24"
+  ],
+  [
+   "Tea sampler",
+   "$32"
+  ]
+ ],
+ "lockup": "in your chat",
+ "chat_hint": "What should we look at today?",
+ "connector": [
+  "Shopify",
+  "Orders, products, customers"
+ ],
+ "prompt": "How did Christmas week go?",
+ "tools": [
+  "Get orders · Dec 15–21",
+  "Get top products"
+ ],
+ "answer": {
+  "line": "Your best week this year.",
+  "label": "Revenue · Christmas week",
+  "number": 48920,
+  "currency": "$",
+  "change": "▲ 32% vs last week",
+  "bars": [
+   0.42,
+   0.5,
+   0.47,
+   0.63,
+   0.78,
+   0.92,
+   1
+  ],
+  "bar_labels": [
+   "Dec 15",
+   "Dec 16",
+   "Dec 17",
+   "Dec 18",
+   "Dec 19",
+   "Dec 20",
+   "Dec 21"
+  ],
+  "top": [
+   "Wool scarf",
+   "Top seller",
+   412
+  ]
+ },
+ "end": [
+  "Your store.",
+  "Just ask."
+ ],
+ "vo": "Christmas orders, flying in. Now Shopify works right in your chat. Connect your store once. Then just ask. Your best week this year, in seconds. Your store. Just ask.",
+ "voice": "Sarah",
+ "music": "t4 @ -26 LUFS, duck -4 dB",
+ "note": "numbers are illustrative; caption says unofficial spec ad"
+}
