@@ -1,0 +1,172 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>web-01 v1 · Dropbox "All your files. One place." (three.js)</title>
+<!-- Motion Engine web-01 "Glossy Web" (Jan 2026-12-21, ref: a tilted landing page with vivid blue gradient cards and glossy white
+  3D icons, fast camera with motion blur, heavy italic headlines). Everything rendered in three.js: the landing page lies like a
+  sheet, the camera flies over it; icons are glossy white clear-coat objects that cast soft shadows on the page.
+  Story 15 s (Dropbox): glossy files fly in from everywhere and drop into an open white box ("Files everywhere? Put them in one
+  place.") -> the page's hero "All your files. One place." -> the camera speed-ramps across three cards: sync arrows spin
+  ("Synced."), a link clicks together ("Shared."), a shield pops ("Backed up.") -> rise over the whole page -> end card.
+  Brand only as plain text, no logo (the box is a plain open box, not the brand mark). Our own generic page layout. -->
+<style>
+@font-face{font-family:O;font-weight:500;src:url(outfit-latin-500-normal.woff2)}
+@font-face{font-family:O;font-weight:600;src:url(outfit-latin-600-normal.woff2)}
+@font-face{font-family:O;font-weight:700;src:url(outfit-latin-700-normal.woff2)}
+@font-face{font-family:IS;font-style:italic;src:url(instrument-serif-latin-400-italic.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#ffffff;font-family:O,sans-serif;color:#0a1f5c}
+#cv{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cap{position:absolute;left:0;right:0;top:230px;text-align:center;font-weight:700;font-size:64px;white-space:nowrap;z-index:9;color:#0a1f5c;transform:skewX(-8deg);text-shadow:0 2px 26px rgba(255,255,255,.95)}
+#cap span{display:inline-block;margin:0 .12em}
+#end{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,#ffffff 0%,#eef5ff 40%,#bcd6ff 100%)}
+#e1{position:absolute;left:0;right:0;top:720px;text-align:center;font-weight:700;font-size:150px;line-height:1.0;letter-spacing:-.03em;color:#0a1f5c;transform:skewX(-9deg)}
+#e1 b{color:#0061ff;font-weight:700}
+#e2{position:absolute;left:0;right:0;top:1120px;text-align:center;font-family:IS;font-style:italic;font-size:96px;color:#0061ff}
+#grain{position:absolute;inset:0;opacity:.035;mix-blend-mode:overlay;width:1080px;height:1920px;z-index:20}
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="cap"></div>
+<div id="end"><div id="e1">All your files.<br><b>One place.</b></div><div id="e2">with Dropbox</div></div>
+<canvas id="grain" width="540" height="960"></canvas>
+<script src="lib/three.min.js"></script><script src="lib/three-extras.js"></script><script src="lib/studio_exr.js"></script>
+<script>
+Promise.all(['500 40px O','600 40px O','700 40px O','italic 40px IS'].map(f=>document.fonts.load(f))).then(()=>{
+const W=1080,H=1920,$=id=>document.getElementById(id), cl=x=>x<0?0:x>1?1:x, mix=(a,b,t)=>a+(b-a)*t;
+const eo=x=>{x=cl(x);return x===1?1:1-Math.pow(2,-10*x)}, io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}, sm=x=>{x=cl(x);return x*x*(3-2*x)};
+const bk=(x,c1=1.6)=>{x=cl(x);const c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const r=(t,a,b)=>cl((t-a)/(b-a));
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(s,a,b)=>((A(a,b)*s+B(a,b))*s+C(a))*s,df=(s,a,b)=>3*A(a,b)*s*s+2*B(a,b)*s+C(a);
+ return x=>{x=cl(x);let s=x;for(let k=0;k<8;k++){const e=f(s,x1,x2)-x,d=df(s,x1,x2);if(Math.abs(e)<1e-6||!d)break;s-=e/d}return f(cl(s),y1,y2)}}
+const AE=bez(.62,0,.08,1);
+const ob=x=>{x=cl(x);const n=7.5625,d=2.75;if(x<1/d)return n*x*x;if(x<2/d)return n*(x-=1.5/d)*x+.75;if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;return n*(x-=2.625/d)*x+.984375};
+function b64buf(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+function rrect(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function rr2d(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const FN='O, sans-serif', BLUE='#0061ff';
+// ---------- renderer
+const ren=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(W,H,false);
+ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.VSMShadowMap;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xffffff);sc.fog=new THREE.Fog(0xffffff,5,11);
+{const d=new THREE.EXRLoader().parse(b64buf(window.STUDIO_EXR));const tx=new THREE.DataTexture(d.data,d.width,d.height,d.format,d.type);tx.mapping=THREE.EquirectangularReflectionMapping;tx.minFilter=tx.magFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.flipY=false;tx.needsUpdate=true;sc.environment=new THREE.PMREMGenerator(ren).fromEquirectangular(tx).texture}
+const cam=new THREE.PerspectiveCamera(36,W/H,.05,40);
+sc.add(new THREE.HemisphereLight(0xffffff,0xb9d4ff,.55));
+const key=new THREE.DirectionalLight(0xffffff,1.9);key.position.set(-1.8,4.2,1.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-3,right:3,top:3.2,bottom:-3.2,near:.5,far:12});key.shadow.radius=10;key.shadow.blurSamples=20;key.shadow.bias=-.0004;sc.add(key);
+// glossy white (clear coat), like the reference icons
+const GW=()=>new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.22,metalness:0,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.9});
+const GB=()=>new THREE.MeshPhysicalMaterial({color:0x2f7dff,roughness:.25,metalness:0,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:.8});
+// ---------- the landing page: a sheet lying on y=0 (far = top of the page)
+const PW=3.2,PL=5.2,PX=400;   // metres, px per metre
+const pc=document.createElement('canvas');pc.width=PW*PX;pc.height=PL*PX;
+{const g=pc.getContext('2d'),w=pc.width,h=pc.height;g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
+ // nav
+ g.fillStyle='#0a1f5c';rr2d(g,110,60,1060,70,35);g.fill();g.fillStyle='#ffffff';g.font=`700 30px ${FN}`;g.fillText('Dropbox',150,106);
+ g.fillStyle='rgba(255,255,255,.55)';g.font=`500 24px ${FN}`;['Product','Plans','Teams','Log in'].forEach((s,i)=>g.fillText(s,520+i*130,104));
+ // hero card: blue gradient
+ const hy=170,hh=640;const hg=g.createLinearGradient(0,hy,0,hy+hh);hg.addColorStop(0,'#0061ff');hg.addColorStop(.55,'#4a90ff');hg.addColorStop(1,'#bcd6ff');g.fillStyle=hg;rr2d(g,60,hy,w-120,hh,60);g.fill();
+ g.save();g.translate(130,hy+250);g.transform(1,0,-.16,1,0,0);g.fillStyle='#ffffff';g.font=`700 92px ${FN}`;g.fillText('All your files.',0,0);g.fillText('One place.',0,104);g.restore();
+ g.fillStyle='rgba(255,255,255,.85)';g.font=`500 30px ${FN}`;g.fillText('Store, sync and share everything,',132,hy+420);g.fillText('on every device.',132,hy+460);
+ g.fillStyle='#0a1f5c';rr2d(g,132,hy+510,230,68,34);g.fill();g.fillStyle='#fff';g.font=`600 28px ${FN}`;g.fillText('Try it free',172,hy+553);
+ g.fillStyle='#ffffff';rr2d(g,382,hy+510,200,68,34);g.fill();g.fillStyle='#0a1f5c';g.fillText('See plans',418,hy+553);
+ // section heading
+ g.save();g.translate(80,hy+hh+150);g.transform(1,0,-.18,1,0,0);g.fillStyle='#0a1f5c';g.font=`700 84px ${FN}`;g.fillText('Everything, handled',0,0);g.restore();
+ g.fillStyle='#8a9bc4';g.font=`500 26px ${FN}`;g.fillText('Sync, share and back up without thinking about it.',84,hy+hh+200);
+ // three cards
+ const cy=hy+hh+260,ch=560,cw=(w-60*2-40*2)/3;
+ [['Sync','Every device, always up to date.'],['Share','Send big files with one link.'],['Back up','Restore anything, anytime.']].forEach(([t,d],i)=>{const x=60+i*(cw+40);
+  const cg=g.createLinearGradient(0,cy,0,cy+ch*.62);cg.addColorStop(0,'#0061ff');cg.addColorStop(1,'#9cc4ff');g.fillStyle=cg;rr2d(g,x,cy,cw,ch*.62,40);g.fill();
+  g.fillStyle='#0a1f5c';g.font=`700 40px ${FN}`;g.fillText(t,x+10,cy+ch*.62+70);g.fillStyle='#8a9bc4';g.font=`500 24px ${FN}`;g.fillText(d,x+10,cy+ch*.62+112)});
+ // footer lines
+ for(let k=0;k<4;k++){g.fillStyle='#eef3fb';rr2d(g,80,cy+ch+120+k*60,w-160-k*120,22,11);g.fill()}}
+const pageT=new THREE.CanvasTexture(pc);pageT.encoding=THREE.sRGBEncoding;pageT.anisotropy=8;
+const page=new THREE.Mesh(new THREE.PlaneGeometry(PW,PL),new THREE.MeshStandardMaterial({map:pageT,roughness:.6,envMapIntensity:.25}));page.rotation.x=-Math.PI/2;page.receiveShadow=true;sc.add(page);
+// page px -> world (x,z) on the sheet
+const P=(px,py)=>[px/PX-PW/2,py/PX-PL/2];
+// ---------- open white box on the hero (right side)
+const [bxx,bzz]=P(930,170+330);const BOX=new THREE.Group();BOX.position.set(bxx,0,bzz);BOX.rotation.y=-.35;sc.add(BOX);
+{const s=.56,hgt=.36,t=.022;const m=GW();
+ const add=(w,h,d,x,y,z,rx=0,rz=0)=>{const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);g.position.set(x,y,z);g.rotation.set(rx,0,rz);g.castShadow=true;g.receiveShadow=true;BOX.add(g);return g};
+ add(s,t,s,0,t/2,0);add(s,hgt,t,0,hgt/2,s/2);add(s,hgt,t,0,hgt/2,-s/2);add(t,hgt,s,s/2,hgt/2,0);add(t,hgt,s,-s/2,hgt/2,0);
+ // flaps open outward
+ [[0,hgt,s/2,1,0],[0,hgt,-s/2,-1,0],[s/2,hgt,0,0,-1],[-s/2,hgt,0,0,1]].forEach(([x,y,z,ax,az])=>{const f=new THREE.Group();f.position.set(x,y,z);BOX.add(f);
+  const p=new THREE.Mesh(new THREE.BoxGeometry(az?t:s*.98,s*.42,az?s*.98:t),m);p.position.y=s*.21;p.castShadow=true;f.add(p);f.rotation.set(ax*.75,0,az*.75)})}
+// ---------- glossy files
+function fileMesh(kind){const G=new THREE.Group();const w=.24,h=.31,c=.08;
+ const s=new THREE.Shape();s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2-c);s.lineTo(w/2-c,h/2);s.lineTo(-w/2,h/2);s.lineTo(-w/2,-h/2);
+ const g=new THREE.ExtrudeGeometry(s,{depth:.018,bevelEnabled:true,bevelThickness:.007,bevelSize:.007,bevelSegments:4});g.translate(0,0,-.009);
+ const b=new THREE.Mesh(g,GW());b.castShadow=true;G.add(b);
+ const cn=document.createElement('canvas');cn.width=240;cn.height=310;const x=cn.getContext('2d');x.clearRect(0,0,240,310);
+ x.fillStyle=BLUE;x.strokeStyle=BLUE;x.lineWidth=12;x.lineCap='round';x.lineJoin='round';
+ if(kind==='img'){x.beginPath();x.moveTo(50,220);x.lineTo(105,150);x.lineTo(140,190);x.lineTo(165,165);x.lineTo(195,220);x.closePath();x.fill();x.beginPath();x.arc(80,105,20,0,7);x.fill()}
+ if(kind==='vid'){x.beginPath();x.moveTo(90,105);x.lineTo(170,155);x.lineTo(90,205);x.closePath();x.fill()}
+ if(kind==='pdf'){x.font=`700 64px ${FN}`;x.textAlign='center';x.fillText('PDF',120,180)}
+ if(kind==='doc'){for(let k=0;k<5;k++){x.beginPath();x.moveTo(50,100+k*30);x.lineTo(k%2?150:190,100+k*30);x.stroke()}}
+ if(kind==='mus'){x.beginPath();x.arc(85,205,22,0,7);x.fill();x.beginPath();x.arc(165,185,22,0,7);x.fill();x.lineWidth=11;x.beginPath();x.moveTo(105,205);x.lineTo(105,100);x.lineTo(185,85);x.lineTo(185,185);x.stroke()}
+ const t=new THREE.CanvasTexture(cn);t.encoding=THREE.sRGBEncoding;const l=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));l.position.z=.0175;G.add(l);
+ sc.add(G);return G}
+const KINDS=['img','pdf','vid','doc','mus','img','pdf','vid','doc','img'];
+const FILES=KINDS.map(k=>fileMesh(k));
+// start positions (around the camera of the first shot) and times
+const FS=[[-1.6,1.6,1.2],[1.9,1.4,.4],[-.6,2.3,.9],[2.2,.9,-1.6],[-1.2,1.1,-.2],[.4,2.4,.6],[1.6,2.0,-.4],[-1.8,.8,-1.2],[.9,1.9,1.0],[-.2,2.6,-1.9]];
+const FT=[.15,.4,.62,.82,1.0,1.17,1.33,1.48,1.62,1.75];
+// ---------- card icons
+const [c1x,c1z]=P(60+((1280-200)/3)/2,170+640+260+120),[c2x]=P(60+((1280-200)/3)*1.5+40,0),[c3x]=P(60+((1280-200)/3)*2.5+80,0);
+const SYNC=new THREE.Group();SYNC.position.set(c1x,.2,c1z);sc.add(SYNC);
+{[0,1].forEach(k=>{const a=new THREE.Mesh(new THREE.TorusGeometry(.12,.028,16,48,Math.PI*.78),GW());a.rotation.z=k*Math.PI+.25;a.castShadow=true;SYNC.add(a);
+  const h=new THREE.Mesh(new THREE.ConeGeometry(.055,.09,24),GW());const ang=k*Math.PI+.25+Math.PI*.78;h.position.set(Math.cos(ang)*.12,Math.sin(ang)*.12,0);h.rotation.z=ang;h.castShadow=true;SYNC.add(h)})}
+const LINK=new THREE.Group();LINK.position.set(c2x,.2,c1z);sc.add(LINK);const LA=[];
+{[0,1].forEach(k=>{const g=new THREE.TorusGeometry(.07,.024,16,48);g.scale(1.6,1,1);const m=new THREE.Mesh(g,GW());m.castShadow=true;m.rotation.z=.5;LINK.add(m);LA.push(m)})}
+const SH=new THREE.Group();SH.position.set(c3x,.2,c1z);sc.add(SH);
+{const s=new THREE.Shape();s.moveTo(0,.17);s.quadraticCurveTo(.08,.12,.15,.12);s.lineTo(.15,-.02);s.quadraticCurveTo(.14,-.13,0,-.19);s.quadraticCurveTo(-.14,-.13,-.15,-.02);s.lineTo(-.15,.12);s.quadraticCurveTo(-.08,.12,0,.17);
+ const g=new THREE.ExtrudeGeometry(s,{depth:.05,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:6,curveSegments:24});g.translate(0,0,-.025);const m=new THREE.Mesh(g,GW());m.castShadow=true;SH.add(m);
+ const cp=new THREE.CatmullRomCurve3([new THREE.Vector3(-.06,0,.06),new THREE.Vector3(-.015,-.045,.06),new THREE.Vector3(.07,.06,.06)],false,'catmullrom',.1);
+ const ck=new THREE.Mesh(new THREE.TubeGeometry(cp,24,.018,12,false),GB());ck.castShadow=true;SH.add(ck)}
+// ---------- post: depth of field
+const comp=new THREE.EffectComposer(ren);comp.setPixelRatio(1);comp.setSize(W,H);comp.addPass(new THREE.RenderPass(sc,cam));
+const bokeh=new THREE.BokehPass(sc,cam,{focus:2,aperture:.002,maxblur:.012,width:W,height:H});comp.addPass(bokeh);
+// ---------- captions
+const CAP=[[0.2,'Files'],[0.55,'everywhere?'],[1.95,'Put'],[2.15,'them'],[2.35,'in'],[2.48,'one'],[2.65,'place.'],[6.55,'Synced.'],[8.15,'Shared.'],[9.75,'Backed'],[10.0,'up.'],[11.7,'On'],[11.85,'every'],[12.05,'device.']];
+const LINES=[[0,1.85],[1.9,3.6],[6.45,8.0],[8.05,9.6],[9.65,11.2],[11.6,12.9]];
+function caption(t){const ln=LINES.find(([a,b])=>t>=a&&t<b);if(!ln){$('cap').innerHTML='';return}
+ const ws=CAP.filter(([tt])=>tt>=ln[0]&&tt<ln[1]);
+ $('cap').innerHTML=ws.map(([tt,w])=>{const p=eo(r(t,tt-.05,tt+.3));return `<span style="opacity:${p};transform:translateY(${(1-p)*24}px);filter:blur(${(1-p)*8}px)">${w}</span>`}).join('');
+ $('cap').style.opacity=1-r(t,ln[1]-.18,ln[1])}
+// ---------- camera keys [arrive, leave, pos, target, pos at leave]
+const V=a=>new THREE.Vector3(...a);
+const CK=[
+ [0.0,3.0,[2.35,2.2,1.55],[bxx-.1,.3,bzz],[1.95,1.85,1.15]],                 // files rain into the box
+ [3.75,5.9,[-2.0,1.7,.75],[-.6,0,-1.6],[-1.85,1.58,.5]],                     // the hero: All your files. One place.
+ [6.45,7.6,[c1x-.3,1.45,c1z+1.75],[c1x+.05,.1,c1z],[c1x-.25,1.38,c1z+1.6]],    // card 1: sync
+ [8.05,9.2,[c2x,1.45,c1z+1.8],[c2x,.1,c1z],[c2x+.03,1.38,c1z+1.65]],         // card 2: share
+ [9.65,10.8,[c3x+.3,1.45,c1z+1.75],[c3x-.05,.1,c1z],[c3x+.25,1.38,c1z+1.6]],   // card 3: back up
+ [11.5,15,[0,5.4,2.6],[0,0,-.3],[0,5.2,2.4]]];                           // rise over the whole page
+function camAt(t){for(let i=0;i<CK.length;i++){const k=CK[i];if(t>=k[0]&&t<=k[1]){const u=sm(r(t,k[0],k[1]));return [V(k[2]).lerp(V(k[4]),u),V(k[3])]}
+  const n=CK[i+1];if(n&&t>k[1]&&t<n[0]){const u=AE(r(t,k[1],n[0]));return [V(k[4]).lerp(V(n[2]),u),V(k[3]).lerp(V(n[3]),u)]}}
+ const k=CK[CK.length-1];return [V(k[4]),V(k[3])]}
+const gctx=$('grain').getContext('2d');
+function grain(seed){const im=gctx.createImageData(540,960);let s=seed*9301+49297;for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}gctx.putImageData(im,0,0)}
+
+window.setT=function(t){
+ grain(Math.floor(t*30)+1); caption(t);
+ const [pos,tg]=camAt(t);cam.position.copy(pos);cam.lookAt(tg);
+ // files: arc in from all sides, tumble, drop into the box (stay inside, a little visible over the rim)
+ FILES.forEach((f,i)=>{const a=FT[i],q=r(t,a,a+.75);f.visible=t>a-.02;if(!f.visible)return;const u=io(q);const s=FS[i];
+  const inX=bxx+Math.sin(i*2.3)*.12,inY=.2+(i%3)*.05,inZ=bzz+Math.cos(i*1.7)*.1;
+  f.position.set(mix(s[0],inX,u),mix(s[1],inY,u)+Math.sin(u*Math.PI)*.35,mix(s[2],inZ,u));
+  f.rotation.set(mix(i*1.3,-1.25+Math.sin(i)*.25,u),mix(i*2.1,i*.6,u),mix(i*.9,Math.sin(i*3)*.3,u));f.scale.setScalar(mix(1.25,.85,u))});
+ // the box: a soft squash when files land, then settles
+ {let sq=0;FT.forEach(a=>{const k=r(t,a+.7,a+1.0);sq+=Math.sin(k*Math.PI)*.04});BOX.scale.set(1+sq,1-sq,1+sq)}
+ // icons
+ {const p=bk(r(t,6.35,6.9),1.8);SYNC.scale.setScalar(.2+.8*p);SYNC.rotation.set(-.55,0,-(t-6.35)*2.6*(t>6.35?1:0));SYNC.position.y=.2+Math.sin(t*1.6)*.02}
+ {const p=bk(r(t,7.95,8.5),1.8);LINK.scale.setScalar(.2+.8*p);const j=AE(r(t,8.35,8.75));LA[0].position.x=mix(-.2,-.06,j);LA[1].position.x=mix(.2,.06,j);LA[1].rotation.x=Math.PI/2;
+  LINK.rotation.set(-.55,0,Math.sin(t*1.2)*.08);LINK.position.y=.2+Math.sin(t*1.5)*.02}
+ {const p=bk(r(t,9.55,10.15),2.0);SH.scale.setScalar(.2+.8*p);SH.rotation.set(-.5,Math.sin(t*1.3)*.2,0);SH.position.y=.2+Math.sin(t*1.4)*.02}
+ const fd=pos.distanceTo(tg);bokeh.uniforms.focus.value=fd;bokeh.uniforms.aperture.value=t>12.9?mix(.002,.028,sm(r(t,12.9,13.6))):.002;
+ comp.render();
+ const e=sm(r(t,12.95,13.5));$('end').style.opacity=e;
+ {const p=eo(r(t,13.1,13.75));Object.assign($('e1').style,{opacity:p,transform:`skewX(-9deg) scale(${mix(1.2,1,p)*(1+.03*r(t,13.75,15))})`,filter:`blur(${(1-p)*18}px)`});
+  const q=eo(r(t,13.65,14.25));Object.assign($('e2').style,{opacity:q,transform:`translateY(${(1-q)*30}px)`})}
+};
+window.setT(0);document.title='ok';
+});
+</script></body></html>
