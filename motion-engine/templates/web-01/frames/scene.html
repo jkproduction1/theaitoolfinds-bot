@@ -125,8 +125,8 @@ const SH=new THREE.Group();SH.position.set(c3x,.2,c1z);sc.add(SH);
 const comp=new THREE.EffectComposer(ren);comp.setPixelRatio(1);comp.setSize(W,H);comp.addPass(new THREE.RenderPass(sc,cam));
 const bokeh=new THREE.BokehPass(sc,cam,{focus:2,aperture:.002,maxblur:.012,width:W,height:H});comp.addPass(bokeh);
 // ---------- captions
-const CAP=[[0.2,'Files'],[0.55,'everywhere?'],[1.95,'Put'],[2.15,'them'],[2.35,'in'],[2.48,'one'],[2.65,'place.'],[6.55,'Synced.'],[8.15,'Shared.'],[9.75,'Backed'],[10.0,'up.'],[11.7,'On'],[11.85,'every'],[12.05,'device.']];
-const LINES=[[0,1.85],[1.9,3.6],[6.45,8.0],[8.05,9.6],[9.65,11.2],[11.6,12.9]];
+const CAP=[[0.2,'Files'],[0.55,'everywhere?'],[1.95,'Put'],[2.15,'them'],[2.35,'in'],[2.48,'one'],[2.65,'place.'],[4.0,"That's"],[4.25,'Dropbox.'],[6.55,'Synced.'],[8.15,'Shared.'],[9.75,'Backed'],[10.0,'up.'],[11.7,'On'],[11.85,'every'],[12.05,'device.']];
+const LINES=[[0,1.85],[1.9,3.6],[3.9,5.9],[6.45,8.0],[8.05,9.6],[9.65,11.2],[11.6,12.9]];
 function caption(t){const ln=LINES.find(([a,b])=>t>=a&&t<b);if(!ln){$('cap').innerHTML='';return}
  const ws=CAP.filter(([tt])=>tt>=ln[0]&&tt<ln[1]);
  $('cap').innerHTML=ws.map(([tt,w])=>{const p=eo(r(t,tt-.05,tt+.3));return `<span style="opacity:${p};transform:translateY(${(1-p)*24}px);filter:blur(${(1-p)*8}px)">${w}</span>`}).join('');
@@ -136,10 +136,10 @@ const V=a=>new THREE.Vector3(...a);
 const CK=[
  [0.0,3.0,[2.35,2.2,1.55],[bxx-.1,.3,bzz],[1.95,1.85,1.15]],                 // files rain into the box
  [3.75,5.9,[-2.0,1.7,.75],[-.6,0,-1.6],[-1.85,1.58,.5]],                     // the hero: All your files. One place.
- [6.45,7.6,[c1x-.3,1.45,c1z+1.75],[c1x+.05,.1,c1z],[c1x-.25,1.38,c1z+1.6]],    // card 1: sync
- [8.05,9.2,[c2x,1.45,c1z+1.8],[c2x,.1,c1z],[c2x+.03,1.38,c1z+1.65]],         // card 2: share
- [9.65,10.8,[c3x+.3,1.45,c1z+1.75],[c3x-.05,.1,c1z],[c3x+.25,1.38,c1z+1.6]],   // card 3: back up
- [11.5,15,[0,5.4,2.6],[0,0,-.3],[0,5.2,2.4]]];                           // rise over the whole page
+ [6.45,7.6,[c1x-.3,1.75,c1z+2.15],[c1x+.05,.05,c1z+.1],[c1x-.25,1.66,c1z+1.98]],    // card 1: sync
+ [8.05,9.2,[c2x,1.75,c1z+2.2],[c2x,.05,c1z+.1],[c2x+.03,1.66,c1z+2.02]],         // card 2: share
+ [9.65,10.8,[c3x+.3,1.75,c1z+2.15],[c3x-.05,.05,c1z+.1],[c3x+.25,1.66,c1z+1.98]],   // card 3: back up
+ [11.5,15,[.15,5.6,2.9],[0,0,-.4],[-.1,4.5,2.0]]];                           // rise over the whole page
 function camAt(t){for(let i=0;i<CK.length;i++){const k=CK[i];if(t>=k[0]&&t<=k[1]){const u=sm(r(t,k[0],k[1]));return [V(k[2]).lerp(V(k[4]),u),V(k[3])]}
   const n=CK[i+1];if(n&&t>k[1]&&t<n[0]){const u=AE(r(t,k[1],n[0]));return [V(k[4]).lerp(V(n[2]),u),V(k[3]).lerp(V(n[3]),u)]}}
  const k=CK[CK.length-1];return [V(k[4]),V(k[3])]}
