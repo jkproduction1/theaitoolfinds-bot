@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>island-01 v1 · Calendly morph (stills)</title>
+<html><head><meta charset="utf-8"><title>island-01 · morph widget (content from brand.js)</title>
 <!-- Motion Engine island-01 "Island Morph" (Jan 2026-12-21, ref: one small OS-style widget in the middle that liquid-morphs from
   shape to shape: big date type -> date tile counting to 15 -> dark event widget -> "Join" pill -> call controls -> dock; light
   grey and dark scenes, a real cursor, push-ins). Crisp flat UI, no 3D.
@@ -7,6 +7,7 @@
   into a row of time slots, the cursor picks 3:00 -> a blue "Confirmed" pill -> "Join" -> call controls -> back to light: a link
   pill "calendly.com/anna", Copy -> Copied -> end line. Brand only as plain text, no logo, our own generic UI. -->
 <style>
+:root{--ac:#006bff;--ac2:#4d94ff}
 @font-face{font-family:I;font-weight:400;src:url(inter-latin-400-normal.woff2)}
 @font-face{font-family:I;font-weight:600;src:url(inter-latin-600-normal.woff2)}
 @font-face{font-family:I;font-weight:800;src:url(inter-latin-800-normal.woff2)}
@@ -17,14 +18,14 @@ body{width:1080px;height:1920px;overflow:hidden;background:#ececee;font-family:I
 #M{position:absolute;overflow:hidden}
 .ly{position:absolute;inset:0;opacity:0}
 #big{position:absolute;left:0;right:0;top:860px;text-align:center;font-weight:600;font-size:170px;letter-spacing:-.04em;white-space:nowrap}
-#big .a{color:#006bff}#big .b{color:#9a9aa2}
+#big .a{color:var(--ac)}#big .b{color:#9a9aa2}
 /* tile */
 #tile .h{position:absolute;left:0;right:0;top:44px;text-align:center;font-weight:600;font-size:54px;letter-spacing:-.02em}
-#tile .h .a{color:#006bff}#tile .h .b{color:#9a9aa2}
+#tile .h .a{color:var(--ac)}#tile .h .b{color:#9a9aa2}
 #tile .n{position:absolute;left:0;right:0;top:100px;text-align:center;font-weight:600;font-size:230px;letter-spacing:-.06em;color:#111;font-variant-numeric:tabular-nums}
 /* event widget (dark) */
 #ev{color:#fff}
-#ev .h{position:absolute;left:44px;top:38px;font-weight:600;font-size:42px}#ev .h .a{color:#4d94ff}#ev .h .b{color:#8e8e96}
+#ev .h{position:absolute;left:44px;top:38px;font-weight:600;font-size:42px}#ev .h .a{color:var(--ac2)}#ev .h .b{color:#8e8e96}
 .evc{position:absolute;left:36px;right:36px;border-radius:26px;padding:22px 26px 22px 40px}
 .evc::before{content:'';position:absolute;left:18px;top:20px;bottom:20px;width:7px;border-radius:4px;background:currentColor}
 .evc b{display:block;font-weight:600;font-size:38px}.evc small{display:block;font-size:30px;opacity:.8;margin-top:4px}
@@ -35,7 +36,7 @@ body{width:1080px;height:1920px;overflow:hidden;background:#ececee;font-family:I
 .ch{width:150px;height:92px;border-radius:46px;background:#2c2c30;color:#fff;font-weight:600;font-size:34px;display:flex;align-items:center;justify-content:center}
 /* confirmed */
 #cf{display:flex;align-items:center;justify-content:center;gap:22px;color:#fff;font-weight:600;font-size:50px}
-#cf i{width:64px;height:64px;border-radius:50%;background:#fff;color:#006bff;font-style:normal;font-weight:800;font-size:40px;display:flex;align-items:center;justify-content:center}
+#cf i{width:64px;height:64px;border-radius:50%;background:#fff;color:var(--ac);font-style:normal;font-weight:800;font-size:40px;display:flex;align-items:center;justify-content:center}
 /* join + call */
 #jn{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:50px}
 #call{display:flex;align-items:center;justify-content:space-around;padding:0 30px}
@@ -48,50 +49,67 @@ body{width:1080px;height:1920px;overflow:hidden;background:#ececee;font-family:I
 #lk{display:flex;align-items:center;gap:22px;padding:0 26px 0 40px}
 #lk .ic{width:70px;height:70px;border-radius:20px;background:#e8f0ff;display:flex;align-items:center;justify-content:center}
 #lk .u{font-weight:600;font-size:36px;color:#111;letter-spacing:-.01em}
-#lk .cp{margin-left:auto;height:88px;padding:0 28px;border-radius:46px;background:#006bff;color:#fff;font-weight:600;font-size:38px;display:flex;align-items:center;gap:12px;white-space:nowrap}
+#lk .cp{margin-left:auto;height:88px;padding:0 28px;border-radius:46px;background:var(--ac);color:#fff;font-weight:600;font-size:38px;display:flex;align-items:center;gap:12px;white-space:nowrap}
 /* end */
 #e2{position:absolute;left:0;right:0;top:1065px;text-align:center;font-weight:600;font-size:38px;color:#8e8e96;opacity:0}
 #endp{display:flex;align-items:center;justify-content:center;gap:22px}
 #shim{position:absolute;top:0;bottom:0;width:160px;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0))}
 .ch{transition:none}
 #toast{position:absolute;left:220px;top:1075px;width:640px;height:130px;border-radius:36px;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.14);display:flex;align-items:center;gap:24px;padding:0 30px;opacity:0}
-#toast i{width:70px;height:70px;border-radius:20px;background:#006bff;flex:none}
+#toast i{width:70px;height:70px;border-radius:20px;background:var(--ac);flex:none}
 #toast b{display:block;font-weight:600;font-size:36px;color:#111}#toast small{display:block;font-size:28px;color:#8e8e96;margin-top:2px}
 .avb{position:absolute;top:640px;width:180px;height:180px;border-radius:50%;color:#fff;font-weight:600;font-size:76px;display:flex;align-items:center;justify-content:center;opacity:0}
 #cur{position:absolute;width:54px;height:72px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));z-index:10}
 </style></head>
 <body><div id="bg"></div>
 <div id="stage">
- <div id="big"><span class="a" id="bA">Thu</span> <span class="b" id="bB">Dec</span></div>
- <div id="calltop">Intro call with Anna<small id="ctime">00:00</small></div>
- <div class="avb" id="av1" style="left:330px;background:linear-gradient(135deg,#ff9a76,#ff5f6d)">A</div><div class="avb" id="av2" style="left:570px;background:linear-gradient(135deg,#4d94ff,#006bff)">Y</div>
- <div id="M">
-  <div class="ly" id="tile"><div class="h"><span class="a">Thu</span> <span class="b">Dec</span></div><div class="n" id="num">1</div></div>
-  <div class="ly" id="ev"><div class="h"><span class="a">Thu 17</span> <span class="b">Dec</span></div>
-   <div class="evc st" style="top:120px;color:#4d94ff;background:rgba(0,107,255,.2)"><b style="color:#fff">Intro call</b><small style="color:#cfe0ff">3:00 – 3:30 PM</small>
-    <div style="position:absolute;left:40px;bottom:-62px"><span class="av" style="background:#ff7a59">A</span><span class="av" style="background:#006bff">Y</span></div><div class="join" style="bottom:-62px">Join</div></div>
-   <div class="evc st" style="top:350px;color:#ffcc00;background:rgba(255,204,0,.16)"><b style="color:#fff">Design review</b><small style="color:#fff2b3">4:30 – 5:00 PM</small></div>
-   <div class="evc st" style="top:500px;color:#bf5af2;background:rgba(191,90,242,.16)"><b style="color:#fff">Team lunch</b><small style="color:#ecd3ff">6:00 – 7:00 PM</small></div>
-   <div class="st" style="position:absolute;right:40px;top:40px;padding:8px 20px;border-radius:999px;background:rgba(255,255,255,.1);color:#cfcfd6;font-weight:600;font-size:26px">3 events</div></div>
-  <div class="ly" id="sl"><div class="st" style="position:absolute;left:44px;top:34px;color:#fff;font-weight:600;font-size:40px">Pick a time <span style="color:#8e8e96">· Thu 17</span></div>
-   <div class="st" style="position:absolute;right:44px;top:40px;color:#8e8e96;font-weight:600;font-size:28px">30 min</div>
-   <div style="position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:space-around;padding:0 20px"><div class="ch st">1:00</div><div class="ch st">2:30</div><div class="ch st" id="ch3">3:00</div><div class="ch st">4:30</div></div></div>
-  <div class="ly" id="cf"><i id="cfi">✓</i>Confirmed<div id="shim"></div></div>
-  <div class="ly" id="endp"><div class="st" style="width:62px;height:62px;border-radius:50%;background:conic-gradient(from 200deg,#006bff,#4d94ff,#0047c2,#006bff);box-shadow:inset 0 0 0 14px #fff"></div><div class="st" style="font-weight:800;font-size:60px;letter-spacing:-.035em;color:#111">Calendly</div></div>
-  <div class="ly" id="jn">Join call</div>
-  <div class="ly" id="call">
-   <div class="cb st"><svg viewBox="0 0 46 46"><rect x="16" y="6" width="14" height="22" rx="7"/><path d="M10 22a13 13 0 0 0 26 0M23 35v6"/></svg></div>
-   <div class="cb st"><svg viewBox="0 0 46 46"><rect x="5" y="13" width="26" height="20" rx="5"/><path d="M31 20l10-6v18l-10-6"/></svg></div>
-   <div class="cb st"><svg viewBox="0 0 46 46"><rect x="6" y="9" width="34" height="23" rx="4"/><path d="M16 39h14M23 32v7"/></svg></div>
-   <div class="cb end st"><svg viewBox="0 0 46 46"><path d="M8 26c9-8 21-8 30 0l-4 5-6-3v-5c-3-1-7-1-10 0v5l-6 3z" fill="#fff" stroke="none"/></svg></div></div>
-  <div class="ly" id="lk"><div class="ic st"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#006bff" stroke-width="4" stroke-linecap="round"><path d="M17 23a7 7 0 0 0 10 0l6-6a7 7 0 0 0-10-10l-2 2"/><path d="M23 17a7 7 0 0 0-10 0l-6 6a7 7 0 0 0 10 10l2-2"/></svg></div>
-   <div class="u st">calendly.com/anna</div><div class="cp st" id="cp">Copy</div></div>
- </div>
- <div id="toast"><i></i><div><b>New booking</b><small>Sam booked Thu, 3:00 PM</small></div></div>
- <div id="e2">Scheduling without the back-and-forth.</div>
+ <div id="big"><span class="a" id="bA"></span> <span class="b" id="bB"></span></div>
+ <div id="calltop"><span id="ctitle"></span><small id="ctime">00:00</small></div>
+ <div class="avb" id="av1" style="left:330px"></div><div class="avb" id="av2" style="left:570px"></div>
+ <div id="M"></div>
+ <div id="toast"><i></i><div><b id="tb"></b><small id="ts"></small></div></div>
+ <div id="e2"></div>
 </div>
 <svg id="cur" viewBox="0 0 54 72"><path d="M5 4 L5 58 L18 46 L27 67 L36 63 L27 42 L45 42 Z" fill="#111" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>
+<script src="brand.js"></script>
 <script>
+// ---- the ONLY place customer content comes from: window.BRAND (frames/brand.js, written by tools/brand.py from brands/<brand>.json)
+const B=window.BRAND;
+document.documentElement.style.setProperty('--ac',B.accent);document.documentElement.style.setProperty('--ac2',B.accent_light||B.accent);
+const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// the live bar's icon set (pick 4 in brands/*.json "live.icons"; 'end' = red pill)
+const ICON={mic:'<rect x="16" y="6" width="14" height="22" rx="7"/><path d="M10 22a13 13 0 0 0 26 0M23 35v6"/>',
+ cam:'<rect x="5" y="13" width="26" height="20" rx="5"/><path d="M31 20l10-6v18l-10-6"/>',
+ screen:'<rect x="6" y="9" width="34" height="23" rx="4"/><path d="M16 39h14M23 32v7"/>',
+ end:'<path d="M8 26c9-8 21-8 30 0l-4 5-6-3v-5c-3-1-7-1-10 0v5l-6 3z" fill="#fff" stroke="none"/>',
+ pin:'<path d="M23 41s12-12 12-21a12 12 0 0 0-24 0c0 9 12 21 12 21z"/><circle cx="23" cy="20" r="4"/>',
+ chat:'<path d="M8 10h30v20H20l-8 7v-7H8z"/>',
+ phone:'<path d="M12 7h7l3 9-5 3a20 20 0 0 0 10 10l3-5 9 3v7a4 4 0 0 1-4 4C21 38 8 25 8 11a4 4 0 0 1 4-4z"/>',
+ card:'<rect x="6" y="11" width="34" height="24" rx="4"/><path d="M6 18h34M12 28h8"/>',
+ star:'<path d="M23 7l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>',
+ check:'<path d="M10 24l9 9 17-19"/>'};
+function build(){const L=B.list,C=B.choice,LV=B.live,SH=B.share;
+ document.getElementById('bA').textContent=B.open.word_a;document.getElementById('bB').textContent=B.open.word_b;
+ document.getElementById('ctitle').textContent=LV.title;document.getElementById('av1').textContent=LV.people[0];document.getElementById('av2').textContent=LV.people[1];
+ document.getElementById('av1').style.background='linear-gradient(135deg,#ff9a76,#ff5f6d)';document.getElementById('av2').style.background=`linear-gradient(135deg,${B.accent_light||B.accent},${B.accent})`;
+ document.getElementById('tb').textContent=SH.toast[0];document.getElementById('ts').textContent=SH.toast[1];document.getElementById('e2').textContent=B.end.tagline;
+ const tops=[120,350,500],rgba=(h,a)=>{const n=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return `rgba(${n},${a})`};
+ const items=L.items.map((it,i)=>`<div class="evc st" style="top:${tops[i]}px;color:${it.color};background:${rgba(it.color,i?.16:.2)}"><b style="color:#fff">${esc(it.title)}</b><small style="color:#e6e6ee">${esc(it.sub)}</small>${i===0?`
+    <div style="position:absolute;left:40px;bottom:-62px">${L.people.map((p,k)=>`<span class="av" style="background:${k?B.accent:'#ff7a59'}">${esc(p)}</span>`).join('')}</div><div class="join" style="bottom:-62px">${esc(L.action)}</div>`:''}</div>`).join('');
+ document.getElementById('M').innerHTML=`
+  <div class="ly" id="tile"><div class="h"><span class="a">${esc(B.open.word_a)}</span> <span class="b">${esc(B.open.word_b)}</span></div><div class="n" id="num">1</div></div>
+  <div class="ly" id="ev"><div class="h"><span class="a">${esc(L.title_a)}</span> <span class="b">${esc(L.title_b)}</span></div>${items}
+   <div class="st" style="position:absolute;right:40px;top:40px;padding:8px 20px;border-radius:999px;background:rgba(255,255,255,.1);color:#cfcfd6;font-weight:600;font-size:26px">${esc(L.tag)}</div></div>
+  <div class="ly" id="sl"><div class="st" style="position:absolute;left:44px;top:34px;color:#fff;font-weight:600;font-size:40px">${esc(C.title)} <span style="color:#8e8e96">${esc(C.title_b)}</span></div>
+   <div class="st" style="position:absolute;right:44px;top:40px;color:#8e8e96;font-weight:600;font-size:28px">${esc(C.meta)}</div>
+   <div style="position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:space-around;padding:0 20px">${C.options.map((o,i)=>`<div class="ch st"${i===C.pick?' id="ch3"':''}>${esc(o)}</div>`).join('')}</div></div>
+  <div class="ly" id="cf"><i id="cfi">✓</i>${esc(B.confirm)}<div id="shim"></div></div>
+  <div class="ly" id="endp">${B.end.logo?`<img class="st" src="${B.end.logo}" style="height:66px">`:`<div class="st" style="width:62px;height:62px;border-radius:50%;background:conic-gradient(from 200deg,var(--ac),var(--ac2),var(--ac));box-shadow:inset 0 0 0 14px #fff"></div>`}<div class="st" style="font-weight:800;font-size:60px;letter-spacing:-.035em;color:#111">${esc(B.end.name)}</div></div>
+  <div class="ly" id="jn">${esc(B.action)}</div>
+  <div class="ly" id="call">${B.live.icons.map((n,i)=>`<div class="cb st${n==='end'?' end':''}"><svg viewBox="0 0 46 46">${ICON[n]}</svg></div>`).join('')}</div>
+  <div class="ly" id="lk"><div class="ic st"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="${B.accent}" stroke-width="4" stroke-linecap="round"><path d="M17 23a7 7 0 0 0 10 0l6-6a7 7 0 0 0-10-10l-2 2"/><path d="M23 17a7 7 0 0 0-10 0l-6 6a7 7 0 0 0 10 10l2-2"/></svg></div>
+   <div class="u st">${esc(SH.text)}</div><div class="cp st" id="cp">${esc(SH.button)}</div></div>`}
+build();
 const $=id=>document.getElementById(id), cl=x=>x<0?0:x>1?1:x, mix=(a,b,t)=>a+(b-a)*t;
 const eo=x=>{x=cl(x);return x===1?1:1-Math.pow(2,-10*x)}, sm=x=>{x=cl(x);return x*x*(3-2*x)};
 const r=(t,a,b)=>cl((t-a)/(b-a));
@@ -107,7 +125,7 @@ const ST=[
  [0.95,380,400,72,'#ffffff','tile',0],
  [2.0,740,690,60,'#1c1c1e','ev',1],
  [3.75,740,290,64,'#1c1c1e','sl',1],
- [5.85,560,150,75,'#006bff','cf',1],
+ [5.85,560,150,75,B.accent,'cf',1],
  [7.0,520,150,75,'#34c759','jn',1],
  [7.75,720,150,75,'#1c1c1e','call',1],
  [10.0,740,160,80,'#ffffff','lk',0],
@@ -135,18 +153,18 @@ window.setT=function(t){
   S(id,{opacity:o,transform:`scale(${mix(.4,1,cl(p))*talk})`,boxShadow:`0 0 0 ${(talk-1)*160}px rgba(52,199,89,.5)`})});
  {const p=spr(r(t,11.55,12.1)),o=cl(p)*(1-sm(r(t,12.45,12.7)));S('toast',{opacity:o,transform:`translateY(${(1-cl(p))*60}px) scale(${mix(.85,1,cl(p))})`})}
  // tile counts up 1..17
- $('num').textContent=String(Math.max(1,Math.round(1+16*eo(r(t,1.1,1.75)))));
+ $('num').textContent=String(Math.max(1,Math.round(1+(B.open.number-1)*eo(r(t,1.1,1.75)))));
  // slot pick: 3:00 fills blue on the click
- {const on=t>4.9;S('ch3',{background:on?'#006bff':'#2c2c30',transform:`scale(${t>4.86&&t<4.98?.92:1})`})}
+ {const on=t>4.9;S('ch3',{background:on?B.accent:'#2c2c30',transform:`scale(${t>4.86&&t<4.98?.92:1})`})}
  // call: timer above
  {const o=sm(r(t,7.95,8.3))*(1-sm(r(t,9.6,9.9)));S('calltop',{opacity:o,transform:`translateY(${(1-o)*20}px)`});const sec=Math.max(0,Math.floor((t-8.0)*4));$('ctime').textContent='00:'+String(Math.min(59,sec)).padStart(2,'0')}
  // copy -> copied
- {const c=t>11.25;$('cp').textContent=c?'✓ Copied':'Copy';S('cp',{transform:`scale(${t>11.2&&t<11.32?.92:1})`,background:c?'#34c759':'#006bff'})}
+ {const c=t>11.25;$('cp').textContent=c?B.share.done:B.share.button;S('cp',{transform:`scale(${t>11.2&&t<11.32?.92:1})`,background:c?'#34c759':B.accent})}
  // cursor: keys [time,x,y]
  const CK=[[1.6,760,1500],[2.55,620,800],[3.3,640,810],[4.2,300,1035],[4.45,420,1035],[4.62,545,1035],[4.82,700,1030],[6.4,760,1200],[6.9,560,985],[7.1,560,985],[9.6,840,1240],[10.7,830,990],[11.1,845,972],[12.4,845,1000]];
- let j=0;while(j<CK.length-2&&t>CK[j+1][0])j++;const A=CK[j],B=CK[j+1],cq=AE(r(t,A[0],B[0]));
+ let j=0;while(j<CK.length-2&&t>CK[j+1][0])j++;const CA=CK[j],CB=CK[j+1],cq=AE(r(t,CA[0],CB[0]));
  const clk=(t>4.86&&t<4.98)||(t>6.98&&t<7.1)||(t>11.2&&t<11.32);
- S('cur',{left:mix(A[1],B[1],cq)+'px',top:mix(A[2],B[2],cq)+'px',opacity:sm(r(t,1.6,1.9))*(1-sm(r(t,12.3,12.6))),transform:`scale(${clk?.85:1})`});
+ S('cur',{left:mix(CA[1],CB[1],cq)+'px',top:mix(CA[2],CB[2],cq)+'px',opacity:sm(r(t,1.6,1.9))*(1-sm(r(t,12.3,12.6))),transform:`scale(${clk?.85:1})`});
  $('cur').querySelector('path').setAttribute('fill',dark>.5?'#fff':'#111');$('cur').querySelector('path').setAttribute('stroke',dark>.5?'#111':'#fff');
  // camera: slow push on each state, a quick pull-back dip during each morph
  let dip=0;ST.forEach(s=>{dip=Math.max(dip,Math.sin(Math.PI*r(t,s[0]-MT*.5,s[0]+MT*.5))*.02)});const push=1.0+.06*((t%1.6)/1.6)*0;
@@ -155,10 +173,10 @@ window.setT=function(t){
  // end
  {const q=eo(r(t,13.35,13.95));S('e2',{opacity:q,transform:`translateY(${(1-q)*24}px)`,filter:`blur(${(1-q)*8}px)`})}
  // fill the holds: hover on the event card, hover across the slots, a shine over Confirmed, the link types itself
- {const hv=sm(r(t,2.55,2.8))*(1-sm(r(t,3.35,3.55)));const c=$('ev').querySelector('.evc');c.style.background=`rgba(0,107,255,${.2+.22*hv})`;c.style.boxShadow=`0 0 0 ${3*hv}px rgba(77,148,255,.7)`}
- {const chips=[...$('sl').querySelectorAll('.ch')];const hov=t<4.2?-1:t<4.45?0:t<4.62?1:2;chips.forEach((c,n)=>{if(n===2&&t>4.9)return;c.style.background=n===hov?'#3d3d44':'#2c2c30'})}
+ {const hv=sm(r(t,2.55,2.8))*(1-sm(r(t,3.35,3.55)));const c=$('ev').querySelector('.evc');const n=[1,3,5].map(i=>parseInt(B.list.items[0].color.slice(i,i+2),16));c.style.background=`rgba(${n},${.2+.22*hv})`;c.style.boxShadow=`0 0 0 ${3*hv}px rgba(${n},.7)`}
+ {const chips=[...$('sl').querySelectorAll('.ch')];const hov=t<4.2?-1:Math.min(B.choice.pick,t<4.45?0:t<4.62?1:2);chips.forEach((c,n)=>{if(n===B.choice.pick&&t>4.9)return;c.style.background=n===hov?'#3d3d44':'#2c2c30'})}
  {S('shim',{left:mix(-200,620,sm(r(t,6.15,6.75)))+'px'});const ck=spr(r(t,5.9,6.4));S('cfi',{transform:`scale(${ck}) rotate(${(1-cl(ck))*-90}deg)`})}
- {const U='calendly.com/anna',n=Math.round(U.length*sm(r(t,10.25,10.85)));const u=$('lk').querySelector('.u');u.textContent=t<10.25?'':U.slice(0,Math.max(1,n));u.style.borderRight=t<10.9&&t>10.2?'3px solid #006bff':'none'}
+ {const U=B.share.text,n=Math.round(U.length*sm(r(t,10.25,10.85)));const u=$('lk').querySelector('.u');u.textContent=t<10.25?'':U.slice(0,Math.max(1,n));u.style.borderRight=t<10.9&&t>10.2?'3px solid var(--ac)':'none'}
 };
 document.fonts.ready.then(()=>{window.setT(0);document.title='ok'});
 </script></body></html>

@@ -1,18 +1,25 @@
-# island-01 · locked recipe (Motion Engine)
+# island-01 · locked recipe (Motion Engine) — WIRED: the scene reads only frames/brand.js
 
-**Locked (never changes per customer):** layout, scene order, timing, every easing curve and spring, camera moves, motion blur,
-the sfx plan (only re-timed if the VO moves), loudness (-14 LUFS, TP <= -1), safe zones (90 px sides, nothing important below y 1500).
-**Variable (from `brands/<brand>.json`):** brand name, accent colours, all on-screen texts and numbers, the VO script, voice, music track.
-Copy fits the limits of the reference brand file (same number of items, similar lengths); if a text is longer, shorten it, never shrink the type.
+**Locked (never touched per customer):** frames/scene.html (layout, the 8 morph states and their times, sizes, spring, motion blur,
+light/dark switch, cursor path, camera push), film/render.py, sound/plan.json timings, loudness, safe zones.
+**Variable:** one file `brands/<brand>.json` (see `brands/calendly.json`; limits in `template/card.json` "slots", enforced by tools/brand.py).
 
-## Build
-1. `frames/scene.html` = the film (window.setT(t), deterministic). Put the brand values in, check stills: `python3 stills.py frames/scene.html <dir> <times>`.
-2. VO: add {name, text, voice_id} to `data/voice_queue.json`, dispatch `voice-samples.yml`, fetch `voice-samples/<name>.mp3/.json` from the videos branch.
-   Cut ONLY inside measured silences (ElevenLabs word timestamps are ~0.15 s early), place each sentence on its beat: `film/vo.py`.
-3. Render: `python3 film/render.py` (real sub-frame motion blur), mix: `film/mix.sh renders/<name>.mp4` (sound/plan.json).
-4. Show Jan stills first, then the film. Unofficial spec ad = caption line, never a logo.
+## Beats (fixed film times) and what the customer's product puts in them
+| t | beat | slot |
+|---|---|---|
+| 0–1 | the moment (two words) + tile counts up | open.word_a, open.word_b, open.number |
+| 2.0 | dark widget: a list of 3 things of the day, first one with 2 people + an action | list |
+| 3.75 | 4 choices, the cursor hovers and picks one | choice |
+| 5.85 | confirmation pill (accent colour) | confirm |
+| 7.0 | green action pill | action |
+| 7.75 | live bar with 4 icons + 2 people + title + timer | live (icons: mic, cam, screen, end, pin, chat, phone, card, star, check) |
+| 10.0 | share pill types itself, button -> done, a toast lands | share |
+| 12.75 | the widget becomes the brand pill + tagline | end (name, tagline, optional logo file) |
 
-## Prompt for a new brand
-"Make the island-01 film for <BRAND> (<website>). Keep everything locked as in prompt.md; fill brands/<brand>.json with the same fields as the
-reference brand (`calendly.json`), true to the brand, short and concrete; voice Sarah, music as the reference.
-Send stills of every beat first."
+## Build (agent)
+1. Write `brands/<brand>.json` for the customer's product (same fields as calendly.json), then
+   `python3 motion-engine/tools/brand.py island-01 brands/<brand>.json` (refuses texts that are too long).
+2. Stills of every beat to the customer: `python3 stills.py frames/scene.html <dir> 1.5 2.9 4.95 6.4 7.3 8.6 11.6 14.2`.
+3. VO: 7 sentences, one per beat ("vo.text"); voice queue -> mp3; `python3 motion-engine/tools/vo_place.py <take.mp3> 7 <vo.beats> 15 film/assets/vo_<brand>.mp3`.
+4. `python3 film/render.py 15` -> set "vo" in film/sound/plan.json -> `film/mix.sh film/renders/<brand>.mp4`.
+If the product has no natural "list / choose / confirm / act / share" flow, use another template instead of bending this one.

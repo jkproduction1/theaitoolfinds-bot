@@ -33,5 +33,18 @@
  "fps": 30,
  "preview_video": "motion-engine/templates/island-01/film/renders/calendly_v2.mp4",
  "reference_brand": "brands/calendly.json",
- "status": "v2 in review with Jan 2026-12-21"
+ "status": "v2 in review with Jan 2026-12-21",
+ "slots": {
+  "open.word_a/word_b": "2 short words (max 5 chars each), the moment, e.g. a day + month",
+  "open.number": "integer 2-99 the tile counts up to",
+  "list": "title (max 12) + 3 items {title max 16, sub max 18, color} + tag (max 10) + 2 initials + action (max 6)",
+  "choice": "title (max 14) + title_b (max 10) + meta (max 8) + exactly 4 options (max 5 chars) + pick index (2 recommended)",
+  "confirm": "max 12 chars",
+  "action": "max 12 chars",
+  "live": "title (max 24) + 2 initials + 4 icons from mic,cam,screen,end,pin,chat,phone,card,star,check",
+  "share": "text max 20, button max 6, done max 9, toast [max 14, max 26]",
+  "end": "name max 12, tagline max 40, optional logo file (brands/)",
+  "vo": "7 sentences, one per beat (beats are fixed film times)"
+ },
+ "build": "python3 motion-engine/tools/brand.py island-01 <brands/x.json>  (checks limits, writes frames/brand.js), then stills -> VO -> render -> mix"
 }
