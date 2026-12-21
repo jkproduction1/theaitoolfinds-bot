@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>flow-01 v1 · Shopify "Christmas week" (stills)</title>
+<html><head><meta charset="utf-8"><title>flow-01 v2 · Shopify "Christmas week" (stills)</title>
 <!-- Motion Engine flow-01 "Flow UI" (Jan 2026-12-21, ref: ElevenLabs MCP x Claude launch film): flat dark-grey world, the camera does
   the work (overview -> one element full screen -> back), huge typed prompt with the typed part in the accent colour.
   Story 15 s: order pills spin in a slot-machine wheel (ka-ching) -> collapse into product orbs -> orbs burst at the camera ->
@@ -49,8 +49,8 @@ body{width:1080px;height:1920px;overflow:hidden;background:#1b1b1c;font-family:I
 #tg i{position:absolute;left:6px;top:6px;width:50px;height:50px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:28px;color:#4f7a1c}
 .cur{position:absolute;width:60px;height:80px;margin:-6px 0 0 -10px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
 /* prompt */
-#pbox{left:60px;top:760px;width:960px;height:400px}
-#ptx{position:absolute;left:56px;top:56px;right:56px;font-size:84px;font-weight:600;letter-spacing:-.035em;line-height:1.12}
+#pbox{left:110px;top:760px;width:860px;height:400px}
+#ptx{position:absolute;left:52px;top:52px;right:40px;font-size:80px;font-weight:600;letter-spacing:-.035em;line-height:1.12}
 #ptx .ty{color:#a6d96a}
 #ptx .ca{display:inline-block;width:5px;height:84px;background:#a6d96a;vertical-align:-12px;margin-left:4px}
 #pplus{position:absolute;left:52px;bottom:44px;font-size:56px;color:rgba(255,255,255,.6)}
@@ -73,7 +73,7 @@ body{width:1080px;height:1920px;overflow:hidden;background:#1b1b1c;font-family:I
 /* end */
 #e1{top:860px;font-size:112px;font-weight:800;letter-spacing:-.05em}
 #e2{top:1000px;font-size:112px;font-weight:800;letter-spacing:-.05em;color:#a6d96a}
-#e3{top:1640px;font-size:40px;font-weight:600;letter-spacing:-.03em;color:rgba(255,255,255,.6)}
+#e3{top:1190px;font-size:40px;font-weight:600;letter-spacing:-.03em;color:rgba(255,255,255,.6)}
 </style></head>
 <body><div id="stage">
 <!-- B1-B3 wheel, burst, lockup -->
@@ -130,6 +130,11 @@ const EO=[[200,560,150,0],[880,650,110,1],[130,1330,120,2],[930,1420,190,3],[560
 $('eo').innerHTML=EO.map((e,i)=>`<div class="orbF" id="eo${i}" style="left:${e[0]-e[2]/2}px;top:${e[1]-e[2]/2}px;width:${e[2]}px;height:${e[2]}px;background:${orbBG(e[3])}"></div>`).join('');
 const g=$('grain').getContext('2d');
 function grain(seed){const im=g.createImageData(540,960);let s=seed*9301+49297;for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)}
+// cubic Hermite through time keys [[t, v1, v2, ...]], finite-difference tangents, zero velocity at the ends (C1-smooth)
+function herm(K,t){if(t<=K[0][0])return K[0].slice(1);if(t>=K[K.length-1][0])return K[K.length-1].slice(1);let i=0;while(t>K[i+1][0])i++;
+ const t0=K[i][0],t1=K[i+1][0],h=t1-t0,u=(t-t0)/h,tan=(j,d)=>(j<=0||j>=K.length-1)?0:(K[j+1][d]-K[j-1][d])/(K[j+1][0]-K[j-1][0]);
+ const h00=2*u*u*u-3*u*u+1,h10=u*u*u-2*u*u+u,h01=-2*u*u*u+3*u*u,h11=u*u*u-u*u;
+ return K[0].slice(1).map((_,d0)=>{const d=d0+1;return h00*K[i][d]+h10*h*tan(i,d)+h01*K[i+1][d]+h11*h*tan(i+1,d)})}
 const fmt=v=>Math.round(v).toLocaleString('en-US');
 // camera on a flat UI layer: show point (cx,cy) of the 1080x1920 UI at screen centre with zoom z
 function camUI(id,cx,cy,z,ty=960){S(id,{transform:`translate(${540-cx*z}px,${ty-cy*z}px) scale(${z})`})}
@@ -139,12 +144,12 @@ window.setT=function(t){
  grain(Math.floor(t*30)+1);
  // ---- B1 wheel (0-1.25): spins like a slot machine, decelerates; ka-ching on each pill passing the front
  const s1=vis('s1',t,0,3.05,.01,.25);
- { const spin=eo(r(t,0,1.3)); const ang=-200+spin*560; const col=io(r(t,1.0,1.4)); // collapse: pills shrink to orbs
+ { const spin=1-Math.pow(1-r(t,0,1.35),3); const ang=-60+spin*170;  /* v2: slower, decelerating like a slot machine */ const col=io(r(t,1.0,1.4)); // collapse: pills shrink to orbs
    const wz=mix(1.15,1.4,eo(r(t,0,1.2)));
    S('wheel',{transform:`scale(${wz}) rotateY(${mix(-16,10,r(t,0,1.4))}deg) rotateZ(${mix(-4,2,r(t,0,1.4))}deg)`});
    ORD.forEach((o,i)=>{const a=(i/NW*360+ang)%360; const rad=a*Math.PI/180; const front=Math.cos(rad);
      S('pl'+i,{transform:`translateY(${Math.sin(rad)*RAD*mix(1,.15,col)}px) translateZ(${(front*RAD-RAD)*mix(1,.15,col)}px) rotateX(${-a}deg) scale(${mix(1,.13,col)})`,
-       opacity:cl(front*2+.2)*(1-r(t,1.3,1.45)),filter:`brightness(${.55+.45*cl(front)})`})}); }
+       opacity:cl(front*2+.2)*(1-r(t,1.3,1.45)),filter:`brightness(${.28+.72*Math.pow(cl((front-.8)/.2),2)})`})}); }   // only the pill at the front is lit
  // ---- B2 burst (1.3-2.6): orbs fly from the centre at the camera, depth of field blur, then fade into the lockup
  { const b=r(t,1.3,2.7);
    BO.forEach((o,i)=>{const p=eo(r(t,1.3+o.d*.6,2.7)); const z=mix(-900,o.z+600,p), x=o.x*p, y=o.y*p;
@@ -158,9 +163,10 @@ window.setT=function(t){
  // ---- B4 chat + connect (3.6-6.4): overview -> punch in on "+" -> Connectors -> the Shopify card toggles on
  vis('s2',t,3.6,6.4,.2,.2);
  { // camera keys: [time, cx, cy, zoom]
-   const K=[[3.6,540,960,1.0],[3.95,540,940,1.05],[4.35,150,995,3.2],[4.95,260,1100,2.6],[5.35,540,1120,1.2],[6.0,900,1150,3.0],[6.4,900,1150,3.3]];
-   let k=0;while(k<K.length-2&&t>K[k+1][0])k++;const A=K[k],B=K[k+1];const q=io(r(t,A[0],B[0]));
-   camUI('ui2',mix(A[1],B[1],q),mix(A[2],B[2],q),mix(A[3],B[3],q));
+   // v2: ONE smooth camera path (cubic Hermite through the keys, zoom in log space) instead of ease-in/out per segment (Jan: jerky)
+   const K=[[3.6,540,960,1.0],[4.45,150,995,3.0],[4.95,250,1090,2.4],[5.55,540,1110,1.0],[6.0,900,1150,2.7],[6.45,905,1150,3.1]];
+   const c=herm(K.map(k=>[k[0],k[1],k[2],Math.log(k[3])]),t);
+   camUI('ui2',c[0],c[1],Math.exp(c[2]));
    const press=(a)=>t>a&&t<a+.12?.9:1;
    S('plus',{transform:`scale(${press(4.45)})`,background:t>4.45?'rgba(255,255,255,.12)':'transparent'});
    const mp=bk(r(t,4.55,4.9)); S('menu',{opacity:cl(r(t,4.55,4.65))*(1-r(t,5.15,5.3)),transform:`translateY(${(1-mp)*-24}px) scale(${.9+.1*mp})`,transformOrigin:'0 0'});
@@ -177,11 +183,11 @@ window.setT=function(t){
    const blink=t>8.35?(Math.floor(t*3)%2):1;
    $('ptx').innerHTML=`${done}<span class="ty">${ty}</span><span class="ca" style="opacity:${blink}"></span>`;
    if(t>8.45) $('ptx').innerHTML=`${PROMPT}<span class="ca" style="opacity:${blink}"></span>`;
-   const z=mix(1.25,1.05,sm(r(t,6.3,8.6))), send=ein(r(t,8.85,9.25));
+   const z=mix(1.05,1.0,sm(r(t,6.3,8.6))), send=ein(r(t,8.85,9.25));
    camUI('ui3',540,mix(960,930,sm(r(t,6.3,8.6))),z,960-send*700); S('s3',{filter:`blur(${send*16}px)`}); }
  // ---- B6 answer (9.1-13.1)
  vis('s4',t,9.1,13.15,.15,.25);
- { const z=mix(1.32,1.12,sm(r(t,9.1,12.8))); camUI('ui4',540,mix(860,1040,sm(r(t,9.1,12.8))),z);
+ { const z=mix(1.06,1.0,sm(r(t,9.1,12.8))); camUI('ui4',540,mix(990,1030,sm(r(t,9.1,12.8))),z);   // v2: safe zones (90 px sides)
    ['t0','t1'].forEach((id,i)=>{const p=eo(r(t,9.15+i*.18,9.6+i*.18)); S(id,{opacity:p,transform:`translateX(${(1-p)*-30}px)`})});
    { const p=eo(r(t,9.6,10.1)); S('ans',{opacity:p,transform:`translateY(${(1-p)*30}px)`,filter:`blur(${(1-p)*10}px)`}); }
    { const p=bk(r(t,9.8,10.35)); S('rev',{opacity:cl(r(t,9.8,9.95)),transform:`translateY(${(1-p)*80}px) scale(${.95+.05*p})`});
