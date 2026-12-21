@@ -84,7 +84,7 @@ t = np.arange(N) / SR
 g = np.clip(t / 0.04, 0, 1) * np.clip((DUR - t) / 0.5, 0, 1)
 mus = mus * g[:, None]
 cur = lufs(mus); mus *= 10 ** ((float(P.get("music_lufs", -21)) - cur) / 20)   # optional plan key, default -21
-mus *= (10 ** (-8 * speaking / 20))[:, None]                    # duck -8 dB under VO
+mus *= (10 ** (float(P.get("duck_db", -8)) * speaking / 20))[:, None]   # duck under VO (plan key duck_db, default -8 dB)
 
 # VO level ~ -16 LUFS alone, sfx relative to it as planned
 cv = lufs(vo); vo *= 10 ** ((-16 - cv) / 20)
