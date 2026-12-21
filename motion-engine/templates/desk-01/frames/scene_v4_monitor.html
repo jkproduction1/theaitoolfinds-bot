@@ -1,0 +1,228 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>desk-01 v3 · Calendly "One link" (three.js desk)</title>
+<!-- Motion Engine desk-01 "Soft Mono Desk" (Jan 2026-12-21; was calm-01: the phone didn't fit the style, the calendar is the hero).
+  A monochrome 3D still life in the brand blue, rendered in three.js: desk, desk calendar with metal rings and bending pages,
+  mug, notebook. Soft VSM shadows, studio HDRI reflections, depth of field. Every other object is made of the same soft material.
+  v4 (Jan: everything in the calendar's style, no floating bubbles, more scenes, e.g. a computer with something on the screen):
+  only physical objects on one desk, the camera speed-ramps between them. Story 15 s (Calendly): the calendar's months fly by
+  ("Finding one meeting time…") -> the monitor's inbox fills with 12 mails ("takes 12 emails.") -> the desk clock races ("And weeks
+  go by.") -> two metal chain links drop on the desk ("Or send one link.") -> the monitor shows a booking page, the cursor picks
+  Thu 3:00 pm, Confirmed ("They pick a time.") -> Dec 17 lifts out of the calendar, a paper "Booked" card slides out and stands up
+  ("Done.") -> "ONE LINK. DONE. with Calendly".
+  Brand only as plain text, no logo. -->
+<style>
+@font-face{font-family:O;font-weight:500;src:url(outfit-latin-500-normal.woff2)}
+@font-face{font-family:O;font-weight:600;src:url(outfit-latin-600-normal.woff2)}
+@font-face{font-family:O;font-weight:700;src:url(outfit-latin-700-normal.woff2)}
+@font-face{font-family:A;src:url(anton-latin-400-normal.woff2)}
+@font-face{font-family:IS;font-style:italic;src:url(instrument-serif-latin-400-italic.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#dfe9ff;font-family:O,sans-serif;color:#0b3fc4}
+#cv{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cap{position:absolute;left:0;right:0;top:230px;text-align:center;font-weight:600;font-size:58px;white-space:nowrap;z-index:9;text-shadow:0 2px 24px rgba(255,255,255,.6)}
+#cap span{display:inline-block;margin:0 .14em}
+#end{position:absolute;inset:0;opacity:0;background:radial-gradient(90% 60% at 50% 45%,rgba(240,246,255,.93),rgba(206,224,255,.9) 60%,rgba(140,180,255,.9))}
+#e1{position:absolute;left:0;right:0;top:700px;text-align:center;font-family:A;font-size:250px;line-height:.95;color:#0b3fc4}
+#e2{position:absolute;left:0;right:0;top:1200px;text-align:center;font-family:IS;font-style:italic;font-size:104px;color:#1f6bff}
+#grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;width:1080px;height:1920px;z-index:20}
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="cap"></div>
+<div id="end"><div id="e1">ONE LINK.<br>DONE.</div><div id="e2">with Calendly</div></div>
+<canvas id="grain" width="540" height="960"></canvas>
+<script src="lib/three.min.js"></script><script src="lib/three-extras.js"></script><script src="lib/studio_exr.js"></script>
+<script>
+Promise.all(['500 40px O','600 40px O','700 40px O','40px A','italic 40px IS'].map(f=>document.fonts.load(f))).then(()=>{
+const W=1080,H=1920,$=id=>document.getElementById(id), cl=x=>x<0?0:x>1?1:x, mix=(a,b,t)=>a+(b-a)*t;
+const eo=x=>{x=cl(x);return x===1?1:1-Math.pow(2,-10*x)}, io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}, sm=x=>{x=cl(x);return x*x*(3-2*x)};
+const bk=(x,c1=1.6)=>{x=cl(x);const c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const r=(t,a,b)=>cl((t-a)/(b-a));
+function bez(x1,y1,x2,y2){const A=(a,b)=>1-3*b+3*a,B=(a,b)=>3*b-6*a,C=a=>3*a,f=(s,a,b)=>((A(a,b)*s+B(a,b))*s+C(a))*s,df=(s,a,b)=>3*A(a,b)*s*s+2*B(a,b)*s+C(a);
+ return x=>{x=cl(x);let s=x;for(let k=0;k<8;k++){const e=f(s,x1,x2)-x,d=df(s,x1,x2);if(Math.abs(e)<1e-6||!d)break;s-=e/d}return f(cl(s),y1,y2)}}
+const AE=bez(.62,0,.08,1);
+function b64buf(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+function rrect(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function rr2d(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const FN='O, sans-serif';
+// brand palette (Calendly blue family)
+const C={deep:'#0b3fc4',mid:'#1f6bff',soft:'#8fb4ff',pale:'#e3edff',ink:'#08257a'};
+// ---------- renderer
+const ren=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(W,H,false);
+ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.92;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.VSMShadowMap;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xd6e4ff);sc.fog=new THREE.Fog(0xd6e4ff,5.5,13);
+{const d=new THREE.EXRLoader().parse(b64buf(window.STUDIO_EXR));const tx=new THREE.DataTexture(d.data,d.width,d.height,d.format,d.type);tx.mapping=THREE.EquirectangularReflectionMapping;tx.minFilter=tx.magFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.flipY=false;tx.needsUpdate=true;sc.environment=new THREE.PMREMGenerator(ren).fromEquirectangular(tx).texture}
+const cam=new THREE.PerspectiveCamera(38,W/H,.05,40);
+const hemi=new THREE.HemisphereLight(0xeef4ff,0x2f6cf0,.3);sc.add(hemi);
+const key=new THREE.DirectionalLight(0xffffff,2.6);key.position.set(-2.2,3.6,2.4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-2.4,right:2.4,top:2.6,bottom:-2.2,near:.5,far:10});key.shadow.radius=8;key.shadow.blurSamples=20;key.shadow.bias=-.0005;sc.add(key);
+const fill=new THREE.DirectionalLight(0xcfe0ff,.35);fill.position.set(2.5,1.5,1.5);sc.add(fill);
+const M=(c,ro=.55,me=0,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:ro,metalness:me,envMapIntensity:.32},o));
+// desk + far wall
+{const g=new THREE.ExtrudeGeometry(rrect(8,5.4,.12),{depth:.14,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:6,curveSegments:16});g.rotateX(-Math.PI/2);g.translate(0,-.17,0.6);
+ const d=new THREE.Mesh(g,M(0x86aaf2,.7,0,{envMapIntensity:.15}));d.receiveShadow=true;sc.add(d)}
+{const w=new THREE.Mesh(new THREE.PlaneGeometry(30,14),M(0xc4d8ff,.9));w.position.set(0,3,-4.5);w.receiveShadow=true;sc.add(w)}
+// ---------- desk calendar
+const CAL=new THREE.Group();CAL.position.set(-.3,0,-.05);CAL.rotation.y=.22;sc.add(CAL);
+const CW=1.04,CHH=.86,TILT=.30;
+{const tri=new THREE.Shape();tri.moveTo(.26,0);tri.lineTo(-.26,0);tri.lineTo(.26-Math.sin(TILT)*CHH,Math.cos(TILT)*CHH);tri.lineTo(.26,0);
+ const g=new THREE.ExtrudeGeometry(tri,{depth:CW,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:3});g.rotateY(Math.PI/2);g.translate(-CW/2,0,0);
+ const m=new THREE.Mesh(g,M(0x0b52e0,.42));m.castShadow=true;m.receiveShadow=true;CAL.add(m)}
+const TOP=new THREE.Vector3(0,Math.cos(TILT)*CHH,.26-Math.sin(TILT)*CHH);
+const PIV=new THREE.Group();PIV.position.copy(TOP);PIV.rotation.x=-TILT;CAL.add(PIV);
+// page stack thickness (the remaining months) under the pages
+const STACK=new THREE.Mesh(new THREE.BoxGeometry(.98,.8,.02),M(0xeef3ff,.8));STACK.position.set(0,-.4,.01);PIV.add(STACK);
+for(let k=0;k<9;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(.034,.0075,10,32),M(0xe3e9f7,.2,1,{envMapIntensity:1.3}));
+ t.rotation.y=Math.PI/2;t.rotation.z=-Math.PI*.42;t.position.set(-.42+k*.105,.0,.04);t.castShadow=true;PIV.add(t)}
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PW=.98,PH=.8,ROWS=26, GX=58,GY=290,CWp=124,CHp=82,CSW=96,CSH=64;   // page grid in canvas px (1 px = 0.001 m)
+const YEAR=2026, BOOK_DAY=17;   // Thu, Dec 17 2026
+const off=i=>(new Date(YEAR,i,1).getDay()+6)%7, dim=i=>new Date(YEAR,i+1,0).getDate();
+function pageTex(i){const c=document.createElement('canvas');c.width=980;c.height=800;const g=c.getContext('2d');
+ g.fillStyle='#f7faff';g.fillRect(0,0,980,800);const tb=g.createLinearGradient(0,0,0,90);tb.addColorStop(0,C.mid);tb.addColorStop(1,'#0f58f0');g.fillStyle=tb;g.fillRect(0,0,980,84);
+ for(let k=0;k<9;k++){g.fillStyle='#062a8a';g.beginPath();g.arc(70+k*105,42,13,0,7);g.fill()}
+ g.fillStyle=C.deep;g.font=`700 80px ${FN}`;g.fillText(MON[i],62,190);g.fillStyle=C.soft;g.font=`600 40px ${FN}`;g.textAlign='right';g.fillText(String(YEAR),918,190);g.textAlign='left';
+ g.font=`600 28px ${FN}`;g.fillStyle=C.soft;['M','T','W','T','F','S','S'].forEach((d,k)=>g.fillText(d,GX+34+k*CWp,262));
+ let s=i*7+3;const o=off(i);for(let d=1;d<=dim(i);d++){s=(s*16807)%2147483647;const k=o+d-1,x=GX+(k%7)*CWp,y=GY+Math.floor(k/7)*CHp;const busy=(s%3===0)&&!(i===11&&d===BOOK_DAY);
+  g.fillStyle=busy?'#c7d9ff':'#ebf1ff';rr2d(g,x,y,CSW,CSH,14);g.fill();if(busy){g.fillStyle=C.mid;rr2d(g,x+10,y+40,CSW-20,12,6);g.fill()}
+  g.fillStyle=busy?C.deep:'#6f8fd6';g.font=`600 28px ${FN}`;g.fillText(String(d),x+14,y+32)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+const PAGES=MON.map((m,i)=>{const g=new THREE.PlaneGeometry(PW,PH,1,ROWS);g.translate(0,-PH/2,0);
+ const p=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:pageTex(i),roughness:.75,side:THREE.DoubleSide,transparent:true}));
+ p.castShadow=true;p.receiveShadow=false;p.position.z=.024+(11-i)*.0016;p.userData.base=g.attributes.position.array.slice();PIV.add(p);return p});
+function bend(p,th){const pos=p.geometry.attributes.position,b=p.userData.base;let y=0,z=0;const ds=PH/ROWS;
+ for(let row=0;row<=ROWS;row++){const a=th*(.72+.28*row/ROWS);for(let col=0;col<2;col++){const idx=row*2+col;pos.setXYZ(idx,b[idx*3],y,z)}y-=Math.cos(a)*ds;z+=Math.sin(a)*ds}
+ pos.needsUpdate=true;p.geometry.computeVertexNormals()}
+// the booked day: a 3D cell that lifts out of the December page
+const bk_k=off(11)+BOOK_DAY-1, bx=(GX+(bk_k%7)*CWp+CSW/2-490)*.001, by=-(GY+Math.floor(bk_k/7)*CHp+CSH/2)*.001;
+const CELLG=new THREE.Group();CELLG.position.set(bx,by,.05);PIV.add(CELLG);
+{const g=new THREE.ExtrudeGeometry(rrect(.096,.064,.014),{depth:.018,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:3});
+ const m=new THREE.Mesh(g,M(0x1f6bff,.35));m.castShadow=true;CELLG.add(m);
+ const c=document.createElement('canvas');c.width=192;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.font=`700 60px ${FN}`;x.fillText(String(BOOK_DAY),22,82);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const l=new THREE.Mesh(new THREE.PlaneGeometry(.096,.064),new THREE.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));l.position.z=.0235;CELLG.add(l)}
+// ---------- monitor + keyboard (same soft material); the screen is a live canvas
+const MON_=new THREE.Group();MON_.position.set(1.0,0,-.45);MON_.rotation.y=-.38;sc.add(MON_);
+{const sh=new THREE.ExtrudeGeometry(rrect(1.0,.64,.05),{depth:.045,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:4,curveSegments:14});sh.translate(0,0,-.045);
+ const body=new THREE.Mesh(sh,M(0x0b52e0,.4));body.position.y=.62;body.castShadow=true;body.receiveShadow=true;MON_.add(body);
+ const neck=new THREE.Mesh(new THREE.BoxGeometry(.12,.34,.05),M(0x0b52e0,.4));neck.position.set(0,.2,-.07);neck.rotation.x=-.12;neck.castShadow=true;MON_.add(neck);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.03,40),M(0x0b52e0,.4));base.position.set(0,.015,-.06);base.castShadow=true;base.receiveShadow=true;MON_.add(base)}
+const monC=document.createElement('canvas');monC.width=1300;monC.height=820;const monT=new THREE.CanvasTexture(monC);monT.encoding=THREE.sRGBEncoding;monT.anisotropy=8;
+{const sg=new THREE.ShapeGeometry(rrect(.94,.58,.035),12);const uv=sg.attributes.uv,p=sg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/.94+.5,p.getY(i)/.58+.5);
+ const scr=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:monT,toneMapped:false}));scr.position.set(0,.62,.0125);MON_.add(scr)}
+const KB=new THREE.Group();KB.position.set(.75,0,.32);KB.rotation.y=-.3;sc.add(KB);
+{const g=new THREE.ExtrudeGeometry(rrect(.82,.27,.04),{depth:.025,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:3});g.rotateX(-Math.PI/2);
+ const k=new THREE.Mesh(g,M(0xeef4ff,.55));k.castShadow=true;k.receiveShadow=true;KB.add(k);
+ for(let row=0;row<4;row++)for(let col=0;col<13;col++){if(row===3&&(col<3||col>9))continue;const w=row===3&&col===3?.36:.048;if(row===3&&col>3)continue;
+  const key=new THREE.Mesh(new THREE.BoxGeometry(w,.014,.048),M(0xd3e2ff,.5));key.position.set(row===3?-.0:(-.36+col*.06),.04,-.1+row*.062);key.castShadow=true;KB.add(key)}}
+// ---------- desk clock (the hands race = weeks go by)
+const CLK=new THREE.Group();CLK.position.set(-1.25,0,.62);CLK.rotation.y=.42;sc.add(CLK);
+const HANDS=[];
+{const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.09,56),M(0x0b52e0,.38));body.rotation.x=Math.PI/2;body.position.y=.25;body.castShadow=true;body.receiveShadow=true;CLK.add(body);
+ const bez=new THREE.Mesh(new THREE.TorusGeometry(.2,.014,12,56),M(0xe3e9f7,.2,1,{envMapIntensity:1.3}));bez.position.set(0,.25,.047);bez.castShadow=true;CLK.add(bez);
+ const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#f7faff';g.beginPath();g.arc(256,256,256,0,7);g.fill();
+ for(let k=0;k<60;k++){const a=k/60*Math.PI*2,L=k%5?14:34;g.strokeStyle=k%5?'#9fbaff':'#0b3fc4';g.lineWidth=k%5?4:9;g.beginPath();g.moveTo(256+Math.sin(a)*(228-L),256-Math.cos(a)*(228-L));g.lineTo(256+Math.sin(a)*228,256-Math.cos(a)*228);g.stroke()}
+ g.fillStyle=C.deep;g.font=`700 52px ${FN}`;g.textAlign='center';g.textBaseline='middle';[['12',0],['3',90],['6',180],['9',270]].forEach(([n,d])=>{const a=d*Math.PI/180;g.fillText(n,256+Math.sin(a)*160,256-Math.cos(a)*160)});
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const face=new THREE.Mesh(new THREE.CircleGeometry(.19,56),M(0xffffff,.6,0,{map:t}));face.position.set(0,.25,.0455);face.receiveShadow=true;CLK.add(face);
+ [[.12,.016,0x0b3fc4],[.16,.01,0x1f6bff]].forEach(([L,w,col],k)=>{const p=new THREE.Group();p.position.set(0,.25,.052+k*.004);const h=new THREE.Mesh(new THREE.BoxGeometry(w,L,.006),M(col,.35));h.position.y=L/2-.015;h.castShadow=true;p.add(h);CLK.add(p);HANDS.push(p)});
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.012,20),M(0xe3e9f7,.2,1));cap.rotation.x=Math.PI/2;cap.position.set(0,.25,.062);CLK.add(cap);
+ [-1,1].forEach(sd=>{const f=new THREE.Mesh(new THREE.SphereGeometry(.03,20,14),M(0x0b52e0,.4));f.position.set(sd*.13,.03,0);f.castShadow=true;CLK.add(f)})}
+// ---------- "one link": two metal chain links drop and clink on the desk
+const LNK=new THREE.Group();sc.add(LNK);
+{const mk=()=>{const g=new THREE.TorusGeometry(.075,.02,16,48);g.scale(1.55,1,1);return new THREE.Mesh(g,M(0xe3e9f7,.16,1,{envMapIntensity:1.4}))};
+ const a=mk();a.castShadow=true;LNK.add(a);const b=mk();b.position.x=.17;b.rotation.x=Math.PI/2;b.castShadow=true;LNK.add(b)}
+// ---------- mug (detail)
+{const pts=[];for(let i=0;i<=12;i++){const y=i/12*.3;pts.push(new THREE.Vector2(.135+.01*Math.sin(i/12*Math.PI),y))}pts.push(new THREE.Vector2(.122,.3));pts.push(new THREE.Vector2(.122,.03));pts.push(new THREE.Vector2(0,.03));
+ const m=new THREE.Mesh(new THREE.LatheGeometry(pts,48),M(0x1f6bff,.32,0,{side:THREE.DoubleSide}));m.position.set(.25,0,-.75);m.castShadow=true;m.receiveShadow=true;sc.add(m);
+ const h=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,12,32,Math.PI),M(0x1f6bff,.32));h.position.set(.25+.14,.16,-.75);h.rotation.z=-Math.PI/2;h.castShadow=true;sc.add(h);
+ const cof=new THREE.Mesh(new THREE.CircleGeometry(.122,40),M(0x08257a,.2));cof.rotation.x=-Math.PI/2;cof.position.set(.25,.26,-.75);sc.add(cof)}
+// ---------- booked card: a real paper card that slides out from under the calendar and stands up
+const CARD=new THREE.Group();sc.add(CARD);
+{const c=document.createElement('canvas');c.width=1000;c.height=560;const x=c.getContext('2d');x.fillStyle='#f9fbff';x.fillRect(0,0,1000,560);
+ x.fillStyle=C.mid;x.fillRect(0,0,1000,26);
+ x.fillStyle=C.mid;x.beginPath();x.arc(120,150,54,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=14;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(93,152);x.lineTo(113,172);x.lineTo(148,128);x.stroke();
+ x.fillStyle=C.ink;x.font=`700 84px ${FN}`;x.fillText('Booked',205,180);
+ x.fillStyle=C.deep;x.font=`600 58px ${FN}`;x.fillText('Thu, Dec 17 · 3:00 pm',70,330);x.fillStyle='#6f8fd6';x.font=`500 46px ${FN}`;x.fillText('30 min · Video call',70,410);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+ const card=new THREE.Mesh(new THREE.BoxGeometry(.6,.336,.006),[M(0xf9fbff,.7),M(0xf9fbff,.7),M(0xf9fbff,.7),M(0xf9fbff,.7),M(0xffffff,.7,0,{map:t}),M(0xeef3ff,.7)]);
+ card.position.y=.168;card.castShadow=true;card.receiveShadow=true;CARD.add(card)}
+// ---------- post: depth of field
+const comp=new THREE.EffectComposer(ren);comp.setPixelRatio(1);comp.setSize(W,H);comp.addPass(new THREE.RenderPass(sc,cam));
+const bokeh=new THREE.BokehPass(sc,cam,{focus:2,aperture:.0022,maxblur:.012,width:W,height:H});comp.addPass(bokeh);
+// ---------- captions
+const CAP=[[0.2,'Finding'],[0.45,'one'],[0.65,'meeting'],[0.95,'time…'],[3.3,'takes'],[3.55,'12'],[3.8,'emails.'],[6.1,'And'],[6.3,'weeks'],[6.55,'go'],[6.75,'by.'],
+ [8.3,'Or'],[8.5,'send'],[8.7,'one'],[8.9,'link.'],[10.3,'They'],[10.5,'pick'],[10.7,'a'],[10.85,'time.'],[11.9,'Done.']];
+const LINES=[[0,2.6],[3.2,5.5],[6.0,7.7],[8.2,9.8],[10.2,11.75],[11.8,12.9]];
+function caption(t){const ln=LINES.find(([a,b])=>t>=a&&t<b);if(!ln){$('cap').innerHTML='';return}
+ const ws=CAP.filter(([tt])=>tt>=ln[0]&&tt<ln[1]);
+ $('cap').innerHTML=ws.map(([tt,w])=>{const p=eo(r(t,tt-.05,tt+.3));return `<span style="opacity:${p};transform:translateY(${(1-p)*24}px);filter:blur(${(1-p)*8}px)">${w}</span>`}).join('');
+ $('cap').style.opacity=1-r(t,ln[1]-.18,ln[1])}
+// ---------- camera: keys [arrive, leave, pos, target, pos at leave]; AE speed ramp between, slow drift while holding
+const CK=[
+ [0.0,2.55,[-1.0,1.1,2.9],[-.3,.55,0],[-.85,1.0,2.55]],          // the calendar's months fly by
+ [3.15,5.4,[-.08,.82,2.2],[1.0,.6,-.45],[.02,.8,1.98]],         // the monitor: the inbox fills up
+ [6.0,7.6,[-.72,.6,1.85],[-1.25,.27,.6],[-.8,.55,1.62]],          // the desk clock races
+ [8.2,9.6,[.62,.72,2.0],[.32,.1,.82],[.58,.64,1.8]],              // one link drops on the desk
+ [10.2,11.6,[-.02,.8,2.05],[1.0,.6,-.45],[.04,.78,1.95]],         // the monitor: a time is picked
+ [12.15,13.0,[-.75,.95,2.45],[-.28,.45,.25],[-.72,.92,2.3]]];       // the calendar: the day + the paper card
+function camAt(t){const V=a=>new THREE.Vector3(...a);
+ for(let i=0;i<CK.length;i++){const k=CK[i];if(t>=k[0]&&t<=k[1]){const u=sm(r(t,k[0],k[1]));return [V(k[2]).lerp(V(k[4]),u),V(k[3])]}
+  const n=CK[i+1];if(n&&t>k[1]&&t<n[0]){const u=AE(r(t,k[1],n[0]));return [V(k[4]).lerp(V(n[2]),u),V(k[3]).lerp(V(n[3]),u)]}}
+ const k=CK[CK.length-1];return [V(k[4]),V(k[3])]}
+const FLIP=[0.3,.62,.9,1.15,1.37,1.57,1.75,1.91,2.06,2.2,2.33];   // the months fly by, faster and faster
+const ob=x=>{x=cl(x);const n=7.5625,d=2.75;if(x<1/d)return n*x*x;if(x<2/d)return n*(x-=1.5/d)*x+.75;if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;return n*(x-=2.625/d)*x+.984375};
+// monitor screen: inbox filling up (12 mails), later the booking page where a time gets picked
+const MAILS=[['Anna Brooks','Meeting next week?'],['You','Re: Meeting next week?'],['Anna Brooks','Re: Re: Meeting next week?'],['You','Re: Re: Re: Meeting…'],['Anna Brooks','Re: Tuesday doesn\'t work'],['You','Re: How about Wednesday?'],
+ ['Anna Brooks','Re: 2 pm is taken'],['You','Re: 3 pm then?'],['Anna Brooks','Re: Which time zone?'],['You','Re: EST, is that ok?'],['Anna Brooks','Re: Let me check…'],['You','Re: Next week instead?']];
+const MT=[3.25,3.5,3.72,3.92,4.1,4.27,4.43,4.58,4.72,4.85,4.97,5.08];
+function drawMon(t){const g=monC.getContext('2d'),w=1300,h=820;g.fillStyle='#f6f9ff';g.fillRect(0,0,w,h);
+ g.fillStyle='#e3edff';g.fillRect(0,0,w,70);g.fillStyle=C.deep;g.font=`700 34px ${FN}`;
+ if(t<9.9){g.fillText('Inbox',40,47);const n=MT.filter(x=>x<=t).length;
+  g.fillStyle=C.mid;rr2d(g,150,18,70,36,18);g.fill();g.fillStyle='#fff';g.font=`700 26px ${FN}`;g.textAlign='center';g.fillText(String(n),185,45);g.textAlign='left';
+  const vis=MT.map((x,i)=>[x,i]).filter(([x])=>x<=t).reverse();
+  vis.forEach(([x,i],k)=>{const p=eo(r(t,x,x+.3)),y=92+k*92-(1-p)*60;if(y>h)return;g.globalAlpha=p;
+   g.fillStyle=k===0?'#dce9ff':'#ffffff';rr2d(g,30,y,w-60,80,18);g.fill();g.fillStyle=MAILS[i][0]==='You'?C.mid:'#8fb4ff';g.beginPath();g.arc(78,y+40,24,0,7);g.fill();
+   g.fillStyle=C.ink;g.font=`700 30px ${FN}`;g.fillText(MAILS[i][0],122,y+36);g.fillStyle='#5d7cc9';g.font=`500 28px ${FN}`;g.fillText(MAILS[i][1],122,y+68);
+   g.fillStyle='#9fb4e6';g.font=`500 24px ${FN}`;g.textAlign='right';g.fillText('now',w-60,y+36);g.textAlign='left';g.globalAlpha=1})}
+ else {g.fillText('Pick a time · 30 min',40,47);const days=['Mon 14','Tue 15','Wed 16','Thu 17','Fri 18'],times=['9:00','10:30','1:00','3:00','4:30'];
+  const sel=t>10.75, conf=t>11.15;
+  days.forEach((d,i)=>{const x=50+i*246;g.fillStyle=C.ink;g.font=`700 30px ${FN}`;g.fillText(d,x+20,130);
+   times.forEach((tm,j)=>{const y=160+j*112;const hit=(i===3&&j===3);const busy=((i*3+j)%4===0)&&!hit;
+    g.fillStyle=hit&&sel?C.mid:(busy?'#eef2fa':'#ffffff');rr2d(g,x,y,222,92,18);g.fill();g.strokeStyle=busy?'#eef2fa':'#bcd2ff';g.lineWidth=3;if(!busy){rr2d(g,x,y,222,92,18);g.stroke()}
+    g.fillStyle=hit&&sel?'#fff':(busy?'#c4cee6':C.deep);g.font=`600 32px ${FN}`;g.textAlign='center';g.fillText(busy?'—':tm+(j<2?' am':' pm'),x+111,y+57);g.textAlign='left'})});
+  if(conf){const p=eo(r(t,11.15,11.45));g.globalAlpha=p;g.fillStyle='rgba(8,37,122,.35)';g.fillRect(0,0,w,h);g.fillStyle='#fff';rr2d(g,330,250-(1-p)*40,640,300,36);g.fill();
+   g.fillStyle=C.mid;g.beginPath();g.arc(650,340-(1-p)*40,46,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=12;g.lineCap='round';g.beginPath();g.moveTo(628,342-(1-p)*40);g.lineTo(645,359-(1-p)*40);g.lineTo(674,322-(1-p)*40);g.stroke();
+   g.fillStyle=C.ink;g.font=`700 44px ${FN}`;g.textAlign='center';g.fillText('Confirmed',650,440-(1-p)*40);g.fillStyle='#5d7cc9';g.font=`500 32px ${FN}`;g.fillText('Thu, Dec 17 · 3:00 pm',650,495-(1-p)*40);g.textAlign='left';g.globalAlpha=1}
+  // cursor (drawn on the screen), glides to Thu 3:00 pm and clicks
+  const cq=AE(r(t,10.2,10.7)),cx=mix(1180,50+3*246+150,cq),cy=mix(760,160+3*112+60,cq),pr=t>10.7&&t<10.82?.85:1;
+  if(!conf){g.save();g.translate(cx,cy);g.scale(pr*1.4,pr*1.4);g.fillStyle='#fff';g.strokeStyle='#08257a';g.lineWidth=2.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,34);g.lineTo(9,26);g.lineTo(16,41);g.lineTo(22,38);g.lineTo(15,24);g.lineTo(27,24);g.closePath();g.fill();g.stroke();g.restore()}}
+ monT.needsUpdate=true}
+const gctx=$('grain').getContext('2d');
+function grain(seed){const im=gctx.createImageData(540,960);let s=seed*9301+49297;for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}gctx.putImageData(im,0,0)}
+const tmpV=new THREE.Vector3();
+
+window.setT=function(t){
+ grain(Math.floor(t*30)+1); caption(t);
+ const [pos,tg]=camAt(t);cam.position.copy(pos);cam.lookAt(tg);
+ // pages
+ PAGES.forEach((p,i)=>{if(i>=FLIP.length){bend(p,0);p.visible=true;p.material.transparent=false;return}
+  const a=FLIP[i],d=mix(.7,.4,i/10),q=r(t,a,a+d);if(q>=1){p.visible=false;return}p.visible=true;
+  const th=io(cl(q*1.35))*3.3;bend(p,th);const fly=Math.pow(cl((q-.45)/.55),2);
+  p.position.set(-fly*.9,fly*.9,.024+(11-i)*.0016+fly*.8);p.rotation.z=fly*.7;p.material.opacity=1-fly*.9;p.material.transparent=fly>0});
+ STACK.scale.z=mix(1,.25,r(t,.3,2.5));
+ drawMon(t);
+ // clock: the hands race while "weeks go by", then settle
+ {const sp=t<6.0?0:(t<7.6?io(r(t,6.0,7.6)):1)*Math.PI*2*5;HANDS[0].rotation.z=-(1.1+sp/12);HANDS[1].rotation.z=-(.3+sp)}
+ // one link: two chain links drop and bounce on the desk
+ {const p=r(t,8.3,9.1);LNK.visible=t>8.25;const y=.022+(1-ob(p))*1.0;LNK.position.set(.32,y,.82);LNK.rotation.set(-Math.PI/2+(1-p)*.6,(1-p)*1.4+.3,(1-p)*.5)}
+ // the booked day lifts out of the December page; a paper card slides out from under the calendar and stands up
+ {const u=bk(r(t,11.55,12.0),1.8);CELLG.position.z=.05+u*.07;CELLG.scale.setScalar(1+u*.25);CELLG.visible=t>11.4;
+  const sl=AE(r(t,11.85,12.4)),up=bk(r(t,12.3,12.85),1.4);CARD.visible=t>11.8;CARD.position.set(mix(-.28,-.2,sl),.003,mix(.12,.66,sl));CARD.rotation.set(mix(-Math.PI/2,-.22,up),.2,0)}
+ const fd=pos.distanceTo(tg);bokeh.uniforms.focus.value=fd;bokeh.uniforms.aperture.value=t>12.9?mix(.0022,.03,sm(r(t,12.9,13.6))):.0022;
+ comp.render();
+ const e=sm(r(t,12.95,13.5));$('end').style.opacity=e;
+ {const p=eo(r(t,13.1,13.75));Object.assign($('e1').style,{opacity:p,transform:`scale(${mix(1.25,1,p)*(1+.03*r(t,13.75,15))})`,filter:`blur(${(1-p)*20}px)`});
+  const q=eo(r(t,13.65,14.25));Object.assign($('e2').style,{opacity:q,transform:`translateY(${(1-q)*30}px)`})}
+};
+window.setT(0);document.title='ok';
+});
+</script></body></html>
