@@ -9,7 +9,11 @@ if TM: SENT = [tuple(x) for x in TM["sent"]]; D = TM["dur"]
 f, parts = [], []
 for k, (a, b, at) in enumerate(SENT):
     s0 = max(0, W[a]["start"] - 0.04); s1 = W[b]["end"] + 0.12
-    f.append(f"[0:a]atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={s1-s0-0.06:.3f}:d=0.06,adelay={int(at*1000)}|{int(at*1000)}[s{k}]")
+    if TM and "cuts" in TM:  # v7b: cut only inside real silences, keep the same sync as before (shift by the cut offset)
+        c0, c1 = TM["cuts"][k], TM["cuts"][k + 1]; at = at + (c0 - s0); s0, s1 = c0, c1
+        f.append(f"[0:a]atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(0, s1-s0-0.01):.3f}:d=0.01,adelay={max(0, int(at*1000))}|{max(0, int(at*1000))}[s{k}]")
+    else:
+        f.append(f"[0:a]atrim={s0:.3f}:{s1:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={s1-s0-0.06:.3f}:d=0.06,adelay={int(at*1000)}|{int(at*1000)}[s{k}]")
     parts.append(f"[s{k}]")
 f.append("".join(parts) + f"amix=inputs={len(parts)}:normalize=0:duration=longest,apad=whole_dur={D}[o]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"assets/glow01_{n}.mp3", "-filter_complex", ";".join(f), "-map", "[o]", "-t", str(D), "-ac", "2", "-ar", "48000", f"assets/vo_{n}.mp3"], check=True)
