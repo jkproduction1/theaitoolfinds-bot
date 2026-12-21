@@ -77,8 +77,8 @@ body{width:1080px;height:1920px;overflow:hidden;background:#04050d;font-family:I
 .cd .nf{position:absolute;right:48px;top:42px;width:50px;height:50px}
 .cd .num{position:absolute;left:46px;bottom:40px;font-family:ui-monospace,monospace;font-size:32px;letter-spacing:.08em}
 .cd .tp{position:absolute;right:46px;bottom:36px;font-weight:600;font-size:34px}
-#tile{position:absolute;left:340px;top:980px;width:400px;height:400px;border-radius:96px;background:#fff;color:#0a0c1c;display:flex;align-items:center;justify-content:center;
- font-weight:800;font-size:84px;letter-spacing:-.05em;box-shadow:0 40px 120px rgba(30,110,255,.6)}
+#tile{position:absolute;left:400px;top:820px;width:280px;height:280px;border-radius:68px;background:#fff;color:#0a0c1c;display:flex;align-items:center;justify-content:center;
+ font-weight:800;font-size:58px;letter-spacing:-.05em;box-shadow:0 30px 90px rgba(30,110,255,.6)}
 </style></head>
 <body><div id="stage">
 <div id="glow2"></div><div id="glow"></div>
@@ -107,16 +107,16 @@ body{width:1080px;height:1920px;overflow:hidden;background:#04050d;font-family:I
   <div class="tx" style="top:700px"><i style="background:linear-gradient(135deg,#ff8a5c,#e0245e)"></i><b>Coffee · Lisbon</b><span>−€3.80</span></div>
   <div class="tx" style="top:800px"><i style="background:linear-gradient(135deg,#6be0b0,#1b7cff)"></i><b>Salary</b><span style="color:#8ff0c6">+€3,200</span></div>
   <div class="wm">Revolut</div></div></div></div>
- <div class="chip" id="c0" data-p="-190,-470,220"><span class="d" style="background:#6aa8ff"></span>Payments</div>
- <div class="chip" id="c1" data-p="50,-300,300"><span class="d" style="background:#8ff0c6"></span>Savings</div>
- <div class="chip" id="c2" data-p="-270,110,260"><span class="d" style="background:#ffb547"></span>Stocks</div>
- <div class="chip" id="c3" data-p="220,380,200"><span class="d" style="background:#c79bff"></span>Travel</div>
+ <div class="chip" id="c0" data-p="-120,-610,160"><span class="d" style="background:#6aa8ff"></span>Payments</div>
+ <div class="chip" id="c1" data-p="225,-340,140"><span class="d" style="background:#8ff0c6"></span>Savings</div>
+ <div class="chip" id="c2" data-p="-215,-10,150"><span class="d" style="background:#ffb547"></span>Stocks</div>
+ <div class="chip" id="c3" data-p="190,420,150"><span class="d" style="background:#c79bff"></span>Travel</div>
 </div></div></div>
 
 <div class="L" id="s5"><div class="h" id="h5" style="top:250px">One app. <span style="color:rgba(255,255,255,.5)">Every card.</span><small>Metal, virtual, travel, savings</small></div>
  <div class="cam"><div class="world" id="w5" style="top:1080px"></div></div></div>
 
-<div class="L" id="s6"><div class="kt" id="k6" style="top:700px;font-size:124px"></div><div class="kt" id="k6b" style="top:855px;font-size:124px;color:rgba(255,255,255,.5)"></div><div id="tile">Revolut</div></div>
+<div class="L" id="s6"><div class="kt" id="k6" style="top:800px;font-size:110px"></div><div class="kt" id="k6b" style="top:940px;font-size:110px;color:rgba(255,255,255,.5)"></div><div id="tile">Revolut</div></div>
 <canvas id="grain" width="540" height="960"></canvas>
 </div>
 <script>
@@ -192,22 +192,24 @@ window.setT=function(t0){
    const f=io(r(t,5.5,7.2)); const [d,a,last]=pathUpTo(CP,Math.max(.02,f),290); $('cl').setAttribute('d',d); $('ca').setAttribute('d',a);
    $('cdot').setAttribute('cx',last[0]); $('cdot').setAttribute('cy',last[1]); $('cr').textContent=(1.0710+0.0132*f).toFixed(4);
    S('note',{opacity:.9*r(t,5.6,6)}); }
- // S4 3D phone: 3 shots, each a different camera angle (hard cuts), chips fly in from depth with blur
+ // S4 3D phone: ONE continuous camera move (Jan 12-21): rises close-up, tilts and zooms from part to part
+ // (balance -> top -> chart -> transactions -> pull back); a chip pops out next to each part with a bounce
  vis('s4',t,7.55,10.75,.12,.3);
- { const SH=[[7.55,8.55,[38,26],[-18,-8],[-10,-6],[1500,330],[1.5,1.55]],
-             [8.55,9.6,[22,15],[24,12],[7,4],[300,250],[1.62,1.7]],
-             [9.6,10.75,[16,9],[-16,10],[-4,-2],[150,110],[1.12,1.04]]];
-   let k=0; for(let i=0;i<3;i++) if(t>=SH[i][0]) k=i; const [a0,a1,RX,RY,RZ,TY,SC]=SH[k];
-   const q=k===0?eo(r(t,a0,a1)):io(r(t,a0,a1));
-   const rx=mix(RX[0],RX[1],q), ry=mix(RY[0],RY[1],q), rz=mix(RZ[0],RZ[1],q), ty=mix(TY[0],TY[1],q), sc=mix(SC[0],SC[1],q);
-   S('w4',{transform:`translateY(${ty-200}px) scale(${sc}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`});
-   const pf=io(r(t,7.9,9.4)); const [d,a]=pathUpTo(PP,Math.max(.02,pf),260); $('pl').setAttribute('d',d); $('pa').setAttribute('d',a);
-   $('pbal').textContent='€'+fmt(12480*mix(.9,1,io(r(t,7.8,9.0))),0);
-   const CH=[['c1',7.85,[900,-200,700]],['c0',8.7,[-700,-600,600]],['c2',8.9,[-900,300,700]],['c3',9.75,[800,500,600]]];
-   CH.forEach(([id,t1,dv],i)=>{const [x,y,z]=$(id).dataset.p.split(',').map(Number), p=eo(r(t,t1,t1+.55)), v=1-p;
-     const fl=Math.sin(t*1.4+i)*10, SPX=[1,.6,.95][k], SPY=[1,1,1.15][k];
-     S(id,{left:'0px',top:'0px',opacity:cl(r(t,t1,t1+.12)),filter:`blur(${v*v*22}px)`,
-       transform:`translate3d(${x*SPX-120+dv[0]*v*v}px,${y*SPY-50+dv[1]*v*v+fl}px,${z+dv[2]*v*v}px) rotateY(${-ry}deg) rotateX(${-rx*.6}deg) scale(${1/sc*1.25})`})}); }
+ { const K=[[7.55,1.45,42,-12,-6,0,-250,1500],[8.1,1.5,28,-10,-8,60,-300,-40],[8.7,1.58,22,10,-3,70,-260,-60],
+            [9.35,1.62,18,-14,5,-40,0,-40],[9.95,1.58,20,12,-2,50,240,-80],[10.75,1.12,14,6,0,0,-40,0]];
+   const cr=(p0,p1,p2,p3,u)=>.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u);
+   let j=0; for(let i=0;i<K.length-1;i++) if(t>=K[i][0]) j=i; j=Math.min(j,K.length-2);
+   let u=r(t,K[j][0],K[j+1][0]); if(j===0) u=1-Math.pow(1-u,3); // first segment: decelerating rise
+   const P=k=>{const a=K[Math.max(0,j-1)][k],b=K[j][k],c=K[j+1][k],d=K[Math.min(K.length-1,j+2)][k];return cr(a,b,c,d,u)};
+   const sc=P(1),rx=P(2),ry=P(3),rz=P(4),fx=P(5),fy=P(6),ty=P(7);
+   S('w4',{transform:`translateY(${ty-40}px) scale(${sc}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) translate3d(${-fx}px,${-fy}px,0)`});
+   const pf=io(r(t,8.9,9.7)); const [d,a]=pathUpTo(PP,Math.max(.02,pf),260); $('pl').setAttribute('d',d); $('pa').setAttribute('d',a);
+   $('pbal').textContent='€'+fmt(12480*mix(.9,1,io(r(t,7.8,8.6))),0);
+   const CH=[['c1',8.0],['c0',8.5],['c2',9.05],['c3',9.65]];
+   CH.forEach(([id,t1],i)=>{const [x,y,z]=$(id).dataset.p.split(',').map(Number), p=el(r(t,t1,t1+.8)), o=cl(r(t,t1,t1+.1));
+     const fl=Math.sin(t*1.5+i)*8;
+     S(id,{left:'0px',top:'0px',opacity:o,filter:`blur(${(1-cl(r(t,t1,t1+.25)))*10}px)`,
+       transform:`translate3d(${x-120}px,${y-50+fl}px,${z}px) rotateZ(${-rz}deg) rotateY(${-ry}deg) rotateX(${-rx}deg) scale(${(1/sc)*1.0*Math.max(0,p)})`})}); }
  // S5 metal cards: cascade -> fan
  vis('s5',t,10.6,13.35,.2,.3);
  { const hp=eo(r(t,10.65,11.2)); S('h5',{opacity:hp,transform:`translateY(${(1-hp)*50}px)`,filter:`blur(${(1-hp)*12}px)`});
@@ -220,11 +222,11 @@ window.setT=function(t0){
      const x=mix(cx,fx,fan), y=mix(cy,fy,fan)+(1-a)*900, z=mix(cz,-i*10,fan), rzz=mix(-14,fr,fan);
      S('cd'+i,{zIndex:i,transformOrigin:'12% 88%',transform:`translate3d(${x}px,${y}px,${z}px) rotateZ(${rzz}deg) rotateX(${(1-a)*40}deg)`,opacity:cl(a*2)});
      S('sh'+i,{transform:`translateX(${mix(-60,60,io(r(t,10.8+i*.1,13.2)))}%)`}); }); }
- // S6 end
+ // S6 end (Jan 12-21): lines land in the centre, hold, slide up and away, then a smaller name tile pops in the centre
  vis('s6',t,13.2,15.5,.2,.01);
- words($('k6'),'Your money.',t,13.25,.16,.5); words($('k6b'),'No borders.',t,13.6,.16,.5);
- { const up=io(r(t,14.1,14.7)); S('k6',{transform:`translateY(${-up*360}px)`}); S('k6b',{transform:`translateY(${-up*360}px)`});
-   const tp=el(r(t,14.3,15.2)); S('tile',{transform:`scale(${tp})`,opacity:cl(r(t,14.3,14.45))}); }
+ words($('k6'),'Your money.',t,13.25,.16,.5); words($('k6b'),'No borders.',t,13.55,.16,.5);
+ { const out=io(r(t,14.45,14.85)); ['k6','k6b'].forEach(id=>S(id,{transform:`translateY(${-out*260}px)`,opacity:1-out,filter:`blur(${out*14}px)`}));
+   const tp=el(r(t,14.7,15.45)); S('tile',{transform:`scale(${tp})`,opacity:cl(r(t,14.7,14.82))}); }
 };
 document.fonts.ready.then(()=>{window.setT(0);document.title='ok'});
 </script></body></html>
