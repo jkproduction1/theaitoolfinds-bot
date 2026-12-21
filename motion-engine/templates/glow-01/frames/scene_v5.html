@@ -1,0 +1,235 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>glow-01 v2 · Revolut story (stills)</title>
+<!-- Motion Engine glow-01 "Glow UI" v2 (Jan 2026-12-20 feedback: currencies with flags like the ref, richer conversion with a graph,
+  3D phone with a moving camera and chips that pop out with bounce, metal cards that cascade and then fan out).
+  Story: "Send money anywhere." -> add a currency (flag list, tap Add) -> €1,000 converts into 4 currencies + EUR→USD chart ->
+  3D phone with balance chart, camera orbits, feature chips pop -> "One app. Every card." metal cards cascade -> fan ->
+  "Your money. No borders." -> name tile. Brand only as plain text, no logos; rates are illustrative UI (labelled). -->
+<style>
+@font-face{font-family:I;font-weight:400;src:url(inter-latin-400-normal.woff2)}
+@font-face{font-family:I;font-weight:600;src:url(inter-latin-600-normal.woff2)}
+@font-face{font-family:I;font-weight:800;src:url(inter-latin-800-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#04050d;font-family:I,sans-serif;color:#fff}
+#stage{position:absolute;inset:0;overflow:hidden;background:#04050d}
+#glow{position:absolute;left:-320px;right:-320px;bottom:-560px;height:1500px;border-radius:50%;
+ background:radial-gradient(50% 50% at 50% 50%,#2a8bff 0%,#0d55ff 28%,rgba(20,45,210,.5) 52%,rgba(4,5,13,0) 74%);filter:blur(40px)}
+#glow2{position:absolute;left:-200px;top:-420px;width:1100px;height:1000px;border-radius:50%;background:radial-gradient(circle,rgba(70,80,255,.28),rgba(4,5,13,0) 62%);filter:blur(30px)}
+#grain{position:absolute;inset:0;opacity:.08;mix-blend-mode:overlay;width:1080px;height:1920px}
+.L{position:absolute;inset:0;opacity:0}
+.kt{position:absolute;left:0;right:0;text-align:center;font-weight:600;letter-spacing:-.035em;white-space:nowrap}
+.kt span{display:inline-block}
+.h{position:absolute;left:0;right:0;text-align:center;font-weight:600;font-size:62px;letter-spacing:-.03em}
+.h small{display:block;font-size:30px;font-weight:400;color:rgba(255,255,255,.5);letter-spacing:0;margin-top:12px}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1.5px solid rgba(255,255,255,.13);
+ box-shadow:0 30px 80px rgba(0,0,20,.55),inset 0 1px 0 rgba(255,255,255,.16);border-radius:34px}
+.flag{width:84px;height:84px;border-radius:50%;overflow:hidden;position:relative;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.flag i{position:absolute;display:block}
+.row{position:absolute;left:130px;width:820px;height:136px;display:flex;align-items:center;gap:28px;padding:0 32px}
+.row b{display:block;font-size:38px;font-weight:600}.row small{display:block;font-size:27px;color:rgba(255,255,255,.5);margin-top:4px}
+.row .ck{margin-left:auto;width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#0a0c1c}
+#add{position:absolute;left:390px;top:1400px;width:300px;height:116px;border-radius:58px;background:#fff;color:#0a0c1c;font-weight:600;font-size:46px;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 60px rgba(40,110,255,.6)}
+.tap{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,.5) 45%,rgba(255,255,255,0) 72%)}
+.rip{position:absolute;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:5px solid rgba(255,255,255,.85)}
+/* converter */
+#cv{position:absolute;left:90px;width:900px;top:300px;height:300px;padding:40px 46px}
+#cv .lab{font-size:30px;color:rgba(255,255,255,.55)}
+#cv .amt{font-size:118px;font-weight:800;letter-spacing:-.05em;margin-top:6px}
+#cv .flag{position:absolute;right:46px;top:46px;width:96px;height:96px}
+.out{position:absolute;left:90px;width:900px;height:128px;display:flex;align-items:center;gap:26px;padding:0 34px}
+.out .flag{width:72px;height:72px}
+.out b{font-size:34px;font-weight:600}.out small{display:block;font-size:24px;color:rgba(255,255,255,.45);margin-top:2px}
+.out .v{margin-left:auto;font-size:52px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#8ff0c6}
+#chart{position:absolute;left:90px;width:900px;top:1290px;height:420px;padding:34px 40px}
+#chart .t{font-size:30px;color:rgba(255,255,255,.6)}#chart .t b{color:#fff;font-weight:600}
+#chart .r{position:absolute;right:40px;top:30px;font-size:30px;font-weight:600;color:#8ff0c6}
+#chart svg{position:absolute;left:30px;top:100px}
+#note{position:absolute;left:0;right:0;top:1740px;text-align:center;font-size:24px;color:rgba(255,255,255,.35)}
+/* 3D */
+.cam{position:absolute;inset:0;perspective:2200px;perspective-origin:50% 45%}
+.world{position:absolute;left:540px;top:1000px;transform-style:preserve-3d}
+.ph{position:absolute;left:-270px;top:-560px;width:540px;height:1120px;transform-style:preserve-3d}
+.ph .lay{position:absolute;inset:0;border-radius:86px;background:#3c3e4a}
+.ph .face{position:absolute;inset:0;border-radius:86px;background:#0e0f15;box-shadow:inset 0 0 0 4px #5a5d6b}
+.scr{position:absolute;inset:16px;border-radius:72px;background:radial-gradient(120% 60% at 50% 0%,#1a2a6b 0%,#0b0f24 45%,#06070c 100%);overflow:hidden;color:#fff}
+.isl{position:absolute;left:50%;top:24px;width:150px;height:44px;margin-left:-75px;border-radius:22px;background:#000}
+.scr .tm{position:absolute;left:52px;top:30px;font-weight:600;font-size:28px}
+.scr .bl{position:absolute;left:0;right:0;top:150px;text-align:center}
+.scr .bl small{display:block;font-size:26px;color:rgba(255,255,255,.55)}.scr .bl b{display:block;font-size:92px;font-weight:800;letter-spacing:-.05em}
+.scr .bl em{display:inline-block;font-style:normal;font-size:24px;font-weight:600;color:#8ff0c6;background:rgba(143,240,198,.14);padding:6px 16px;border-radius:999px;margin-top:8px}
+.scr svg{position:absolute;left:0;top:420px}
+.scr .tx{position:absolute;left:30px;right:30px;height:96px;display:flex;align-items:center;gap:20px;font-size:28px;background:rgba(255,255,255,.06);border-radius:26px;padding:0 20px}
+.scr .tx i{width:64px;height:64px;border-radius:20px;flex:none}
+.scr .tx b{font-weight:600}.scr .tx span{margin-left:auto;font-weight:600}
+.scr .wm{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-weight:800;font-size:44px;letter-spacing:-.05em;color:#fff}
+.chip{position:absolute;padding:24px 42px;border-radius:999px;font-weight:600;font-size:42px;white-space:nowrap;color:#fff;
+ background:linear-gradient(180deg,rgba(52,62,120,.95),rgba(20,24,56,.95));border:1.5px solid rgba(160,180,255,.4);box-shadow:0 30px 70px rgba(0,0,40,.65)}
+.chip .d{display:inline-block;width:20px;height:20px;border-radius:50%;margin-right:16px;vertical-align:2px}
+/* metal cards */
+.cd{position:absolute;left:-330px;top:-208px;width:660px;height:416px;transform-style:preserve-3d}
+.cd .lay{position:absolute;inset:0;border-radius:36px}
+.cd .face{position:absolute;inset:0;border-radius:36px;overflow:hidden}
+.cd .sh{position:absolute;inset:-50%;background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.45) 48%,rgba(255,255,255,0) 60%);mix-blend-mode:soft-light}
+.cd .nm{position:absolute;left:44px;top:36px;font-weight:800;font-size:52px;letter-spacing:-.05em}
+.cd .chp{position:absolute;left:46px;top:170px;width:92px;height:72px;border-radius:14px;background:linear-gradient(135deg,#f3dc9a,#b8913f 55%,#e8cf86);box-shadow:inset 0 0 0 2px rgba(90,60,10,.35)}
+.cd .chp::before{content:'';position:absolute;left:30px;top:0;bottom:0;width:32px;border-left:2px solid rgba(90,60,10,.4);border-right:2px solid rgba(90,60,10,.4)}
+.cd .chp::after{content:'';position:absolute;left:0;right:0;top:34px;border-top:2px solid rgba(90,60,10,.4)}
+.cd .nf{position:absolute;right:48px;top:42px;width:50px;height:50px}
+.cd .num{position:absolute;left:46px;bottom:40px;font-family:ui-monospace,monospace;font-size:32px;letter-spacing:.08em}
+.cd .tp{position:absolute;right:46px;bottom:36px;font-weight:600;font-size:34px}
+#tile{position:absolute;left:400px;top:820px;width:280px;height:280px;border-radius:68px;background:#fff;color:#0a0c1c;display:flex;align-items:center;justify-content:center;
+ font-weight:800;font-size:58px;letter-spacing:-.05em;box-shadow:0 30px 90px rgba(30,110,255,.6)}
+</style></head>
+<body><div id="stage">
+<div id="glow2"></div><div id="glow"></div>
+
+<div class="L" id="s1" style="perspective:1400px"><div class="kt" id="k1" style="top:860px;font-size:92px"></div><div class="kt" id="k1b" style="top:860px;font-size:92px"></div></div>
+
+<div class="L" id="s2"><div class="h" id="h2" style="top:300px">Add a currency<small>Hold and swap currencies in one app</small></div>
+ <div id="rows"></div><div id="add">Add</div><div class="tap" id="tp2"></div><div class="rip" id="rp2"></div></div>
+
+<div class="L" id="s3">
+ <div id="cv" class="glass"><div class="lab">You convert</div><div class="amt" id="cva">€1,000</div><div class="flag" id="cvf"></div></div>
+ <div id="outs"></div>
+ <div id="chart" class="glass"><div class="t"><b>EUR → USD</b> · last 30 days</div><div class="r" id="cr">1.0842</div>
+  <svg width="840" height="290" viewBox="0 0 840 290"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d8bff" stop-opacity=".55"/><stop offset="1" stop-color="#3d8bff" stop-opacity="0"/></linearGradient></defs>
+   <g stroke="rgba(255,255,255,.07)" stroke-width="2"><line x1="0" y1="60" x2="840" y2="60"/><line x1="0" y1="140" x2="840" y2="140"/><line x1="0" y1="220" x2="840" y2="220"/></g>
+   <path id="ca" fill="url(#ga)"/><path id="cl" fill="none" stroke="#6aa8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle id="cdot" r="14" fill="#fff" stroke="#3d8bff" stroke-width="6"/></svg></div>
+ <div id="note">Illustrative rates</div>
+</div>
+
+<div class="L" id="s4"><div class="cam"><div class="world" id="w4">
+ <div class="ph" id="ph"><div id="phl"></div><div class="face"><div class="scr"><div class="isl"></div><div class="tm">9:41</div>
+  <div class="bl"><small>Total balance</small><b id="pbal">€12,480</b><em>▲ 2.4% this month</em></div>
+  <svg width="508" height="260" viewBox="0 0 508 260"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d8dff" stop-opacity=".45"/><stop offset="1" stop-color="#3d6bff" stop-opacity="0"/></linearGradient></defs>
+   <path id="pa" fill="url(#gp)"/><path id="pl" fill="none" stroke="#7fb2ff" stroke-width="6" stroke-linecap="round"/></svg>
+  <div class="tx" style="top:700px"><i style="background:linear-gradient(135deg,#ff8a5c,#e0245e)"></i><b>Coffee · Lisbon</b><span>−€3.80</span></div>
+  <div class="tx" style="top:800px"><i style="background:linear-gradient(135deg,#6be0b0,#1b7cff)"></i><b>Salary</b><span style="color:#8ff0c6">+€3,200</span></div>
+  <div class="wm">Revolut</div></div></div></div>
+ <div class="chip" id="c0" data-p="-130,-640,160"><span class="d" style="background:#6aa8ff"></span>Payments</div>
+ <div class="chip" id="c1" data-p="185,-380,140"><span class="d" style="background:#8ff0c6"></span>Savings</div>
+ <div class="chip" id="c2" data-p="-220,-40,150"><span class="d" style="background:#ffb547"></span>Stocks</div>
+ <div class="chip" id="c3" data-p="215,-140,150"><span class="d" style="background:#c79bff"></span>Travel</div>
+</div></div></div>
+
+<div class="L" id="s5"><div class="h" id="h5" style="top:250px">One app. <span style="color:rgba(255,255,255,.5)">Every card.</span><small>Metal, virtual, travel, savings</small></div>
+ <div class="cam"><div class="world" id="w5" style="top:1080px"></div></div></div>
+
+<div class="L" id="s6"><div class="kt" id="k6" style="top:800px;font-size:110px"></div><div class="kt" id="k6b" style="top:940px;font-size:110px;color:rgba(255,255,255,.5)"></div><div id="tile">Revolut</div></div>
+<canvas id="grain" width="540" height="960"></canvas>
+</div>
+<script>
+const $=id=>document.getElementById(id), cl=x=>x<0?0:x>1?1:x, mix=(a,b,t)=>a+(b-a)*t;
+const eo=x=>{x=cl(x);return x===1?1:1-Math.pow(2,-10*x)}, io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const bk=(x,c1=1.6)=>{x=cl(x);const c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const el=x=>{x=cl(x);if(x===0||x===1)return x;return Math.pow(2,-10*x)*Math.sin((x*10-.75)*(2*Math.PI)/3)+1}; // elastic out (bounce pop)
+const r=(t,a,b)=>cl((t-a)/(b-a));
+const S=(id,o)=>Object.assign((typeof id==='string'?$(id):id).style,o);
+function vis(id,t,a,b,fi=.25,fo=.25){const o=Math.min(r(t,a,a+fi),1-r(t,b-fo,b));$(id).style.opacity=o;return o}
+function swirl(e,txt,t,a,b){ // letters arc in (3D swirl + blur), whole line blurs out to the right
+  const out=r(t,b-.18,b); e.innerHTML=[...txt].map((c,i)=>{const p=eo(r(t,a+i*.022,a+i*.022+.4));
+   return `<span style="display:inline-block;opacity:${p*(1-out)};transform:translate3d(${(1-p)*-60+out*80}px,${(1-p)*(40+Math.sin(i)*30)}px,${(1-p)*-260}px) rotateY(${(1-p)*-70}deg) rotateZ(${(1-p)*-18}deg);filter:blur(${(1-p)*10+out*14}px)">${c===' '?'&nbsp;':c}</span>`}).join('');}
+function words(e,txt,t,t0,step,dur){e.innerHTML=txt.split(' ').map((w,i)=>{const p=eo(r(t,t0+i*step,t0+i*step+dur));return `<span style="opacity:${p};transform:translateY(${(1-p)*70}px);filter:blur(${(1-p)*20}px)">${w}&nbsp;</span>`}).join('')}
+// ---- flags (simple national flags drawn in CSS)
+function flag(c){const b=(x)=>`<i style="${x}"></i>`;
+ if(c==='EU'){let s=b('inset:0;background:#1e3fae');for(let k=0;k<12;k++){const a=k/12*6.283;s+=b(`left:${42+24*Math.cos(a)-4}px;top:${42+24*Math.sin(a)-4}px;width:8px;height:8px;border-radius:50%;background:#ffd23f`)}return s}
+ if(c==='US')return b('inset:0;background:repeating-linear-gradient(180deg,#c8102e 0 12%,#fff 12% 24%)')+b('left:0;top:0;width:48%;height:54%;background:#13286b');
+ if(c==='CZ')return b('inset:0;background:linear-gradient(180deg,#fff 50%,#d7141a 50%)')+b('left:0;top:0;width:55%;height:100%;background:#11457e;clip-path:polygon(0 0,100% 50%,0 100%)');
+ if(c==='DK')return b('inset:0;background:#c8102e')+b('left:30%;top:0;width:14%;height:100%;background:#fff')+b('left:0;top:43%;width:100%;height:14%;background:#fff');
+ if(c==='SE')return b('inset:0;background:#0b5aa8')+b('left:30%;top:0;width:14%;height:100%;background:#fecb00')+b('left:0;top:43%;width:100%;height:14%;background:#fecb00');
+ if(c==='PL')return b('inset:0;background:linear-gradient(180deg,#fff 50%,#dc143c 50%)');
+ if(c==='CH')return b('inset:0;background:#d52b1e')+b('left:43%;top:22%;width:14%;height:56%;background:#fff')+b('left:22%;top:43%;width:56%;height:14%;background:#fff');}
+const ROWS=[['EU','Euro','EUR · €'],['US','US Dollar','USD · $'],['CZ','Czech Koruna','CZK · Kč'],['DK','Danish Krone','DKK · kr'],['CH','Swiss Franc','CHF · Fr']];
+$('rows').innerHTML=ROWS.map((x,i)=>`<div class="row glass" id="rw${i}" style="top:${520+i*160}px"><div class="flag">${flag(x[0])}</div><div><b>${x[1]}</b><small>${x[2]}</small></div><div class="ck" id="ck${i}"></div></div>`).join('');
+$('cvf').innerHTML=flag('EU');
+const OUTS=[['US','US Dollar','USD',1084.20,'$',2],['CZ','Czech Koruna','CZK',24310,'',0,' Kč'],['DK','Danish Krone','DKK',7458,'',0,' kr'],['CH','Swiss Franc','CHF',938.40,'Fr ',2]];
+$('outs').innerHTML=OUTS.map((x,i)=>`<div class="out glass" id="o${i}" style="top:${640+i*150}px"><div class="flag">${flag(x[0])}</div><div><b>${x[2]}</b><small>${x[1]}</small></div><div class="v" id="ov${i}"></div></div>`).join('');
+// chart data (deterministic wiggle, ends up)
+const CP=[];for(let i=0;i<=30;i++){const x=i/30*840;const y=170-i*2.6+28*Math.sin(i*.9)+14*Math.sin(i*2.3);CP.push([x,y])}
+const PP=[];for(let i=0;i<=24;i++){const x=i/24*508;const y=200-i*5.2+22*Math.sin(i*.8)+10*Math.sin(i*2.1);PP.push([x,y])}
+function pathUpTo(P,f,h){const n=Math.max(1,Math.floor(f*(P.length-1)));const pts=P.slice(0,n+1);const fr=f*(P.length-1)-n;
+ if(n<P.length-1&&fr>0){const a=P[n],b=P[n+1];pts.push([mix(a[0],b[0],fr),mix(a[1],b[1],fr)])}
+ const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');const last=pts[pts.length-1];
+ return [d,d+` L${last[0].toFixed(1)} ${h} L0 ${h} Z`,last]}
+// phone thickness layers
+$('phl').innerHTML=Array.from({length:10},(_, k)=>`<div class="lay" style="transform:translateZ(${-2-k*2.2}px);background:${k<2?'#6b6e7c':'#2c2e38'}"></div>`).join('');
+// metal cards
+const CARDS=[['silver','linear-gradient(135deg,#f4f5f7,#b8bcc4 40%,#e9ebef 60%,#9ea3ad)','#2a2d36','•••• 4821','Metal'],
+ ['blue','linear-gradient(135deg,#3d7bff,#1238c9 50%,#2e63f0 70%,#0b2a9a)','#fff','•••• 0917','Travel'],
+ ['graphite','linear-gradient(135deg,#4a4d58,#1b1c22 50%,#353843 70%,#121318)','#e9ebef','•••• 3305','Virtual'],
+ ['rose','linear-gradient(135deg,#ffb08a,#e0603d 45%,#ff9a6e 65%,#b8401f)','#fff','•••• 7712','Savings']];
+const NF='<svg class="nf" viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M14 12c6 8 6 18 0 26"/><path d="M23 7c9 11 9 25 0 36"/><path d="M32 2c12 14 12 32 0 46"/></svg>';
+$('w5').innerHTML=CARDS.map((c,i)=>`<div class="cd" id="cd${i}" style="color:${c[2]}">`+Array.from({length:4},(_,k)=>`<div class="lay" style="transform:translateZ(${-1.5-k*1.6}px);background:${k?'#55585f':'#8a8d95'}"></div>`).join('')+
+ `<div class="face" style="background:${c[1]}"><div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,rgba(0,0,0,.04) 2px 4px)"></div><div class="sh" id="sh${i}"></div><div class="nm">Revolut</div><div class="chp"></div>${NF}<div class="num">${c[3]}</div><div class="tp">${c[4]}</div></div></div>`).join('');
+const g=$('grain').getContext('2d');
+function grain(seed){const im=g.createImageData(540,960);let s=seed*9301+49297;for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)}
+const fmt=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+window.setT=function(t0){
+ const t=t0+0.65;  // v2: hook shortened by 0.65 s, everything after it moves earlier
+ grain(Math.floor(t0*30)+1);
+ S('glow',{transform:`translateY(${Math.sin(t*.6)*40}px) scale(${1+.05*Math.sin(t*.9)})`});
+ // S1 hook
+ vis('s1',t0,0,1.3,.01,.2);
+ swirl($('k1'),'Send money',t0,0,.62); swirl($('k1b'),'anywhere.',t0,.6,1.3);
+ S('k1',{transform:`translate(${mix(-40,30,r(t0,0,.7))}px,${mix(40,-10,r(t0,0,.7))}px)`}); S('k1b',{transform:`translate(${mix(-30,20,r(t0,.6,1.3))}px,0) scale(${mix(1,1.08,r(t0,.6,1.3))})`});
+ // S2 add a currency
+ vis('s2',t,1.85,4.5,.25,.3);
+ { const hp=eo(r(t,1.9,2.5)); S('h2',{opacity:hp,transform:`translateY(${(1-hp)*50}px)`,filter:`blur(${(1-hp)*12}px)`}); }
+ ROWS.forEach((x,i)=>{const p=bk(r(t,2.05+i*.09,2.6+i*.09));S('rw'+i,{transform:`translateY(${(1-p)*130}px) scale(${.92+.08*p})`,opacity:cl(p*1.5)})});
+ const sel=r(t,3.55,3.75); S('rw3',{borderColor:`rgba(120,170,255,${.13+.7*sel})`,background:`linear-gradient(180deg,rgba(70,130,255,${.1+.22*sel}),rgba(255,255,255,.04))`});
+ const ck=el(r(t,3.6,4.2)); S('ck3',{background:sel>0?'#8ff0c6':'transparent',borderColor:sel>0?'#8ff0c6':'rgba(255,255,255,.25)',transform:`scale(${sel>0?ck:1})`}); $('ck3').textContent=sel>0?'✓':'';
+ const ap=el(r(t,2.6,3.3)); S('add',{transform:`scale(${ap*(t>3.45&&t<3.6?.92:1)})`});
+ const tp=eo(r(t,3.05,3.45)); S('tp2',{left:(560+(1-tp)*120)+'px',top:(1470+(1-tp)*140)+'px',opacity:cl(tp*2)*(1-r(t,3.7,3.95)),transform:`scale(${t>3.45&&t<3.6?.8:1})`});
+ const rp=r(t,3.48,3.95); S('rp2',{left:'540px',top:'1458px',transform:`scale(${.3+1.1*eo(rp)})`,opacity:rp>0&&rp<1?(1-rp):0});
+ // S3 conversion + chart
+ vis('s3',t,4.35,7.7,.25,.3);
+ { const p=bk(r(t,4.4,5.0)); S('cv',{transform:`translateY(${(1-p)*-120}px) scale(${.94+.06*p})`}); }
+ OUTS.forEach((x,i)=>{const p=bk(r(t,4.75+i*.1,5.3+i*.1));S('o'+i,{transform:`translateX(${(1-p)*(i%2?160:-160)}px)`,opacity:cl(p*1.5)});
+   const v=x[3]*io(r(t,5.0+i*.1,6.2+i*.1)); $('ov'+i).textContent=x[4]+fmt(v,x[5])+(x[6]||'');});
+ { const p=bk(r(t,5.2,5.8)); S('chart',{transform:`translateY(${(1-p)*160}px)`,opacity:cl(p*1.5)});
+   const f=io(r(t,5.5,7.2)); const [d,a,last]=pathUpTo(CP,Math.max(.02,f),290); $('cl').setAttribute('d',d); $('ca').setAttribute('d',a);
+   $('cdot').setAttribute('cx',last[0]); $('cdot').setAttribute('cy',last[1]); $('cr').textContent=(1.0710+0.0132*f).toFixed(4);
+   S('note',{opacity:.9*r(t,5.6,6)}); }
+ // S4 3D phone: ONE continuous camera move (Jan 12-21): rises close-up, tilts and zooms from part to part
+ // (balance -> top -> chart -> transactions -> pull back); a chip pops out next to each part with a bounce
+ vis('s4',t,7.55,10.75,.12,.3);
+ { // v5 (Jan 12-21, ref 5.5-8.5 s): close-up on the TOP of the phone, one continuous orbit/roll, slight push-in;
+   // the camera eases toward each chip as it pops (no pan down the phone); at the end the phone sinks out of frame
+   const sm=x=>{x=cl(x);return x*x*(3-2*x)};
+   const rise=eo(r(t,7.55,8.3)), sw=sm(r(t,7.55,10.5)), sink=io(r(t,10.15,10.75));
+   const sc=mix(1.38,1.62,sm(r(t,7.6,10.3)));
+   const ty=(1-rise)*1500+sink*1400+60;
+   // focus path: start on the balance, drift toward each chip as it pops (cumulative = continuous)
+   const FP=[[8.0,80,-330],[8.45,0,-420],[8.9,-40,-220],[9.35,60,-230]];
+   let fx=0, fy=-300, px=0, py=-300; FP.forEach(([ti,x,y])=>{const w=sm(r(t,ti-.15,ti+.75)); fx+=(x-px)*w; fy+=(y-py)*w; px=x; py=y;});
+   const rx=mix(40,24,rise)-4*sw+3*Math.sin(t*1.1), ry=mix(-18,16,sw), rz=mix(-9,6,sw);
+   S('w4',{transform:`translateY(${ty}px) scale(${sc}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) translate3d(${-fx}px,${-fy}px,0)`});
+   const pf=io(r(t,8.0,9.6)); const [d,a]=pathUpTo(PP,Math.max(.02,pf),260); $('pl').setAttribute('d',d); $('pa').setAttribute('d',a);
+   $('pbal').textContent='€'+fmt(12480*mix(.9,1,io(r(t,7.8,8.6))),0);
+   const CH=[['c1',8.0],['c0',8.45],['c2',8.9],['c3',9.35]];
+   CH.forEach(([id,t1],i)=>{const [x,y,z]=$(id).dataset.p.split(',').map(Number), p=el(r(t,t1,t1+.8)), o=cl(r(t,t1,t1+.1));
+     const fl=Math.sin(t*1.5+i)*8;
+     S(id,{left:'0px',top:'0px',opacity:o,filter:`blur(${(1-cl(r(t,t1,t1+.25)))*10}px)`,
+       transform:`translate3d(${x-120}px,${y-50+fl}px,${z}px) rotateZ(${-rz}deg) rotateY(${-ry}deg) rotateX(${-rx}deg) scale(${(1/sc)*1.0*Math.max(0,p)})`})}); }
+ // S5 metal cards: cascade -> fan
+ vis('s5',t,10.6,13.35,.2,.3);
+ { const hp=eo(r(t,10.65,11.2)); S('h5',{opacity:hp,transform:`translateY(${(1-hp)*50}px)`,filter:`blur(${(1-hp)*12}px)`});
+   const fan=io(r(t,11.95,12.9)), cam=io(r(t,10.6,13.3));
+   S('w5',{transform:`rotateX(${mix(24,14,cam)}deg) rotateY(${mix(-20,8,cam)}deg) rotateZ(0deg)`});
+   CARDS.forEach((c,i)=>{const a=eo(r(t,10.7+i*.12,11.55+i*.12)), k=i-1.5;
+     // cascade (diagonal like a deck laid out) -> fan around the lower-left corner
+     const cx=k*70, cy=k*150, cz=-i*40;
+     const fx=30+k*20, fy=60-Math.abs(k)*10, fr=-30+i*20;
+     const x=mix(cx,fx,fan), y=mix(cy,fy,fan)+(1-a)*900, z=mix(cz,-i*10,fan), rzz=mix(-14,fr,fan);
+     S('cd'+i,{zIndex:i,transformOrigin:'12% 88%',transform:`translate3d(${x}px,${y}px,${z}px) rotateZ(${rzz}deg) rotateX(${(1-a)*40}deg)`,opacity:cl(a*2)});
+     S('sh'+i,{transform:`translateX(${mix(-60,60,io(r(t,10.8+i*.1,13.2)))}%)`}); }); }
+ // S6 end (Jan 12-21): lines land in the centre, hold, slide up and away, then a smaller name tile pops in the centre
+ vis('s6',t,13.2,15.5,.2,.01);
+ words($('k6'),'Your money.',t,13.25,.16,.5); words($('k6b'),'No borders.',t,13.55,.16,.5);
+ { const out=io(r(t,14.45,14.85)); ['k6','k6b'].forEach(id=>S(id,{transform:`translateY(${-out*260}px)`,opacity:1-out,filter:`blur(${out*14}px)`}));
+   const tp=el(r(t,14.7,15.45)); S('tile',{transform:`scale(${tp})`,opacity:cl(r(t,14.7,14.82))}); }
+};
+document.fonts.ready.then(()=>{window.setT(0);document.title='ok'});
+</script></body></html>
