@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if you got caught in a slot canyon flash flood</title>
+<!-- flood132 r0: /zack-d-films what if you got caught in a slot canyon flash flood. Facts (Scientific American, "Instant Peril: Flash Floods"):
+  a thunderstorm far away (up to "a hundred miles away") can send a sudden flood; "Just six inches of flowing water can sweep you off your feet";
+  Antelope Canyon, Arizona, 1997: the flood killed eleven tourists and filled the canyon "to a depth of eleven feet"; advice: "Get to higher ground".
+  Canyon, person and water = our own drawing. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">The storm can be <span class="hb">miles away</span></div>
+    <div class="cap" id="c2"><span class="hb">6 inches</span> of fast water can knock you down</div>
+    <div class="cap" id="c3">Arizona, 1997: the water rose <span class="hb">11 feet</span></div>
+    <div class="pill hot" id="pA">You<small>sunny sky above</small></div>
+    <div class="pill red" id="pB">Flood wave<small>mud, logs, rocks</small></div>
+    <div id="note">what-if · slot canyon, our reconstruction</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, labels, injectCSS, ready, softTex } from './studio.js';
+import { CAPCSS, caps } from './jup.js';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(46, [.55, .72, .95], [.85, .9, 1.0]);
+renderer.toneMappingExposure = 1.1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(13201);
+scene.fog = new THREE.FogExp2('#c9784a', .022);
+// ---- sandstone: layered, wavy bands (canvas texture)
+function sandTex(seed) { const r = mulberry32(seed); const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const g = c.getContext('2d');
+  for (let y = 0; y < 1024; y += 2) { const k = .5 + .5 * Math.sin(y * .045 + Math.sin(y * .011) * 3); const a = Math.round(160 + 70 * k), b = Math.round(70 + 45 * k), d = Math.round(35 + 25 * k);
+    g.fillStyle = `rgb(${a},${b},${d})`; g.fillRect(0, y, 512, 2); }
+  for (let i = 0; i < 4000; i++) { g.fillStyle = r() < .5 ? 'rgba(60,20,5,.12)' : 'rgba(255,200,150,.10)'; g.fillRect(r() * 512, r() * 1024, 1 + r() * 3, 1 + r() * 3); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 1); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const MZ = z => Math.sin(z * .12) * 1.6 + Math.sin(z * .31 + 1) * .5;
+// two walls: curved planes running along -z, swirly displacement
+function wall(side, seed) { const L = 90, Hh = 26, geo = new THREE.PlaneGeometry(L, Hh, 260, 90); const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i) + Hh / 2; // u along canyon, v height
+    const z = -u - L / 2 + 8; const meander = MZ(z);
+    const gap = 1.9 + v * .06 + .35 * Math.sin(v * .5 + z * .2) + .25 * Math.sin(v * 1.7 + z * .6 + seed);
+    p.setXYZ(i, meander + side * gap, v, z); }
+  geo.computeVertexNormals(); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: sandTex(seed), roughness: .9, side: THREE.DoubleSide, color: '#ffd0a8' }));
+  m.receiveShadow = m.castShadow = true; scene.add(m); return m; }
+wall(-1, 7); wall(1, 19);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 100), new THREE.MeshStandardMaterial({ color: '#c68a5a', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.z = -40; floor.receiveShadow = true; scene.add(floor);
+scene.add(new THREE.HemisphereLight('#ffe2c0', '#6a2a10', 1.4));
+const sun = new THREE.DirectionalLight('#fff4e0', 3.2); sun.position.set(2, 40, -6); sun.target.position.set(0, 0, -4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 14, bottom: -14, near: 1, far: 80 }); scene.add(sun, sun.target);
+// light beam shafts
+const beams = [];
+const beamMat = new THREE.MeshBasicMaterial({ color: '#ffe8c8', transparent: true, opacity: .16, depthWrite: false, blending: THREE.AdditiveBlending });
+for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.25, .7, 26, 16, 1, true), beamMat); b.position.set(.3 * (i - 1), 12, -3 - i * 6); b.rotation.z = .08; scene.add(b); beams.push(b); }
+// ---- the person (hoodie, jeans), seen from behind
+const suit = new THREE.MeshStandardMaterial({ color: '#2f5d8a', roughness: .85 }), jeans = new THREE.MeshStandardMaterial({ color: '#2b3a55', roughness: .85 });
+const skin = new THREE.MeshStandardMaterial({ color: '#c9906b', roughness: .7 }), hair = new THREE.MeshStandardMaterial({ color: '#2a1c14', roughness: .8 }), shoe = new THREE.MeshStandardMaterial({ color: '#e8e6e0', roughness: .6 });
+const pack = new THREE.MeshStandardMaterial({ color: '#d84a2a', roughness: .7 });
+const man = new THREE.Group(); scene.add(man); const body = new THREE.Group(); man.add(body);
+const sh = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+const add = (par, m, x, y, z) => { m.position.set(x, y, z); par.add(sh(m)); return m; };
+const cap = (r, l, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 10, 20), m);
+add(body, new THREE.Mesh(new RoundedBoxGeometry(.62, .7, .34, 5, .14), suit), 0, 1.68, 0);
+add(body, new THREE.Mesh(new RoundedBoxGeometry(.48, .55, .26, 4, .1), pack), 0, 1.7, .26);
+add(body, cap(.08, .1, skin), 0, 2.08, 0);
+const head = add(body, new THREE.Mesh(new THREE.SphereGeometry(.17, 32, 24), skin), 0, 2.28, -.01); head.scale.set(1, 1.15, 1.05);
+add(body, new THREE.Mesh(new THREE.SphereGeometry(.18, 32, 24, 0, Math.PI * 2, 0, Math.PI * .62), hair), 0, 2.31, .02).scale.set(1, 1.1, 1.08);
+function limb(x, y, l1, l2, r, endGeo, isLeg) { const g = new THREE.Group(); g.position.set(x, y, 0); body.add(g); const m = isLeg ? jeans : suit;
+  add(g, cap(r, l1, m), 0, -l1 / 2 - .05, 0); const j = new THREE.Group(); j.position.y = -l1 - .1; g.add(j);
+  add(j, cap(r * .9, l2, m), 0, -l2 / 2 - .05, 0); add(j, new THREE.Mesh(endGeo, isLeg ? shoe : skin), 0, -l2 - .14, isLeg ? -.07 : 0); return [g, j]; }
+const arms = [limb(-.38, 1.95, .3, .28, .08, new THREE.SphereGeometry(.07, 16, 12), false), limb(.38, 1.95, .3, .28, .08, new THREE.SphereGeometry(.07, 16, 12), false)];
+const legs = [limb(-.14, 1.22, .42, .4, .1, new RoundedBoxGeometry(.16, .12, .3, 3, .05), true), limb(.14, 1.22, .42, .4, .1, new RoundedBoxGeometry(.16, .12, .3, 3, .05), true)];
+// ---- the flood: a churning brown wall that rushes toward the camera, then a rising water level
+const wTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#6b4024'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 1400; i++) { const x = rnd() * 512, y = rnd() * 512, l = 20 + rnd() * 80; g.strokeStyle = rnd() < .5 ? 'rgba(200,150,100,.35)' : 'rgba(40,20,8,.35)'; g.lineWidth = 2 + rnd() * 6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + (rnd() - .5) * 30, x + l, y); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const waterMat = new THREE.MeshStandardMaterial({ map: wTex, color: '#b07a50', roughness: .35, metalness: .05 });
+const front = new THREE.Mesh(new THREE.PlaneGeometry(8, 6, 80, 60), waterMat); scene.add(front); // the wave face (displaced each frame)
+const flat = new THREE.Mesh(new THREE.PlaneGeometry(8, 80, 40, 200), waterMat); flat.rotation.x = -Math.PI / 2; scene.add(flat);
+const fp0 = front.geometry.attributes.position.array.slice(), lp0 = flat.geometry.attributes.position.array.slice();
+// foam + spray
+const NF = 900, fg = new THREE.BufferGeometry(), fpos = new Float32Array(NF * 3), fseed = []; for (let i = 0; i < NF; i++) fseed.push([rnd() * 2 - 1, rnd(), rnd(), rnd()]);
+fg.setAttribute('position', new THREE.BufferAttribute(fpos, 3));
+const foam = new THREE.Points(fg, new THREE.PointsMaterial({ map: softTex(), color: '#f3e2cc', size: .22, transparent: true, opacity: .8, depthWrite: false })); scene.add(foam);
+// logs
+const logs = []; for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 2 + rnd(), 10), new THREE.MeshStandardMaterial({ color: '#4a3020', roughness: .9 })); l.rotation.z = Math.PI / 2; l.userData = [rnd() * 2 - 1, rnd() * 3, rnd() * 6]; scene.add(l); logs.push(l); }
+const E = id => document.getElementById(id);
+let waveZ = -40, level = 0;
+const lab = labels(camera, [
+  { el: E('pA'), t0: .5, t1: 2.3, at: () => [man.position.x, 2.5, man.position.z], pos: (x, y) => [cl(x + 170, 280, 800), y - 260], col: '#ffb547' },
+  { el: E('pB'), t0: 2.5, t1: 4.6, at: () => [0, 2.2 + level, waveZ], pos: (x, y) => [cl(x - 120, 280, 800), cl(y - 300, 520, 1500)], col: '#ff4a4a' }]);
+function render(t) { t = cl(t, 0, DUR);
+  // wave arrives: far at t=1.8, at the person by ~4.4, then water rises to ~11 ft (3.35 m) around/over the camera's lower frame
+  const a = ramp(t, 1.6, 4.6); waveZ = -40 + 37 * (a * a * (1.5 - .5 * a));
+  const hFace = 1.2 + 2.4 * sm(ramp(t, 1.6, 3.6));
+  level = .2 * sm(ramp(t, 1.6, 4)) + 2.9 * sm(ramp(t, 4.0, 6.0));
+  // person: walks, stops + turns head at the roar (2.2), runs back toward camera (3.2), lifted by the water at the end
+  const walk = ramp(t, 0, 2.2), run = ramp(t, 3.0, 6.3), turn = sm(ramp(t, 2.1, 2.8)) * (1 - sm(ramp(t, 2.9, 3.2)));
+  const mz = -4.2 - 1.4 * walk + 3.2 * eout(run); man.position.set(MZ(mz), Math.max(0, level - 1.0) * .8, mz);
+  man.rotation.y = run > 0 ? Math.PI : 0; head.rotation.y = .9 * turn;
+  const ph = t < 2.2 ? t * 5.5 : t * 11, sw = t < 2.2 ? .35 : (t > 3 ? .7 : 0);
+  legs.forEach(([g, j], i) => { const s = i ? -1 : 1; g.rotation.x = s * Math.sin(ph) * sw; j.rotation.x = Math.max(0, -s * Math.sin(ph)) * sw * 1.2; });
+  arms.forEach(([g, j], i) => { const s = i ? 1 : -1; g.rotation.x = s * Math.sin(ph) * sw * .9; j.rotation.x = -.4; });
+  body.rotation.x = t > 3 ? .25 : 0;
+  // wave face: vertical sheet with churning bulges, leaning forward
+  const p = front.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = fp0[i * 3], y = fp0[i * 3 + 1] + 3; const yy = y / 6 * hFace;
+    p.setXYZ(i, x + MZ(waveZ), yy + level * .5 + .15 * Math.sin(x * 3 + t * 9), waveZ + .25 * Math.sin(y * 2 + t * 7 + x) + .35 * Math.sin(x * 1.3 - t * 5) + .6 * (yy / hFace) ** 2); }
+  p.needsUpdate = true; front.geometry.computeVertexNormals();
+  // water behind the face (fills the canyon behind it) + thin film ahead
+  const q = flat.geometry.attributes.position;
+  for (let i = 0; i < q.count; i++) { const x = lp0[i * 3], zz = -lp0[i * 3 + 1] - 40; const behind = zz < waveZ ? 1 : 0;
+    q.setXYZ(i, x + MZ(zz), -(zz) , (behind ? hFace * .85 + level * .5 : level - .25) + .08 * Math.sin(x * 4 + zz * .7 + t * 8)); }
+  q.needsUpdate = true; flat.geometry.computeVertexNormals(); flat.position.y = .02;
+  beams.forEach(b => b.visible = t < 3.4);
+  wTex.offset.set(t * .1, -t * .9);
+  const fa = fg.attributes.position.array;
+  fseed.forEach(([u, v, w, s], i) => { const life = (t * (.8 + s) + w) % 1; fa.set([MZ(waveZ) + u * 1.8, hFace * (.7 + .5 * v) + level * .5 + life * 1.4 * v, waveZ + .4 + life * 1.5], i * 3); });
+  fg.attributes.position.needsUpdate = true; foam.visible = t > 1.6;
+  logs.forEach((l, i) => { const [u, v, w] = l.userData; l.position.set(MZ(waveZ) + u * 1.2, hFace * .8 + level * .5 + .3 * Math.sin(t * 3 + i), waveZ - .5 - w * .3); l.rotation.y = t * (.6 + v * .3); l.visible = t > 2; });
+  // camera: low, looking up-canyon; pushes in, then rises a bit as the water comes; light shake when it hits
+  const push = eio(ramp(t, 0, 3.4)), hit = ramp(t, 3.6, 6.3), shk = .05 * sm(hit);
+  const cz = 5.5 - 1.5 * push + 4.5 * sm(hit);
+  camera.position.set(MZ(cz) + Math.sin(t * 27) * shk, 2.6 + .4 * push + level * .8 + 2.6 * sm(hit) + Math.cos(t * 31) * shk, cz);
+  camera.lookAt(V(MZ(-10), 1.6 + .6 * push + level * .6, -10)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.1], [2.3, 4.2], [4.4, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)) * (1 - sm(ramp(t, 4.2, 4.6))); }
+await ready(render);
+</script>
+</body>
+</html>

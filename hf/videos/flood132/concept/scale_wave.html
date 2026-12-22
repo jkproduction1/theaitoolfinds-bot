@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alaska's giant tsunami versus the Empire State Building</title>
+<!-- flood132 r2: /scale Alaska's giant tsunami versus the Empire State Building. Facts: USGS "Lituya Bay 1958" (July 9, 1958, a rockslide from the
+  cliff at the head of the bay; maximum altitude of the run-up 1,720 feet); NASA Earth Observatory "Lituya Bay's Apocalyptic Wave": M7.8 earthquake on
+  the Fairweather Fault, "a rockslide sent 90 million tons of rock plunging into the bay", run-up 1,720 feet (524 meters), "taller than New York's
+  Empire State Building", the wave "snapped all of the trees". Empire State Building 1,454 ft to the tip (official). 1 unit = 100 ft in this scene.
+  Mountains, bay and the generic stepped tower = our own drawing. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Alaska, 1958: <span class="hb">90 million tons</span> of rock hit a bay</div>
+    <div class="cap" id="c2">The wave ran <span class="hb">1,720&nbsp;ft</span> (524&nbsp;m) up the mountain</div>
+    <div class="cap" id="c3">Taller than the <span class="hb">Empire State Building</span></div>
+    <div class="pill hot" id="pA">Empire State Building<small>1,454 ft to the tip</small></div>
+    <div class="pill red" id="pB">1,720 ft<small>524 m · trees gone below this line</small></div>
+    <div id="note">true scale · our reconstruction</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready, softTex } from './studio.js';
+import { CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(34, [.42, .5, .6], [.78, .84, .9]);
+renderer.toneMappingExposure = 1.0; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(13203);
+scene.fog = new THREE.Fog('#aab6c2', 60, 160);
+const X0 = 4;   // shoreline; mountain rises to the right
+const hgt = (x, z) => { const s = Math.max(0, x - X0); return Math.min(30, s * 2.4) + (s > 0 ? .8 * Math.sin(z * .45 + x * .2) + .5 * Math.sin(z * 1.1) : 0) + Math.max(0, -z - 14) * .9; };
+function rockTex() { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#6d6a66'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 5000; i++) { g.fillStyle = rnd() < .5 ? 'rgba(40,38,36,.3)' : 'rgba(150,145,140,.25)'; g.fillRect(rnd() * 512, rnd() * 512, 2 + rnd() * 6, 2 + rnd() * 6); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 8); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const tGeo = new THREE.PlaneGeometry(80, 60, 240, 180); tGeo.rotateX(-Math.PI / 2);
+{ const p = tGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hgt(p.getX(i) + 10, p.getZ(i) - 10) - 1.2); }
+tGeo.translate(10, 0, -10); tGeo.computeVertexNormals();
+const ZC = new THREE.Plane(new THREE.Vector3(0, 0, -1), 3);
+const terrain = new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ map: rockTex(), roughness: .95, clippingPlanes: [ZC] })); terrain.receiveShadow = true; scene.add(terrain);
+// snow caps
+const snow = new THREE.Mesh(tGeo.clone(), new THREE.MeshStandardMaterial({ color: '#f4f6f8', roughness: .7 })); snow.position.y = .05; scene.add(snow);
+snow.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -25), ZC];
+// water skin that climbs the slope (clipped at the current run-up height)
+const runPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+const skin = new THREE.Mesh(tGeo.clone(), new THREE.MeshStandardMaterial({ color: '#5d6e6a', roughness: .25, metalness: .1, clippingPlanes: [runPlane, ZC, new THREE.Plane(new THREE.Vector3(1, 0, 0), -(X0 - .3))], transparent: true, opacity: .92 })); skin.position.y = .18; scene.add(skin);
+// the bay
+const bay = new THREE.Mesh(new THREE.PlaneGeometry(120, 80, 120, 80), new THREE.MeshStandardMaterial({ color: '#3c5560', roughness: .2, metalness: .2, clippingPlanes: [ZC] })); bay.rotation.x = -Math.PI / 2; bay.position.set(-10, 0, -10); scene.add(bay);
+const bp0 = bay.geometry.attributes.position.array.slice();
+// forest: dark cones on the slope; they vanish once the water has passed over them (trimline)
+const trees = []; const treeMat = new THREE.MeshStandardMaterial({ color: '#1f3a28', roughness: .9 });
+for (let i = 0; i < 1600; i++) { const x = X0 + .3 + rnd() * 12, z = -22 + rnd() * 25, y = hgt(x, z) - 1.2; if (y > 23) continue;
+  const tr = new THREE.Mesh(new THREE.ConeGeometry(.16, .7 + rnd() * .3, 6), treeMat); tr.position.set(x, y + .35, z); tr.castShadow = true; scene.add(tr); trees.push(tr); }
+// profile cap at the cut (z = 3): rock cross-section + the run-up water wedge
+const hp = x => hgt(x, 3) - 1.2;
+{ const sh = new THREE.Shape(); sh.moveTo(-20, -8); for (let x = -20; x <= 30; x += .25) sh.lineTo(x, Math.max(-1.2, hp(x))); sh.lineTo(30, -8);
+  const cap = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: '#4a4540', roughness: 1 })); cap.position.z = 3; scene.add(cap);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(40, 8), new THREE.MeshStandardMaterial({ color: '#29404a', roughness: .4 })); sea.position.set(-20 + X0, -4.6, 3.03); scene.add(sea); }
+const wedgeMat = new THREE.MeshStandardMaterial({ color: '#7fa6b0', roughness: .2, transparent: true, opacity: .88, side: THREE.DoubleSide });
+let wedge = null;
+function setWedge(run, t) { if (wedge) { scene.remove(wedge); wedge.geometry.dispose(); } if (run < .2) return;
+  const sh = new THREE.Shape(); const xs = [];
+  for (let x = -20; x <= 30; x += .2) { const g = Math.max(0, hp(x)); if (g > run) break; xs.push(x); }
+  const xr = xs[xs.length - 1]; sh.moveTo(-20, 0);
+  xs.forEach(x => { const g = Math.max(0, hp(x)); const bulge = x < X0 ? .4 + run * .14 * Math.exp(-((x - X0) ** 2) * .02) + .15 * Math.sin(x * 1.2 + t * 6) : g + .45 + .3 * (1 - (g / run)); sh.lineTo(x, Math.min(Math.max(bulge, g + .2), run + .35)); });
+  for (let k = xs.length - 1; k >= 0; k--) sh.lineTo(xs[k], Math.max(0, hp(xs[k])) - .02); sh.lineTo(-20, -.02);
+  wedge = new THREE.Mesh(new THREE.ShapeGeometry(sh), wedgeMat); wedge.position.z = 3.05; scene.add(wedge); }
+// the tower for scale: generic stepped Art Deco skyscraper, 14.54 units = 1,454 ft (roof ~12.5, mast above)
+const tower = new THREE.Group(); const tm = new THREE.MeshStandardMaterial({ color: '#d9dde3', roughness: .5, metalness: .2, emissive: '#223', emissiveIntensity: .2 });
+[[2.0, 1.6, 0, 3.0], [1.6, 1.25, 3.0, 6.6], [1.2, 1.0, 6.6, 10.2], [.9, .75, 10.2, 11.4], [.6, .5, 11.4, 12.5], [.35, .3, 12.5, 13.3]].forEach(([w, d, y0, y1]) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, y1 - y0, d), tm); b.position.y = (y0 + y1) / 2; b.castShadow = true; tower.add(b); });
+{ const mast = new THREE.Mesh(new THREE.CylinderGeometry(.03, .08, 1.24, 8), tm); mast.position.y = 13.92; tower.add(mast); }
+tower.position.set(-2.2, -.02, 2.0); scene.add(tower);
+// rockslide: boulders that fall from the far cliff into the bay
+const rocks = []; const rm = new THREE.MeshStandardMaterial({ color: '#5a5550', roughness: .95, flatShading: true });
+for (let i = 0; i < 60; i++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(.4 + rnd() * .9, 0), rm); r.userData = [rnd(), rnd(), rnd()]; r.castShadow = true; scene.add(r); rocks.push(r); }
+const NS = 1400, sg = new THREE.BufferGeometry(), sp = new Float32Array(NS * 3), ss = []; for (let i = 0; i < NS; i++) ss.push([rnd(), rnd(), rnd(), rnd()]); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const spray = new THREE.Points(sg, new THREE.PointsMaterial({ map: softTex(), color: '#f2f6f8', size: .9, transparent: true, opacity: .85, depthWrite: false })); scene.add(spray);
+// run-up line
+const runLine = new THREE.Group(); for (let k = 0; k < 24; k++) { const d = new THREE.Mesh(new THREE.BoxGeometry(.45, .14, .05), new THREE.MeshBasicMaterial({ color: '#ff3b3b', fog: false })); d.position.set(-9 + k * .8, 17.2, 3.3); runLine.add(d); } scene.add(runLine);
+scene.add(new THREE.HemisphereLight('#e6eef6', '#40403a', 1.3));
+const key = new THREE.DirectionalLight('#fff4e6', 2.2); key.position.set(-20, 40, 25); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); scene.add(key);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: 3.6, t1: null, at: () => [-2.2, 11, 2.0], pos: (x, y) => [cl(x + 40, 330, 760), cl(y + 520, 700, 1480)], col: '#ffb547' },
+  { el: E('pB'), t0: 3.1, t1: null, at: () => [X0 + 7.2, 17.2, 3.2], pos: (x, y) => [cl(x - 80, 320, 730), cl(y + 130, 420, 1400)], col: '#ff4a4a' }]);
+let maxRun = -1;
+function render(t) { t = cl(t, 0, DUR);
+  const fall = ramp(t, .2, 1.3); const splash = ramp(t, 1.0, 2.4);
+  rocks.forEach((r, i) => { const [u, v, w] = r.userData; const f = cl(fall * 1.2 - u * .2); r.position.set(X0 + 6 + v * 4 - 6 * f, 24 - 25 * f * f, -16 + w * 4 + 4 * f); r.rotation.set(t * 2 * u, t * 3 * v, 0); r.visible = f < 1; });
+  // run-up climbs to 17.2 (1,720 ft) at the head of the bay, a bit less elsewhere
+  const run = 17.2 * eout(ramp(t, 1.2, 3.2)) * (1 - .25 * sm(ramp(t, 4.0, 6.3)));
+  maxRun = Math.max(t > 1.2 ? 17.2 * eout(ramp(t, 1.2, 3.2)) : -1, -1);
+  setWedge(run, t); runPlane.constant = run + .1; skin.visible = t > 1.15;
+  trees.forEach(tr => { tr.visible = tr.position.y > maxRun + .2; });
+  const a = bay.geometry.attributes.position.array, sw = sm(splash) * (1 - sm(ramp(t, 3.5, 6.3)));
+  for (let i = 0; i < a.length; i += 3) { const x = bp0[i], y = bp0[i + 1]; const d = Math.hypot(x - 14, y - 6) - 22 * splash; a[i + 2] = sw * 1.6 * Math.exp(-d * d * .02) * Math.cos(d * .5) + .08 * Math.sin(x * .7 + t * 3); }
+  bay.geometry.attributes.position.needsUpdate = true; bay.geometry.computeVertexNormals();
+  const s = sg.attributes.position.array;
+  ss.forEach(([u, v, w, q], i) => { const life = cl((t - 1.0 - q * .6) / 1.6); const z = -20 + u * 28, x = X0 + 1 + v * 8; const yy = Math.min(hgt(x, z) - 1, run) ;
+    s.set([x + (w - .5) * 2, yy + 2.5 * Math.sin(Math.PI * life) * (.4 + w), z], i * 3); }); sg.attributes.position.needsUpdate = true;
+  spray.material.opacity = .8 * sm(ramp(t, 1.1, 1.5)) * (1 - sm(ramp(t, 3.4, 4.2)));
+  runLine.visible = t > 3.0;
+  // camera: starts on the rockslide, pulls back to a wide view where the tower and the run-up line sit side by side
+  const pb = eio(ramp(t, .6, 4.4));
+  camera.position.set(9 - 5 * pb, 14 - 2.5 * pb, 30 + 24 * pb);
+  camera.lookAt(V(10 - 6 * pb, 14 - 4 * pb, -6 + 6 * pb)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.0], [2.2, 4.1], [4.3, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)) * (1 - sm(ramp(t, 4.0, 4.4))); }
+await ready(render);
+</script>
+</body>
+</html>

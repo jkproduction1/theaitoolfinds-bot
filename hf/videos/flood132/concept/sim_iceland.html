@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A volcano cracking an Icelandic town in two</title>
+<!-- flood132 r1: /simulate a volcano cracking an Icelandic town in two. Facts (Icelandic Met Office, en.vedur.is, 8 Feb 2024, "New understanding of
+  ultra-rapid formation of magma-filled cracks"): on 10 Nov 2023 a magma-filled crack (dike) about 15 km long formed under the Sundhnúkur crater row
+  and the town of Grindavík, "most of this activity occurred within a period of about 6 hours"; the town was evacuated; ground cracking caused
+  widespread damage. Eruptions followed on the crater row (Dec 2023 onward). Town, houses and terrain = our own generic drawing, not a map copy. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Iceland, Nov 2023: a <span class="hb">15&nbsp;km (9&nbsp;mi)</span> crack fills with magma</div>
+    <div class="cap" id="c2">It ran right under the town in about <span class="hb">6 hours</span></div>
+    <div class="cap" id="c3">The whole town was <span class="hb">evacuated</span></div>
+    <div class="pill hot" id="pA">Grindavík<small>fishing town</small></div>
+    <div class="pill red" id="pB">Magma<small>pushing up from below</small></div>
+    <div id="note">simulation · our reconstruction</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready, softTex } from './studio.js';
+import { CAPCSS, caps, glowSprite } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(38, [.32, .36, .42], [.62, .66, .72]);
+renderer.toneMappingExposure = 1.0; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(13202);
+scene.fog = new THREE.Fog('#8a929c', 30, 95);
+// ground: mossy lava field (two halves that slide apart along the crack line x = .35 z)
+function mossTex() { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#5c6a48'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 14000; i++) { const x = rnd() * 1024, y = rnd() * 1024, r = 2 + rnd() * 9; g.fillStyle = rnd() < .45 ? 'rgba(40,40,36,.35)' : (rnd() < .5 ? 'rgba(130,150,90,.25)' : 'rgba(90,80,60,.25)'); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const gMat = new THREE.MeshStandardMaterial({ map: mossTex(), roughness: 1 });
+const crackX = z => .35 * z + 1.2 * Math.sin(z * .4) + .5 * Math.sin(z * 1.3);
+function half(side) { const geo = new THREE.PlaneGeometry(120, 120, 240, 240); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { let x = p.getX(i), z = p.getZ(i); const cx = crackX(z);
+    if (side < 0 && x > cx) x = cx; if (side > 0 && x < cx) x = cx;   // clamp the edge onto the crack line
+    p.setX(i, x); p.setY(i, .25 * Math.sin(x * .3) * Math.cos(z * .25) + (z < -40 ? (z + 40) * -.25 : 0)); }
+  geo.computeVertexNormals(); const m = new THREE.Mesh(geo, gMat); m.receiveShadow = true; scene.add(m); return m; }
+const L = new THREE.Group(), R = new THREE.Group(); scene.add(L, R);
+L.add(half(-1)); R.add(half(1));
+// glowing magma in the crack (a long trench strip under the ground)
+const magMat = new THREE.MeshBasicMaterial({ color: '#ff3c00', fog: false });
+{ const pit = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshBasicMaterial({ color: '#120804', fog: false })); pit.rotation.x = -Math.PI / 2; pit.position.y = -2; scene.add(pit); }
+const mGeo = new THREE.PlaneGeometry(1, 120, 1, 240); mGeo.rotateX(-Math.PI / 2);
+{ const p = mGeo.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setX(i, crackX(z) + p.getX(i) * .9); p.setY(i, -.6); } }
+const magma = new THREE.Mesh(mGeo, magMat); scene.add(magma);
+// town: small houses with colourful roofs, a church, streets, on both halves
+const roofCols = ['#c0392b', '#2e6da4', '#e7e2d6', '#3f8f5a', '#d98b2b', '#555b66'];
+const houses = [];
+function house(x, z, s, rot) { const g = new THREE.Group(); const w = .9 * s, d = 1.3 * s, h = .7 * s;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: rnd() < .7 ? '#f1efe9' : '#d6d0c2', roughness: .8 })); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; g.add(b);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w * .74, w * .74, d * 1.04), new THREE.MeshStandardMaterial({ color: roofCols[Math.floor(rnd() * roofCols.length)], roughness: .6 }));
+  roof.rotation.z = Math.PI / 4; roof.scale.set(1, .62, 1); roof.position.y = h; roof.castShadow = true; g.add(roof);
+  g.position.set(x, 0, z); g.rotation.y = rot; return g; }
+const taken = []; for (let i = 0; i < 400 && houses.length < 110; i++) { const z = -20 + rnd() * 28, x = crackX(z) + (rnd() - .5) * 24; if (Math.abs(x - crackX(z)) < 1.1 || taken.some(([a, b]) => Math.abs(a - x) < 1.9 && Math.abs(b - z) < 2.2)) continue; taken.push([x, z]);
+  const h = house(x, z, .8 + rnd() * .5, Math.round(rnd() * 2) * Math.PI / 2 + (rnd() - .5) * .1); (x < crackX(z) ? L : R).add(h); houses.push(h); }
+{ const ch = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 2.4), new THREE.MeshStandardMaterial({ color: '#f4f2ec' })); b.position.y = .6; ch.add(b);
+  const tw = new THREE.Mesh(new THREE.ConeGeometry(.45, 2.2, 4), new THREE.MeshStandardMaterial({ color: '#b7322a' })); tw.position.set(0, 2.1, -1); ch.add(tw); ch.position.set(crackX(-4) - 4, 0, -4); ch.traverse(o => o.castShadow = true); L.add(ch); }
+// roads (dark strips) on each half
+const roadMat = new THREE.MeshStandardMaterial({ color: '#2d2f33', roughness: .9 });
+for (let k = 0; k < 5; k++) { const r = new THREE.Mesh(new THREE.PlaneGeometry(40, .7), roadMat); r.rotation.x = -Math.PI / 2; r.position.set(crackX(-16 + k * 6), .03, -16 + k * 6); r.receiveShadow = true;
+  const rl = r.clone(); r.position.x -= 20.6; rl.position.x += 20.6; L.add(r); R.add(rl); }
+scene.add(new THREE.HemisphereLight('#dfe6f0', '#3a3a30', 1.3));
+const key = new THREE.DirectionalLight('#fff2e0', 2.0); key.position.set(-20, 30, 10); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 100 }); scene.add(key);
+const lavaLight = new THREE.PointLight('#ff6a20', 0, 40, 1.5); scene.add(lavaLight);
+// lava fountains: a curtain along the crack north of town (z -30..-24) at the end
+const NP = 2600, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3), ps = [];
+for (let i = 0; i < NP; i++) ps.push([rnd(), rnd(), rnd(), rnd()]); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+const lava = new THREE.Points(pg, new THREE.PointsMaterial({ map: softTex(), color: '#ff6a18', size: .32, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); scene.add(lava);
+const steamG = new THREE.BufferGeometry(), stp = new Float32Array(500 * 3), sts = []; for (let i = 0; i < 500; i++) sts.push([rnd(), rnd(), rnd()]); steamG.setAttribute('position', new THREE.BufferAttribute(stp, 3));
+const steam = new THREE.Points(steamG, new THREE.PointsMaterial({ map: softTex(), color: '#d8d4cf', size: 3.5, transparent: true, opacity: .35, depthWrite: false })); scene.add(steam);
+const glow = glowSprite(scene, 18, 'rgba(255,110,30,.9)', 0); glow.position.set(crackX(-27), 2, -27);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pA'), t0: .5, t1: 2.2, at: (t) => [crackX(-4) - 4 - .55 * eout(ramp(t, 2.2, 4.6)), 2.6, -4], pos: (x, y) => [cl(x - 40, 270, 810), cl(y + 240, 560, 1500)], col: '#ffb547' },
+  { el: E('pB'), t0: 2.5, t1: 4.3, at: () => [crackX(2), -.2, 2], pos: (x, y) => [cl(x + 180, 270, 810), cl(y + 260, 600, 1450)], col: '#ff4a4a' }]);
+function render(t) { t = cl(t, 0, DUR);
+  const open = eout(ramp(t, 2.2, 4.6));             // halves slide apart; the right side also sinks a bit (graben)
+  L.position.set(-.55 * open, 0, -.15 * open); R.position.set(.55 * open, -.35 * open, .15 * open);
+  magma.material.color.setRGB(1, .12 + .06 * Math.sin(t * 9) + .06 * open, .0); magma.scale.x = 1; magma.position.y = -.4 + .3 * open;
+  houses.forEach((h, i) => { const d = Math.abs(h.position.x - crackX(h.position.z)); const tilt = open * cl(1.6 - d * .5) * .35; h.rotation.z = (h.position.x < crackX(h.position.z) ? -1 : 1) * tilt; });
+  // ground shake while it opens
+  const shake = .06 * sm(ramp(t, 2.0, 2.6)) * (1 - sm(ramp(t, 4.4, 5)));
+  const erupt = sm(ramp(t, 4.4, 5.4)); lavaLight.intensity = 60 * erupt + 25 * open; lavaLight.position.set(crackX(-10), 3, -10);
+  glow.material.opacity = .35 * erupt; glow.scale.setScalar(16 + 6 * erupt);
+  const a = pg.attributes.position.array;
+  ps.forEach(([u, v, w, s], i) => { const z = -31 + u * 9, life = (t * (.6 + s * .5) + w) % 1, hgt = (6 + 8 * v) * erupt;
+    a.set([crackX(z) + (s - .5) * 1.2 * life, hgt * 4 * life * (1 - life), z + (w - .5) * .5], i * 3); }); pg.attributes.position.needsUpdate = true; lava.visible = erupt > .01;
+  const b = steamG.attributes.position.array;
+  sts.forEach(([u, v, w], i) => { const z = -22 + u * 30, life = (t * .25 + w) % 1; b.set([crackX(z) + (v - .5) * 2, -.2 + life * 6 * open, z], i * 3); }); steamG.attributes.position.needsUpdate = true;
+  steam.material.opacity = .35 * open;
+  // camera: drone shot over the town, sliding along the crack and tilting toward the eruption at the end
+  const m = eio(ramp(t, 0, DUR));
+  camera.position.set(10 - 6 * m + Math.sin(t * 40) * shake, 18 - 3 * m + Math.cos(t * 37) * shake, 20 - 6 * m);
+  camera.lookAt(V(crackX(-4) - 1, 0, -4 - 14 * sm(ramp(t, 3.8, 6.3)))); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.1], [2.3, 4.2], [4.4, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)) * (1 - sm(ramp(t, 4.2, 4.6))); }
+await ready(render);
+</script>
+</body>
+</html>
