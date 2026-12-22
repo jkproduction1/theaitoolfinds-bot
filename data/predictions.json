@@ -10084,50 +10084,6 @@
   }
  },
  {
-  "name": "machines133",
-  "date": "2026-12-22",
-  "score": 43,
-  "mode": "full",
-  "features": {
-   "hook": 0.4,
-   "hook_words": 14,
-   "hook_end_s": 5.74,
-   "tool_named_s": null,
-   "payoff": 1.0,
-   "wps": 1.63,
-   "dur_s": 33.5,
-   "words": 52,
-   "pace": 0.0,
-   "length": 0.49,
-   "filler_hits": 0,
-   "filler": 1.0,
-   "longest_static_s": 4.0,
-   "visual_changes": 81,
-   "visuals": 0.4,
-   "ending": 0.72,
-   "angle": "app-demo",
-   "topic": 0.35,
-   "hot_words": 0,
-   "soft_words": 0
-  },
-  "flags": [
-   "video má 34 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
-   "4.0 s bez změny obrazu (cíl ≤3 s)",
-   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
-   "první prompt není virální téma (ten je hook)"
-  ],
-  "weights": {
-   "topic": 45,
-   "hook": 3,
-   "payoff": 3,
-   "pace": 5,
-   "length": 19,
-   "filler": 4,
-   "visuals": 17,
-   "ending": 4
-  }
- },
- {
   "name": "flood132",
   "date": "2026-12-22",
   "score": 68,
@@ -10158,6 +10114,50 @@
    "video má 34 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
    "3.8 s bez změny obrazu (cíl ≤3 s)",
    "jen 2 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "machines133",
+  "date": "2026-12-22",
+  "score": 43,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 14,
+   "hook_end_s": 5.74,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.63,
+   "dur_s": 33.5,
+   "words": 52,
+   "pace": 0.0,
+   "length": 0.49,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 4.0,
+   "visual_changes": 81,
+   "visuals": 0.4,
+   "ending": 0.72,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 34 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "4.0 s bez změny obrazu (cíl ≤3 s)",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
    "první prompt není virální téma (ten je hook)"
   ],
   "weights": {
