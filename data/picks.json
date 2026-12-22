@@ -1,58 +1,56 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "category": "ideas",
   "items": [],
   "demos": [
     {
-      "title": "You on an alien moon (08:00 PROMPTS, Zack D. Films)",
+      "title": "You vs a black hole (08:00 PROMPTS, Zack D. Films)",
       "commands": [
-        "/zack-d-films what if you stood on Saturn's moon Titan",
-        "/simulate two neutron stars colliding",
-        "/scale the Moon's biggest crater versus Europe"
+        "/zack-d-films what if you fell into a black hole",
+        "/simulate a rogue planet crashing through our solar system",
+        "/scale the tallest cliff in the solar system versus the Grand Canyon"
       ],
-      "why": "„Co když TY…“ ve vesmíru jsou top 3 týdne: space121 43,6k, sun123 20,6k, venus128 8,7k, zbytek 2-4k."
+      "why": "„Co když TY…“ ve vesmíru drží top týdne (space121 43,6k, sun123 20,6k), ostatní témata jen 2-4k."
     },
     {
-      "title": "Earth what-if: too much air (PROMPTS)",
+      "title": "Earth what-if: all the ice melts (PROMPTS)",
       "commands": [
-        "/what-if Earth's oxygen doubled overnight",
-        "/simulate a volcano splitting an Icelandic town in two",
-        "/scale the tallest sand dune on Earth versus a 100-story skyscraper"
+        "/what-if all of Earth's ice melted tomorrow",
+        "/x-ray a hurricane from inside the eye",
+        "/scale the biggest wave ever surfed versus a 10-story building"
       ],
-      "why": "Earth what-ify jsou náš největší hit (earth73 251k, earth8); jeden obří nemožný obraz na začátek."
+      "why": "Earth what-ify jsou náš největší hit (earth73 251k) a jeden obří nemožný obraz na začátku funguje nejlíp."
     },
     {
       "title": "Nature at its deadliest (PROMPTS)",
       "commands": [
-        "/zack-d-films what if you were caught in a slot canyon flash flood",
-        "/simulate the gas crater in Turkmenistan burning since 1971",
-        "/deep-dive the cave so big it has its own jungle"
+        "/zack-d-films what if you fell into a volcano's magma chamber",
+        "/simulate Turkmenistan's Door to Hell burning since 1971",
+        "/explain-3d how termites air-condition their giant mounds"
       ],
-      "why": "Příroda v nejnebezpečnější podobě + Zack D. Films styl drží nadprůměr (storm45 125k), měkká témata padají."
+      "why": "Nebezpečná příroda + Zack D. Films styl dělá nadprůměr (storm45 125k), měkká témata padají."
     },
     {
-      "title": "Money tricks you pay for (21:00 SYSTEM buyer)",
+      "title": "Money tricks in your shop (21:00 SYSTEM buyer)",
       "commands": [
-        "/paper-collage why Las Vegas casinos have no clocks",
+        "/paper-collage why supermarkets put the milk at the very back",
         "/flat-science how Uber decides your surge price",
-        "/painted-story how Monopoly was born in the Great Depression"
+        "/painted-story how Coca-Cola locked its secret formula in a bank vault"
       ],
-      "why": "SYSTEM slot je nejslabší (money120 2,5k), tak sázíme na slavné US značky + styly ze styles92 (24,7k)."
+      "why": "SYSTEM slot je nejslabší (money120 2,5k), tak slavné US značky + styly ze styles92 (24,7k)."
     },
     {
-      "title": "Famous machines of US/EU (21:00 SYSTEM buyer)",
+      "title": "Famous machines up close (21:00 SYSTEM buyer)",
       "commands": [
-        "/explain-3d how CERN's Large Hadron Collider smashes atoms",
-        "/x-ray an Airbus A380 cockpit",
-        "/painted-story the Wright brothers' 12-second first flight"
+        "/x-ray the Space Shuttle at liftoff",
+        "/explain-3d how the Panama Canal lifts giant ships over a mountain",
+        "/painted-story how the Hope Diamond got its curse"
       ],
-      "why": "„Jak funguje slavná věc“ pro dospělé v US/EU; obecné buyer témata mají 4-5k, proto konkrétní ikony."
+      "why": "„Jak funguje slavná věc“ pro dospělé v US/EU; obecná buyer témata mají 4-5k, proto konkrétní ikony."
     }
   ],
   "tutorials": [],
   "picked": [],
-  "picked_demo": [
-    "Famous machines of US/EU (21:00 SYSTEM buyer)"
-  ],
+  "picked_demo": [],
   "picked_tut": []
 }
