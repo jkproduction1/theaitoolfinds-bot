@@ -25,3 +25,33 @@ What works: the hook frame at 0.0 s shows the big question "How does CERN's gian
 - 25.5-27.0 s: the Wilbur figure is cut by the left frame edge as the camera pans. That reads as an accident.
 - 0-4.5 s and 10-14 s: the typing stretches are about 4 s each with no new visual. This is acceptable for the format, but faster typing (about 3 s) would tighten it.
 - 17.0 s: "eight big screens", but you can't count eight displays in the shot. Fine as long as the text stays, but more distinct screens would help.
+
+---
+## Round 2
+
+PASS
+
+Director review, round 2: machines133 (final.mp4, 32.8 s, 1080x1920). Frames are in /tmp/claude-0/review_machines2/: sheet0-2 show every 0.5 s and dense0-2 every 0.2 s around the label timings. All sheets have 70 px margin guides.
+
+Round-1 fixes, checked:
+- **Claims.** The heading at 14.5-16.2 s now reads "Inside the nose of an Airbus A380", and the headline at 18.4-19.2 s reads "Side-sticks, one per pilot". "Colder than space" at 7.5-8.5 s is kept, and I accept it (CERN states it itself). Fixed.
+- **"11,245 laps a second".** It is now the bold main line of its label, readable from 5.5 to 7.0 s (about 1.5 s). Fixed.
+- **"Cockpit".** It is up for about 1.4 s, from 15.0 to 16.4 s. Fixed.
+- **"Two pilots, eight big screens".** It is up for about 1.3 s, from 16.8 to 18.1 s. Fixed.
+- **"Keyboard / pull-out tray".** It is up for about 1.6 s, from 17.6 to 19.2 s. The cut to the chat comes at 19.3 s. Fixed.
+- **"Side-stick / one per pilot".** It is up for about 2.0 s, from 17.4 to 19.2 s. Fixed.
+- **"120 ft · 37 m".** It now starts at 27.2 s at about x=200 px, well inside the 70 px margin, and is never cut off. It holds about 2 s, until 29.2 s, together with "Shorter than a jumbo jet's wingspan". The crossfade to the end card is at 29.4 s. Fixed.
+- **Music.** The bed is now steady under the Wright result and the end card (momentary about -19 to -24 LUFS, with no drop-out). Fixed.
+
+Checks for new problems:
+- **Prompt-first rule (§3b).** Each demo still goes typing, then send, then "Running /...", then the result: CERN at 5.0 s, A380 at 14.0 s, Wright at 23.5-24.0 s. No result shows before its send, and the counter goes 1/3, 2/3, 3/3.
+- **Margins and overlaps.** No text crosses the 70 px guides, and no labels overlap. Shapes that bleed off the frame (beam pipe, fuselage, jet wingtips) are scene graphics, not text.
+- **End card.** It holds 29.5-32.8 s (3.3 s) with Comment "STYLES", "to get the system that makes these", a strip of the 3 results, "Follow for a new one every day" and the @theaitoolfinds handle.
+- **Audio.** Integrated loudness is -15.8 LUFS and true peak is -1.4 dBFS, so it is inside -14 to -16 with no clipping. LRA is 7.6 LU.
+
+Remaining fixes: none.
+
+Nits (optional, carried over from round 1):
+- The source footer ("x-ray · double-deck airliner nose, our drawing" and similar) is still too small to read on a phone. At 17-19 s the A380 seat also partly covers it.
+- On the full-screen results, the 1/3-3/3 counter is hidden.
+- The typing stretches at 0-4.5 s and 10-14 s could be about 1 s faster.
