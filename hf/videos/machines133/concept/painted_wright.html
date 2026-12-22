@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// machines133 r2: /painted-story the Wright brothers' 12-second first flight. Own painting (generic 1903-style biplane, two figures, dunes).
+// Facts: NPS Wright Brothers National Memorial + NASA history: Dec 17, 1903, Kill Devil Hills near Kitty Hawk, North Carolina; Orville piloted,
+// Wilbur ran alongside; 12 seconds, 120 ft (37 m). A Boeing 747 wingspan (~196-225 ft by model) is longer than the whole flight.
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+const lerp=(a,b,t)=>a+(b-a)*t, G=1230;
+// cold December morning over the dunes (wide, panned)
+const BGW=2400;
+const BG=off(BGW,1920,(p,w,h)=>{const R=R0(19);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#5d6e82');s.addColorStop(.32,'#a9b2b4');s.addColorStop(.52,'#d8cdb6');s.addColorStop(.6,'#c2ad88');s.addColorStop(1,'#6e5a40');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,3200,R,-40,0,w+80,h*0.58,['#8a98a6','#b8bfbd','#6e7e90','#d6d0c0'],200,34,0,0.05,0.16);
+  p.filter='blur(50px)';p.fillStyle='rgba(255,236,200,.35)';p.beginPath();p.ellipse(1700,620,420,140,0,0,7);p.fill();p.filter='none';
+  // far dune line + sea haze
+  p.fillStyle='#9a8a6c';p.beginPath();p.moveTo(0,1010);for(let x=0;x<=w;x+=40)p.lineTo(x,1010-60*Math.sin(x*0.0021)-30*Math.sin(x*0.007+1));p.lineTo(w,1300);p.lineTo(0,1300);p.fill();
+  strokes(p,1400,R,0,960,w,200,['#8a7a5c','#b4a27e','#6e6048'],90,14,0,0.08,0.22);
+  // the big dune (Kill Devil Hill) on the right
+  p.fillStyle='#b9a37c';p.beginPath();p.moveTo(1500,1240);p.quadraticCurveTo(1900,820,2300,1000);p.lineTo(2400,1240);p.fill();
+  p.save();p.beginPath();p.moveTo(1500,1240);p.quadraticCurveTo(1900,820,2300,1000);p.lineTo(2400,1240);p.clip();strokes(p,1200,R,1500,820,900,420,['#d2bf98','#9a865e','#c8b48c'],120,18,-0.3,0.08,0.25);p.restore();
+  // near sand
+  p.fillStyle='#a89068';p.fillRect(0,G-20,w,h-G+20);strokes(p,2600,R,-40,G-20,w+80,h-G+20,['#c2aa80','#8a7452','#d4c098','#6e5a3e'],160,22,0.05,0.08,0.26);
+  // grass tufts
+  for(let i=0;i<120;i++){const x=R()*w,y=G+R()*500;p.strokeStyle=R()<.5?'#5e6a3a':'#7a7a48';p.globalAlpha=.5;p.lineWidth=3;for(let k=0;k<5;k++){p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+(R()-.5)*20,y-20,x+(R()-.5)*40,y-30-R()*30);p.stroke();}}p.globalAlpha=1;
+  // the launch rail (wood, 60 ft)
+  p.fillStyle='#4a3420';p.fillRect(220,G+18,520,9);for(let x=220;x<740;x+=52){p.fillStyle='#3a2816';p.fillRect(x,G+14,12,22);}
+  // camp shed far left
+  p.fillStyle='#6e5a44';p.fillRect(40,G-170,170,150);p.beginPath();p.moveTo(26,G-170);p.lineTo(125,G-240);p.lineTo(224,G-170);p.fill();p.fillStyle='#3e3020';p.fillRect(100,G-110,40,90);});
+const CAN='#efe6cf', WOODC='#5a3e24';
+function flyer(x,y,s,roll,prop){g.save();g.translate(x,y);g.rotate(roll);g.scale(s,s);
+  // side view: two long wings (we see their edges as thin slabs) + struts; elevator in front, twin rudder at the back
+  g.fillStyle='rgba(0,0,0,.0)';
+  g.strokeStyle=WOODC;g.lineWidth=3.5;
+  for(let i=-150;i<=150;i+=50){g.beginPath();g.moveTo(i,-62);g.lineTo(i,0);g.stroke();}
+  g.beginPath();g.moveTo(-150,-62);for(let i=-150;i<150;i+=50){g.lineTo(i+50,0);g.moveTo(i+50,-62);}g.stroke();
+  g.fillStyle=CAN;g.beginPath();g.moveTo(-170,-66);g.quadraticCurveTo(0,-80,170,-66);g.lineTo(170,-58);g.quadraticCurveTo(0,-70,-170,-58);g.closePath();g.fill();
+  g.beginPath();g.moveTo(-170,-4);g.quadraticCurveTo(0,-16,170,-4);g.lineTo(170,4);g.quadraticCurveTo(0,-8,-170,4);g.closePath();g.fill();
+  g.strokeStyle='rgba(90,70,40,.6)';g.lineWidth=2;g.beginPath();g.moveTo(-170,-62);g.quadraticCurveTo(0,-76,170,-62);g.stroke();
+  // front elevator (biplane canard) on booms
+  g.strokeStyle=WOODC;g.lineWidth=3;g.beginPath();g.moveTo(-150,-30);g.lineTo(-250,-36);g.moveTo(-150,0);g.lineTo(-250,-14);g.stroke();
+  g.fillStyle=CAN;g.fillRect(-300,-46,90,7);g.fillRect(-300,-22,90,7);
+  // rear twin rudder
+  g.beginPath();g.moveTo(150,-40);g.lineTo(230,-44);g.moveTo(150,-8);g.lineTo(230,-14);g.stroke();
+  g.fillRect(226,-70,10,74);g.fillRect(240,-70,10,74);
+  // two pusher propellers behind the wings (blur discs)
+  [[-36],[ -36]].forEach(()=>{});
+  for(const py of [-44,-20]){g.save();g.translate(178,py);g.fillStyle='rgba(60,45,30,.25)';g.beginPath();g.ellipse(0,0,6,26,0,0,7);g.fill();g.strokeStyle='#3a2816';g.lineWidth=5;g.beginPath();g.moveTo(0,-26*Math.cos(prop));g.lineTo(0,26*Math.cos(prop));g.stroke();g.restore();}
+  // engine block
+  g.fillStyle='#2a2420';g.fillRect(-6,-34,30,22);
+  // pilot lying prone on the lower wing (Orville)
+  g.fillStyle='#2a2018';g.beginPath();g.ellipse(-40,-12,48,9,0,0,7);g.fill();g.fillStyle='#c9a080';g.beginPath();g.arc(-90,-16,10,0,7);g.fill();g.fillStyle='#2a2018';g.fillRect(-98,-28,18,8);
+  g.restore();}
+function runner(x,y,s,ph){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#1e1812';g.strokeStyle='#1e1812';g.lineCap='round';
+  g.beginPath();g.moveTo(-20,-160);g.quadraticCurveTo(0,-170,22,-160);g.lineTo(26,-70);g.lineTo(-22,-70);g.closePath();g.fill();
+  g.lineWidth=16;const a=Math.sin(ph)*0.7;g.beginPath();g.moveTo(-6,-74);g.lineTo(-6+Math.sin(a)*50,-4);g.moveTo(6,-74);g.lineTo(6-Math.sin(a)*50,-4);g.stroke();
+  g.lineWidth=12;g.beginPath();g.moveTo(16,-150);g.lineTo(60,-200);g.stroke();g.beginPath();g.moveTo(-14,-150);g.lineTo(-40+Math.sin(a)*20,-100);g.stroke();
+  g.fillStyle='#c9a080';g.beginPath();g.arc(2,-188,20,0,7);g.fill();g.fillStyle='#1e1812';g.beginPath();g.ellipse(2,-204,26,7,0,0,7);g.fill();g.fillRect(-14,-222,32,18);g.restore();}
+function card(lt,t0,t1,big,small,y,col,bigc){if(lt<t0||lt>t1+0.3)return;const a=EBK((lt-t0)/0.45),o=CL((lt-t1)/0.25);g.save();g.globalAlpha=CL((lt-t0)/0.15)*(1-o);
+  g.font="400 80px "+DISP;const w1=g.measureText(big).width;g.font="italic 500 48px "+SERIF;const w2=g.measureText(small).width;const W=Math.min(940,Math.max(w1,w2)+90),H=190;
+  g.translate(540,y+o*40);g.scale(0.6+0.4*a,0.6+0.4*a);g.fillStyle='rgba(244,236,214,.96)';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=30;g.shadowOffsetY=12;tornPath(g,-W/2,-H/2,W,H,7+t0*10|0,6);g.fill();g.shadowColor='transparent';
+  g.textAlign='center';g.fillStyle=bigc||'#1a1410';g.font="400 80px "+DISP;g.fillText(big,0,-6);g.fillStyle=col;g.font="italic 500 48px "+SERIF;g.fillText(small,0,58);g.restore();}
+// flight path in world x (px of BG): take-off at the rail end, 120 ft later it lands
+const X0=330, XT=700, XL=1300;   // start on rail, lift-off, landing
+function planeX(lt){ if(lt<0.25) return X0; return X0+(XL-X0)*EIO(CL((lt-0.25)/3.6)); }
+function planeY(x){ if(x<XT) return G-36; if(x>XL-60) return G-36-Math.max(0,(XL-x))*0.9; const u=(x-XT)/(XL-XT); return G-36-230*Math.sin(Math.PI*Math.min(1,u*1.05))+8*Math.sin(u*18); }
+function draw(lt){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+  const px=planeX(lt);
+  // camera pan follows the plane, then pulls back for the wingspan comparison
+  const pull=EIO((lt-4.1)/0.9);
+  const camX=lerp(Math.min(BGW-1080,Math.max(0,px-560)),650,pull), Z=lerp(1.22+0.05*EIO(lt/4),0.85,pull);
+  g.save();g.translate(540,1100);g.scale(Z,Z);g.translate(-540,-1100);g.translate(-camX,0);
+  g.drawImage(BG,0,0);
+  const py=planeY(px), roll=px>XT&&px<XL-60?Math.sin(lt*3.1)*0.03-0.02:0;
+  // shadow on the sand
+  g.save();g.globalAlpha=0.35;g.fillStyle='#3a2a18';g.beginPath();g.ellipse(px,G+30,170*(1-(G-36-py)/600),12,0,0,7);g.fill();g.restore();
+  // ground distance marker (120 ft) draws under the path after landing
+  const m=EIO((lt-3.7)/0.6);
+  if(m>0){g.save();g.strokeStyle='#8a2a1e';g.lineWidth=6;g.setLineDash([22,14]);g.beginPath();g.moveTo(XT,G+70);g.lineTo(XT+(XL-XT)*m,G+70);g.stroke();g.setLineDash([]);
+    g.fillStyle='#8a2a1e';[XT,XT+(XL-XT)*m].forEach(x=>{g.fillRect(x-4,G+46,8,48);});
+    g.globalAlpha=CL((lt-4.0)/0.3);g.fillStyle='#2a1a12';g.font="400 72px "+DISP;g.textAlign='center';g.fillText('120 ft · 37 m',(XT+XL)/2,G+140);g.restore();}
+  // jumbo jet wingspan bar (~196 ft for the first 747) above, starts at the same point
+  const j=EIO((lt-4.45)/0.6);
+  if(j>0){const L=(XL-XT)*196/120;g.save();g.globalAlpha=j;g.strokeStyle='#1f4a3a';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(XT,G-330);g.lineTo(XT+L*j,G-330);g.stroke();
+    // top-view jet silhouette, wing tip to wing tip along the bar (generic)
+    const cx=XT+L/2;g.translate(cx,G-330);g.scale(j,j);g.fillStyle='rgba(31,74,58,.82)';g.beginPath();
+    g.moveTo(-L/2,-8);g.lineTo(-40,-60);g.lineTo(-30,-200);g.quadraticCurveTo(0,-250,30,-200);g.lineTo(40,-60);g.lineTo(L/2,-8);g.lineTo(L/2,8);g.lineTo(40,10);g.lineTo(36,150);g.lineTo(110,190);g.lineTo(110,205);g.lineTo(0,190);g.lineTo(-110,205);g.lineTo(-110,190);g.lineTo(-36,150);g.lineTo(-40,10);g.lineTo(-L/2,8);g.closePath();g.fill();
+    g.restore();
+    g.save();g.globalAlpha=CL((lt-5.0)/0.3);g.fillStyle='#1f4a3a';g.font="italic 500 56px "+SERIF;g.textAlign='center';g.fillText("jumbo jet wingspan · 196 ft+",XT+L/2,G-330-280);g.restore();}
+  // Wilbur runs alongside, falls behind after lift-off
+  const rx=lt<0.25?X0+190:Math.min(planeX(lt)+190,X0+190+(lt-0.25)*95), rph=lt*13;
+  runner(rx,G+60,1.05,lt>0.25&&lt<3.6?rph:0);
+  flyer(px,py,1.15,roll,lt*60);
+  // dust at take-off and landing
+  [[0.35,X0+40],[3.75,XL-40]].forEach(([t0,x])=>{const u=(lt-t0)/0.9;if(u<0||u>1)return;for(let k=0;k<8;k++){g.fillStyle='rgba(210,190,150,'+(0.4*(1-u))+')';g.beginPath();g.arc(x-k*24-u*80,G-10-u*30-k*4,12+u*30,0,7);g.fill();}});
+  g.restore();
+  // stopwatch: counts 0 -> 12 s while airborne (real flight time compressed)
+  const air=CL((px-XT)/(XL-XT-30)); const secs=Math.round(12*air);
+  if(lt>0.6&&lt<4.9){const a=EBK((lt-0.6)/0.4)*(1-EIO((lt-4.4)/0.4));g.save();g.translate(880,560);g.scale(a,a);g.fillStyle='rgba(244,236,214,.95)';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=24;g.beginPath();g.arc(0,0,92,0,7);g.fill();g.shadowColor='transparent';
+    g.strokeStyle='#2a1a12';g.lineWidth=6;g.beginPath();g.arc(0,0,82,0,7);g.stroke();g.fillRect(-14,-118,28,22);
+    g.strokeStyle='#c8641e';g.lineWidth=10;g.beginPath();g.arc(0,0,64,-Math.PI/2,-Math.PI/2+6.283*air);g.stroke();
+    g.fillStyle='#1a1410';g.font="400 70px "+DISP;g.textAlign='center';g.fillText(secs+'s',0,24);g.restore();}
+  // headline
+  g.save();g.shadowColor='rgba(255,255,255,.35)';g.shadowBlur=16;g.textAlign='center';g.fillStyle='#24303c';g.font="italic 500 70px "+SERIF;g.fillText("The Wright brothers'",540,260);
+  const a=EBK((lt-0.1)/0.5);g.translate(540,385);g.scale(a,a);g.fillStyle='#8a2a1e';g.font="400 112px "+DISP;g.fillText('first flight',0,0);g.restore();
+  card(lt,0.3,1.75,'Dec 17, 1903','Kill Devil Hills, North Carolina',1570,'#1f4a3a');
+  card(lt,1.9,4.25,'12 seconds','Orville flies, Wilbur runs alongside',1570,'#8a2a1e');
+  card(lt,4.5,99,'Shorter than','a jumbo jet\u2019s wingspan',1570,'#1f4a3a','#c8641e');
+  g.save(); g.globalAlpha=0.7*CL((lt-0.3)/0.4); g.fillStyle='#2a1a12'; g.font="italic 500 34px "+SERIF; g.textAlign='center'; g.fillText('painted-story · NPS history, our illustration',540,1760); g.restore();
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

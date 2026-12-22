@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-ray the cockpit of an Airbus A380</title>
+<!-- machines133 r1: /x-ray the cockpit of an Airbus A380. Generic double-deck airliner nose (our own drawing, no logo, no livery, displays are
+  generic shapes, not a copy of any real avionics UI). Facts: key.aero "Airbus A380 cockpit explained": "eight 5.9 x 7.8in (150 x 200mm) interactive
+  displays", side-stick control columns, a keyboard and trackball cursor unit, a pull-out keyboard tray for each pilot. Two pilots.
+  The A380 flight deck sits on a level between the main and the upper deck (shown only as labels). Simplified, not to scale. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Inside the nose of the<br><span class="hb">world's biggest airliner</span></div>
+    <div class="cap" id="c2">Two pilots, <span class="hb">eight big screens</span></div>
+    <div class="cap" id="c3"><span class="hb">Side-sticks</span> instead of a yoke</div>
+    <div class="pill" id="pU">Upper deck</div>
+    <div class="pill" id="pM">Main deck</div>
+    <div class="pill hot" id="pC">Cockpit</div>
+    <div class="pill hot" id="pS">Side-stick<small>one per pilot</small></div>
+    <div class="pill" id="pK">Keyboard<small>pull-out tray</small></div>
+    <div id="note">x-ray · double-deck airliner nose, our drawing</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+import { CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(32, [.012, .025, .05], [.05, .11, .19]);
+const rnd = mulberry32(380);
+// ---- scan clipping + x-ray shader (from inside59 xray_wing)
+let SCAN = -2;
+const planeS = new THREE.Plane(V(1, 0, 0), -SCAN), planeX = new THREE.Plane(V(-1, 0, 0), SCAN);
+const XV = `#include <clipping_planes_pars_vertex>
+varying vec3 vN; varying vec3 vV; varying vec3 vW;
+void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vW = wp.xyz; vec4 mvPosition = viewMatrix*wp;
+  vN = normalize(normalMatrix*normal); vV = normalize(-mvPosition.xyz); gl_Position = projectionMatrix*mvPosition;
+  #include <clipping_planes_vertex>
+}`;
+const XF = `#include <clipping_planes_pars_fragment>
+uniform vec3 uC; uniform float uB, uG, uA, uScan;
+varying vec3 vN; varying vec3 vV; varying vec3 vW;
+void main(){
+  #include <clipping_planes_fragment>
+  float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))), 2.0);
+  float band = exp(-abs(vW.x-uScan)*0.9)*1.5;
+  gl_FragColor = vec4(uC*((uB+uG*f) + band*(0.3+f))*uA, 1.0); }`;
+const XM = [], EM = [];
+function xrayMat(color, base, gain) { const m = new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(color) }, uB: { value: base }, uG: { value: gain }, uA: { value: 0 }, uScan: { value: SCAN } },
+  vertexShader: XV, fragmentShader: XF, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, clipping: true }); m.clippingPlanes = [planeX]; XM.push(m); return m; }
+function edgeMat(color, op) { const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); m.clippingPlanes = [planeX]; m.userData.op = op; EM.push(m); return m; }
+// ---- fuselage nose (axis along x, nose tip at x = 26)
+const R0 = 3.5, HY = 1.2, TIP = 26, NOSE = 9;
+const prof = []; for (let i = 0; i <= 60; i++) { const h = TIP * i / 60; const k = h < TIP - NOSE ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((h - (TIP - NOSE)) / NOSE, 2))); prof.push(new THREE.Vector2(Math.max(.001, R0 * k), h)); }
+const fGeo = new THREE.LatheGeometry(prof, 96); fGeo.rotateZ(-Math.PI / 2); fGeo.scale(1, HY, 1);
+{ const p = fGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x > TIP - NOSE) p.setY(i, p.getY(i) - 1.3 * Math.pow((x - (TIP - NOSE)) / NOSE, 2)); } fGeo.computeVertexNormals(); }
+const skin = new THREE.MeshPhysicalMaterial({ color: '#e4e8ee', roughness: .3, metalness: .25, clearcoat: .8, clearcoatRoughness: .2, side: THREE.DoubleSide });
+skin.clippingPlanes = [planeS];
+const nose = new THREE.Group(); scene.add(nose);
+nose.add(new THREE.Mesh(fGeo, skin));
+nose.add(new THREE.Mesh(fGeo, xrayMat('#3aa8ff', .03, .8)));
+nose.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.LatheGeometry(prof, 24).rotateZ(-Math.PI / 2).scale(1, HY, 1), 20), edgeMat('#9fe6ff', .35)));
+// windows: two rows of dark windows on the solid skin (generic), cockpit windshield
+const winM = new THREE.MeshStandardMaterial({ color: '#10161e', roughness: .2, metalness: .6 }); winM.clippingPlanes = [planeS];
+for (const [y, x0] of [[-.4, 1], [2.55, 1]]) for (let x = x0; x < 16; x += 1.05) { const w = new THREE.Mesh(new THREE.BoxGeometry(.38, .5, .1), winM); const hw = R0 * Math.sqrt(1 - Math.pow(y / (R0 * HY), 2)); w.position.set(x, y, hw + .02); nose.add(w); }
+{ const ws = new THREE.Mesh(new THREE.BoxGeometry(1.6, .55, 3.2), winM); ws.position.set(23.1, .95, 0); ws.rotation.z = -.55; nose.add(ws); }
+// ---- inner structure: deck floors, cockpit
+const floorM = new THREE.MeshStandardMaterial({ color: '#a9d7c8', metalness: .5, roughness: .4, emissive: '#1f6e64', emissiveIntensity: .6, transparent: true, opacity: 0 });
+const inner = new THREE.Group(); scene.add(inner);
+function floor(y, x0, x1) { const hw = R0 * Math.sqrt(1 - Math.pow(y / (R0 * HY), 2)) - .05; const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .12, hw * 2), floorM); m.position.set((x0 + x1) / 2, y, 0); inner.add(m); return m; }
+floor(-1.5, 0, 17.6); floor(1.6, 0, 16.6); const cf = floor(.15, 18.2, 22.4);
+// rows of seats on the decks (small blocks)
+const seatM = new THREE.MeshStandardMaterial({ color: '#6fb8ff', emissive: '#2a6c9a', emissiveIntensity: .6, transparent: true, opacity: 0, metalness: .3, roughness: .5 });
+for (const [y, x1] of [[-1.44, 16.5], [1.66, 15.4]]) for (let x = .6; x < x1; x += 1.0) for (const z of [-2.3, -1.6, -.4, .4, 1.6, 2.3]) { const s = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .5), seatM); s.position.set(x, y + .3, z); inner.add(s); }
+// cockpit: 2 pilot seats, panel with 8 displays, side-sticks, keyboard trays
+const ck = new THREE.Group(); ck.position.set(0, .21, 0); scene.add(ck);
+const darkM = new THREE.MeshStandardMaterial({ color: '#2a3442', roughness: .5, metalness: .4, transparent: true, opacity: 0 });
+const pSeatM = new THREE.MeshStandardMaterial({ color: '#4a5568', roughness: .7, transparent: true, opacity: 0 });
+for (const z of [-.75, .75]) { const s = new THREE.Group(); s.position.set(20.2, 0, z); ck.add(s);
+  const a = new THREE.Mesh(new THREE.BoxGeometry(.55, .18, .55), pSeatM); a.position.y = .45; s.add(a);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(.14, .8, .55), pSeatM); b.position.set(-.3, .85, 0); b.rotation.z = .15; s.add(b); }
+const panel = new THREE.Mesh(new THREE.BoxGeometry(.3, .75, 2.9), darkM); panel.position.set(21.9, .95, 0); panel.rotation.z = .3; ck.add(panel);
+const glare = new THREE.Mesh(new THREE.BoxGeometry(.5, .14, 2.6), darkM); glare.position.set(21.85, 1.36, 0); ck.add(glare);
+function dispTex(k) { const c = document.createElement('canvas'); c.width = 200; c.height = 260; const g = c.getContext('2d'); g.fillStyle = '#05080c'; g.fillRect(0, 0, 200, 260);
+  g.lineWidth = 4; const cols = ['#45d1ff', '#7dff8a', '#ffd23f', '#ff8a4a'];
+  if (k % 4 === 0) { g.fillStyle = '#2a6fb0'; g.fillRect(20, 20, 160, 110); g.fillStyle = '#7a5230'; g.fillRect(20, 130, 160, 110); g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(60, 130); g.lineTo(140, 130); g.stroke(); }
+  else if (k % 4 === 1) { g.strokeStyle = cols[0]; for (let r = 30; r < 120; r += 30) { g.beginPath(); g.arc(100, 230, r, Math.PI, 2 * Math.PI); g.stroke(); } g.strokeStyle = cols[2]; g.beginPath(); g.moveTo(100, 230); g.lineTo(130, 120); g.stroke(); }
+  else if (k % 4 === 2) { for (let i = 0; i < 4; i++) { g.strokeStyle = cols[1]; g.beginPath(); g.arc(55 + (i % 2) * 90, 70 + Math.floor(i / 2) * 110, 34, Math.PI * .8, Math.PI * 2.2); g.stroke(); } }
+  else { g.fillStyle = cols[0]; for (let i = 0; i < 8; i++) g.fillRect(24, 26 + i * 28, 60 + (i * 37) % 100, 10); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const dispM = [];
+for (let i = 0; i < 8; i++) { const m = new THREE.MeshBasicMaterial({ map: dispTex(i), transparent: true, opacity: 0, toneMapped: false }); dispM.push(m);
+  const d = new THREE.Mesh(new THREE.PlaneGeometry(.32, .4), m); const row = i < 6 ? 0 : 1, zi = i < 6 ? i : (i - 6);
+  const z = row ? (zi ? .2 : -.2) : (-1.25 + zi * .5); d.position.set(21.73, row ? .78 : 1.05, z); d.rotation.y = -Math.PI / 2; d.rotation.x = 0; d.rotateX(-.3);
+  if (row) { d.position.x = 21.4; d.position.y = .62; d.rotation.set(0, -Math.PI / 2, 0); d.rotateX(-1.1); } ck.add(d); }
+// side-sticks on the outer consoles
+const stickM = new THREE.MeshStandardMaterial({ color: '#ffb547', emissive: '#ff8a1e', emissiveIntensity: .8, transparent: true, opacity: 0 });
+const sticks = []; for (const z of [-1.35, 1.35]) { const con = new THREE.Mesh(new THREE.BoxGeometry(.9, .45, .3), darkM); con.position.set(20.5, .4, z); ck.add(con);
+  const st = new THREE.Group(); st.position.set(20.75, .63, z); ck.add(st); const s = new THREE.Mesh(new THREE.CylinderGeometry(.045, .06, .3, 16), stickM); s.position.y = .15; st.add(s);
+  const kn = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), stickM); kn.position.y = .32; st.add(kn); sticks.push(st); }
+// pull-out keyboard trays
+const kbM = new THREE.MeshStandardMaterial({ color: '#9fd8ff', emissive: '#3aa8ff', emissiveIntensity: .7, transparent: true, opacity: 0 });
+const trays = []; for (const z of [-.75, .75]) { const k = new THREE.Mesh(new THREE.BoxGeometry(.3, .04, .5), kbM); k.position.set(21.35, .55, z); ck.add(k); trays.push(k); }
+const ckMats = [darkM, pSeatM, stickM, kbM, ...dispM];
+// lights + scan sheet + grid
+scene.add(new THREE.HemisphereLight('#cfe0ff', '#1b2230', .8));
+const key = new THREE.DirectionalLight('#fff3e2', 2.4); key.position.set(10, 30, 30); scene.add(key);
+const rim = new THREE.DirectionalLight('#8fc6ff', 1.5); rim.position.set(40, 10, -30); scene.add(rim);
+const ckL = new THREE.PointLight('#9fd8ff', 0, 8, 1.5); ckL.position.set(21, 1.4, 0); scene.add(ckL);
+const sheetTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const sheetM = new THREE.MeshBasicMaterial({ map: sheetTex, color: '#59c8ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 10), sheetM); sheet.rotation.y = Math.PI / 2; scene.add(sheet);
+const grid = new THREE.GridHelper(160, 80, '#2d6fa8', '#18406a'); grid.position.y = -6; grid.material.transparent = true; grid.material.opacity = .35; scene.add(grid);
+// camera: side view of the nose -> glide in to the cockpit from above-front-side
+const P0 = V(16, 5, 64), L0 = V(17, -.5, 0), P1 = V(17.4, 2.5, 2.4), L1 = V(21.8, .75, 0);
+const E = id => document.getElementById(id);
+const TS0 = .2, TS1 = 2.0, TM = 2.1;
+const lab = labels(camera, [
+  { el: E('pU'), t0: .9, t1: TM + .1, at: [8, 1.7, 2.6], pos: (x, y) => [cl(x - 60, 220, 860), cl(y - 260, 480, 1480)] },
+  { el: E('pM'), t0: 1.3, t1: TM + .1, at: [8, -1.4, 2.6], pos: (x, y) => [cl(x - 60, 220, 860), cl(y + 260, 300, 1480)] },
+  { el: E('pC'), t0: 1.7, t1: TM + .6, at: [21, .6, 0], pos: (x, y) => [cl(x - 10, 220, 820), cl(y - 300, 480, 1480)], col: '#ffb547' },
+  { el: E('pS'), t0: 4.5, at: () => { const v = V(20.75, .63 + .21 + .3, 1.35); return [v.x, v.y, v.z]; }, pos: (x, y) => [cl(x - 80, 230, 780), cl(y + 330, 300, 1480)], col: '#ffb547' },
+  { el: E('pK'), t0: 5.0, at: [21.35, .76, -.75], pos: (x, y) => [cl(x + 40, 260, 800), cl(y - 330, 520, 1480)] }]);
+function render(t) { t = cl(t, 0, DUR);
+  const rr = ramp(t, TS0, TS1), sp = .3 * rr + .7 * sm(rr); SCAN = -2 + 30 * sp;
+  planeS.constant = -SCAN; planeX.constant = SCAN;
+  const xa = sm(ramp(t, TS0 - .15, TS0 + .3)); XM.forEach(m => { m.uniforms.uA.value = xa; m.uniforms.uScan.value = SCAN; }); EM.forEach(m => m.opacity = m.userData.op * xa);
+  const sa = sm(ramp(t, TS0 - .1, TS0 + .2)) * (1 - sm(ramp(t, TS1 - .3, TS1))); sheet.visible = sa > .001; sheetM.opacity = sa; sheet.position.set(SCAN, 0, 0);
+  const fa = sm(ramp(t, .5, 1.3)); floorM.opacity = .75 * fa; seatM.opacity = .55 * fa;
+  const ca = sm(ramp(t, 1.3, 2.0)); ckMats.forEach(m => m.opacity = ca); ckL.intensity = 6 * ca;
+  // pilots' side-sticks nudge, tray slides out
+  sticks.forEach((s, i) => s.rotation.z = Math.sin(Math.max(0, t - 4.4) * 4) * .25 * sm(ramp(t, 4.4, 4.7)) * (i ? 1 : -1));
+  trays.forEach(k => k.position.x = 21.35 - .3 * sm(ramp(t, 4.9, 5.4)));
+  const s = eio(ramp(t, TM, 4.1)), d = .02 * Math.sin(t * .9);
+  camera.position.lerpVectors(P0, P1, s); camera.position.y += d; const L = L0.clone().lerp(L1, s); camera.lookAt(L); camera.updateMatrixWorld();
+  bgU.uGrid.value = .6 + .6 * sm(ramp(t, TS0, TS1));
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 3.0], [3.25, 4.5], [4.7, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)); }
+await ready(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How CERN's giant collider smashes atoms</title>
+<!-- machines133 r0: /explain-3d how CERN's giant collider smashes atoms. Facts (home.cern/science/accelerators/large-hadron-collider, 2026-12):
+  "27-kilometre ring" (26,659 m = ~16.6 mi), "a tunnel 100 metres underground", magnets chilled to "-271.3 C" (1.9 K; = -456 F, colder than outer space at 2.7 K),
+  1232 dipole magnets 15 m long, two beams travel in opposite directions "close to the speed of light", 11,245 turns per second, they collide inside detectors.
+  Ring, magnet, detector = our own simplified drawing (no logos, not to scale). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">A <span class="hb">27 km (17 mi)</span> ring,<br>100 m (330 ft) underground</div>
+    <div class="cap" id="c2">Magnets at <span class="hb">−271.3&nbsp;°C</span><br>(−456&nbsp;°F), colder than space</div>
+    <div class="cap" id="c3">Two beams meet <span class="hb">head-on</span></div>
+    <div class="pill hot" id="pA">Proton beam<small>11,245 laps a second</small></div>
+    <div class="pill" id="pB">Beam pipes<small>inside the magnet</small></div>
+    <div class="pill red" id="pC">Collision<small>inside a detector</small></div>
+    <div id="note">explain-3d · CERN's LHC, our simplified drawing</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+import { glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(36, [.01, .02, .04], [.05, .09, .16]);
+const rnd = mulberry32(133);
+scene.add(new THREE.HemisphereLight('#cfe0ff', '#1b2230', 0.9));
+const key = new THREE.DirectionalLight('#fff3e2', 2.2); key.position.set(-30, 60, 30); scene.add(key);
+const rim = new THREE.DirectionalLight('#8fc6ff', 1.4); rim.position.set(40, 20, -40); scene.add(rim);
+const ST = softTex();
+// ================= SHOT A: the ring under the countryside =================
+const A = new THREE.Group(); scene.add(A);
+const RR = 10;
+function landTex() { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#3d5a3a'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 260; i++) { g.fillStyle = ['#4f6e40', '#6a7f46', '#7f8a52', '#34502f', '#8b8a5a'][i % 5]; g.save(); g.translate(rnd() * 1024, rnd() * 1024); g.rotate(rnd() * 3); g.fillRect(-40 - rnd() * 60, -30 - rnd() * 40, 80 + rnd() * 120, 60 + rnd() * 80); g.restore(); }
+  g.strokeStyle = 'rgba(220,210,180,.35)'; g.lineWidth = 3; for (let i = 0; i < 30; i++) { g.beginPath(); let x = rnd() * 1024, y = rnd() * 1024; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - .5) * 260; y += (rnd() - .5) * 260; g.lineTo(x, y); } g.stroke(); }
+  // a lake on one side (a generic lake, not a real map)
+  g.fillStyle = '#2b4f6e'; g.beginPath(); g.ellipse(860, 140, 260, 120, -.5, 0, 7); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const landM = new THREE.MeshStandardMaterial({ map: landTex(), roughness: .95, transparent: true, opacity: 1 });
+const land = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), landM); land.rotation.x = -Math.PI / 2; A.add(land);
+// soil cutaway block under the land (shows depth)
+const soil = new THREE.Mesh(new THREE.BoxGeometry(44, 4, 44), new THREE.MeshStandardMaterial({ color: '#4a3424', roughness: 1, transparent: true, opacity: .0 })); soil.position.y = -2.02; A.add(soil);
+const ringM = new THREE.MeshStandardMaterial({ color: '#7fd4ff', emissive: '#2a9cff', emissiveIntensity: 1.6, roughness: .3, metalness: .2 });
+const ring = new THREE.Mesh(new THREE.TorusGeometry(RR, .22, 16, 240), ringM); ring.rotation.x = Math.PI / 2; ring.position.y = -1.6; A.add(ring);
+const ringGlow = new THREE.Mesh(new THREE.TorusGeometry(RR, .7, 12, 240), new THREE.MeshBasicMaterial({ color: '#3aa8ff', transparent: true, opacity: .18, blending: THREE.AdditiveBlending, depthWrite: false }));
+ringGlow.rotation.x = Math.PI / 2; ringGlow.position.y = -1.6; A.add(ringGlow);
+// two counter-rotating bunch trains
+const NB = 60, bG = [], bP = [];
+for (let b = 0; b < 2; b++) { const g = new THREE.BufferGeometry(); const p = new Float32Array(NB * 3); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  A.add(new THREE.Points(g, new THREE.PointsMaterial({ map: ST, size: .9, color: b ? '#ffb547' : '#ffffff', transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }))); bG.push(g); bP.push(p); }
+// depth marker (100 m)
+const dm = new THREE.Group(); A.add(dm);
+{ const m = new THREE.LineBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0 }); const g = new THREE.BufferGeometry().setFromPoints([V(RR, 0.05, 0), V(RR, -1.6, 0)]); dm.add(new THREE.Line(g, m)); dm.userData.m = m; }
+// ================= SHOT B: inside one dipole magnet (cutaway) =================
+const B = new THREE.Group(); B.position.set(200, 0, 0); scene.add(B);
+const cryo = new THREE.MeshPhysicalMaterial({ color: '#2f6fd0', roughness: .35, metalness: .3, clearcoat: .6, side: THREE.DoubleSide });
+const steel = new THREE.MeshStandardMaterial({ color: '#c9d2dc', roughness: .3, metalness: .85 });
+const coil = new THREE.MeshStandardMaterial({ color: '#c8783a', roughness: .4, metalness: .8, emissive: '#3a1a08', emissiveIntensity: .3 });
+const yoke = new THREE.MeshStandardMaterial({ color: '#8a929c', roughness: .5, metalness: .7 });
+const L = 14;
+// outer blue cryostat: open half (cut away top front quarter)
+const cyl = (r, l, m, a0 = 0, a1 = Math.PI * 2) => { const g = new THREE.CylinderGeometry(r, r, l, 64, 1, true, a0, a1); g.rotateZ(Math.PI / 2); return new THREE.Mesh(g, m); };
+B.add(cyl(1.6, L, cryo, Math.PI * .5, Math.PI * 1.5));
+{ const cap = new THREE.Mesh(new THREE.RingGeometry(0, 1.6, 64, 1, Math.PI, Math.PI * 1.0), cryo); cap.rotation.y = Math.PI / 2; cap.position.x = L / 2; B.add(cap); }
+// iron yoke (solid with two bores)
+{ const sh = new THREE.Shape(); sh.absarc(0, 0, 1.18, 0, Math.PI * 2, false);
+  for (const z of [-.42, .42]) { const h = new THREE.Path(); h.absarc(z, 0, .3, 0, Math.PI * 2, true); sh.holes.push(h); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: L - 1.2, bevelEnabled: false, curveSegments: 40 }); g.translate(0, 0, -(L - 1.2) / 2); g.rotateY(Math.PI / 2);
+  B.add(new THREE.Mesh(g, yoke)); }
+// coils + beam pipes (two side by side)
+const pipesB = [];
+for (const z of [-.42, .42]) { const c = cyl(.29, L - .6, coil); c.position.z = z; B.add(c);
+  const p = cyl(.12, L + .6, steel); p.position.z = z; B.add(p); pipesB.push(z); }
+// frost particles (the cold)
+const NF = 260, fg = new THREE.BufferGeometry(), fp = new Float32Array(NF * 3), fs = [];
+for (let i = 0; i < NF; i++) fs.push([(rnd() - .5) * L, (rnd() - .5) * 3.6, (rnd() - .5) * 3.6, rnd()]);
+fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+const frostM = new THREE.PointsMaterial({ map: ST, size: .16, color: '#bfe8ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+B.add(new THREE.Points(fg, frostM));
+// bunches flying through the pipes in opposite directions
+const nbB = 10, bbG = new THREE.BufferGeometry(), bbP = new Float32Array(nbB * 2 * 3); bbG.setAttribute('position', new THREE.BufferAttribute(bbP, 3));
+B.add(new THREE.Points(bbG, new THREE.PointsMaterial({ map: ST, size: .7, color: '#ffe6b0', transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })));
+const lightB = new THREE.PointLight('#9fd8ff', 30, 20, 1.5); lightB.position.set(0, 3, 4); B.add(lightB);
+// ================= SHOT C: the collision inside a detector =================
+const C = new THREE.Group(); C.position.set(400, 0, 0); scene.add(C);
+const layerCols = ['#36506e', '#4a6f96', '#c8783a', '#6e7f90', '#3a4a5c'];
+[[1.0, .06], [2.1, .5], [3.4, .35], [4.6, .5], [5.6, .25]].forEach(([r, t], i) => {
+  const g = new THREE.CylinderGeometry(r, r, 9, 64, 1, true, Math.PI * .5, Math.PI * 1.5); g.rotateZ(Math.PI / 2);
+  const m = new THREE.MeshStandardMaterial({ color: layerCols[i], roughness: .6, metalness: .5, side: THREE.DoubleSide, transparent: true, opacity: .55 + i * .06 });
+  C.add(new THREE.Mesh(g, m));
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(r, r, 9, 24, 1, true, Math.PI * .5, Math.PI * 1.5).rotateZ(Math.PI / 2), 1), new THREE.LineBasicMaterial({ color: '#7fc4ff', transparent: true, opacity: .25 }));
+  C.add(e); });
+{ const p = cyl(.08, 24, steel); C.add(p); }
+const flash = glowSprite(scene, 6, 'rgba(255,240,200,1)', 0); flash.position.set(400, 0, 0);
+// particle tracks: curved lines (bent by the magnet) shooting out
+const NT = 70, tracks = [];
+for (let i = 0; i < NT; i++) { const th = rnd() * Math.PI * 2, ph = (rnd() - .5) * 2.2, len = 3 + rnd() * 4, curl = (rnd() - .5) * .6;
+  const pts = []; for (let k = 0; k <= 40; k++) { const s = k / 40 * len; const a = th + curl * s; pts.push(V(Math.sin(ph) * s * .8, Math.cos(a) * Math.cos(ph) * s, Math.sin(a) * Math.cos(ph) * s)); }
+  const g = new THREE.BufferGeometry().setFromPoints(pts); g.setDrawRange(0, 0);
+  const m = new THREE.LineBasicMaterial({ color: ['#ffd23f', '#7fd4ff', '#ff6a3d', '#ffffff', '#9dff8a'][i % 5], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const l = new THREE.Line(g, m); l.position.set(400, 0, 0); scene.add(l); tracks.push([l, rnd() * .25]); }
+const bunchC = []; for (let b = 0; b < 2; b++) { const s = glowSprite(scene, 1.4, b ? 'rgba(255,190,90,1)' : 'rgba(200,235,255,1)', 0); bunchC.push(s); }
+const E = id => document.getElementById(id);
+const T1 = 2.05, T2 = 3.95, TC = 4.75;
+const lab = labels(camera, [
+  { el: E('pA'), t0: .7, t1: T1 - .25, at: t => { const a = t * 1.3; return [RR * Math.cos(a), -1.6, RR * Math.sin(a)]; }, pos: (x, y) => [cl(x, 300, 780), cl(y + 230, 1000, 1500)], col: '#ffb547' },
+  { el: E('pB'), t0: T1 + .55, t1: T2 - .25, at: [200 + L / 2, 0, .42], pos: (x, y) => [cl(x + 60, 300, 780), cl(y + 330, 1000, 1500)] },
+  { el: E('pC'), t0: TC + .2, at: [400, 0, 0], pos: (x, y) => [cl(x, 300, 780), cl(y + 380, 1000, 1500)], col: '#ff4a4a' }]);
+function render(t) { t = cl(t, 0, DUR);
+  A.visible = t < T1; B.visible = t >= T1 && t < T2; C.visible = t >= T2;
+  // --- shot A
+  if (A.visible) { const u = ramp(t, 0, T1), s = eio(u);
+    landM.opacity = .6 - .32 * sm(ramp(t, 0, .9));
+    dm.userData.m.opacity = sm(ramp(t, .9, 1.3));
+    for (let b = 0; b < 2; b++) { const p = bP[b]; for (let i = 0; i < NB; i++) { const a = (b ? -1 : 1) * t * 1.3 + i / NB * Math.PI * 2 * (b ? 1 : 1) + b * .05; p.set([RR * Math.cos(a), -1.6, RR * Math.sin(a)], i * 3); } bG[b].attributes.position.needsUpdate = true; }
+    camera.position.set(-4 + 8 * s, 58 - 22 * s, 46 - 6 * s); camera.lookAt(V(0, -2, -2)); }
+  // --- shot B (cut on a dive into the tunnel)
+  if (B.visible) { const u = ramp(t, T1, T2), s = eio(u);
+    frostM.opacity = .8 * sm(ramp(t, T1 + .9, T1 + 1.4));
+    for (let i = 0; i < NF; i++) { const f = fs[i]; fp.set([f[0] + Math.sin(t * .7 + i) * .2, f[1] + Math.sin(t * 1.3 + f[3] * 6) * .1, f[2]], i * 3); } fg.attributes.position.needsUpdate = true;
+    for (let k = 0; k < nbB; k++) { const x1 = ((t * 9 + k * 1.6) % 16) - 8; bbP.set([200 + x1, 0, -.42], k * 3); bbP.set([200 - x1, 0, .42], (nbB + k) * 3); } bbG.attributes.position.needsUpdate = true;
+    camera.position.set(200 + L / 2 + 9 - 3 * s, 3.2 - .6 * s, 8.5 - 2 * s); camera.lookAt(V(200 + L / 2 - 2.5, -.2, 0)); }
+  // --- shot C: bunches fly in from both ends, collide, tracks burst out
+  if (C.visible) { const u = ramp(t, T2, DUR), s = eio(u);
+    const inA = ramp(t, T2, TC);
+    bunchC.forEach((b, k) => { b.material.opacity = t < TC ? 1 : 0; b.position.set(400 + (k ? 1 : -1) * 12 * (1 - inA), 0, 0); b.scale.setScalar(1.2 + .4 * Math.sin(t * 30)); });
+    const fA = ramp(t, TC, TC + .5); flash.material.opacity = t >= TC ? (1 - fA) * 1.2 : 0; flash.scale.setScalar(3 + 14 * fA);
+    tracks.forEach(([l, d]) => { const g = ramp(t, TC + d, TC + d + .7); l.geometry.setDrawRange(0, Math.floor(41 * eout(g))); l.material.opacity = g > 0 ? .95 * (1 - .4 * sm(ramp(t, TC + 1.2, DUR))) : 0; });
+    camera.position.set(400 + 16 - 5 * s, 5 - 1.5 * s, 22 - 6 * s + Math.sin(t * 40) * .04 * (1 - ramp(t, TC, TC + .4)) * (t > TC ? 1 : 0)); camera.lookAt(V(400, 0, 0)); }
+  camera.updateMatrixWorld();
+  bgU.uGrid.value = .5;
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, T1 - .3], [T1 + .15, T2 - .25], [T2 + .1, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)); }
+await ready(render);
+</script>
+</body>
+</html>
