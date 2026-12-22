@@ -16,7 +16,7 @@
     <div class="cap" id="c1">A <span class="hb">27 km (17 mi)</span> ring,<br>100 m (330 ft) underground</div>
     <div class="cap" id="c2">Magnets at <span class="hb">−271.3&nbsp;°C</span><br>(−456&nbsp;°F), colder than space</div>
     <div class="cap" id="c3">Two beams meet <span class="hb">head-on</span></div>
-    <div class="pill hot" id="pA">Proton beam<small>11,245 laps a second</small></div>
+    <div class="pill hot" id="pA">11,245 laps a second<small>proton beams</small></div>
     <div class="pill" id="pB">Beam pipes<small>inside the magnet</small></div>
     <div class="pill red" id="pC">Collision<small>inside a detector</small></div>
     <div id="note">explain-3d · CERN's LHC, our simplified drawing</div>
@@ -26,7 +26,7 @@
 import * as THREE from 'three';
 import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
 import { glowSprite, CAPCSS, caps } from './jup.js';
-injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS + '<style>#note{font-size:31px}</style>');
 const { renderer, scene, camera, bgU } = setup(36, [.01, .02, .04], [.05, .09, .16]);
 const rnd = mulberry32(133);
 scene.add(new THREE.HemisphereLight('#cfe0ff', '#1b2230', 0.9));
@@ -108,9 +108,9 @@ for (let i = 0; i < NT; i++) { const th = rnd() * Math.PI * 2, ph = (rnd() - .5)
   const l = new THREE.Line(g, m); l.position.set(400, 0, 0); scene.add(l); tracks.push([l, rnd() * .25]); }
 const bunchC = []; for (let b = 0; b < 2; b++) { const s = glowSprite(scene, 1.4, b ? 'rgba(255,190,90,1)' : 'rgba(200,235,255,1)', 0); bunchC.push(s); }
 const E = id => document.getElementById(id);
-const T1 = 2.05, T2 = 3.95, TC = 4.75;
+const T1 = 2.6, T2 = 4.3, TC = 5.0;
 const lab = labels(camera, [
-  { el: E('pA'), t0: .7, t1: T1 - .25, at: t => { const a = t * 1.3; return [RR * Math.cos(a), -1.6, RR * Math.sin(a)]; }, pos: (x, y) => [cl(x, 300, 780), cl(y + 230, 1000, 1500)], col: '#ffb547' },
+  { el: E('pA'), t0: .45, t1: T1 - .25, at: t => { const a = t * 1.3; return [RR * Math.cos(a), -1.6, RR * Math.sin(a)]; }, pos: (x, y) => [cl(x, 300, 780), cl(y + 230, 1000, 1500)], col: '#ffb547' },
   { el: E('pB'), t0: T1 + .55, t1: T2 - .25, at: [200 + L / 2, 0, .42], pos: (x, y) => [cl(x + 60, 300, 780), cl(y + 330, 1000, 1500)] },
   { el: E('pC'), t0: TC + .2, at: [400, 0, 0], pos: (x, y) => [cl(x, 300, 780), cl(y + 380, 1000, 1500)], col: '#ff4a4a' }]);
 function render(t) { t = cl(t, 0, DUR);

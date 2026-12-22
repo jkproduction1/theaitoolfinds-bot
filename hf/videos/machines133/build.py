@@ -27,7 +27,7 @@ for k in range(3):
         Image.new("RGB", (280, 430), (34, 34, 34)).save(A / f"th{k}.jpg")
 
 # --- gaps after each "this." so the 3D result plays
-GAPS = {13: 4.4, 26: 4.4, 40: 4.4}
+GAPS = {13: 4.4, 26: 4.6, 40: 4.9}
 if not (A / "voice_raw.mp3").exists():
     shutil.copy(A / "voice.mp3", A / "voice_raw.mp3"); shutil.copy(A / "voice.json", A / "voice_raw.json")
 VT = 1.05  # voice 4 % faster (atempo) to make room for longer result holds
