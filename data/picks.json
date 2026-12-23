@@ -1,52 +1,52 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "category": "ideas",
   "items": [],
   "demos": [
     {
-      "title": "You vs a black hole (08:00 PROMPTS, Zack D. Films)",
+      "title": "You vs a gamma-ray burst (08:00 PROMPTS, Zack D. Films)",
       "commands": [
-        "/zack-d-films what if you fell into a black hole",
-        "/simulate a rogue planet crashing through our solar system",
-        "/scale the tallest cliff in the solar system versus the Grand Canyon"
+        "/zack-d-films what if you stood in the path of a gamma-ray burst",
+        "/scale the dwarf planet Ceres versus Texas",
+        "/x-ray the Voyager 1 probe leaving the solar system"
       ],
-      "why": "„Co když TY…“ ve vesmíru drží top týdne (space121 43,6k, sun123 20,6k), ostatní témata jen 2-4k."
+      "why": "„Co když TY…“ ve vesmíru drží top 3 (space121 45k, sun123 20,9k), ostatní reels jen 2-4k."
     },
     {
-      "title": "Earth what-if: all the ice melts (PROMPTS)",
+      "title": "Earth's deadliest places (PROMPTS)",
       "commands": [
-        "/what-if all of Earth's ice melted tomorrow",
-        "/x-ray a hurricane from inside the eye",
-        "/scale the biggest wave ever surfed versus a 10-story building"
+        "/zack-d-films what if you walked into the Danakil Depression, the hottest place on Earth",
+        "/simulate the night Lake Nyos exploded in 1986",
+        "/explain-3d how quicksand traps your leg"
+      ],
+      "why": "Nebezpečná příroda ve stylu Zack D. Films dělá nadprůměr (storm45 125k), měkká témata padají."
+    },
+    {
+      "title": "Earth what-if: no Moon (PROMPTS)",
+      "commands": [
+        "/what-if Earth had no Moon",
+        "/deep-dive inside Son Doong, the world's biggest cave",
+        "/simulate a supercell storm forming over Kansas"
       ],
       "why": "Earth what-ify jsou náš největší hit (earth73 251k) a jeden obří nemožný obraz na začátku funguje nejlíp."
     },
     {
-      "title": "Nature at its deadliest (PROMPTS)",
+      "title": "Money tricks of famous US places (21:00 SYSTEM buyer)",
       "commands": [
-        "/zack-d-films what if you fell into a volcano's magma chamber",
-        "/simulate Turkmenistan's Door to Hell burning since 1971",
-        "/explain-3d how termites air-condition their giant mounds"
+        "/paper-collage why Las Vegas casinos have no clocks",
+        "/explain-3d how a Gigafactory builds an electric car",
+        "/painted-story how Monopoly became a hit in the Great Depression"
       ],
-      "why": "Nebezpečná příroda + Zack D. Films styl dělá nadprůměr (storm45 125k), měkká témata padají."
+      "why": "SYSTEM slot je nejslabší (money120 2,6k), tak slavná US místa a značky ve stylech ze styles92 (24,7k)."
     },
     {
-      "title": "Money tricks in your shop (21:00 SYSTEM buyer)",
+      "title": "Famous European engineering (21:00 SYSTEM buyer)",
       "commands": [
-        "/paper-collage why supermarkets put the milk at the very back",
-        "/flat-science how Uber decides your surge price",
-        "/painted-story how Coca-Cola locked its secret formula in a bank vault"
+        "/x-ray the Gotthard Base Tunnel under the Alps",
+        "/flat-science how a lie detector reads your body",
+        "/painted-story how the London Underground was dug in 1863"
       ],
-      "why": "SYSTEM slot je nejslabší (money120 2,5k), tak slavné US značky + styly ze styles92 (24,7k)."
-    },
-    {
-      "title": "Famous machines up close (21:00 SYSTEM buyer)",
-      "commands": [
-        "/x-ray the Space Shuttle at liftoff",
-        "/explain-3d how the Panama Canal lifts giant ships over a mountain",
-        "/painted-story how the Hope Diamond got its curse"
-      ],
-      "why": "„Jak funguje slavná věc“ pro dospělé v US/EU; obecná buyer témata mají 4-5k, proto konkrétní ikony."
+      "why": "Slavné stavby a stroje (build84 4,9k, earth72 6,1k) drží v SYSTEM slotu nejvýš, EU příklady pro evropské kupce."
     }
   ],
   "tutorials": [],
