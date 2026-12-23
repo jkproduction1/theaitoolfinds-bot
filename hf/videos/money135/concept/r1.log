@@ -1,0 +1,2 @@
+ffmpeg: this sandbox ran x264 at -preset veryfast -crf 15 instead of -preset medium -crf 18. That's much faster and keeps most of the picture quality, but the file is usually larger.
+done 1

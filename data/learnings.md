@@ -5,6 +5,14 @@ Mapped by caption first line -> hf/videos/*/post.json. Stories excluded. Not in 
 earth111, styles115, tech116. Posts from 12-10..12-11 have only 1-2 days of data. Watch time: data/retention.md still EMPTY.
 No web research pass this run (time); data/viral_inbox.md has no links.
 
+## Wednesday 2026-12-23 update (morning run, stats pulled 2026-12-22; short pass, no rewrite, no weight change)
+- IG reels since 12-14: space121 45,032 / 1,481 saves · sun123 20,888 · venus128 9,333 · freeze127 4,269 · mars130 3,969 (~3 days) ·
+  brands131 2,645 (SYS) · money120 2,613 (SYS). flood132 / machines133 not in stats yet. Median of the 7 ≈ 4.3k: v9 target (>=10k) still not met.
+- SYSTEM 21:00 stays at ~2.6k (n=2 this week, same as before); the three 'what if YOU + space' 08:00 posts remain the top 3 (guess-level, n=3),
+  but mars130 (Mars without a suit) only ~4k after 3 days, so "you + planet" alone isn't enough.
+- Predictor regex has no "space"/"Mars"/"asteroid" words: jump134 scored hook 0.4 although it is a "what if you" space hook. Candidate for the
+  next Sunday recalibration (check whether space words track views before adding them).
+
 ## Sunday 2026-12-20 update (morning run, stats pulled 2026-12-19; short pass, no full rewrite: time went to the 2 videos)
 - v9 week (IG reels 12-14..12-18, n=6): space121 43,587 / 1,438 saves (Zack D. Films "what if you fell into Jupiter") · sun123 20,591 ·
   venus128 8,728 (1-2 days of data) · freeze127 3,963 · money120 2,517 (SYSTEM) · plus styles114 4,421 (12-11). Median ~6.3k, best-week

@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8"><title>scale canyon</title><style>html,body{margin:0;background:#000}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script>
+<script src="countries_50m.js"></script></head><body><div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div><script>
+// jump134 r2: /scale Mars' Grand Canyon versus the United States. Facts: nasa.gov "Valles Marineris: The Grand Canyon of Mars" (about 2,400 miles /
+// 3,870 km long, up to 370 mi / 600 km across, up to 5.8 mi / 9.3 km deep; Grand Canyon 1.8 km deep); JPL PIA02891 ("could reach across the United
+// States from East Coast to West Coast"). US outline: Natural Earth 1:50m via world-atlas (public domain), moved to Mars at TRUE size (same km
+// distances and bearings from an anchor at 31.5N 98W, so the canyon runs along the southern US, San Diego to Jacksonville ~3,400-3,500 km).
+// Mars globe, craters and the canyon shape are our own approximate drawing (labelled "approx.").
+const g = document.getElementById('c').getContext('2d'), W = 1080, H = 1920;
+const CL = x => x < 0 ? 0 : x > 1 ? 1 : x, RAMP = (t, a, b) => CL((t - a) / (b - a)), SM = x => x * x * (3 - 2 * x);
+const EIO = x => (x = CL(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), EO = x => 1 - Math.pow(1 - CL(x), 4);
+const POP = x => { x = CL(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const rad = Math.PI / 180, RE = 6371, RM = 3389.5;
+const US = topojson.feature(COUNTRIES_50M, COUNTRIES_50M.objects.countries).features.find(f => +f.id === 840);
+const L48 = US.geometry.coordinates.filter(p => { const [lo, la] = d3.geoCentroid({ type: 'Polygon', coordinates: p }); return lo > -126 && lo < -66 && la > 24 && la < 50; });
+const A = [-98, 31.5], M0 = [-72, -9];   // anchor on Earth, canyon centre on Mars
+function bearing([lo1, la1], [lo2, la2]) { const f1 = la1 * rad, f2 = la2 * rad, dl = (lo2 - lo1) * rad;
+  return Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl)); }
+function dest([lo, la], d, b) { const f1 = la * rad, l1 = lo * rad; const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(b));
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(f1), Math.cos(d) - Math.sin(f1) * Math.sin(f2)); return [l2 / rad, f2 / rad]; }
+const toMars = ll => dest(M0, d3.geoDistance(A, ll) * RE / RM, bearing(A, ll));
+const USM = { type: 'MultiPolygon', coordinates: L48.map(p => p.map(r => r.map(toMars))) };
+// canyon: 3,870 km centre line along bearing ~95 deg with a gentle wiggle (approx.)
+const HALF = 1935 / RM, CAN = [];
+for (let i = 0; i <= 80; i++) { const u = i / 80, s = (u - .5) * 2 * HALF; const p = dest(M0, Math.abs(s), s < 0 ? (275 * rad) : (97 * rad));
+  CAN.push([p[0], p[1] + .9 * Math.sin(u * 9.0) * (1 - Math.abs(u - .5))]); }
+const widthAt = u => .22 + .78 * Math.pow(Math.sin(Math.PI * u), .7);
+const proj = d3.geoOrthographic().translate([540, 940]).clipAngle(90).precision(0.3);
+const path = d3.geoPath(proj, g);
+let s = 11; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const STARS = [...Array(260)].map(() => [R() * W, R() * H, R() * 1.6 + .3, R()]);
+const CRAT = [...Array(420)].map(() => [R() * 360 - 180, Math.asin(R() * 2 - 1) / rad, .2 + Math.pow(R(), 3) * 3.5, R()]);
+const BLOT = [...Array(90)].map(() => [R() * 360 - 180, Math.asin(R() * 2 - 1) / rad, 2 + R() * 7, R()]);
+const VOLC = [[-133.8, 18.6, 6], [-112.5, 1, 3.2], [-104.5, 11.8, 3.2], [-120.5, -8.3, 3.2]];
+function pill(x, y, a, sc, title, sub, col) {
+  if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(sc, sc);
+  g.font = '800 46px Inter'; const w1 = g.measureText(title).width; g.font = '600 31px Inter'; const w2 = sub ? g.measureText(sub).width : 0;
+  const w = Math.max(w1, w2) + 60, h = sub ? 108 : 72;
+  g.shadowColor = col; g.shadowBlur = 30; g.fillStyle = 'rgba(6,14,26,.86)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 18); g.fill();
+  g.shadowBlur = 0; g.lineWidth = 2.5; g.strokeStyle = col; g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 46px Inter'; g.fillText(title, 0, sub ? -h / 2 + 52 : 16);
+  if (sub) { g.font = '600 31px Inter'; g.fillStyle = '#cfd6e0'; g.fillText(sub, 0, 34); } g.restore(); }
+function cap(t, a, b, parts) { const i = SM(RAMP(t, a, a + .35)), o = b == null ? 0 : SM(RAMP(t, b, b + .3)), al = i * (1 - o); if (al <= 0.01) return;
+  g.save(); g.globalAlpha = al; g.translate(0, (1 - i) * 30); g.font = '800 64px Inter'; g.textAlign = 'left';
+  parts.forEach((line, li) => { const wTot = line.reduce((w, [txt, hb]) => w + g.measureText(txt).width + (hb ? 26 : 0), 0); let x = 540 - wTot / 2; const y = 300 + li * 76;
+    line.forEach(([txt, hb]) => { const w = g.measureText(txt).width; if (hb) { g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(x, y - 56, w + 26, 72, 12); g.fill(); g.fillStyle = '#141414'; g.fillText(txt, x + 13, y); x += w + 26; }
+      else { g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 30; g.fillStyle = '#fff'; g.fillText(txt, x, y); g.shadowBlur = 0; x += w; } }); });
+  g.restore(); }
+function draw(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = g.createRadialGradient(540, 900, 100, 540, 900, 1300); bg.addColorStop(0, '#1a0f0c'); bg.addColorStop(1, '#040304'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  STARS.forEach(([x, y, r, q]) => { g.globalAlpha = .3 + .4 * Math.sin(t * 2 + q * 20) ** 2; g.fillStyle = '#ffe9dc'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); g.globalAlpha = 1;
+  // camera: slow spin + push onto the canyon, then a little out for the USA overlay
+  const push = EIO(RAMP(t, 0, 2.2)), back = EIO(RAMP(t, 2.2, 3.6));
+  const sc = (400 + 420 * push - 90 * back) * (1 + .02 * t);
+  proj.rotate([-(M0[0] - 40 * (1 - push) + .6 * t), -(M0[1] + 10 * back) * push, 0]).scale(sc).translate([540, 940 + 40 * push]);
+  const Rr = proj.scale(), [cx, cy] = proj.translate();
+  const og = g.createRadialGradient(cx - Rr * .35, cy - Rr * .4, Rr * .05, cx, cy, Rr); og.addColorStop(0, '#d98a5a'); og.addColorStop(.6, '#b0603a'); og.addColorStop(1, '#5a2614');
+  g.beginPath(); path({ type: 'Sphere' }); g.fillStyle = og; g.fill();
+  g.save(); g.beginPath(); path({ type: 'Sphere' }); g.clip();
+  BLOT.forEach(([lo, la, r, q]) => { g.beginPath(); path(d3.geoCircle().center([lo, la]).radius(r)()); g.fillStyle = q < .5 ? 'rgba(90,40,22,.16)' : 'rgba(240,170,120,.10)'; g.fill(); });
+  VOLC.forEach(([lo, la, r]) => { g.beginPath(); path(d3.geoCircle().center([lo, la]).radius(r)()); g.fillStyle = 'rgba(80,34,20,.35)'; g.fill();
+    g.beginPath(); path(d3.geoCircle().center([lo, la]).radius(r * .25)()); g.fillStyle = 'rgba(40,16,10,.5)'; g.fill(); });
+  CRAT.forEach(([lo, la, r, q]) => { g.beginPath(); path(d3.geoCircle().center([lo, la]).radius(r)()); g.strokeStyle = 'rgba(255,210,170,.18)'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = 'rgba(70,30,18,.18)'; g.fill(); });
+  // the canyon: draw segment by segment with varying width (km -> px)
+  const pxPerKm = Rr / RM;
+  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < CAN.length - 1; i++) { const u = i / (CAN.length - 1); const a = proj(CAN[i]), b = proj(CAN[i + 1]); if (!a || !b) continue;
+    const wkm = 600 * widthAt(u) * [1, .62, .22][pass];
+    g.strokeStyle = ['rgba(60,22,12,.85)', 'rgba(30,10,6,.9)', 'rgba(14,5,3,.95)'][pass]; g.lineWidth = Math.max(1.5, wkm * pxPerKm); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(a[0], a[1] + pass * 1.5); g.lineTo(b[0], b[1] + pass * 1.5); g.stroke(); }
+  // highlight glow along the canyon
+  const hl = SM(RAMP(t, .6, 1.3)) * (1 - .6 * SM(RAMP(t, 2.4, 3.0)));
+  if (hl > 0) { g.save(); g.globalAlpha = hl; g.setLineDash([22, 14]); g.lineDashOffset = -t * 60; g.strokeStyle = '#ffd27a'; g.lineWidth = 5; g.beginPath(); path({ type: 'LineString', coordinates: CAN }); g.stroke(); g.restore(); }
+  g.restore();
+  // USA outline drops in at true size
+  const ua = SM(RAMP(t, 2.2, 2.9)), drop = 1 + .25 * (1 - EO(RAMP(t, 2.2, 3.0)));
+  if (ua > 0) { g.save(); g.translate(cx, cy + 0); const p0 = proj(M0); g.translate(p0[0] - cx, p0[1] - cy); g.scale(drop, drop); g.translate(-p0[0], -p0[1]);
+    g.globalAlpha = ua; g.beginPath(); path(USM); g.fillStyle = 'rgba(70,150,255,.28)'; g.fill(); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#7fd4ff'; g.stroke(); g.restore(); }
+  // atmosphere rim
+  const rim = g.createRadialGradient(cx, cy, Rr * .97, cx, cy, Rr * 1.06); rim.addColorStop(0, 'rgba(255,170,120,0)'); rim.addColorStop(.4, 'rgba(255,170,120,.25)'); rim.addColorStop(1, 'rgba(255,170,120,0)');
+  g.fillStyle = rim; g.beginPath(); g.arc(cx, cy, Rr * 1.06, 0, 7); g.fill();
+  // pills
+  const pa = SM(RAMP(t, .9, 1.3)) * (1 - SM(RAMP(t, 2.1, 2.4)));
+  pill(540, 1260, pa, .86 + .14 * POP(RAMP(t, .9, 1.35)), 'Valles Marineris', '2,400 mi · 3,870 km long', '#ffb547');
+  const pb = SM(RAMP(t, 2.7, 3.1)) * (1 - SM(RAMP(t, 4.0, 4.3)));
+  pill(540, 1260, pb, .86 + .14 * POP(RAMP(t, 2.7, 3.15)), 'Lower 48 USA', 'same scale as the canyon', '#7fd4ff');
+  // depth panel
+  const da = SM(RAMP(t, 4.1, 4.5));
+  if (da > 0) { g.save(); g.globalAlpha = da; g.translate(0, (1 - EO(RAMP(t, 4.1, 4.6))) * 60);
+    g.fillStyle = 'rgba(6,10,18,.88)'; g.strokeStyle = 'rgba(255,181,71,.8)'; g.lineWidth = 2.5; g.beginPath(); g.roundRect(110, 1040, 860, 290, 26); g.fill(); g.stroke();
+    const top = 1080, D = 210, gy = D * (1.8 / 9.3);
+    const gr = EO(RAMP(t, 4.4, 5.0)), mr = EO(RAMP(t, 4.6, 5.6));
+    g.fillStyle = '#c98a5e'; g.fillRect(150, top - 6, 780, 6);
+    g.fillStyle = '#3a2a22'; g.fillRect(230, top, 160, gy * gr); g.fillStyle = '#ffb547'; g.fillRect(620, top, 160, D * mr);
+    g.textAlign = 'left'; g.font = '800 40px Inter'; g.fillStyle = '#fff';
+    g.fillText('Grand Canyon', 180, top + gy + 60); g.font = '600 31px Inter'; g.fillStyle = '#cfd6e0'; g.fillText('1.1 mi · 1.8 km', 180, top + gy + 100);
+    g.font = '800 40px Inter'; g.fillStyle = '#fff'; g.fillText('Mars', 810, top + 50); g.font = '600 31px Inter'; g.fillStyle = '#cfd6e0'; g.fillText('5.8 mi', 810, top + 90); g.fillText('9.3 km', 810, top + 128);
+    g.restore(); }
+  cap(t, .1, 2.05, [[['Mars\u2019 canyon: ', 0], ['2,400 miles', 1]], [['long', 0]]]);
+  cap(t, 2.35, 3.95, [[['It crosses the USA', 0]], [['coast to coast', 1]]]);
+  cap(t, 4.15, null, [[['Up to ', 0], ['5.8 miles', 1], [' deep', 0]]]);
+  g.globalAlpha = SM(RAMP(t, .5, 1)); g.font = '500 25px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(240,225,215,.7)'; g.textAlign = 'center';
+  g.fillText('true scale · canyon shape approx. · NASA/JPL figures', 540, 1800); g.globalAlpha = 1;
+}
+window.DUR = 6.33; window.draw = draw; window.renderAt = draw; document.fonts.load('800 46px Inter').then(() => { draw(5.5); document.title = 'ok'; });
+</script></body></html>

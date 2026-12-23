@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money120 r0: /paper-collage why Costco's hot dog still costs $1.50. Generic hot dog + plain cup, generic warehouse (no logos, no brand colors).
+// Sources: npr.org/2024/06/03/nx-s1-4990206/costco-hot-dog-price ($1.50 hot dog + soda since the mid-1980s; co-founder Jim Sinegal
+// "If you raise the effing hot dog, I will kill you" as told by ex-CEO Craig Jelinek; loss leader that brings members in);
+// fortune.com/2026/03/21/costco-hot-dog-price-1-50-ceo-confirms (CEO Ron Vachris, Mar 2026: price will not change).
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const INK='#2b1d12', TEAL='#1f7a6e', ORG='#e2571e';
+// kraft-paper background
+const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f1e2c2');gr.addColorStop(.55,'#e6cf9f');gr.addColorStop(1,'#d9bd86');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(120,80,30,.10)';p.beginPath();p.arc(x,y,0.4+2.2*(y/h),0,7);p.fill();}
+  const R=R0(9);p.strokeStyle='rgba(120,80,30,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
+  // big torn teal paper patch behind the visual
+  p.save();p.translate(0,0);tornPath(p,100,500,880,660,31,14);p.fillStyle='rgba(31,122,110,.16)';p.fill();p.restore();});
+const caps=(p,x,y,w,h)=>{const r=h/2;p.beginPath();p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);p.lineTo(x+r,y+h);p.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);p.closePath();};
+// tray with generic hot dog + plain paper cup
+const TRAYSRC=off(600,440,(p,w,h)=>{
+  // cup (behind)
+  const cx=455; p.save(); p.beginPath(); p.moveTo(cx-78,82); p.lineTo(cx+78,82); p.lineTo(cx+56,330); p.lineTo(cx-56,330); p.closePath();
+  const cg=p.createLinearGradient(cx-78,0,cx+78,0); cg.addColorStop(0,'#fffdf6'); cg.addColorStop(.7,'#f3ecdc'); cg.addColorStop(1,'#d9cfba'); p.fillStyle=cg; p.fill(); p.clip();
+  p.fillStyle='#e8a33a'; p.fillRect(cx-90,150,180,26); p.fillStyle=TEAL; p.fillRect(cx-90,186,180,12); dotsOn(p,w,h,'rgba(0,0,0,.05)',8,1.4); p.restore();
+  // straw + lid
+  p.save(); p.translate(cx+22,70); p.rotate(0.22); p.fillStyle='#fbfaf5'; p.fillRect(-9,-66,18,70); p.fillStyle=TEAL; for(let k=0;k<4;k++) p.fillRect(-9,-62+k*18,18,7); p.restore();
+  p.fillStyle='#ece6d8'; caps(p,cx-88,62,176,26); p.fill(); p.fillStyle='#d6ceba'; p.fillRect(cx-70,84,140,6);
+  // tray
+  p.beginPath(); p.moveTo(14,318); p.lineTo(586,318); p.lineTo(556,430); p.lineTo(44,430); p.closePath(); p.fillStyle='#b98545'; p.fill();
+  p.beginPath(); p.moveTo(30,318); p.lineTo(570,318); p.lineTo(548,410); p.lineTo(52,410); p.closePath(); p.fillStyle='#d6a764'; p.fill();
+  // hot dog: bun back, sausage, mustard, bun front
+  p.save(); p.translate(250,300); p.rotate(-0.05);
+  p.fillStyle='#c9853f'; caps(p,-200,-46,400,72); p.fill();
+  const sg=p.createLinearGradient(0,-40,0,20); sg.addColorStop(0,'#c4573a'); sg.addColorStop(1,'#8d3220'); p.fillStyle=sg; caps(p,-232,-44,464,50); p.fill();
+  p.fillStyle='rgba(255,255,255,.28)'; caps(p,-200,-38,380,10); p.fill();
+  p.strokeStyle='#f2c230'; p.lineWidth=11; p.lineCap='round'; p.lineJoin='round'; p.beginPath(); for(let i=0;i<=14;i++){const x=-170+i*24; p.lineTo(x,-22+(i%2?-12:10));} p.stroke();
+  const bg=p.createLinearGradient(0,-10,0,50); bg.addColorStop(0,'#f0b56a'); bg.addColorStop(1,'#c47a35'); p.fillStyle=bg; caps(p,-210,-12,420,62); p.fill();
+  p.fillStyle='rgba(255,240,210,.45)'; caps(p,-170,-4,300,12); p.fill(); p.restore();
+});
+const TRAY=sticker(TRAYSRC,10);
+// the $1.50 price tag (torn yellow tag with hole + string)
+const TAGSRC=off(470,250,(p,w,h)=>{ p.beginPath(); p.moveTo(70,8); p.lineTo(w-8,4); p.lineTo(w-4,h-8); p.lineTo(70,h-4); p.lineTo(6,h/2); p.closePath(); p.fillStyle='#ffd23f'; p.fill();
+  p.save(); p.clip(); dotsOn(p,w,h,'rgba(150,100,0,.12)',9,1.5); p.restore();
+  p.strokeStyle='rgba(43,29,18,.35)'; p.lineWidth=3; p.setLineDash([8,8]); p.strokeRect(84,22,w-108,h-44); p.setLineDash([]);
+  p.fillStyle='#fbfaf5'; p.beginPath(); p.arc(52,h/2,15,0,7); p.fill(); p.strokeStyle=INK; p.lineWidth=3; p.stroke();
+  p.fillStyle=INK; p.font="400 170px "+DISP; p.textAlign='center'; p.fillText('$1.50',w/2+30,h/2+60); });
+const TAG=sticker(TAGSRC,10);
+// calendar base (year drawn live)
+const CALSRC=off(300,270,(p,w,h)=>{ p.fillStyle='#fbfaf5'; p.fillRect(0,30,w,h-30); p.fillStyle=TEAL; p.fillRect(0,30,w,62);
+  p.fillStyle='#fbfaf5'; p.font="34px "+MK; p.textAlign='center'; p.fillText('YEAR',w/2,76);
+  for(let k=0;k<7;k++){ p.fillStyle='#7a6a55'; p.beginPath(); p.arc(34+k*39,30,9,0,7); p.fill(); p.strokeStyle='#3a3026'; p.lineWidth=5; p.beginPath(); p.arc(34+k*39,22,11,Math.PI*1.1,Math.PI*1.9); p.stroke(); }
+  p.fillStyle='rgba(0,0,0,.06)'; for(let k=0;k<4;k++) p.fillRect(0,h-6-k*5,w,2); });
+const CAL=sticker(CALSRC,9);
+// generic warehouse + cart cut-out
+const WHSRC=off(430,420,(p,w,h)=>{
+  p.beginPath(); p.moveTo(10,120); p.lineTo(w/2,40); p.lineTo(w-10,120); p.lineTo(w-10,400); p.lineTo(10,400); p.closePath(); const wg=p.createLinearGradient(0,40,0,400); wg.addColorStop(0,'#9aa3a0'); wg.addColorStop(1,'#7d8784'); p.fillStyle=wg; p.fill();
+  p.save(); p.clip(); p.strokeStyle='rgba(255,255,255,.18)'; p.lineWidth=4; for(let x=20;x<w;x+=22){p.beginPath();p.moveTo(x,30);p.lineTo(x,400);p.stroke();} p.restore();
+  p.fillStyle='#5f6866'; p.beginPath(); p.moveTo(0,124); p.lineTo(w/2,34); p.lineTo(w,124); p.lineTo(w,140); p.lineTo(w/2,52); p.lineTo(0,140); p.closePath(); p.fill();
+  // big door: dark inside + rolled-up shutter + boxes inside
+  p.fillStyle='#2c2420'; p.fillRect(110,200,210,200); p.fillStyle='#e8a33a'; p.fillRect(150,320,60,50); p.fillStyle='#c98a2c'; p.fillRect(220,300,70,70); p.fillStyle='#d9b06a'; p.fillRect(180,262,56,40);
+  p.fillStyle='#c8cfcc'; p.fillRect(104,186,222,26); p.fillStyle='rgba(0,0,0,.2)'; for(let k=0;k<3;k++) p.fillRect(104,192+k*7,222,2);
+  p.fillStyle='#ffd23f'; p.fillRect(100,182,8,218); p.fillRect(322,182,8,218); });
+const WH=sticker(WHSRC,10);
+const CARTSRC=off(170,150,(p,w,h)=>{ p.strokeStyle='#5f6866'; p.lineWidth=9; p.lineCap='round'; p.lineJoin='round';
+  p.beginPath(); p.moveTo(6,14); p.lineTo(30,14); p.lineTo(52,100); p.lineTo(146,100); p.lineTo(160,38); p.lineTo(38,38); p.stroke();
+  p.lineWidth=4; for(let k=1;k<5;k++){p.beginPath();p.moveTo(38+k*24,40);p.lineTo(50+k*20,98);p.stroke();} p.beginPath();p.moveTo(42,60);p.lineTo(156,60);p.moveTo(47,80);p.lineTo(151,80);p.stroke();
+  p.fillStyle=INK; p.beginPath(); p.arc(64,126,13,0,7); p.arc(132,126,13,0,7); p.fill(); });
+const CART=sticker(CARTSRC,8);
+function put(img,x,y,lt,seed,a,rot){ const j=jit(lt,seed,1); g.save(); g.translate(x+j[0],y+j[1]); g.rotate((rot||0)+j[2]); g.scale(a,a); g.drawImage(img,-img.ox-(img.width-2*img.ox)/2+0,-img.oy-(img.height-2*img.oy-20)/2); g.restore(); }
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function label(lt,t0,t1,txt,x,y,rot,size,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.35), out=CL((lt-t1)/0.25); if(out>=1) return; const j=jit(lt,x|0,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(a,a); g.globalAlpha=1-out; g.font=size+"px "+MK; g.fillStyle=col; g.textAlign='center'; g.fillText(txt,0,0); g.restore(); }
+function sample(pts,f){ const N=120; const t=CL(f)*(pts.length-1), k=Math.min(pts.length-2,Math.floor(t)), u=t-k; const a=pts[Math.max(0,k-1)],b=pts[k],c=pts[k+1],d=pts[Math.min(pts.length-1,k+2)];
+  const cr=(p0,p1,p2,p3)=>0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u); return [cr(a[0],b[0],c[0],d[0]),cr(a[1],b[1],c[1],d[1])]; }
+function person(x,y,s,col,lt,seed){ g.save(); g.translate(x,y+Math.abs(Math.sin(lt*9+seed))*-6); g.scale(s,s); g.lineJoin='round';
+  g.strokeStyle='#fbfaf5'; g.lineWidth=8; g.fillStyle=col; g.beginPath(); g.arc(0,-62,15,0,7); g.stroke(); g.fill(); caps(g,-16,-44,32,52); g.stroke(); g.fill(); g.restore(); }
+const CLIMB=[[650,1060],[720,1000],[760,1025],[840,930],[880,955],[985,800]];
+const DOORP=[[575,1095],[700,1110],[810,1070],[830,955]];
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
+  const S=1+0.045*EIO(lt/6.3), cx=540, cy=880;
+  g.save(); g.translate(540,880); g.scale(S*0.9,S*0.9); g.translate(-cx,-cy);
+  const outR=EIO((lt-4.65)/0.35); // right side clears for the warehouse
+  // calendar flipping 1985 -> 2026
+  if(lt>0.45&&outR<1){ const a=EBK((lt-0.45)/0.45)*(1-outR); const j=jit(lt,7,1); g.save(); g.translate(825+j[0],640+j[1]+outR*-80); g.rotate(0.05+j[2]); g.scale(a,a);
+    g.drawImage(CAL,-CAL.ox-150,-CAL.oy-135);
+    const v=1985+41*EIO((lt-0.75)/2.0), yr=Math.floor(Math.min(v,2026)), fr=v-Math.floor(v); const sq=(yr<2026&&lt>0.75)?1-0.35*Math.sin(fr*Math.PI):1;
+    g.save(); g.translate(0,72); g.scale(1,sq); g.fillStyle=yr>=2026?ORG:INK; g.font="400 112px "+DISP; g.textAlign='center'; g.fillText(String(yr),0,38); g.restore();
+    
+    g.restore(); }
+  // "everything else" climbing price arrow + generic $ tags
+  if(lt>1.0&&outR<1){ g.save(); g.globalAlpha=1-outR; const f=EIO((lt-1.0)/2.0); const e=marker(g,CLIMB,f,11,ORG); if(f>0.05) arrowHead(g,e[0],e[1],e[2],34,11,ORG);
+    [['$',0.15,10],['$$',0.5,11],['$$$',0.85,12]].forEach(([t,k,sd])=>{ const tt=1.0+k*2.0; if(lt<tt) return; const p=sample(CLIMB,k); const a=EBK((lt-tt)/0.35); const j=jit(lt,sd,1);
+      g.save(); g.translate(p[0]-62+j[0],p[1]-50+j[1]); g.rotate(-0.12); g.scale(a,a); g.font="400 44px "+DISP; const w=g.measureText(t).width+40; tornPath(g,-w/2,-30,w,52,sd,5); g.fillStyle='#fbfaf5'; g.shadowColor='rgba(0,0,0,.3)'; g.shadowBlur=10; g.shadowOffsetY=5; g.fill(); g.shadowColor='transparent'; g.fillStyle=ORG; g.textAlign='center'; g.fillText(t,0,12); g.restore(); });
+    g.restore(); label(lt,1.3,4.65,'everything else',790,1122,-0.04,44,INK); }
+  // warehouse + cart + people walking in
+  if(lt>4.7){ const a=EBK((lt-4.7)/0.5); put(WH,790,770,lt,41,0.9*a,0.02); if(lt>4.95) put(CART,940,1050,lt,43,0.8*EBK((lt-4.95)/0.4),-0.05);
+    const f=EIO((lt-5.0)/0.7); const e=marker(g,DOORP,f,10,ORG); if(f>0.05) arrowHead(g,e[0],e[1],e[2],32,10,ORG);
+    for(let i=0;i<3;i++){ const ph=((lt-5.2)*0.55+i/3)%1; if(lt<5.2) continue; const p=sample(DOORP,ph*0.9); const al=Math.min(1,ph*6,(1-ph)*5); g.save(); g.globalAlpha=al; person(p[0],p[1]-14,1.05-0.3*ph,[TEAL,'#e8a33a','#8c5a3c'][i],lt,i); g.restore(); }
+    label(lt,5.15,99,'members come in',805,1168,-0.04,42,INK); }
+  // tray (hero)
+  put(TRAY,345,960,lt,3,0.86*EBK((lt-0.05)/0.5),-0.02);
+  // the $1.50 price tag: stuck, never moves
+  { const a=EBK((lt-0.25)/0.45); if(a>0){ put(TAG,330,650,lt,5,a,-0.06); const j=jit(lt,8,0.6);
+      g.save(); g.translate(560+j[0],548+j[1]); g.rotate(0.6); g.fillStyle=TAPE; g.fillRect(-55,-16,110,32); g.restore(); g.save(); g.translate(130+j[0],548+j[1]); g.rotate(-0.55); g.fillStyle=TAPE; g.fillRect(-55,-16,110,32); g.restore(); }
+    // beat 2: circle "never raised"
+    const c=EIO((lt-2.0)/0.5); if(c>0) marker(g,[[90,600],[300,520],[560,560],[580,720],[330,790],[95,730],[100,590]],c,8,TEAL);
+    // beat 3: an attempted price rise, crossed out
+    if(lt>3.35&&lt<4.9){ const o=CL((lt-4.65)/0.25); g.save(); g.globalAlpha=1-o; const u=EIO((lt-3.35)/0.4); const e=marker(g,[[600,800],[606,700],[600,600]],u,10,INK); if(u>0.1) arrowHead(g,e[0],e[1],e[2],30,10,INK);
+      const x=EIO((lt-3.8)/0.3); if(x>0){ marker(g,[[555,620],[650,780]],x,14,ORG); } const x2=EIO((lt-4.0)/0.3); if(x2>0) marker(g,[[652,622],[552,782]],x2,14,ORG); g.restore(); }
+  }
+  g.restore();
+  // headline
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("Why Costco's hot dog",100+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 108px "+SERIF;const hw=g.measureText("still costs $1.50").width/2+40;g.save();g.translate(104+hw+j[0],410+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=TEAL;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.font="italic 500 108px "+SERIF;g.textAlign='center';g.fillText("still costs $1.50",0,36);g.textAlign='left';g.restore();}}
+  const D="400 ",c0='#17222b',red='#b3261e';
+  tag(lt,0.55,1.8,110,1210,-0.03,560,[{t:'$1.50 since 1985',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'hot dog + soda',f:"italic 500 56px "+SERIF,s:56,c:red}],21,0);
+  tag(lt,1.95,3.2,110,1210,0.02,560,[{t:'never raised',f:D+"84px "+DISP,s:84,c:c0,hl:0.3},{t:'even in 2026',f:"italic 500 56px "+SERIF,s:56,c:red}],12,1);
+  tag(lt,3.35,4.6,110,1210,-0.02,600,[{t:"co-founder's rule",f:D+"78px "+DISP,s:78,c:c0,hl:0.3},{t:'“raise it and I’ll kill you”',f:"italic 500 56px "+SERIF,s:56,c:red}],17,0);
+  tag(lt,4.8,99,110,1225,0.02,600,[{t:'it pulls people in',f:D+"78px "+DISP,s:78,c:c0,hl:0.3},{t:'they buy the rest',f:"italic 500 58px "+SERIF,s:58,c:red}],19,1);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

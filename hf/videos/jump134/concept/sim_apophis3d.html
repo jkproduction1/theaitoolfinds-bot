@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The asteroid that will skim past Earth in 2029</title>
+<!-- jump134 r1 (v2, director r1): /simulate the asteroid that will skim past Earth in 2029. Facts: science.nasa.gov/solar-system/asteroids/apophis-facts
+  + science.nasa.gov/apophis (April 13, 2029; mean diameter 1,115 ft / 340 m; about 20,000 miles / 32,000 km from Earth's surface; closer than many
+  geosynchronous satellites, about 22,236 miles / 36,000 km up; NASA: no risk of impact for at least 100 years). Distances true to scale (Earth radius
+  6,371 km = 1 unit); the rock is drawn far bigger than true size; path shape schematic. Coastlines: Natural Earth 1:50m via world-atlas (public domain). -->
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>#nasa{position:absolute;left:70px;right:70px;top:1215px;text-align:center;font-weight:800;font-size:34px;color:#ffffff;opacity:0;text-shadow:0 2px 14px rgba(0,0,0,1),0 0 30px rgba(0,0,0,.9)}</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">April 13, 2029:<br><span class="hb">Apophis</span> passes Earth</div>
+    <div class="cap" id="c2">It skims by just<br><span class="hb">20,000 miles</span> away</div>
+    <div class="cap" id="c3">Closer than many<br><span class="hb">TV satellites</span></div>
+    <div class="pill hot" id="pA">Apophis<small>1,115 ft · 340 m wide</small></div>
+    <div class="pill" id="pB" style="border-color:#ffd23f">20,000 mi<small>32,000 km from the surface</small></div>
+    <div class="pill" id="pC">Satellite ring<small>22,236 mi · 36,000 km up</small></div>
+    <div id="nasa">NASA: no risk of impact for at least 100 years</div>
+    <div id="note">distances approx. · rock enlarged</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, labels, injectCSS, ready } from './studio.js';
+import { stars, glowSprite, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(26, [0, 0, .005], [.01, .015, .035]);
+camera.far = 5000; camera.updateProjectionMatrix(); renderer.toneMappingExposure = 1.1;
+const rnd = mulberry32(13411);
+const ST = stars(scene, rnd, 2600, 1400, 1.8);
+// ---- Earth texture: real coastlines, dark oceans, deserts, ice
+const LAND = topojson.feature(LAND_50M, LAND_50M.objects.land);
+function earthTex() { const Wd = 4096, Ht = 2048, c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const g = c.getContext('2d');
+  const og = g.createLinearGradient(0, 0, 0, Ht); og.addColorStop(0, '#0a1c34'); og.addColorStop(.5, '#0e2e55'); og.addColorStop(1, '#0a1c34'); g.fillStyle = og; g.fillRect(0, 0, Wd, Ht);
+  const pr = d3.geoEquirectangular().fitSize([Wd, Ht], { type: 'Sphere' }), pth = d3.geoPath(pr, g);
+  g.save(); g.beginPath(); pth(LAND); g.clip();
+  g.fillStyle = '#3f5e34'; g.fillRect(0, 0, Wd, Ht);
+  const latY = la => (90 - la) / 180 * Ht;
+  for (let i = 0; i < 2600; i++) { const la = (rnd() - .5) * 180, x = rnd() * Wd, y = latY(la), r = 10 + rnd() * 70; const dry = Math.abs(Math.abs(la) - 24) < 12 ? .8 : .2;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rnd() < dry ? 'rgba(176,146,98,.55)' : (rnd() < .5 ? 'rgba(52,80,40,.5)' : 'rgba(96,104,66,.45)')); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  const ice = g.createLinearGradient(0, 0, 0, Ht); ice.addColorStop(0, 'rgba(240,244,248,1)'); ice.addColorStop(.1, 'rgba(240,244,248,0)'); ice.addColorStop(.88, 'rgba(240,244,248,0)'); ice.addColorStop(1, 'rgba(240,244,248,1)'); g.fillStyle = ice; g.fillRect(0, 0, Wd, Ht);
+  g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function cloudTex() { const Wd = 2048, Ht = 1024, c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const g = c.getContext('2d');
+  for (let i = 0; i < 900; i++) { const y = Ht * (.12 + rnd() * .76), x = rnd() * Wd, r = 8 + rnd() * 40, a = .12 + rnd() * .25;
+    for (const dx of [-Wd, 0, Wd]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.save(); g.translate(x + dx, y); g.scale(2.2, 1); g.translate(-(x + dx), -y); g.fillRect(x + dx - r, y - r, 2 * r, 2 * r); g.restore(); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshStandardMaterial({ map: earthTex(), roughness: .85, metalness: 0, envMapIntensity: .05 }));
+scene.add(earth);
+const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 128, 96), new THREE.MeshStandardMaterial({ map: cloudTex(), transparent: true, depthWrite: false, roughness: 1, envMapIntensity: 0 })); scene.add(clouds);
+const atm = new THREE.Mesh(new THREE.SphereGeometry(1.05, 96, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  uniforms: { uS: { value: new THREE.Vector3(-8, 2.5, -.5).normalize() } },
+  vertexShader: `varying vec3 vN; varying vec3 vW; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader: `uniform vec3 uS; varying vec3 vN; varying vec3 vW; void main(){ vec3 v=normalize(vW-cameraPosition); float r=pow(1.0-abs(dot(vN,v)),4.0); float l=.25+.75*smoothstep(-.3,.6,dot(-vN,uS)); gl_FragColor=vec4(vec3(.35,.62,1.0)*r*1.8*l,r*l); }` })); scene.add(atm);
+const sun = new THREE.DirectionalLight('#fff6ea', 3.2); sun.position.set(-8, 2.5, -.5); scene.add(sun); scene.add(new THREE.AmbientLight('#20304a', .25));
+// ---- geostationary ring + satellites (true radius)
+const RGEO = (6371 + 35786) / 6371, RCA = (6371 + 32000) / 6371;
+{ const pts = []; for (let i = 0; i <= 256; i++) { const a = i / 256 * Math.PI * 2; pts.push(V(Math.cos(a) * RGEO, 0, Math.sin(a) * RGEO)); }
+  const lg = new THREE.BufferGeometry().setFromPoints(pts); const ln = new THREE.Line(lg, new THREE.LineDashedMaterial({ color: '#7fd4ff', dashSize: .12, gapSize: .1, transparent: true, opacity: .45 })); ln.computeLineDistances(); scene.add(ln); }
+const satG = new THREE.Group(); scene.add(satG);
+const sbM = new THREE.MeshStandardMaterial({ color: '#d9c38a', metalness: .8, roughness: .35 }), spM = new THREE.MeshStandardMaterial({ color: '#2a5fae', metalness: .5, roughness: .3, emissive: '#0a2550', emissiveIntensity: .6 });
+const sats = [];
+for (let i = 0; i < 40; i++) { const s = new THREE.Group(); s.add(new THREE.Mesh(new THREE.BoxGeometry(.07, .07, .07), sbM)); const p = new THREE.Mesh(new THREE.BoxGeometry(.3, .006, .07), spM); s.add(p);
+  const a = i / 40 * Math.PI * 2 + rnd() * .05; s.position.set(Math.cos(a) * RGEO, 0, Math.sin(a) * RGEO); s.lookAt(0, 0, 0); satG.add(s); sats.push(s); }
+// ---- Apophis: lumpy rock (enlarged), faint motion streak only
+const rg = new THREE.IcosahedronGeometry(.2, 5); { const p = rg.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); let d = 1 + .22 * Math.sin(v.x * 2.1 + 1) * Math.cos(v.y * 1.7) + .12 * Math.sin(v.z * 4.3 + v.x * 3) + .05 * Math.sin(v.y * 11 + v.z * 9) + .03 * Math.sin(v.x * 23 + v.y * 19);
+    for (const [cx, cy, cz, cr] of [[.6, .5, .6, .35], [-.7, .2, .5, .25], [.1, -.8, .4, .3], [-.3, .6, -.7, .28]]) { const dd = Math.hypot(v.x - cx, v.y - cy, v.z - cz); if (dd < cr) d -= .07 * (1 - (dd / cr) ** 2); }
+    v.multiplyScalar(.2 * d); v.x *= 1.35; p.setXYZ(i, v.x, v.y, v.z); } rg.computeVertexNormals(); }
+const rock = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: '#8a7d70', roughness: .95, metalness: 0, envMapIntensity: .15, transparent: true })); scene.add(rock);
+const strG = new THREE.BufferGeometry(); strG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)); strG.setAttribute('color', new THREE.BufferAttribute(new Float32Array([.55, .6, .7, 0, 0, 0]), 3));
+const streak = new THREE.Line(strG, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, blending: THREE.AdditiveBlending })); scene.add(streak);
+const norm = v => v.clone().normalize();
+const N = norm(V(.12, 0, 1)), D = norm(V(1, -.12, -.12)); { const k = D.dot(N); D.sub(N.clone().multiplyScalar(k)).normalize(); }
+const rockAt = u => N.clone().multiplyScalar(RCA + .45 * u * u).add(D.clone().multiplyScalar(u * 7.5));
+// distance line (surface -> rock at closest approach)
+const dl = new THREE.Line(new THREE.BufferGeometry().setFromPoints([N.clone(), N.clone().multiplyScalar(RCA)]), new THREE.LineDashedMaterial({ color: '#ffd23f', dashSize: .14, gapSize: .1, transparent: true, opacity: 0 }));
+dl.computeLineDistances(); scene.add(dl);
+const E = id => document.getElementById(id);
+const uOf = t => { const x = 2 * ramp(t, .1, 6.25) - 1; return .78 * (.4 * x * x * x + .6 * x); };
+const lab = labels(camera, [
+  { el: E('pA'), t0: .6, t1: 2.1, at: t => rockAt(uOf(t)).toArray(), pos: (x, y) => [cl(x + 40, 300, 780), y + 150], col: '#ffb547' },
+  { el: E('pB'), t0: 2.7, t1: 3.85, at: N.clone().multiplyScalar((1 + RCA) / 2).toArray(), pos: (x, y) => [cl(x - 230, 300, 780), y + 60], col: '#ffd23f' },
+  { el: E('pC'), t0: 4.3, t1: null, at: () => sats[8].position.clone().applyMatrix4(satG.matrixWorld).toArray(), pos: (x, y) => [cl(x - 60, 300, 780), y + 130], col: '#7fd4ff' }]);
+function render(t) { t = cl(t, 0, DUR);
+  earth.rotation.y = -2.35 + t * .02; clouds.rotation.y = -2.35 + t * .028; earth.rotation.x = .25; clouds.rotation.x = .25;
+  satG.rotation.y = -t * .02;
+  const u = uOf(t), p = rockAt(u); rock.position.copy(p); rock.rotation.set(t * .5, t * .8, t * .3);
+  const back = p.clone().sub(D.clone().multiplyScalar(1.1)); const sa = strG.attributes.position.array; sa.set([p.x, p.y, p.z, back.x, back.y, back.z]); strG.attributes.position.needsUpdate = true;
+  const da = sm(ramp(t, 2.5, 3.0)) * (1 - sm(ramp(t, 4.0, 4.4))); dl.material.opacity = da;
+  // camera: high and in front, slow push + drift; Earth upper middle, the pass happens near the front edge of the ring
+  const EL = (48 - 4 * sm(ramp(t, 0, 6.33))) * Math.PI / 180, dist = 27 - 2.5 * eio(ramp(t, 0, 6.33)), az = (-6 + 5 * sm(ramp(t, 0, 6.33))) * Math.PI / 180;
+  const tgt = V(0, 0, 3.0);
+  camera.position.set(tgt.x + Math.sin(az) * Math.cos(EL) * dist, tgt.y + Math.sin(EL) * dist, tgt.z + Math.cos(az) * Math.cos(EL) * dist);
+  camera.lookAt(tgt); camera.updateMatrixWorld();
+  { const q = p.clone().project(camera), sx = (q.x + 1) / 2 * W; const edge = Math.min(sx - 70, W - 70 - sx); const f = cl((edge - 40) / 90); rock.material.opacity = f; streak.material.opacity = .5 * f; rock.visible = f > .01; }
+  renderer.render(scene, camera); lab(t);
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.0], [2.25, 3.55], [3.9, null]]);
+  E('nasa').style.opacity = sm(ramp(t, 4.4, 4.7));
+  E('note').style.opacity = sm(ramp(t, .3, .8)); }
+await ready(render);
+</script>
+</body>
+</html>

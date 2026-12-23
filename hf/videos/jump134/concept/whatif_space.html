@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if you jumped from the edge of space</title>
+<!-- jump134 r0: /what if, you jumped from the edge of space. Based on the 14 Oct 2012 record jump above Roswell, New Mexico.
+  Facts (redbull.com "Red Bull Stratos: The Vital Statistics" + fai.org 10-year article): stepped off at 38,969.4 m / 127,852 ft;
+  fastest freefall speed 1,357.6 km/h / 843.6 mph = Mach 1.25; time to reach Mach 1.25 = 50 s. Earth curvature exaggerated, time compressed
+  (50 s in ~3 s); speed curve between 0 and 50 s is our approximation, only start altitude, 50 s and 843.6 mph / Mach 1.25 are stated.
+  Capsule, suit and Earth are our own generic drawing (no logos, no mission marks). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>
+#hud{position:absolute;left:70px;right:70px;top:1150px;display:flex;justify-content:space-between;opacity:0}
+.hb2{background:rgba(6,14,26,.84);border:2.5px solid rgba(110,210,255,.8);border-radius:18px;padding:10px 26px 14px;color:#fff;font-weight:800;font-size:58px;letter-spacing:-1px;text-align:center;min-width:330px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.hb2 small{display:block;font-size:30px;font-weight:600;color:#cfd6e0;letter-spacing:0}
+.hb2.hot{border-color:#ffb547;box-shadow:0 0 30px rgba(255,170,60,.45),0 8px 30px rgba(0,0,0,.45)}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 52%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%);opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <div id="flash"></div>
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">You step off at <span class="hb">127,852&nbsp;ft</span><br>(24 miles up)</div>
+    <div class="cap" id="c2">In <span class="hb">50 seconds</span><br>you hit 843 mph</div>
+    <div class="cap" id="c3">Faster than sound:<br><span class="hb">Mach 1.25</span></div>
+    <div id="hud"><div class="hb2" id="hT">0:00<small>in freefall</small></div><div class="hb2 hot" id="hV">0 mph<small>Mach 0.00</small></div></div>
+    <div id="note">based on the 2012 record jump · our reconstruction</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, injectCSS, ready } from './studio.js';
+import { glowSprite, CAPCSS, caps } from './jup.js';
+import { RoundedBoxGeometry } from './RoundedBoxGeometry.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera, bgU } = setup(58, [0, 0, 0], [.005, .007, .02]);
+camera.far = 2000; camera.near = .05; camera.updateProjectionMatrix();
+renderer.toneMappingExposure = 1.05;
+const rnd = mulberry32(13401);
+// ---- Earth (curvature exaggerated): R = 150, we start 3.9 units above it
+const R = 150, ALT = 3.9;
+function earthCanvas() { const Wd = 2048, Ht = 1024, c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const g = c.getContext('2d');
+  g.fillStyle = '#a88f6c'; g.fillRect(0, 0, Wd, Ht);
+  const blob = (x, y, r, col) => { for (const dx of [-Wd, 0, Wd]) for (const dy of [-Ht, 0, Ht]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r); } };
+  for (let i = 0; i < 900; i++) { const k = rnd(); blob(rnd() * Wd, rnd() * Ht, 20 + rnd() * 120, k < .35 ? 'rgba(120,96,66,.35)' : k < .55 ? 'rgba(96,104,74,.3)' : k < .75 ? 'rgba(196,172,134,.3)' : 'rgba(80,66,52,.3)'); }
+  for (let i = 0; i < 3000; i++) { g.fillStyle = rnd() < .5 ? 'rgba(60,48,36,.18)' : 'rgba(220,200,170,.15)'; const x = rnd() * Wd, y = rnd() * Ht; g.beginPath(); g.ellipse(x, y, 1 + rnd() * 4, 1 + rnd() * 2, rnd() * 3, 0, 7); g.fill(); }
+  // dry river beds
+  g.strokeStyle = 'rgba(70,58,44,.35)'; g.lineWidth = 3; for (let i = 0; i < 40; i++) { let x = rnd() * Wd, y = rnd() * Ht; g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 30; s++) { x += (rnd() - .5) * 30; y += 10 + rnd() * 8; g.lineTo(x, y); } g.stroke(); }
+  // clouds
+  for (let i = 0; i < 70; i++) { const cx = rnd() * Wd, cy = rnd() * Ht; for (let j = 0; j < 9; j++) blob(cx + (rnd() - .5) * 160, cy + (rnd() - .5) * 60, 10 + rnd() * 40, 'rgba(255,255,255,.28)'); }
+  return c; }
+const et = new THREE.CanvasTexture(earthCanvas()); et.colorSpace = THREE.SRGBColorSpace; et.wrapS = et.wrapT = THREE.RepeatWrapping; et.repeat.set(14, 7); et.anisotropy = 8;
+const earth = new THREE.Mesh(new THREE.SphereGeometry(R, 256, 192), new THREE.MeshStandardMaterial({ map: et, roughness: .95, metalness: 0, envMapIntensity: .1 }));
+earth.position.set(0, -R - ALT, 0); earth.rotation.x = Math.PI / 2; scene.add(earth);
+// haze on the ground toward the horizon + thin blue atmosphere band
+const atm = new THREE.Mesh(new THREE.SphereGeometry(R * 1.012, 192, 128), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(wp.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float r=pow(1.0-abs(dot(vN,vV)),9.0); gl_FragColor=vec4(vec3(.35,.62,1.0)*r*2.2,r); }` }));
+atm.position.copy(earth.position); scene.add(atm);
+const haze = new THREE.Mesh(new THREE.SphereGeometry(R * 1.0004, 192, 128), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+  vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(wp.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float r=pow(1.0-abs(dot(vN,vV)),3.0); gl_FragColor=vec4(vec3(.62,.78,1.0),r*.85); }` }));
+haze.position.copy(earth.position); scene.add(haze);
+const sun = new THREE.DirectionalLight('#fff4e6', 3.4); sun.position.set(-40, 30, 25); scene.add(sun); scene.add(sun.target);
+scene.add(new THREE.HemisphereLight('#7da2e0', '#4a3a2a', .5));
+// ---- pressurized capsule (generic, our own design): metal pressure sphere, framed open hatch, porch with rails, crush pad
+const capM = new THREE.MeshPhysicalMaterial({ color: '#b9bec6', roughness: .3, metalness: .85, clearcoat: .4, clearcoatRoughness: .3, envMapIntensity: 1.3 });
+const capD = new THREE.MeshPhysicalMaterial({ color: '#30343b', roughness: .45, metalness: .6, envMapIntensity: 1.0 });
+const foil = new THREE.MeshPhysicalMaterial({ color: '#c9a24a', roughness: .35, metalness: 1, envMapIntensity: 1.4 });
+const capsule = new THREE.Group(); scene.add(capsule);
+{ const body = new THREE.Mesh(new THREE.SphereGeometry(1.5, 64, 48), capM); capsule.add(body);
+  [-.9, -.35, .35, .95].forEach(y => { const r = Math.sqrt(1.5 * 1.5 - y * y) + .01; const s = new THREE.Mesh(new THREE.TorusGeometry(r, .022, 8, 96), capD); s.rotation.x = Math.PI / 2; s.position.y = y; capsule.add(s); });
+  for (let k = 0; k < 8; k++) { const m = new THREE.Mesh(new THREE.TorusGeometry(1.51, .015, 6, 96, Math.PI), capD); m.rotation.y = k * Math.PI / 8; m.rotation.z = Math.PI / 2; capsule.add(m); }
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.05, .45, 48), foil); pad.position.y = -1.5; capsule.add(pad);
+  const padR = new THREE.Mesh(new THREE.TorusGeometry(1.3, .05, 10, 64), capD); padR.rotation.x = Math.PI / 2; padR.position.y = -1.28; capsule.add(padR);
+  // hatch: dark opening + thick rounded frame on the +x side
+  const open = new THREE.Mesh(new THREE.BoxGeometry(.22, 1.15, .85), new THREE.MeshStandardMaterial({ color: '#07080a', roughness: 1 })); open.position.set(1.36, -.3, 0); capsule.add(open);
+  const fr = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, .03), capD); b.position.set(x, y, z); capsule.add(b); };
+  fr(.16, .12, 1.05, 1.47, .33, 0); fr(.16, .12, 1.05, 1.47, -.93, 0); fr(.16, 1.38, .12, 1.47, -.3, .49); fr(.16, 1.38, .12, 1.47, -.3, -.49);
+  const glowIn = new THREE.PointLight('#ffd8a8', 3, 2.5); glowIn.position.set(1.0, -.3, 0); capsule.add(glowIn);
+  // porch: plate with tread lines, two posts + top rail
+  const step = new THREE.Mesh(new RoundedBoxGeometry(1.0, .07, 1.15, 2, .02), capD); step.position.set(1.95, -1.25, 0); capsule.add(step);
+  for (let i = 0; i < 6; i++) { const tl = new THREE.Mesh(new THREE.BoxGeometry(.9, .012, .02), capM); tl.position.set(1.95, -1.21, -.45 + i * .18); capsule.add(tl); }
+  [-.55, .55].forEach(z => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.05, 12), capM); p.position.set(2.4, -.72, z); capsule.add(p);
+    const rr = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .95, 12), capM); rr.rotation.z = Math.PI / 2; rr.position.set(1.93, -.2, z); capsule.add(rr); });
+  const strut = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .9, 10), capD); strut.position.set(1.95, -1.55, 0); strut.rotation.z = .9; capsule.add(strut);
+  // porthole + small antenna
+  const ph = new THREE.Mesh(new THREE.TorusGeometry(.2, .04, 10, 32), capD); ph.position.set(.6, .45, 1.32); ph.lookAt(1.2, .9, 2.6); capsule.add(ph);
+  const gl = new THREE.Mesh(new THREE.CircleGeometry(.19, 32), new THREE.MeshPhysicalMaterial({ color: '#0d1420', metalness: .2, roughness: .05, clearcoat: 1 })); gl.position.copy(ph.position).multiplyScalar(1.005); gl.lookAt(1.2, .9, 2.6); capsule.add(gl);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .7, 6), capM); ant.position.set(-.4, 1.65, .3); capsule.add(ant);
+  const line = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 30, 6), capD); line.position.y = 16.5; capsule.add(line); }
+capsule.position.set(-1.85, 1.25, 0);
+// ---- the jumper (v3, director r2): silver/off-white pressure suit with dark seams + panels, BIG gold visor, chest pack with hoses,
+// chute container with straps, dark gloves and boots (generic, no logos)
+const foldTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 70; i++) { const y = rnd() * 256, a = .15 + rnd() * .3; g.strokeStyle = `rgba(${rnd() < .5 ? '255,255,255' : '0,0,0'},${a})`; g.lineWidth = 2 + rnd() * 6; g.filter = 'blur(3px)'; g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= 256; x += 32) g.lineTo(x, y + Math.sin(x * .03 + i) * 6); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 3); return t; })();
+const seamTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 512, 512); gr.addColorStop(0, '#e4e4e2'); gr.addColorStop(.5, '#c9cbcf'); gr.addColorStop(1, '#dedcd6'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,255,255' : '90,95,105'},.06)`; g.beginPath(); g.arc(rnd() * 512, rnd() * 512, 10 + rnd() * 40, 0, 7); g.fill(); }
+  g.strokeStyle = '#5d6168'; g.lineWidth = 5; [128, 256, 384].forEach(x => { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke(); });
+  g.lineWidth = 4; [100, 250, 400].forEach(y => { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); });
+  g.fillStyle = 'rgba(120,126,136,.35)'; g.fillRect(140, 270, 100, 110); g.fillRect(400, 110, 90, 120);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const suit = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: seamTex, roughness: .42, metalness: .28, sheen: .8, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: .4, clearcoat: .3, clearcoatRoughness: .4, bumpMap: foldTex, bumpScale: 2.5, envMapIntensity: 1.3 });
+const suit2 = suit.clone(); suit2.color = new THREE.Color('#c4c7cc');
+const dark = new THREE.MeshPhysicalMaterial({ color: '#1d1f24', roughness: .5, metalness: .25, envMapIntensity: .9 });
+const visM = new THREE.MeshPhysicalMaterial({ color: '#f2b84a', metalness: 1, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 3.5, emissive: '#6a4510', emissiveIntensity: .55 });
+const packM = new THREE.MeshPhysicalMaterial({ color: '#6d7682', roughness: .75, sheen: .5, bumpMap: foldTex, bumpScale: 1.5 });
+const chestM = new THREE.MeshPhysicalMaterial({ color: '#4b5058', roughness: .45, metalness: .5, envMapIntensity: 1.1 });
+const man = new THREE.Group(); scene.add(man); const body = new THREE.Group(); man.add(body);
+const capg = (r, l, m, seg = 24) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 10, seg), m);
+const head = new THREE.Group(); head.position.y = .52; body.add(head);
+{ const torso = capg(.31, .5, suit); torso.scale.set(1.18, 1, .82); body.add(torso);
+  const hips = new THREE.Mesh(new THREE.SphereGeometry(.3, 32, 24), suit2); hips.scale.set(1.15, .7, .85); hips.position.y = -.42; body.add(hips);
+  [-.28, .02, .3].forEach((y, k) => { const r = new THREE.Mesh(new THREE.TorusGeometry(.31, k === 0 ? .04 : .018, 10, 48), dark); r.scale.set(1.18, .82, 1); r.rotation.x = Math.PI / 2; r.position.y = y; body.add(r); });
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(.025, .7, .02), dark); zip.position.set(.08, -.05, -.262); body.add(zip);
+  const neck = new THREE.Mesh(new THREE.TorusGeometry(.21, .055, 12, 40), chestM); neck.rotation.x = Math.PI / 2; neck.position.y = .48; body.add(neck);
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(.28, 48, 32), suit); helm.scale.set(1, 1.08, 1.05); helm.position.y = .24; head.add(helm);
+  const vis = new THREE.Mesh(new THREE.SphereGeometry(.292, 48, 32, Math.PI * .06, Math.PI * .88, Math.PI * .2, Math.PI * .46), visM); vis.scale.set(1, 1.08, 1.05); vis.position.y = .24; vis.rotation.y = Math.PI; head.add(vis);
+  const visRim = new THREE.Mesh(new THREE.TorusGeometry(.29, .03, 10, 60, Math.PI), chestM); visRim.position.y = .3; visRim.rotation.set(Math.PI / 2 - .25, 0, 0); visRim.scale.set(1, 1.05, 1); head.add(visRim);
+  [-1, 1].forEach(sd => { const k = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .05, 20), chestM); k.rotation.z = Math.PI / 2; k.position.set(sd * .29, .22, 0); head.add(k); });
+  const chest = new THREE.Mesh(new RoundedBoxGeometry(.5, .36, .17, 3, .04), chestM); chest.position.set(0, .1, -.33); body.add(chest);
+  [[-.15, .2, '#d33'], [-.05, .2, '#ddd'], [.05, .2, '#ddd'], [.15, .2, '#3a3']].forEach(([x, y, c]) => { const k = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, .05, 16), new THREE.MeshStandardMaterial({ color: c, roughness: .4, metalness: .3 })); k.rotation.x = Math.PI / 2; k.position.set(x, y, -.42); body.add(k); });
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(.26, .09), new THREE.MeshBasicMaterial({ color: '#7fd4ff' })); scr.position.set(0, .04, -.416); scr.rotation.y = Math.PI; body.add(scr);
+  const chute = new THREE.Mesh(new RoundedBoxGeometry(.6, .78, .3, 4, .08), packM); chute.position.set(0, -.02, .36); body.add(chute);
+  const flap = new THREE.Mesh(new RoundedBoxGeometry(.5, .2, .05, 2, .02), dark); flap.position.set(0, .25, .52); body.add(flap);
+  [-.2, .2].forEach(x => { const st = new THREE.Mesh(new THREE.BoxGeometry(.07, 1.0, .03), dark); st.position.set(x, -.05, -.28); body.add(st);
+    const ov = new THREE.Mesh(new THREE.TorusGeometry(.2, .03, 8, 24, Math.PI), dark); ov.position.set(x, .38, .06); ov.rotation.y = Math.PI / 2; body.add(ov);
+    const leg = new THREE.Mesh(new THREE.TorusGeometry(.13, .028, 8, 24), dark); leg.position.set(x * .9, -.55, 0); leg.rotation.x = Math.PI / 2; body.add(leg); });
+  const chestStrap = new THREE.Mesh(new THREE.BoxGeometry(.55, .05, .03), dark); chestStrap.position.set(0, .3, -.29); body.add(chestStrap);
+  [[.18, -1], [-.18, 1]].forEach(([x, sd]) => { const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(x, .16, -.42), V(x + sd * -.12, .34, -.36), V(x + sd * -.16, .56, -.12), V(sd * -.29, .74, 0)]), 24, .035, 10), dark); body.add(hose); }); }
+function limb(x, y, rz, l1, l2, r, endGeo, mU, mL) { const g = new THREE.Group(); g.position.set(x, y, 0); g.rotation.z = rz; body.add(g);
+  const sj = new THREE.Mesh(new THREE.SphereGeometry(r * 1.15, 24, 16), mU); g.add(sj);
+  const u = capg(r, l1, mU); u.position.y = -l1 / 2 - r * .3; g.add(u);
+  const sr = new THREE.Mesh(new THREE.TorusGeometry(r * 1.05, r * .14, 8, 24), dark); sr.rotation.x = Math.PI / 2; sr.position.y = -r * .2; g.add(sr);
+  const j = new THREE.Group(); j.position.y = -l1 - r * .5; g.add(j);
+  [0, .06].forEach(d => { const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.02, r * .2, 8, 24), d ? dark : mU); ring.rotation.x = Math.PI / 2; ring.position.y = -d; j.add(ring); });
+  const lo = capg(r * .92, l2, mL); lo.position.y = -l2 / 2 - r * .4; j.add(lo);
+  const cuff = new THREE.Mesh(new THREE.TorusGeometry(r * .98, r * .3, 8, 24), chestM); cuff.rotation.x = Math.PI / 2; cuff.position.y = -l2 - r * .4; j.add(cuff);
+  const e = new THREE.Mesh(endGeo, dark); e.position.y = -l2 - r * 1.35; j.add(e); g.userData.j = j; return g; }
+const gloveG = new THREE.SphereGeometry(.12, 20, 14); gloveG.scale(1, 1.25, .8);
+const armL = limb(-.4, .3, -.25, .32, .3, .1, gloveG, suit, suit2), armR = limb(.4, .3, .25, .32, .3, .1, gloveG, suit, suit2);
+const bootG = new RoundedBoxGeometry(.24, .28, .38, 3, .07); bootG.translate(0, -.02, -.07);
+const legL = limb(-.16, -.5, -.05, .42, .4, .13, bootG, suit2, suit), legR = limb(.16, -.5, .05, .42, .4, .13, bootG, suit2, suit);
+const arms = [armL, armR], legs = [legL, legR];
+man.scale.setScalar(.72);
+
+const fill = new THREE.DirectionalLight('#9fc0ff', 1.2); fill.position.set(30, -10, 40); scene.add(fill);
+const rimL = new THREE.DirectionalLight('#ffffff', 1.5); rimL.position.set(10, 20, -40); scene.add(rimL);
+// ---- shock cone + ring (sound barrier moment)
+const coneM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vY=uv.y; vN=normalize(mat3(modelMatrix)*normal); vV=normalize(wp.xyz-cameraPosition); gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader: `uniform float uA; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float r=pow(1.0-abs(dot(vN,vV)),2.0); float f=smoothstep(0.0,.25,vY)*(1.0-smoothstep(.8,1.0,vY)); gl_FragColor=vec4(vec3(.85,.93,1.0)*r*uA*f*1.4, r*uA*f); }` });
+const cone = new THREE.Mesh(new THREE.ConeGeometry(2.1, 4.2, 64, 1, true), coneM); scene.add(cone);
+const ringM = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1, .04, 8, 96), ringM); ring.rotation.x = Math.PI / 2; scene.add(ring);
+const glow = glowSprite(scene, 3, 'rgba(200,225,255,.9)', 0);
+// air streaks (thin, only once fast)
+const NS = 220, sg = new THREE.BufferGeometry(), spa = new Float32Array(NS * 6), seeds = [];
+for (let i = 0; i < NS; i++) { const a = rnd() * 6.283, r = 1.2 + rnd() * 6; seeds.push([Math.cos(a) * r, rnd() * 30, Math.sin(a) * r, .6 + rnd() * 2]); }
+sg.setAttribute('position', new THREE.BufferAttribute(spa, 3));
+const streaks = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: '#dfe9ff', transparent: true, opacity: 0, depthWrite: false })); scene.add(streaks);
+// ---- timing: real time tau (0..50 s) squeezed into t 1.9..4.9
+const T0 = 1.9, T1 = 4.9, MACH1 = 675; // mph at that height (843.6 / 1.25)
+const tau = t => 50 * cl((t - T0) / (T1 - T0));
+const mph = t => 843.6 * Math.pow(tau(t) / 50, 1.15);
+const tMach = T0 + (T1 - T0) * Math.pow(MACH1 / 843.6, 1 / 1.15);
+const E = id => document.getElementById(id);
+const P = new THREE.Vector3(), Q = new THREE.Vector3(), L = new THREE.Vector3();
+function manAt(t) { // position + orientation of the jumper
+  const s0 = .6, y0 = 1.25 - 1.25 + .0; // step top at y ~ 0 (capsule y 1.25, step -1.25)
+  const go = ramp(t, 1.15, 6.33);
+  const lean = sm(ramp(t, .9, 1.6));
+  const fallT = Math.max(0, t - 1.35);
+  const x = .05 + .55 * sm(ramp(t, 1.1, 1.7)) + .3 * fallT;
+  const y = .98 - .9 * fallT * fallT;
+  return { x, y: Math.max(y, -60), z: 0, lean, belly: sm(ramp(t, 1.4, 2.6)), go };
+}
+function render(t) { t = cl(t, 0, DUR);
+  const m = manAt(t);
+  // falling: the ground gets a bit closer (fall shown with an exaggerated, eased descent)
+  const fall = Math.max(0, .55 - m.y);
+  man.position.set(m.x, m.y, m.z);
+  // stand three-quarter toward the camera (visor visible), then pitch belly-down facing the camera side, head lifted
+  const wob = sm(ramp(t, 2.2, 3.2));
+  const yaw = 3.45 + (Math.PI - 3.45) * m.belly + Math.sin(t * 1.4) * .1 * wob;
+  man.rotation.set(1.2 * m.belly + Math.sin(t * 2.3) * .04 * wob, yaw, -.25 * m.lean * (1 - m.belly) + Math.sin(t * 1.9) * .05 * wob, 'XYZ');
+  head.rotation.x = (window.HL ?? .9) * m.belly;
+  arms.forEach((g, i) => g.rotation.z = (i ? 1 : -1) * (.25 + 1.75 * m.belly) + Math.sin(t * 9 + i) * .05 * wob);
+  legs.forEach((g, i) => g.rotation.z = (i ? 1 : -1) * (.06 + .32 * m.belly) + Math.sin(t * 8 + i * 2) * .04 * wob);
+  arms.forEach((g, i) => { g.userData.j.rotation.z = (i ? 1 : -1) * (-.15 - 1.25 * m.belly); g.userData.j.rotation.x = .2 * m.belly; });
+  legs.forEach((g, i) => { g.userData.j.rotation.x = .1 + .75 * m.belly + Math.sin(t * 6 + i) * .05 * wob; });
+  // Earth rises toward us as we fall (visual compression)
+  const drop = 1.5 * sm(ramp(t, 1.9, 6.33));
+  earth.position.set(0, -R - ALT + m.y * 0 + 0, 0);
+  // camera: starts behind the jumper at the hatch, then follows him down (one continuous move)
+  const f = eio(ramp(t, 1.35, 3.0));
+  const camA = V(-1.9 + .4 * cl(t / 1.35), 1.75, 3.9 - .4 * cl(t / 1.35)), lookA = V(1.6, -.1, -1.6);
+  P.set(m.x - .5, m.y + 3.6 - .5 * sm(ramp(t, 3, 6.33)), m.z + 3.9 + .25 * Math.sin(t * .7));
+  Q.set(m.x + .6, m.y - 7, m.z - 5.0);
+  camera.position.copy(camA).lerp(P, f);
+  L.copy(lookA).lerp(Q, f);
+  const sh = sm(ramp(t, tMach - .1, tMach + .15)) * (1 - sm(ramp(t, tMach + .5, tMach + 1.4))) * .05 + .006 * sm(ramp(t, 2.5, 3.5));
+  camera.position.x += Math.sin(t * 43) * sh; camera.position.y += Math.cos(t * 37) * sh;
+  camera.lookAt(L); camera.updateMatrixWorld();
+  // the real fall is ~11 km of 39 in these 50 s: let the ground approach by moving the earth up a little
+  const gTop = t < 1.35 ? -ALT : m.y - (4.88 - 1.6 * sm(ramp(t, 1.35, 6.33)));
+  earth.position.y = -R + gTop;
+  atm.position.copy(earth.position); haze.position.copy(earth.position);
+  // shock cone around the jumper once past Mach 1
+  const mach = sm(ramp(t, tMach - .05, tMach + .35));
+  cone.position.set(m.x, m.y + 1.2, m.z); cone.rotation.set(Math.PI, 0, 0); coneM.uniforms.uA.value = .42 * mach * (.85 + .15 * Math.sin(t * 20));
+  const rk = ramp(t, tMach, tMach + .9); ring.position.set(m.x, m.y + .1, m.z); ring.scale.setScalar(.5 + 5 * eout(rk)); ringM.opacity = rk > 0 && rk < 1 ? .45 * (1 - rk) : 0;
+  glow.position.set(m.x, m.y - .2, m.z); glow.material.opacity = .6 * mach * (1 - .4 * sm(ramp(t, tMach + .4, tMach + 1.2))); glow.scale.setScalar(2.2 + .4 * Math.sin(t * 15));
+  E('flash').style.opacity = rk > 0 && rk < 1 ? .9 * Math.pow(1 - rk, 2) : 0;
+  // streaks rush up past him
+  const sv = sm(ramp(t, 2.6, 3.8)), arr = sg.attributes.position.array;
+  seeds.forEach(([x, y0, z, l], i) => { const y = m.y - 14 + ((y0 + t * 38) % 30); arr.set([m.x + x, y, z, m.x + x, y + l * (1 + sv), z], i * 6); });
+  sg.attributes.position.needsUpdate = true; streaks.material.opacity = .35 * sv;
+  renderer.render(scene, camera);
+  // HUD counters
+  const v = mph(t), ta = tau(t);
+  E('hT').innerHTML = `0:${String(Math.floor(ta)).padStart(2, '0')}<small>in freefall</small>`;
+  E('hV').innerHTML = `${t >= T1 ? '843.6' : Math.round(v).toLocaleString('en-US')} mph<small>Mach ${(v / MACH1).toFixed(2)}${t >= T1 ? ' · 1,357.6 km/h' : ''}</small>`;
+  E('hud').style.opacity = sm(ramp(t, 1.85, 2.2));
+  E('hud').style.transform = `translateY(${(1 - eout(ramp(t, 1.85, 2.3))) * 40}px)`;
+  E('hV').style.transform = `scale(${1 + .12 * Math.sin(Math.PI * cl((t - tMach) / .5))})`;
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 1.8], [2.2, tMach - .45], [tMach, null]]);
+  E('note').style.opacity = sm(ramp(t, .3, .8)); }
+await ready(render);
+</script>
+</body>
+</html>

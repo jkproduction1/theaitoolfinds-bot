@@ -10251,5 +10251,91 @@
    "visuals": 17,
    "ending": 4
   }
+ },
+ {
+  "name": "money135",
+  "date": "2026-12-23",
+  "score": 55,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 14,
+   "hook_end_s": 4.36,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.81,
+   "dur_s": 33.1,
+   "words": 57,
+   "pace": 0.09,
+   "length": 0.58,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.0,
+   "visual_changes": 62,
+   "visuals": 1.0,
+   "ending": 0.74,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 33 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "jump134",
+  "date": "2026-12-23",
+  "score": 63,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 4.18,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.73,
+   "dur_s": 32.3,
+   "words": 53,
+   "pace": 0.02,
+   "length": 0.74,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 3.5,
+   "visual_changes": 67,
+   "visuals": 0.6,
+   "ending": 0.91,
+   "angle": "app-demo",
+   "topic": 0.6,
+   "hot_words": 1,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 1 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
  }
 ]

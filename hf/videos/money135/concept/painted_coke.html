@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// money135 r2: /painted-story how Coca-Cola hid its secret formula in a bank vault. Own painting, no logo, no bottle, plain text only.
+// Sources: coca-colacompany.com/about-us/history/coca-cola-formula-is-at-the-world-of-coca-cola + investors.coca-colacompany.com press release 2011-12-08:
+// 1919 Ernest Woodruff's investors bought the company; loan with the secret formula as collateral; formula (never written down before) put on paper;
+// kept in a vault at Guaranty Bank, New York, until the loan was repaid in 1925; then Trust Company Bank (now SunTrust), Atlanta, 86 years;
+// 8 Dec 2011 moved to the Vault of the Secret Formula at the World of Coca-Cola, Atlanta (vault visible to the public; formula stays secret).
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+function person(x,y,s,seed,arms){g.save();g.translate(x,y);g.scale(s,s);const R=R0(seed*97+5);const hw=16+R()*6,hh=80+R()*18;g.fillStyle='#120e1a';
+  g.beginPath();g.moveTo(-hw,0);g.lineTo(-hw*0.9,-hh*0.62);g.quadraticCurveTo(-hw,-hh*0.86,0,-hh*0.88);g.quadraticCurveTo(hw,-hh*0.86,hw*0.9,-hh*0.62);g.lineTo(hw,0);g.closePath();g.fill();g.beginPath();g.arc(0,-hh*0.97,10,0,7);g.fill();
+  if(arms>0){g.strokeStyle='#120e1a';g.lineWidth=7;g.lineCap='round';const up=arms*(0.8+0.2*Math.sin(seed));g.beginPath();g.moveTo(-hw*0.7,-hh*0.7);g.lineTo(-hw*0.7-14,-hh*0.7-38*up);g.moveTo(hw*0.7,-hh*0.7);g.lineTo(hw*0.7+14,-hh*0.7-38*up);g.stroke();}g.restore();}
+function caption(txt,sub,t0,t1,lt,y,sub2){if(lt<t0||lt>t1+0.15)return;const a=Math.min(CL((lt-t0)/0.25),CL((t1+0.15-lt)/0.15));g.save();g.globalAlpha=a;g.textAlign='left';
+  g.font="400 70px "+DISP;const w1=g.measureText(txt).width;g.font="italic 500 44px "+SERIF;const w2=sub?g.measureText(sub).width:0;g.font="italic 500 34px "+SERIF;const w3=sub2?g.measureText(sub2).width:0;const W=Math.max(w1,w2,w3)+90;const H=sub2?205:155;
+  const sc=0.85+0.15*EBK((lt-t0)/0.4);const x=540-W/2+(1-E3((lt-t0)/0.4))*-20;g.translate(540,y+H/2);g.scale(sc,sc);g.translate(-540,-y-H/2);
+  g.fillStyle='rgba(10,12,26,.84)';g.fillRect(x,y,W,H);g.fillStyle='#f0b050';g.fillRect(x,y,7,H*EIO((lt-t0)/0.35));
+  g.fillStyle='#f6f0e6';g.font="400 70px "+DISP;g.fillText(txt,x+45,y+76);if(sub){g.fillStyle='#e0cdb0';g.font="italic 500 44px "+SERIF;g.fillText(sub,x+45,y+131);}
+  if(sub2){g.fillStyle='rgba(224,205,176,'+CL((lt-t0-0.5)/0.3)+')';g.font="italic 500 34px "+SERIF;g.fillText(sub2,x+45,y+182);}g.restore();}
+
+const RED='#b8282a';
+const ROOM=off(1080,1920,(p,w,h)=>{const R=R0(15);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#120c0a');s.addColorStop(.45,'#2a1a14');s.addColorStop(1,'#0c0807');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,1600,R,-40,0,w+80,h,['#3a2418','#1a100c','#4a3020','#24160f'],220,30,0.05,0.08,0.22);
+  // wood panelling
+  for(let x=60;x<w;x+=240){p.fillStyle='rgba(80,50,30,.25)';p.fillRect(x,520,190,520);p.strokeStyle='rgba(200,150,90,.12)';p.lineWidth=4;p.strokeRect(x+12,540,166,480);}
+  const dg=p.createLinearGradient(0,1040,0,1260);dg.addColorStop(0,'#5a3820');dg.addColorStop(1,'#24150c');p.fillStyle=dg;p.fillRect(0,1040,w,260);
+  strokes(p,900,R,-40,1040,w+80,240,['#7a5030','#3a2414','#8a6040'],140,8,0,0.1,0.25);});
+const STEEL=off(1080,1920,(p,w,h)=>{const R=R0(44);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#0e1216');s.addColorStop(.5,'#1e252c');s.addColorStop(1,'#0a0c0f');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,1600,R,-40,0,w+80,h,['#2a323a','#141a20','#36404a','#1a2026'],220,30,0.05,0.08,0.22);
+  p.fillStyle='rgba(120,130,140,.12)';for(let y=480;y<1260;y+=90){p.fillRect(0,y,w,4);}});
+const MUSEUM=off(1080,1920,(p,w,h)=>{const R=R0(71);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#1a0808');s.addColorStop(.5,'#3a1012');s.addColorStop(1,'#0c0404');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,1600,R,-40,0,w+80,h,['#4a1418','#240a0c','#5a2024','#300c10'],220,30,0.05,0.08,0.22);
+  const fg=p.createLinearGradient(0,1060,0,1300);fg.addColorStop(0,'#2a1a1a');fg.addColorStop(1,'#0a0606');p.fillStyle=fg;p.fillRect(0,1060,w,300);strokes(p,700,R,-40,1060,w+80,240,['#3a2626','#1a1010','#4a3434'],140,8,0,0.1,0.25);});
+function vault(x,y,r,open,spin,glow){ // round painted vault door; open 0..1 swings to the right
+  g.save();g.translate(x,y);
+  // dark opening behind
+  g.fillStyle='#050404';g.beginPath();g.arc(0,0,r*1.02,0,7);g.fill();
+  if(glow>0){g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(0,0,10,0,0,r);rg.addColorStop(0,'rgba(255,210,140,'+0.6*glow+')');rg.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=rg;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore();}
+  g.restore();
+  g.save();g.translate(x+open*r*0.95,y);g.scale(1-0.82*open,1);
+  const gr=g.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);gr.addColorStop(0,'#c9ccd0');gr.addColorStop(.6,'#7c838a');gr.addColorStop(1,'#3a3f44');g.fillStyle=gr;g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=40;g.shadowOffsetY=16;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.shadowColor='transparent';
+  g.strokeStyle='rgba(30,32,36,.6)';g.lineWidth=8;g.beginPath();g.arc(0,0,r*0.86,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,r*0.62,0,7);g.stroke();
+  for(let i=0;i<16;i++){const a=i/16*6.283;g.fillStyle='#d8dadc';g.beginPath();g.arc(Math.cos(a)*r*0.93,Math.sin(a)*r*0.93,r*0.035,0,7);g.fill();}
+  g.save();g.rotate(spin);g.strokeStyle='#e6e2d6';g.lineWidth=r*0.06;g.lineCap='round';for(let k=0;k<3;k++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(-r*0.42,0);g.lineTo(r*0.42,0);g.stroke();}
+  g.fillStyle='#b8b2a2';g.beginPath();g.arc(0,0,r*0.13,0,7);g.fill();for(let k=0;k<6;k++){const a=k*Math.PI/3;g.fillStyle='#f0ece0';g.beginPath();g.arc(Math.cos(a)*r*0.42,Math.sin(a)*r*0.42,r*0.05,0,7);g.fill();}g.restore();
+  // painterly highlight strokes
+  const R=R0(9);g.save();g.beginPath();g.arc(0,0,r,0,7);g.clip();for(let i=0;i<60;i++){g.strokeStyle='rgba(255,255,255,'+(0.04+R()*0.08)+')';g.lineWidth=4+R()*8;g.beginPath();const a=R()*6.28,rr=R()*r;g.arc(0,0,rr,a,a+0.4+R()*0.6);g.stroke();}g.restore();
+  g.restore();}
+function envelope(x,y,s,rot,a){if(a<=0)return;g.save();g.globalAlpha=CL(a);g.translate(x,y);g.rotate(rot);g.scale(s,s);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20;g.shadowOffsetY=10;
+  g.fillStyle='#e8dcc0';g.fillRect(-150,-95,300,190);g.shadowColor='transparent';g.strokeStyle='rgba(120,90,60,.5)';g.lineWidth=3;g.beginPath();g.moveTo(-150,-95);g.lineTo(0,10);g.lineTo(150,-95);g.stroke();
+  const R=R0(5);for(let i=0;i<40;i++){g.strokeStyle='rgba(140,110,70,'+(0.05+R()*0.1)+')';g.lineWidth=3;g.beginPath();const xx=-140+R()*280,yy=-85+R()*170;g.moveTo(xx,yy);g.lineTo(xx+20+R()*30,yy+(R()-.5)*4);g.stroke();}
+  g.fillStyle=RED;g.beginPath();g.arc(0,12,30,0,7);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(-8,4,9,0,7);g.fill();
+  g.fillStyle='#3a2414';g.font="italic 500 30px "+SERIF;g.textAlign='center';g.fillText('secret formula',0,72);g.restore();}
+function paper(x,y,lt,t0){ // the recipe being written down for the first time (scribbles, not real text)
+  g.save();g.translate(x,y);g.rotate(-0.06);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8;g.fillStyle='#efe4c8';g.fillRect(-190,-130,380,260);g.shadowColor='transparent';
+  const f=CL((lt-t0)/1.1);const R=R0(3);g.strokeStyle='#2a1c14';g.lineWidth=3;g.lineCap='round';
+  for(let l=0;l<7;l++){const ll=CL(f*7-l);if(ll<=0)break;g.beginPath();const y0=-95+l*32;let xx=-160;g.moveTo(xx,y0);const end=-160+(260+R()*50)*ll;while(xx<end){xx+=8;g.lineTo(xx,y0+Math.sin(xx*0.45+l)*5*(R()*0.6+0.4));}g.stroke();
+    if(ll<1&&ll>0){g.save();g.translate(xx,y0);g.rotate(-0.7);g.fillStyle='#d8c8a0';g.beginPath();g.moveTo(0,0);g.lineTo(18,-120);g.lineTo(30,-112);g.closePath();g.fill();g.restore();}}
+  g.restore();}
+function yearTick(lt,t0,t1,y0,y1,x,y){if(lt<t0-0.2)return;const v=Math.round(y0+(y1-y0)*EIO((lt-t0)/(t1-t0)));const a=CL((lt-t0+0.2)/0.25);g.save();g.globalAlpha=a;g.textAlign='center';
+  g.fillStyle='rgba(10,8,6,.7)';g.fillRect(x-130,y-80,260,104);g.fillStyle='#f0b050';g.font="400 92px "+DISP;g.fillText(String(v),x,y);g.restore();}
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.textAlign='left';
+  const S=1+0.06*EIO(lt/6.3);g.save();g.translate(540,860);g.scale(S,S);g.translate(-540,-860);
+  const ph=lt<1.55?0:lt<3.1?1:lt<4.65?2:3; const fade=(t)=>CL((lt-t)/0.3);
+  // backgrounds crossfade
+  g.drawImage(ROOM,0,0);
+  if(lt>1.8){g.save();g.globalAlpha=fade(1.8)*(1-fade(4.35));g.drawImage(STEEL,0,0);g.restore();}
+  if(lt>4.35){g.save();g.globalAlpha=fade(4.35);g.drawImage(MUSEUM,0,0);g.restore();}
+  // phase 0: desk, lamp, the recipe written down, envelope sealed
+  if(lt<2.15){const o=CL((lt-1.85)/0.3);g.save();g.globalAlpha=1-o;
+    g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(540,900,20,540,900,420);rg.addColorStop(0,'rgba(255,200,120,.45)');rg.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=rg;g.fillRect(100,480,880,840);g.restore();
+    paper(430,880,lt,0.05);envelope(760,1000,0.8*EBK((lt-0.7)/0.4),0.12,CL((lt-0.7)/0.2));
+    g.restore();}
+  // phase 1: New York vault closes on the envelope
+  if(lt>1.8&&lt<3.45){const o=CL((lt-3.15)/0.3);g.save();g.globalAlpha=fade(1.8)*(1-o);
+    const close=EIO((lt-2.3)/0.65); vault(540,820,300,1-close,(lt-2.3)*2.2*CL((lt-2.95)/0.1),0.6*(1-close)); envelope(500,830,0.6*(1-0.3*close),0.05,1-CL((close-0.12)/0.22));
+    g.fillStyle='rgba(230,226,214,.85)';g.font="italic 500 44px "+SERIF;g.textAlign='center';g.fillText('New York',540,1180);g.restore();}
+  // phase 2: Atlanta, 86 years
+  if(lt>3.15&&lt<4.7){const o=CL((lt-4.4)/0.3);g.save();g.globalAlpha=fade(3.15)*(1-o);
+    vault(540,800,280,0,lt*0.25,0); yearTick(lt,3.4,4.3,1925,2011,540,1170);
+    g.fillStyle='rgba(230,226,214,.85)';g.font="italic 500 44px "+SERIF;g.textAlign='center';g.fillText('Atlanta',540,500);g.restore();}
+  // phase 3: museum vault you can visit
+  if(lt>4.35){const a=fade(4.35);g.save();g.globalAlpha=a;const op=EIO((lt-4.7)/0.9);
+    // glass + glow frame
+    g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(540,790,200,540,790,420);rg.addColorStop(0,'rgba(255,90,80,.5)');rg.addColorStop(1,'rgba(255,60,40,0)');g.fillStyle=rg;g.fillRect(100,360,880,860);g.restore();
+vault(540,790,260,0.0,lt*0.2,0);
+    g.strokeStyle='#c8a050';g.lineWidth=6;for(let k=0;k<3;k++){const x0=200+k*340;g.beginPath();g.moveTo(x0,1120);g.lineTo(x0,1040);g.stroke();}g.strokeStyle='#8a1818';g.lineWidth=10;g.beginPath();g.moveTo(200,1050);g.quadraticCurveTo(370,1090,540,1050);g.quadraticCurveTo(710,1090,880,1050);g.stroke();
+    for(let i=0;i<6;i++){const x=120+i*170+Math.sin(lt*0.6+i)*10*op;person(x,1230,1.2,i+3,0);}
+    g.restore();}
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  {const v=g.createRadialGradient(540,900,300,540,900,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,1080,1920);}
+  g.save();g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=24;g.fillStyle='#f6f0e6';g.font="italic 500 80px "+SERIF;g.fillText('How Coca-Cola hid',104,258);g.restore();
+  {let fs=90;g.font="400 "+fs+"px "+DISP;let tw=g.measureText('its secret formula').width;if(tw>800){fs=Math.floor(fs*800/tw);g.font="400 "+fs+"px "+DISP;tw=g.measureText('its secret formula').width;}
+   const wp=EIO(lt/0.5);g.save();g.beginPath();g.rect(0,270,(tw+180)*wp,160);g.clip();tornPath(g,110,292,tw+44,fs*1.22,12,9);g.fillStyle='#d23a30';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';g.fillStyle='#fff4e6';g.fillText('its secret formula',132,292+fs*0.92);g.restore();}
+  caption('1919: loan collateral','the recipe itself, written on paper',0.15,2.05,lt,1300);
+  caption('a New York bank vault','then 86 years in Atlanta',2.2,4.2,lt,1300);
+  caption('2011: a vault you can visit','World of Coca-Cola, Atlanta',4.35,9,lt,1300,'the formula itself stays hidden');}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

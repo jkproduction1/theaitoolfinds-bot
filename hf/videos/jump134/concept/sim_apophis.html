@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><title>sim apophis</title><style>html,body{margin:0;background:#000}#stage{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{display:block}</style>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script>
+<script src="land_50m.js"></script></head><body><div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div><script>
+// jump134 r1: /simulate the asteroid that will skim past Earth in 2029. Facts: science.nasa.gov/solar-system/asteroids/apophis-facts + /apophis/
+// (April 13, 2029; mean diameter 1,115 ft / 340 m; about 20,000 miles / 32,000 km from Earth's surface; closer than many satellites in
+// geosynchronous orbit, about 22,236 miles / 36,000 km up; visible without binoculars from the Eastern Hemisphere; NASA: no risk of impact
+// for at least 100 years). Distances true to scale (Earth radius 6,371 km); the rock is drawn much bigger than true size; path shape schematic.
+// Coastlines: Natural Earth 1:50m via world-atlas (public domain).
+const g = document.getElementById('c').getContext('2d'), W = 1080, H = 1920;
+const CL = x => x < 0 ? 0 : x > 1 ? 1 : x, RAMP = (t, a, b) => CL((t - a) / (b - a)), SM = x => x * x * (3 - 2 * x);
+const EIO = x => (x = CL(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), EO = x => 1 - Math.pow(1 - CL(x), 4);
+const POP = x => { x = CL(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const LAND = topojson.feature(LAND_50M, LAND_50M.objects.land);
+const proj = d3.geoOrthographic().clipAngle(90).precision(0.4), path = d3.geoPath(proj, g);
+let s0 = 5; const R = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
+const STARS = [...Array(320)].map(() => [R() * W, R() * H, R() * 1.6 + .3, R()]);
+const RGEO = (6371 + 35786) / 6371, RCA = (6371 + 32000) / 6371;   // in Earth radii
+const EL = 34 * Math.PI / 180;
+const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const D = norm([-.18, -.62, .76]); let N = [1, .12, .1]; { const k = dot(N, D); N = norm(N.map((x, i) => x - k * D[i])); }
+const rockAt = u => [0, 1, 2].map(i => N[i] * (RCA + .7 * u * u) + D[i] * u * 8.5);
+const SATS = [...Array(34)].map((_, i) => [i / 34 * 6.283 + R() * .08, R()]);
+const ROCK = [...Array(11)].map((_, i) => .75 + R() * .35);
+function pill(x, y, a, sc, title, sub, col) {
+  if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(sc, sc);
+  g.font = '800 46px Inter'; const w1 = g.measureText(title).width; g.font = '600 31px Inter'; const w2 = sub ? g.measureText(sub).width : 0;
+  const w = Math.max(w1, w2) + 60, h = sub ? 108 : 72;
+  g.shadowColor = col; g.shadowBlur = 30; g.fillStyle = 'rgba(6,14,26,.86)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 18); g.fill();
+  g.shadowBlur = 0; g.lineWidth = 2.5; g.strokeStyle = col; g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 46px Inter'; g.fillText(title, 0, sub ? -h / 2 + 52 : 16);
+  if (sub) { g.font = '600 31px Inter'; g.fillStyle = '#cfd6e0'; g.fillText(sub, 0, 34); } g.restore(); }
+function cap(t, a, b, parts) { const i = SM(RAMP(t, a, a + .35)), o = b == null ? 0 : SM(RAMP(t, b, b + .3)), al = i * (1 - o); if (al <= 0.01) return;
+  g.save(); g.globalAlpha = al; g.translate(0, (1 - i) * 30); g.font = '800 64px Inter'; g.textAlign = 'left';
+  parts.forEach((line, li) => { const wTot = line.reduce((w, [txt, hb]) => w + g.measureText(txt).width + (hb ? 26 : 0), 0); let x = 540 - wTot / 2; const y = 300 + li * 76;
+    line.forEach(([txt, hb]) => { const w = g.measureText(txt).width; if (hb) { g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(x, y - 56, w + 26, 72, 12); g.fill(); g.fillStyle = '#141414'; g.fillText(txt, x + 13, y); x += w + 26; }
+      else { g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 30; g.fillStyle = '#fff'; g.fillText(txt, x, y); g.shadowBlur = 0; x += w; } }); });
+  g.restore(); }
+
+function draw(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = g.createRadialGradient(540, 900, 100, 540, 900, 1300); bg.addColorStop(0, '#0b1426'); bg.addColorStop(1, '#02030a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  STARS.forEach(([x, y, r, q]) => { g.globalAlpha = .3 + .45 * Math.sin(t * 2 + q * 20) ** 2; g.fillStyle = '#d6e4ff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); g.globalAlpha = 1;
+  const S = 68 + 6 * EIO(RAMP(t, 0, 6.33)), cx = 540, cy = 930 + 20 * Math.sin(t * .4);
+  const P = ([x, y, z]) => [cx + S * x, cy - S * (y * Math.cos(EL) - z * Math.sin(EL)) * 1 + 0, z * Math.cos(EL) + y * Math.sin(EL)];
+  // geostationary ring (back half first)
+  const ringA = .55 + .45 * SM(RAMP(t, 4.0, 4.5));
+  const ring = (front) => { g.beginPath(); for (let i = 0; i <= 200; i++) { const a = i / 200 * 6.283, p = P([Math.cos(a) * RGEO, 0, Math.sin(a) * RGEO]); if ((p[2] > 0) !== front) { g.stroke(); g.beginPath(); continue; } g.lineTo(p[0], p[1]); }
+    g.strokeStyle = `rgba(127,212,255,${.28 * ringA})`; g.lineWidth = 2; g.setLineDash([6, 8]); g.stroke(); g.setLineDash([]); };
+  const sat = (front) => SATS.forEach(([a0, q]) => { const a = a0 + t * .05, p = P([Math.cos(a) * RGEO, 0, Math.sin(a) * RGEO]); if ((p[2] > 0) !== front) return;
+    const sz = 5 + 2 * (p[2] / RGEO); g.globalAlpha = (.6 + .4 * (p[2] / RGEO + 1) / 2) * ringA; g.fillStyle = '#e8eef7'; g.fillRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz);
+    g.fillStyle = '#5aa8ff'; g.fillRect(p[0] - sz * 2.2, p[1] - sz * .25, sz * 1.5, sz * .5); g.fillRect(p[0] + sz * .7, p[1] - sz * .25, sz * 1.5, sz * .5); g.globalAlpha = 1; });
+  ring(false); sat(false);
+  // rock path + rock
+  const r = RAMP(t, .15, 6.2), x = 2 * r - 1, u = .45 * x * x * x + .55 * x;
+  const rp = P(rockAt(u));
+  const front = rp[2] > 0;
+  const drawRock = () => { // trail
+    g.save(); for (let k = 1; k < 40; k++) { const q = P(rockAt(u - k * .012)); g.globalAlpha = .5 * (1 - k / 40); g.fillStyle = '#ffb36a'; g.beginPath(); g.arc(q[0], q[1], 7 * (1 - k / 40) + 1, 0, 7); g.fill(); } g.restore();
+    const gl = g.createRadialGradient(rp[0], rp[1], 2, rp[0], rp[1], 70); gl.addColorStop(0, 'rgba(255,190,120,.45)'); gl.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = gl; g.fillRect(rp[0] - 70, rp[1] - 70, 140, 140);
+    g.save(); g.translate(rp[0], rp[1]); g.rotate(t * .8); const rr = 20; g.beginPath(); ROCK.forEach((k, i) => { const a = i / ROCK.length * 6.283; g.lineTo(Math.cos(a) * rr * k, Math.sin(a) * rr * k * .8); }); g.closePath();
+    const sh = g.createLinearGradient(-rr, -rr, rr, rr); sh.addColorStop(0, '#b9a48e'); sh.addColorStop(1, '#3d342c'); g.fillStyle = sh; g.fill();
+    g.fillStyle = 'rgba(30,24,20,.5)'; [[-6, -3, 4], [5, 4, 3], [2, -8, 2.5]].forEach(([a, b, c]) => { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); }); g.restore(); };
+  if (!front) drawRock();
+  // Earth (true size): Eastern Hemisphere facing us
+  proj.translate([cx, cy]).scale(S).rotate([-45 - t * 2, -12, 0]);
+  const og = g.createRadialGradient(cx - S * .35, cy - S * .4, S * .05, cx, cy, S); og.addColorStop(0, '#3f86c8'); og.addColorStop(1, '#0c2c56');
+  g.beginPath(); path({ type: 'Sphere' }); g.fillStyle = og; g.fill(); g.beginPath(); path(LAND); g.fillStyle = '#6aa860'; g.fill();
+  const sh = g.createRadialGradient(cx - S * .5, cy - S * .5, S * .2, cx, cy, S * 1.05); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(.7, 'rgba(0,0,0,.1)'); sh.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = sh; g.beginPath(); path({ type: 'Sphere' }); g.fill();
+  const rim = g.createRadialGradient(cx, cy, S * .95, cx, cy, S * 1.15); rim.addColorStop(0, 'rgba(120,190,255,0)'); rim.addColorStop(.3, 'rgba(120,190,255,.45)'); rim.addColorStop(1, 'rgba(120,190,255,0)'); g.fillStyle = rim; g.beginPath(); g.arc(cx, cy, S * 1.15, 0, 7); g.fill();
+  ring(true); sat(true);
+  // closest approach: distance line from Earth's surface to the rock
+  const la = SM(RAMP(t, 2.4, 2.9)) * (1 - SM(RAMP(t, 4.3, 4.6)));
+  if (la > 0) { const e = P(N.map(v => v * 1)), c = P(rockAt(0)); g.save(); g.globalAlpha = la; g.setLineDash([10, 8]); g.strokeStyle = '#ffd23f'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(e[0], e[1]); g.lineTo(e[0] + (c[0] - e[0]) * EO(RAMP(t, 2.4, 3.1)), e[1] + (c[1] - e[1]) * EO(RAMP(t, 2.4, 3.1))); g.stroke(); g.restore(); }
+  if (front) drawRock();
+  // labels
+  const pa = SM(RAMP(t, .6, 1.0)) * (1 - SM(RAMP(t, 2.1, 2.4)));
+  pill(Math.min(800, Math.max(280, rp[0] - 60)), rp[1] + 110, pa, .86 + .14 * POP(RAMP(t, .6, 1.05)), 'Apophis', '1,115 ft · 340 m wide', '#ffb547');
+  pill(540, 1290, la, .86 + .14 * POP(RAMP(t, 2.6, 3.05)), '20,000 mi', '32,000 km from the surface', '#ffd23f');
+  const ra = SM(RAMP(t, 4.4, 4.8));
+  pill(540, 1290, ra, .86 + .14 * POP(RAMP(t, 4.4, 4.85)), 'Satellite ring', '22,236 mi · 36,000 km up', '#7fd4ff');
+  cap(t, .1, 2.15, [[['April 13, 2029:', 0]], [['Apophis', 1], [' passes Earth', 0]]]);
+  cap(t, 2.35, 4.1, [[['It skims by just', 0]], [['20,000 miles', 1], [' away', 0]]]);
+  cap(t, 4.3, null, [[['Closer than many', 0]], [['TV satellites', 1]]]);
+  g.textAlign = 'center'; g.font = '600 28px Inter'; g.globalAlpha = SM(RAMP(t, 4.9, 5.3)); g.fillStyle = 'rgba(230,238,250,.9)'; g.fillText('NASA: no risk of impact for at least 100 years', 490, 1400);
+  g.globalAlpha = SM(RAMP(t, .5, 1)); g.font = '500 25px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(220,230,245,.7)';
+  g.fillText('true distances · rock drawn much bigger', 540, 1800); g.globalAlpha = 1;
+}
+window.DUR = 6.33; window.draw = draw; window.renderAt = draw; document.fonts.load('800 46px Inter').then(() => { draw(5.5); document.title = 'ok'; });
+</script></body></html>

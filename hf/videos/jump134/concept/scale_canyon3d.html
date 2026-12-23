@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mars' Grand Canyon versus the United States</title>
+<!-- jump134 r2 (v2, director r1): /scale Mars' Grand Canyon versus the United States. Facts: nasa.gov "Valles Marineris: The Grand Canyon of Mars"
+  (about 2,400 miles / 3,870 km long, up to 370 mi / 600 km across, up to 5.8 mi / 9.3 km deep; Grand Canyon 1.8 km deep); JPL PIA02891 ("could reach
+  across the United States from East Coast to West Coast"). US outline: Natural Earth 1:50m via world-atlas (public domain), moved to Mars at TRUE size
+  (same km distances and bearings from an anchor at 31.5N 98W, so the canyon runs along the southern US). Mars relief, colours and the trough system
+  (main trough 3,870 km, side chasmata, maze at the west end, chaos at the east end) are our own procedural approximation. Relief exaggerated. -->
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="countries_50m.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<style>
+#dp{position:absolute;left:110px;top:1040px;width:860px;height:290px;border-radius:26px;background:rgba(6,10,18,.88);border:2.5px solid rgba(255,181,71,.8);opacity:0;font-family:Inter}
+#dp .gl{position:absolute;left:40px;right:40px;top:38px;height:6px;background:#c98a5e}
+#dp .b1{position:absolute;left:120px;top:44px;width:160px;height:0;background:#3a2a22}
+#dp .b2{position:absolute;left:510px;top:44px;width:160px;height:0;background:#ffb547}
+#dp .t1{position:absolute;left:70px;top:110px;color:#fff;font-weight:800;font-size:40px}#dp .t1 small,#dp .t2 small{display:block;font-weight:600;font-size:31px;color:#cfd6e0}
+#dp .t2{position:absolute;left:700px;top:60px;color:#fff;font-weight:800;font-size:40px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Mars' canyon:<br><span class="hb">2,400 miles</span> long</div>
+    <div class="cap" id="c2">It crosses the USA<br><span class="hb">coast to coast</span></div>
+    <div class="cap" id="c3">Up to <span class="hb">5.8 miles</span> deep</div>
+    <div class="pill hot" id="pA">Valles Marineris<small>2,400 mi · 3,870 km long</small></div>
+    <div class="pill" id="pB">Lower 48 USA<small>same scale as the canyon</small></div>
+    <div id="dp"><div class="gl"></div><div class="b1" id="b1"></div><div class="b2" id="b2"></div>
+      <div class="t1" id="t1">Grand Canyon<small>1.1 mi · 1.8 km</small></div><div class="t2">Mars<small>5.8 mi<br>9.3 km</small></div></div>
+    <div id="note">true scale · relief and canyon shape approx. · NASA/JPL figures</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, labels, injectCSS, ready, projector } from './studio.js';
+import { stars, CAPCSS, caps } from './jup.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(45, [0, 0, 0], [.02, .012, .01]);
+camera.near = .01; camera.far = 3000; camera.updateProjectionMatrix(); renderer.toneMappingExposure = 1.05;
+const rnd = mulberry32(13422); const ST = stars(scene, rnd, 2200, 1300, 1.7);
+const rad = Math.PI / 180, RE = 6371, RM = 3389.5;
+const US = topojson.feature(COUNTRIES_50M, COUNTRIES_50M.objects.countries).features.find(f => +f.id === 840);
+const L48 = US.geometry.coordinates.filter(p => { const [lo, la] = d3.geoCentroid({ type: 'Polygon', coordinates: p }); return lo > -126 && lo < -66 && la > 24 && la < 50; });
+const A = [-98, 31.5], M0 = [-72, -9];
+function bearing([lo1, la1], [lo2, la2]) { const f1 = la1 * rad, f2 = la2 * rad, dl = (lo2 - lo1) * rad;
+  return Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl)); }
+function dest([lo, la], d, b) { const f1 = la * rad, l1 = lo * rad; const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(b));
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(f1), Math.cos(d) - Math.sin(f1) * Math.sin(f2)); return [l2 / rad, f2 / rad]; }
+const toMars = ll => dest(M0, d3.geoDistance(A, ll) * RE / RM, bearing(A, ll));
+const USM = { type: 'MultiPolygon', coordinates: L48.map(p => p.map(r => r.map(toMars))) };
+// trough system (approx.): main trough 3,870 km + side chasmata + western maze + eastern chaos
+const HALF = 1935 / RM, CAN = [];
+for (let i = 0; i <= 80; i++) { const u = i / 80, s = (u - .5) * 2 * HALF; const p = dest(M0, Math.abs(s), s < 0 ? (275 * rad) : (97 * rad));
+  CAN.push([p[0], p[1] + .9 * Math.sin(u * 9.0) * (1 - Math.abs(u - .5))]); }
+const mainW = u => (.22 + .78 * Math.pow(Math.sin(Math.PI * u), .7)) * 300;   // half-width km (max ~600 km across)
+const TR = [{ pts: CAN, w: mainW, d: 1 }];
+const seg = (a, b, n, wk, dd, wig = .4) => { const pts = []; for (let i = 0; i <= n; i++) { const u = i / n; pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + wig * Math.sin(u * 7 + a[0])]); } TR.push({ pts, w: u => wk * (.35 + .65 * Math.sin(Math.PI * u)), d: dd }); };
+seg([CAN[30][0] - 2, CAN[30][1] + 3.2], [CAN[46][0], CAN[46][1] + 3.6], 20, 120, .8);    // northern chasma (Candor/Ophir-like)
+seg([CAN[22][0], CAN[22][1] + 1.8], [CAN[34][0], CAN[34][1] + 3.4], 12, 70, .6);
+seg([CAN[52][0], CAN[52][1] - 2.4], [CAN[66][0], CAN[66][1] - 2.0], 16, 80, .55);       // southern parallel trough
+for (let k = 0; k < 16; k++) { const c = CAN[2 + Math.floor(rnd() * 8)]; const a = [c[0] + (rnd() - .5) * 6, c[1] + (rnd() - .5) * 6], ang = rnd() * Math.PI, L = 1.5 + rnd() * 3; seg(a, [a[0] + Math.cos(ang) * L, a[1] + Math.sin(ang) * L], 6, 35, .5, .1); }
+// ---- height + colour maps (equirectangular, 4096 x 2048)
+const TW = 4096, TH = 2048;
+const hash = (x, y, z) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function vnoise(x, y, z) { const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf); let r = 0;
+  for (let dz = 0; dz < 2; dz++) for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) r += hash(xi + dx, yi + dy, zi + dz) * (dx ? u : 1 - u) * (dy ? v : 1 - v) * (dz ? w : 1 - w); return r; }
+const xyzLL = (lo, la) => { const f = (lo + 180) * rad, c = Math.cos(la * rad); return [-Math.cos(f) * c, Math.sin(la * rad), Math.sin(f) * c]; };
+const Hm = new Float32Array(TW * TH), Cn = new Float32Array(TW * TH), Wall = new Float32Array(TW * TH);
+const R0 = [-128, -40, -22, 22];  // detailed region lon0, lon1(east), lat0, lat1 ... (lon -128..-22, lat -40..22)
+for (let j = 0; j < TH; j++) { const la = 90 - (j + .5) / TH * 180; for (let i = 0; i < TW; i++) { const lo = (i + .5) / TW * 360 - 180;
+  const [x, y, z] = xyzLL(lo, la); const det = lo > -135 && lo < -15 && la > -45 && la < 28;
+  let h = 0, a = .5, f = 3; const oct = det ? 7 : 4; for (let o = 0; o < oct; o++) { h += a * vnoise(x * f + 11, y * f + 7, z * f + 3); a *= .5; f *= 2.1; }
+  const c = vnoise(x * 2.2 + 40, y * 2.2, z * 2.2) * .7 + vnoise(x * 9, y * 9 + 5, z * 9) * .3;
+  // craters (cheap): a few big rings from a jittered grid
+  Hm[j * TW + i] = h; Cn[j * TW + i] = c; } }
+// craters
+for (let k = 0; k < 900; k++) { const lo = -180 + rnd() * 360, la = Math.asin(rnd() * 2 - 1) / rad, r = (.25 + Math.pow(rnd(), 3) * 3.5); const ci = (lo + 180) / 360 * TW, cj = (90 - la) / 180 * TH;
+  const rx = r / 360 * TW / Math.max(.2, Math.cos(la * rad)), ry = r / 180 * TH;
+  for (let j = Math.max(0, Math.floor(cj - ry * 1.4)); j < Math.min(TH, cj + ry * 1.4); j++) for (let ii = Math.floor(ci - rx * 1.4); ii < ci + rx * 1.4; ii++) { const i = (ii + TW) % TW;
+    const d = Math.hypot((ii - ci) / rx, (j - cj) / ry); if (d < 1) Hm[j * TW + i] -= .12 * (1 - d * d) * Math.min(1, r); else if (d < 1.4) Hm[j * TW + i] += .05 * Math.min(1, r) * (1 - (d - 1) / .4); } }
+// carve the troughs: km distance to polylines (local flat approx.)
+const kmPerDeg = RM * rad;
+const segs = []; TR.forEach(tr => { const n = tr.pts.length - 1; for (let s = 0; s < n; s++) segs.push([tr.pts[s], tr.pts[s + 1], s / n, (s + 1) / n, tr]); });
+const DEP = new Float32Array(TW * TH);
+{ const i0 = Math.floor((-112 + 180) / 360 * TW), i1 = Math.ceil((-28 + 180) / 360 * TW), j0 = Math.floor((90 - 2) / 180 * TH), j1 = Math.ceil((90 + 26) / 180 * TH);
+  for (let j = j0; j < j1; j++) { const la = 90 - (j + .5) / TH * 180, cl0 = Math.cos(la * rad); for (let i = i0; i < i1; i++) { const lo = (i + .5) / TW * 360 - 180; let best = 0, wallv = 0;
+    for (const [p, q, u0, u1, tr] of segs) { const ax = (p[0] - lo) * cl0 * kmPerDeg, ay = (p[1] - la) * kmPerDeg, bx = (q[0] - lo) * cl0 * kmPerDeg, by = (q[1] - la) * kmPerDeg;
+      const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy; let s = L2 > 0 ? -(ax * dx + ay * dy) / L2 : 0; s = s < 0 ? 0 : s > 1 ? 1 : s;
+      const ex = ax + dx * s, ey = ay + dy * s, d = Math.hypot(ex, ey); const w = tr.w(u0 + (u1 - u0) * s) * (.85 + .3 * vnoise(lo * .9 + 50, la * .9, 2.5)); if (d > w * 1.25) continue;
+      // terraced wall profile: rim -> 3 benches -> flat floor
+      const x = cl(1 - d / w); const dep = tr.d * (.82 * sm(cl(x * 1.45)) + .18 * sm(cl((x - .45) * 3)));
+      const rim = d > w ? .06 * (1 - (d - w) / (w * .25)) * tr.d : 0;
+      if (dep > best) { best = dep; wallv = x > 0 && x < .78 ? 1 : 0; } if (rim > 0 && best === 0) best = -rim; }
+    DEP[j * TW + i] = best; Wall[j * TW + i] = wallv; } } }
+// chaos east end: knobby depression
+{ const e = CAN[80]; for (let k = 0; k < 260; k++) { const lo = e[0] - 1 + rnd() * 9, la = e[1] - 4 + rnd() * 8, r = .3 + rnd() * .9; const ci = (lo + 180) / 360 * TW, cj = (90 - la) / 180 * TH, rr = r / 360 * TW;
+  for (let j = Math.floor(cj - rr); j < cj + rr; j++) for (let i = Math.floor(ci - rr); i < ci + rr; i++) { const d = Math.hypot(i - ci, j - cj) / rr; if (d < 1) DEP[j * TW + i] = Math.max(DEP[j * TW + i], .45 * (1 - d * d)); } } }
+const hc = document.createElement('canvas'); hc.width = TW; hc.height = TH; const hg = hc.getContext('2d'); const hid = hg.createImageData(TW, TH);
+const cc = document.createElement('canvas'); cc.width = TW; cc.height = TH; const cg = cc.getContext('2d'); const cid = cg.createImageData(TW, TH);
+const mix = (a, b, t) => a + (b - a) * t;
+for (let k = 0; k < TW * TH; k++) { const dep = DEP[k]; const h = Hm[k] * .55 - dep * .9 + .2; const v = cl(h, 0, 1) * 255; hid.data[k * 4] = hid.data[k * 4 + 1] = hid.data[k * 4 + 2] = v; hid.data[k * 4 + 3] = 255;
+  const c = Cn[k]; let r = mix(150, 205, c), g = mix(72, 120, c), b = mix(42, 78, c);
+  const sh = (Hm[k] - .45) * 80; r += sh; g += sh * .7; b += sh * .5;
+  if (dep > .02) { const band = Math.sin(dep * 46) * .5 + .5; const dk = .55 + .25 * band; const wl = Wall[k];
+    r = mix(r, r * dk + (wl ? 22 * band : 0), cl(dep * 3)); g = mix(g, g * dk + (wl ? 12 * band : 0), cl(dep * 3)); b = mix(b, b * dk, cl(dep * 3));
+    if (dep > .85) { r = mix(r, 92, .5); g = mix(g, 46, .5); b = mix(b, 30, .5); } }
+  cid.data[k * 4] = cl(r, 0, 255); cid.data[k * 4 + 1] = cl(g, 0, 255); cid.data[k * 4 + 2] = cl(b, 0, 255); cid.data[k * 4 + 3] = 255; }
+hg.putImageData(hid, 0, 0); cg.putImageData(cid, 0, 0);
+const hT = new THREE.CanvasTexture(hc), cT = new THREE.CanvasTexture(cc); cT.colorSpace = THREE.SRGBColorSpace; cT.anisotropy = 8; hT.anisotropy = 8;
+const mars = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 192), new THREE.MeshStandardMaterial({ map: cT, bumpMap: hT, bumpScale: 9, roughness: .97, metalness: 0, envMapIntensity: .08 })); scene.add(mars);
+const atm = new THREE.Mesh(new THREE.SphereGeometry(1.025, 96, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vN; varying vec3 vW; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader: `varying vec3 vN; varying vec3 vW; void main(){ vec3 v=normalize(vW-cameraPosition); float r=pow(1.0-abs(dot(vN,v)),5.0); gl_FragColor=vec4(vec3(1.0,.6,.4)*r*1.2,r); }` })); scene.add(atm);
+// ---- US overlay texture
+const uc = document.createElement('canvas'); uc.width = TW; uc.height = TH; { const g = uc.getContext('2d'); const pr = d3.geoEquirectangular().fitSize([TW, TH], { type: 'Sphere' }), pth = d3.geoPath(pr, g);
+  g.beginPath(); pth(USM); g.fillStyle = 'rgba(70,150,255,.32)'; g.fill(); g.lineWidth = 7; g.lineJoin = 'round'; g.strokeStyle = '#8fdcff'; g.stroke(); }
+const uT = new THREE.CanvasTexture(uc); uT.colorSpace = THREE.SRGBColorSpace; uT.anisotropy = 8;
+const usM = new THREE.MeshBasicMaterial({ map: uT, transparent: true, opacity: 0, depthWrite: false }); const usS = new THREE.Mesh(new THREE.SphereGeometry(1.003, 256, 192), usM); scene.add(usS);
+const sun = new THREE.DirectionalLight('#fff0e0', 3.3); scene.add(sun); scene.add(new THREE.AmbientLight('#402a20', .25));
+const toV3 = ([lo, la], r = 1) => V(...xyzLL(lo, la)).multiplyScalar(r);
+const cV = toV3(M0);
+const E = id => document.getElementById(id);
+const proj = projector(camera);
+const lab = labels(camera, [
+  { el: E('pA'), t0: .9, t1: 2.15, at: toV3(dest(M0, 420 / RM, Math.PI)).toArray(), pos: (x, y) => [540, Math.max(y + 170, 1180)], col: '#ffb547' },
+  { el: E('pB'), t0: 2.7, t1: 4.0, at: toV3(toMars([-98, 38])).toArray(), pos: (x, y) => [540, 1250], col: '#7fd4ff' }]);
+function render(t) { t = cl(t, 0, DUR);
+  // camera above the canyon centre; push in, then ease back a little for the USA
+  const push = eio(ramp(t, 0, 2.3)), back = eio(ramp(t, 2.2, 3.6));
+  const D = (5.4 - 1.95 * push + .25 * back) * (1 - .012 * t);
+  const look = toV3([M0[0] + 1.5 + 1.5 * push + .25 * t, M0[1] + 9 * back], 1);
+  const dir = toV3([M0[0] + 2 - 20 * (1 - push) + .25 * t, M0[1] + 5 - 3 * push + 9 * back], 1);
+  camera.position.copy(dir.multiplyScalar(D)); camera.up.set(0, 1, 0); camera.lookAt(look.multiplyScalar(.6)); camera.updateMatrixWorld();
+  // sun low from the west / north-west: walls cast light and shade
+  sun.position.copy(toV3([M0[0] - 70, M0[1] + 25], 10));
+  usM.opacity = .95 * sm(ramp(t, 2.25, 2.9));
+  const sc = 1.003 + .06 * (1 - eout(ramp(t, 2.25, 3.0))); usS.scale.setScalar(sc);
+  renderer.render(scene, camera); lab(t);
+  // measured bracket along the main trough (thin, end ticks)
+  const ba = sm(ramp(t, .9, 1.3)) * (1 - sm(ramp(t, 2.1, 2.4)));
+  let svg = '';
+  if (ba > 0) { const off = 360 / RM; const pts = CAN.map((p, i) => i % 4 === 0 || i === 80 ? proj(...toV3(dest(p, off, Math.PI)).toArray()) : null).filter(Boolean);
+    const n = Math.max(1, Math.floor(pts.length * eout(ramp(t, .9, 1.6))));
+    svg += `<polyline points="${pts.slice(0, n).map(p => p.join(',')).join(' ')}" fill="none" stroke="#ffb547" stroke-width="3" opacity="${ba}"/>`;
+    [pts[0], pts[pts.length - 1]].forEach((p, k) => { if (k && n < pts.length) return; svg += `<line x1="${p[0]}" y1="${p[1] - 18}" x2="${p[0]}" y2="${p[1] + 18}" stroke="#ffb547" stroke-width="3" opacity="${ba}"/>`; }); }
+  E('lines').insertAdjacentHTML('beforeend', svg);
+  // depth panel
+  const da = sm(ramp(t, 4.1, 4.5)); E('dp').style.opacity = da; E('dp').style.transform = `translateY(${(1 - eout(ramp(t, 4.1, 4.6))) * 60}px)`;
+  const Dp = 210; E('b1').style.height = (Dp * 1.8 / 9.3 * eout(ramp(t, 4.4, 5.0))) + 'px'; E('b2').style.height = (Dp * eout(ramp(t, 4.6, 5.6))) + 'px';
+  E('t1').style.top = (44 + Dp * 1.8 / 9.3 + 14) + 'px';
+  caps(t, ['c1', 'c2', 'c3'], [[.1, 2.05], [2.35, 3.95], [4.15, null]]);
+  E('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
