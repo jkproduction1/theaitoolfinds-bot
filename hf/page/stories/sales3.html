@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.s{position:absolute;inset:0;display:none}
+.kick{top:150px;background:#ff4b1f;color:#fff;font-family:Inter;font-weight:700;font-size:34px;letter-spacing:0;padding:14px 34px}
+.h{font-weight:700;font-size:96px;letter-spacing:-3px;line-height:1.02}
+.h .o{color:#ff4b1f}
+.sub{font-size:40px;color:#b9b1a9;line-height:1.3}
+.mono{font-family:Mono;font-size:28px;color:#a9a29b;letter-spacing:2px}
+.hint{top:1500px;font-weight:700;font-size:44px}
+.hint b{color:#ff4b1f}
+.arr{left:0;right:0;margin:0 auto;width:70px;top:1572px;color:#ff4b1f;font-size:80px;font-weight:700;text-align:center;line-height:1}
+/* phone */
+.phone{width:444px;height:790px;border-radius:70px;background:#1b1b1e;
+ box-shadow:0 50px 120px rgba(0,0,0,.7),0 16px 36px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.09)}
+.scr{position:absolute;left:12px;top:12px;width:420px;height:766px;border-radius:60px;overflow:hidden;background:#000}
+.scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.isl{position:absolute;left:50%;top:18px;width:130px;height:36px;margin-left:-65px;border-radius:20px;background:#000;z-index:5}
+.chip{padding:16px 30px;border-radius:44px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);font-weight:700;font-size:36px;
+ display:inline-flex;gap:14px;align-items:center}
+.chips{left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;padding:0 80px}
+/* s1 */
+#n1{top:420px;font-weight:700;font-size:420px;letter-spacing:-18px;line-height:1;color:#ff4b1f}
+#t1{top:860px}
+#u1{top:1130px}
+/* s3 */
+#views{position:absolute;left:150px;right:150px;top:1060px;height:210px;border-radius:36px;background:rgba(11,11,12,.86);
+ border:2px solid rgba(255,75,31,.55);box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center;padding-top:26px}
+#views .big{font-weight:700;font-size:104px;letter-spacing:-3px;line-height:1}
+#views .lab{font-family:Mono;font-size:26px;color:#a9a29b;letter-spacing:3px;margin-top:12px}
+/* s4 cards */
+.card{left:90px;right:90px;height:176px;border-radius:34px;background:#1c1b1c;border:1.5px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:34px;padding:0 40px}
+.ic{flex:none;width:92px;height:92px;border-radius:50%;border:3px solid #ff4b1f;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(255,75,31,.08)}
+.card h3{font-size:50px;font-weight:700;letter-spacing:-1px}
+.card p{font-size:32px;color:#a9a29b;margin-top:6px}
+.strike{position:relative;color:#8d8680}
+.strike:after{content:"";position:absolute;left:-6px;right:-6px;top:52%;height:6px;background:#ff4b1f;transform:rotate(-8deg);border-radius:3px}
+/* s5 dots */
+#dots{left:160px;width:760px;top:760px;display:grid;grid-template-columns:repeat(10,1fr);gap:22px 0;justify-items:center}
+.d{width:52px;height:52px;border-radius:50%;background:#ff4b1f;box-shadow:0 0 18px rgba(255,75,31,.35)}
+.d.e{background:transparent;border:4px dashed #f4f2ee;box-shadow:none}
+#price{top:1190px;display:flex;justify-content:center;align-items:baseline;gap:34px}
+#price .now{font-weight:700;font-size:150px;letter-spacing:-5px;color:#f4f2ee}
+#price .then{font-weight:700;font-size:80px}
+</style></head><body><div id="stage">
+<div class="star" id="st1" style="width:200px;height:200px"></div><div class="star" id="st2" style="width:130px;height:130px"></div>
+
+<!-- 1: social proof / curiosity -->
+<div class="s" id="s1">
+ <div class="abs pill kick" id="k1">@theaitoolfinds</div>
+ <div class="abs c h" id="h1" style="top:300px">This many people</div>
+ <div class="abs c" id="n1">0</div>
+ <div class="abs c h" id="t1">bought my<br><span class="o">video system.</span></div>
+ <div class="abs c sub" id="u1">Since November. All from people who<br>watched videos like the ones here.</div>
+ <div class="abs c hint" id="hn1">Here's what they got</div><div class="abs arr" id="a1">→</div>
+</div>
+
+<!-- 2: mechanism / desire -->
+<div class="s" id="s2">
+ <div class="abs pill kick" id="k2">HOW IT WORKS</div>
+ <div class="abs c h" id="h2" style="top:270px">You type <span class="o">one line.</span></div>
+ <div class="abs c mono" id="m2" style="top:402px;font-size:32px;color:#f4f2ee">/zack-d-films what if Earth stopped orbiting<span id="cur" style="color:#ff4b1f">▍</span></div>
+ <div class="abs phone" id="p2" style="left:318px;top:480px"><div class="scr"><img id="i0" src="e73_sun.jpg"><img id="i1" src="e73_fish.jpg"><img id="i2" src="e73_jet.jpg"></div><div class="isl"></div></div>
+ <div class="abs c h" id="g2" style="top:1300px;font-size:76px">It makes <span class="o">the whole video.</span></div>
+ <div class="abs chips" id="c2" style="top:1410px"><span class="chip">script</span><span class="chip">animation</span><span class="chip">voice</span><span class="chip">captions</span></div>
+</div>
+
+<!-- 3: proof of outcome -->
+<div class="s" id="s3">
+ <div class="abs pill kick" id="k3">MADE WITH IT</div>
+ <div class="abs c h" id="h3" style="top:270px">No face. No camera.<br><span class="o">No editing.</span></div>
+ <div class="abs phone" id="p3" style="left:318px;top:520px"><div class="scr"><img src="e73_jet.jpg"></div><div class="isl"></div></div>
+ <div id="views"><div class="big" id="vn">0</div><div class="lab">VIEWS ON THIS ONE REEL</div></div>
+ <div class="abs c sub" id="u3" style="top:1340px">Same system. Same 12 styles.<br>Yours for one payment.</div>
+</div>
+
+<!-- 4: risk reversal -->
+<div class="s" id="s4">
+ <div class="abs pill kick" id="k4">BEFORE YOU BUY</div>
+ <div class="abs c h" id="h4" style="top:270px">Zero risk.<br><span class="o">Straight answers.</span></div>
+ <div class="abs card" id="c41" style="top:560px"><div class="ic">💵</div><div><h3>$19 once</h3><p>No subscription. The files are yours.</p></div></div>
+ <div class="abs card" id="c42" style="top:762px"><div class="ic">↩</div><div><h3>7-day money-back</h3><p>Not for you? Message me, full refund.</p></div></div>
+ <div class="abs card" id="c43" style="top:964px"><div class="ic">📱</div><div><h3>Phone is enough</h3><p>Runs in the Claude app (Claude Pro).</p></div></div>
+ <div class="abs card" id="c44" style="top:1166px"><div class="ic">🎬</div><div><h3>Done for you</h3><p>Script, animation, voice, captions.</p></div></div>
+ <div class="abs c sub" id="u4" style="top:1400px">The only risk is the price going up.</div>
+</div>
+
+<!-- 5: scarcity + CTA -->
+<div class="s" id="s5">
+ <div class="abs pill kick" id="k5">LAUNCH PRICE</div>
+ <div class="abs c h" id="h5" style="top:270px">Only <span class="o">4 spots</span> left<br>at this price.</div>
+ <div class="abs mono c" id="m5" style="top:690px">46 OF 50 TAKEN</div>
+ <div class="abs" id="dots"></div>
+ <div class="abs c" id="price"><span class="now">$19</span><span class="then strike">$29</span></div>
+ <div class="abs c sub" id="u5" style="top:1375px">When the 4 are gone, it's $29.</div>
+ <div class="abs c hint" id="hn5" style="top:1470px">Grab yours: <b>tap the link</b></div><div class="abs arr" id="a5" style="top:1545px">↓</div>
+</div>
+<!-- 6: proof + desire (3-story set, story 1) -->
+<div class="s" id="s6">
+ <div class="abs pill kick" id="k6">@theaitoolfinds</div>
+ <div class="abs c h" id="h6" style="top:270px">I typed <span class="o">3 lines.</span><br>It made this reel.</div>
+ <div class="abs phone" id="p6" style="left:318px;top:520px"><div class="scr"><img src="e73_jet.jpg"></div><div class="isl"></div></div>
+ <div id="views" style="top:1060px"><div class="big" id="vn6">250,676</div><div class="lab">VIEWS · NO FACE · NO EDITING</div></div>
+ <div class="abs c h" id="t6" style="top:1330px;font-size:64px;letter-spacing:-2px"><span class="o">46 people</span> already bought<br>the system that made it.</div>
+ <div class="abs c hint" id="hn6" style="top:1530px;font-size:40px">Your turn <b>→</b></div>
+</div>
+<div id="vig"></div><div id="grain"></div></div>
+<script>
+const $=id=>document.getElementById(id),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
+const expo=x=>x>=1?1:1-Math.pow(2,-10*x),back=x=>{const c=1.70158,c3=c+1;x=cl(x);return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function S(e,o){e=typeof e==='string'?$(e):e;for(const k in o)e.style[k]=o[k]}
+function io(id,t,a,dy=30,d=.5){const i=expo(seg(t,a,a+d));S(id,{opacity:i,transform:`translateY(${(1-i)*dy}px)`,filter:`blur(${(1-i)*10}px)`})}
+function pop(id,t,a){const k=back(seg(t,a,a+.4));S(id,{opacity:seg(t,a,a+.15),transform:`scale(${.6+.4*k})`})}
+const N=+(new URLSearchParams(location.search).get('s')||1);$('s'+N).style.display='block';
+const dots=$('dots');for(let i=0;i<50;i++){const d=document.createElement('div');d.className='d'+(i>=46?' e':'');d.id='d'+i;dots.appendChild(d)}
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function draw(t){
+ S('st1',{left:(-90+t*16)+'px',top:(1480-t*12)+'px',opacity:.5});S('st2',{left:(950-t*12)+'px',top:(250+t*10)+'px',opacity:.4});
+ pop('k'+N,t,.05);
+ if(N==6){io('h6',t,.2,40,.6);const p=expo(seg(t,.6,1.2));S('p6',{opacity:p,transform:`translateY(${(1-p)*140}px)`});pop('views',t,1.2);$('vn6').textContent=fmt(250676*expo(seg(t,1.3,3.0)));io('t6',t,2.4,20,.5);io('hn6',t,3,16,.5)}
+ if(N==1){io('h1',t,.2,40,.5);const c=expo(seg(t,.5,1.9));$('n1').textContent=Math.round(46*c);S('n1',{opacity:seg(t,.45,.6),transform:`scale(${.85+.15*back(seg(t,.45,.9))})`});
+  io('t1',t,1.5,30,.5);io('u1',t,2.0,20,.5);io('hn1',t,2.6,16,.5);S('a1',{opacity:seg(t,2.6,2.9),transform:`translateX(${Math.max(0,Math.sin((t-2.6)*5))*14}px)`})}
+ if(N==2){io('h2',t,.2,40,.5);const full0='/zack-d-films what if Earth stopped orbiting',L=full0.length,ch=Math.round(L*seg(t,.5,1.5));const full=full0;
+  $('m2').firstChild.textContent=full.slice(0,Math.max(ch,t>=4.9?L:ch));S('m2',{opacity:seg(t,.45,.55)});S('cur',{opacity:(Math.floor(t*3)%2||t<1.5)?1:0});
+  const p=expo(seg(t,1.5,2.1));S('p2',{opacity:p,transform:`translateY(${(1-p)*140+Math.sin(t*1.4)*6}px)`});
+  const idx=Math.min(2,Math.floor(Math.max(0,t-1.8)/1.0));[0,1,2].forEach(i=>{const a=1.8+i*1.0;const v=i==0?1:seg(t,a,a+.25);S('i'+i,{opacity:i<=idx?v:0,transform:`scale(${1.06-.06*expo(seg(t,a,a+1))})`})});
+  io('g2',t,2.2,30,.5);io('c2',t,2.7,20,.5)}
+ if(N==3){io('h3',t,.2,40,.6);const p=expo(seg(t,.6,1.2));S('p3',{opacity:p,transform:`translateY(${(1-p)*140+Math.sin(t*1.4)*6}px)`});
+  pop('views',t,1.2);$('vn').textContent=fmt(250676*expo(seg(t,1.3,3.0)));io('u3',t,2.8,20,.5)}
+ if(N==4){io('h4',t,.2,40,.6);['c41','c42','c43','c44'].forEach((c,i)=>io(c,t,.7+i*.35,50,.5));io('u4',t,2.4,20,.5)}
+ if(N==5){io('h5',t,.2,40,.6);io('m5',t,.6,20,.4);
+  for(let i=0;i<50;i++){const a=.7+i*.025;const v=back(seg(t,a,a+.3));S('d'+i,{opacity:seg(t,a,a+.1),transform:`scale(${i>=46?(.6+.4*v)*(1+.08*Math.sin(t*6)):(.4+.6*v)})`})}
+  pop('price',t,2.2);io('u5',t,2.6,20,.5);io('hn5',t,3.0,16,.5);S('a5',{opacity:seg(t,3.0,3.3),transform:`translateY(${Math.max(0,Math.sin((t-3)*5))*14}px)`})}
+}
+window.DUR=5.0;window.draw=draw;
+document.fonts.ready.then(()=>Promise.all([document.fonts.load('700 40px Inter'),document.fonts.load('400 30px Mono')])).then(()=>{draw(0);document.title='ok'});
+</script></body></html>
