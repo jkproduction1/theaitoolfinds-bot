@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if Earth had no Moon</title>
+<!-- moon136 r0: /what-if Earth had no Moon. Our what-if style (earth72 whatif_moon look): stylised 3D, one strong light, bold caption with highlight.
+  Facts: NASA science.nasa.gov/moon/tides: the Sun has "a little less than half of the Moon's tide-generating force" -> without the Moon only the
+  solar tide is left = "less than half" of the Moon's tide. NASA "10 things ... studying the Moon": "Without the Moon's gravity, Earth would wobble
+  more violently on its axis, drastically altering the climate" (23.5° tilt kept in check). Wobble happens over very long times -> "over time".
+  Tidal bulge and wobble exaggerated, sizes/distances not to scale (note on screen). Coastlines: Natural Earth 1:50m (public domain). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">Tonight the Moon <span class="hb">vanishes</span></div>
+    <div class="cap" id="c2">The tides drop to <span class="hb">less than half</span></div>
+    <div class="cap" id="c3">Over time, Earth's tilt <span class="hb">wobbles wildly</span></div>
+    <div class="pill" id="p1">tidal bulge</div>
+    <div class="pill hot" id="p2">23.5° tilt</div>
+    <div id="note">what-if · not to scale · bulge and wobble exaggerated</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, injectCSS, ready, labels } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cap{position:absolute;left:70px;right:70px;top:230px;text-align:center;color:#fff;font-weight:800;font-size:66px;line-height:1.18;letter-spacing:-1px;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+.hb{background:#ffd23f;color:#141414;padding:0 .2em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#note{position:absolute;left:0;right:0;top:1600px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.7)}</style>`);
+const { renderer, scene, camera } = setup(32, [.01, .012, .03], [.06, .08, .16]);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const rnd = mulberry32(136);
+const tex = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#2f6fb0'; g.fillRect(0, 0, 2048, 1024);
+  const pr = d3.geoEquirectangular().fitSize([2048, 1024], { type: 'Sphere' }); const pth = d3.geoPath(pr, g);
+  g.beginPath(); pth(topojson.feature(LAND_50M, LAND_50M.objects.land)); g.fillStyle = '#7fbf6a'; g.fill();
+  const gg = g.createLinearGradient(0, 0, 0, 1024); gg.addColorStop(0, 'rgba(255,255,255,.9)'); gg.addColorStop(.08, 'rgba(255,255,255,0)'); gg.addColorStop(.92, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(255,255,255,.9)'); g.fillStyle = gg; g.fillRect(0, 0, 2048, 1024);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const RE = 10, RM = RE * 0.42;
+// tilt group: axis tilted 23.5°, Earth spins inside
+const tilt = new THREE.Group(); scene.add(tilt);
+const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 96, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: .75 }));
+earth.castShadow = earth.receiveShadow = true; tilt.add(earth);
+const atm = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.035, 64, 48), new THREE.MeshBasicMaterial({ color: '#7cc4ff', transparent: true, opacity: .16, side: THREE.BackSide })); scene.add(atm);
+// tidal bulge: translucent water shell stretched toward the Moon (x axis)
+const bulge = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.01, 96, 64), new THREE.MeshStandardMaterial({ color: '#3fa2ff', transparent: true, opacity: .42, roughness: .25, metalness: .1, depthWrite: false }));
+scene.add(bulge);
+// axis rod
+const rodMat = new THREE.MeshStandardMaterial({ color: '#ffb547', emissive: '#ff8a1f', emissiveIntensity: .8, transparent: true, opacity: 0 });
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, RE * 3.1, 16), rodMat); tilt.add(rod);
+// moon
+const mtex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#b9b5ae'; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(90,88,86,.35)'; g.beginPath(); g.ellipse(rnd() * 1024, 120 + rnd() * 280, 40 + rnd() * 90, 30 + rnd() * 60, rnd() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 260; i++) { const x = rnd() * 1024, y = rnd() * 512, r = 2 + Math.pow(rnd(), 3) * 26; g.fillStyle = 'rgba(70,68,66,.35)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const moonMat = new THREE.MeshStandardMaterial({ map: mtex, roughness: .95, transparent: true });
+const MPOS = V(12, 21, 8); const MDIR = MPOS.clone().normalize();
+const moon = new THREE.Mesh(new THREE.SphereGeometry(RM, 64, 48), moonMat); moon.position.copy(MPOS); moon.castShadow = true; scene.add(moon);
+// dust the Moon dissolves into
+const ND = 900, DP = new Float32Array(ND * 3), DG = new THREE.BufferGeometry(); DG.setAttribute('position', new THREE.BufferAttribute(DP, 3));
+const DD = [...Array(ND)].map(() => { const d = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); return { o: d.clone().multiplyScalar(RM * Math.cbrt(rnd())), d, s: .4 + rnd() }; });
+const dust = new THREE.Points(DG, new THREE.PointsMaterial({ color: '#d8d2c8', size: 3, sizeAttenuation: false, transparent: true, opacity: 0 })); scene.add(dust);
+const sun = new THREE.DirectionalLight('#fff3e0', 3.0); sun.position.set(-40, 30, 60); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 }); scene.add(sun);
+scene.add(new THREE.HemisphereLight('#9fb8ff', '#0a0c18', .35));
+const SG = new THREE.BufferGeometry(); const sp = new Float32Array(1500 * 3); for (let i = 0; i < 1500; i++) { const v = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(900); sp.set([v.x, v.y, v.z], i * 3); }
+SG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); scene.add(new THREE.Points(SG, new THREE.PointsMaterial({ color: '#dfe8ff', size: 2.2, sizeAttenuation: false })));
+const lab = labels(camera, [
+  { el: document.getElementById('p1'), at: () => { const v = MDIR.clone().multiplyScalar(RE * (1.0 + .9 * bulgeAmt)); return [v.x, v.y, v.z]; }, pos: (x, y) => [Math.min(800, x + 250), y + 40], t0: 0.7, t1: 3.7 },
+  { el: document.getElementById('p2'), at: () => { const v = V(0, RE * 1.55, 0).applyEuler(tilt.rotation); return [v.x, v.y, v.z]; }, pos: (x, y) => [Math.min(830, x + 260), Math.max(560, y + 60)], t0: 4.0, col: '#ffb547' },
+]);
+let bulgeAmt = .45;
+function render(t) { t = cl(t, 0, DUR);
+  // Moon dissolves 1.0 -> 2.0
+  const g = ramp(t, 1.0, 2.0); moon.visible = g < 1; moonMat.opacity = 1 - sm(g); moon.scale.setScalar(1 - .35 * eout(g));
+  DD.forEach((d, i) => { const u = eout(g) * d.s; const p = MPOS.clone().add(d.o).addScaledVector(d.d, 9 * u); DP.set([p.x, p.y, p.z], i * 3); });
+  DG.attributes.position.needsUpdate = true; dust.material.opacity = g <= 0 ? 0 : .95 * (1 - sm(ramp(t, 1.5, 2.7)));
+  // tidal bulge shrinks 2.0 -> 3.4 to < half
+  bulgeAmt = .45 * (1 - .58 * eio(ramp(t, 2.0, 3.4)));
+  const wob = Math.sin(t * 2.1) * .015; bulge.lookAt(MPOS); bulge.scale.set(1 - bulgeAmt * .25, 1 - bulgeAmt * .25, 1 + bulgeAmt + wob);
+  bulge.material.opacity = .42 * (1 - .5 * sm(ramp(t, 3.6, 4.4)));
+  // tilt: steady 23.5°, then wobbles with growing amplitude 4.0 ->
+  const w = sm(ramp(t, 4.0, 4.8)), amp = (6 + 22 * eio(ramp(t, 4.2, 6.3))) * Math.PI / 180;
+  const base = 23.5 * Math.PI / 180;
+  tilt.rotation.set(w * amp * Math.sin((t - 4) * 4.2) * .6, 0, -base - w * amp * Math.sin((t - 4) * 3.1 + .7));
+  rodMat.opacity = sm(ramp(t, 3.8, 4.3));
+  earth.rotation.y = -2.0 + t * .35;
+  // camera: wide on Earth + Moon, drifts to Earth, slight pull back for the wobble
+  const a = eio(ramp(t, 1.6, 3.4)), b = eio(ramp(t, 3.6, 6.3));
+  const cp = V(6, 10, 96).lerp(V(2, 4, 70), a).lerp(V(0, 4, 84), b);
+  camera.position.set(cp.x + .6 * Math.sin(t * .5), cp.y, cp.z); camera.lookAt(V(3, 11, 0).lerp(V(1, 3, 0), a).lerp(V(0, 3, 0), b)); camera.updateMatrixWorld();
+  renderer.render(scene, camera); lab(t);
+  const caps = [[.15, 1.95], [2.05, 3.85], [3.95, 99]];
+  caps.forEach(([a0, a1], i) => { const el = document.getElementById('c' + (i + 1)); const o = sm(ramp(t, a0, a0 + .35)) * (1 - sm(ramp(t, a1 - .2, a1)));
+    el.style.opacity = o; el.style.transform = `translateY(${(1 - sm(ramp(t, a0, a0 + .35))) * 30}px)`; });
+  document.getElementById('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

@@ -10337,5 +10337,169 @@
    "visuals": 17,
    "ending": 4
   }
+ },
+ {
+  "name": "tunnel137",
+  "date": "2026-12-24",
+  "score": 54,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 17,
+   "hook_end_s": 6.54,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 31.3,
+   "words": 59,
+   "pace": 0.75,
+   "length": 0.94,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 31 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "po CTA ještě 5.8 s",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "moon136",
+  "date": "2026-12-24",
+  "score": 88,
+  "mode": "script",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 12,
+   "hook_end_s": 4.62,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 27.8,
+   "words": 50,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 1.0,
+   "hot_words": 3,
+   "soft_words": 0
+  },
+  "flags": [],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "tunnel137",
+  "date": "2026-12-24",
+  "score": 48,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 17,
+   "hook_end_s": 5.33,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.9,
+   "dur_s": 32.6,
+   "words": 59,
+   "pace": 0.17,
+   "length": 0.68,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 4.0,
+   "visual_changes": 73,
+   "visuals": 0.4,
+   "ending": 0.77,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 33 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "4.0 s bez změny obrazu (cíl ≤3 s)",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "moon136",
+  "date": "2026-12-24",
+  "score": 93,
+  "mode": "full",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 12,
+   "hook_end_s": 3.54,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.68,
+   "dur_s": 31.4,
+   "words": 50,
+   "pace": 0.0,
+   "length": 0.92,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.25,
+   "visual_changes": 88,
+   "visuals": 1.0,
+   "ending": 0.97,
+   "angle": "app-demo",
+   "topic": 1.0,
+   "hot_words": 3,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 31 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
  }
 ]

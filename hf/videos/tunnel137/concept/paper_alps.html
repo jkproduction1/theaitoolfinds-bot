@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// tunnel137 r0: /paper-collage how they dug a 35-mile tunnel under the Alps (Gotthard Base Tunnel, Switzerland). Generic mountains, generic machine.
+// Sources: Swiss government factsheets (newsd.admin.ch 39644.pdf, eda.admin.ch gottardo2016 fact figures): 57 km (35.5 mi), longest rail tunnel in
+// the world; main tunnels 80% tunnel boring machines, 20% blasted; max rock cover 2,300 m (~7,500 ft); "temperature inside the mountain reached as
+// high as 50 degrees Celsius" (122 F); opened 1 June 2016. Herrenknecht: Gripper TBMs "more than 400 meters" long. Cross-section not to scale.
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const INK='#2b1d12', TEAL='#1f7a6e', ORG='#e2571e';
+// kraft-paper background
+const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f1e2c2');gr.addColorStop(.55,'#e6cf9f');gr.addColorStop(1,'#d9bd86');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(120,80,30,.10)';p.beginPath();p.arc(x,y,0.4+2.2*(y/h),0,7);p.fill();}
+  const R=R0(9);p.strokeStyle='rgba(120,80,30,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
+  // big torn teal paper patch behind the visual
+  p.save();p.translate(0,0);tornPath(p,60,520,960,640,31,14);p.fillStyle='rgba(60,90,140,.14)';p.fill();p.restore();});
+const caps=(p,x,y,w,h)=>{const r=h/2;p.beginPath();p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);p.lineTo(x+r,y+h);p.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);p.closePath();};
+function put(img,x,y,lt,seed,a,rot){ const j=jit(lt,seed,1); g.save(); g.translate(x+j[0],y+j[1]); g.rotate((rot||0)+j[2]); g.scale(a,a); g.drawImage(img,-img.ox-(img.width-2*img.ox)/2+0,-img.oy-(img.height-2*img.oy-20)/2); g.restore(); }
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function label(lt,t0,t1,txt,x,y,rot,size,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.35), out=CL((lt-t1)/0.25); if(out>=1) return; const j=jit(lt,x|0,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(a,a); g.globalAlpha=1-out; g.font=size+"px "+MK; g.fillStyle=col; g.textAlign='center'; g.fillText(txt,0,0); g.restore(); }
+
+
+const STONE='#8c8478', SNOW='#fbfaf5', BLUE='#2c5d8f';
+// alps cross-section: torn paper layers
+const ALPSRC=off(980,520,(p,w,h)=>{ const R=R0(5);
+  const peaks=[[0,430],[90,250],[170,330],[300,90],[410,250],[520,40],[640,230],[760,120],[880,300],[980,360],[980,520],[0,520]];
+  const layer=(off,col,seed)=>{p.beginPath();peaks.forEach(([x,y],i)=>{const yy=Math.min(520,y+off+(R()-.5)*10);i?p.lineTo(x,yy):p.moveTo(x,yy);});p.closePath();p.fillStyle=col;p.fill();};
+  layer(0,'#6f685e'); layer(60,'#8c8478'); layer(150,'#a59c8c'); layer(250,'#b9ae99');
+  // snow caps
+  [[300,90],[520,40],[760,120]].forEach(([x,y])=>{p.beginPath();p.moveTo(x,y);p.lineTo(x+60,y+70);p.lineTo(x+30,y+60);p.lineTo(x,y+84);p.lineTo(x-28,y+62);p.lineTo(x-58,y+68);p.closePath();p.fillStyle=SNOW;p.fill();});
+  dotsOn(p,w,h,'rgba(0,0,0,.08)',8,1.3); });
+const ALPS=sticker(ALPSRC,10);
+// tunnel boring machine: long body + round cutter head
+const TBMSRC=off(380,150,(p,w,h)=>{ p.fillStyle='#e2571e'; p.fillRect(60,40,300,70); p.fillStyle='#c4461a'; for(let k=0;k<6;k++) p.fillRect(90+k*46,40,8,70);
+  p.fillStyle='#f2b631'; p.fillRect(120,58,200,10);
+  p.beginPath(); p.arc(60,75,62,0,7); p.fillStyle='#5a5148'; p.fill(); p.strokeStyle='#f6f1e4'; p.lineWidth=5; p.stroke();
+  p.fillStyle='#2b1d12'; for(let k=0;k<8;k++){ p.save(); p.translate(60,75); p.rotate(k*Math.PI/4); p.fillRect(-4,-56,8,40); p.restore(); } p.beginPath(); p.arc(60,75,12,0,7); p.fillStyle='#f6f1e4'; p.fill(); });
+const TBM=sticker(TBMSRC,8);
+const TRAINSRC=off(320,80,(p,w,h)=>{ p.fillStyle='#f6f1e4'; caps(p,0,10,w,60); p.fill(); p.fillStyle='#b3261e'; p.fillRect(20,44,w-40,10); p.fillStyle=BLUE; for(let k=0;k<6;k++) p.fillRect(26+k*48,20,34,18); });
+const TRAIN=sticker(TRAINSRC,6);
+const TY_=1080;  // tunnel line height on screen
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
+  const S=1+0.045*EIO(lt/6.3);
+  g.save(); g.translate(540,880); g.scale(S*0.92,S*0.92); g.translate(-540,-880);
+  { const a=EBK((lt-0.05)/0.5); put(ALPS,540,860,lt,3,1.0*a,0); }
+  // tunnel line through the base (drawn left->right 0.4..1.9)
+  const tl=EIO((lt-0.4)/1.5); if(tl>0){ g.save(); g.setLineDash([]); marker(g,[[70,TY_],[300,TY_+6],[600,TY_-4],[1010,TY_+2]],tl,30,'#2b1d12'); g.restore(); }
+  label(lt,1.2,2.1,'57 km',300,TY_-40,-0.04,64,'#b3261e'); label(lt,1.3,2.1,'35 miles',760,TY_-40,0.04,58,'#b3261e');
+  // beat 2: machine crawls along the tunnel, rotating cutter
+  if(lt>2.1&&lt<4.3){ const o=CL((lt-4.0)/0.25), x=200+460*EIO((lt-2.1)/2.0); g.save(); g.globalAlpha=1-o; put(TBM,x,TY_,lt,40,0.62*EBK((lt-2.1)/0.4),0);
+    label(lt,2.6,99,'400 m long',x+40,TY_-95,0.04,48,'#fbfaf5'); g.restore(); }
+  // beat 3: rock on top arrow + heat
+  if(lt>4.15){ const c=EIO((lt-4.2)/0.45); if(c>0){ const e=marker(g,[[540,TY_-40],[548,820],[540,560]],c,14,'#b3261e'); if(c>.95) arrowHead(g,e[0],e[1],e[2],34,14,'#b3261e'); }
+    label(lt,4.5,99,'2,300 m',330,560,-0.05,66,'#b3261e'); label(lt,4.6,99,'of rock',330,625,-0.05,50,'#b3261e');
+    put(TRAIN,180+520*EIO((lt-4.3)/2.0),TY_,lt,70,0.7*EBK((lt-4.3)/0.4),0); }
+  g.restore();
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("How they dug a",100+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 100px "+SERIF;const hw=g.measureText("35-mile tunnel").width/2+40;g.save();g.translate(104+hw+j[0],410+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=BLUE;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.font="italic 500 100px "+SERIF;g.textAlign='center';g.fillText("35-mile tunnel",0,34);g.textAlign='left';g.restore();}}
+  const D="400 ",c0='#17222b',red='#b3261e';
+  tag(lt,0.3,2.05,110,1210,-0.03,560,[{t:'under the Swiss Alps',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'the longest rail tunnel on Earth',f:"italic 500 52px "+SERIF,s:52,c:red}],21,0);
+  tag(lt,2.2,4.0,110,1210,0.02,560,[{t:'giant drilling machines',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'bored 80% of the rock',f:"italic 500 56px "+SERIF,s:56,c:red}],12,1);
+  tag(lt,4.15,99,110,1210,-0.02,600,[{t:'7,500 ft of rock on top',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'inside, it hit 50 °C · 122 °F',f:"italic 500 56px "+SERIF,s:56,c:red}],17,0);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

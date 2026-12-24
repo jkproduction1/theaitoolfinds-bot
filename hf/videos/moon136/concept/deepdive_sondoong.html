@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inside Son Doong, the world's biggest cave</title>
+<!-- moon136 r1: /deep-dive inside Son Doong, the world's biggest cave. Deep-dive look (earth85 naica): procedural rock passage, light shaft, labels.
+  Facts (oxalisadventure.com/cave, official operator): "the largest cave in the world, based on volume"; passage up to 200 m high (~650 ft) and
+  ~150-160 m wide; a 40-storey skyscraper "can easily fit" in one passage; doline with a forest growing inside the cave, trees up to 30 m (~100 ft);
+  found by Ho Khanh in 1990, first surveyed 2009. Clouds near the ceiling: National Geographic. Scale: 1 unit = 10 m; passage shape stylised. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div id="ctr">Son Doong<small>Vietnam · world's biggest cave</small></div>
+    <div class="pill" id="pH">200 m tall<small>about 650 ft</small></div>
+    <div class="pill hot" id="pS">a 40-storey skyscraper fits<small>inside one passage</small></div>
+    <div class="pill" id="pP" style="font-size:30px;padding:6px 16px 8px">a person<small style="font-size:22px">for scale</small></div>
+    <div class="pill" id="pJ">its own jungle<small>trees up to 30 m · 100 ft</small></div>
+    <div id="note">deep-dive · Son Doong, Vietnam · shape stylised</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, softTex, labels, injectCSS, ready } from './studio.js';
+injectCSS();
+document.head.insertAdjacentHTML('beforeend', `<style>
+.pill small{display:block;font-size:31px;font-weight:600;color:#cfd6e0;margin-top:2px;text-align:center}.pill{text-align:center}
+#ctr{position:absolute;left:0;right:0;top:210px;text-align:center;color:#fff;font-weight:800;font-size:104px;letter-spacing:-3px;text-shadow:0 6px 30px rgba(0,0,0,.8);opacity:0}
+#ctr small{display:block;font-size:40px;font-weight:600;color:#d6e2da;letter-spacing:0;margin-top:0}
+#note{position:absolute;left:0;right:0;top:1580px;text-align:center;font-family:"JetBrains Mono",monospace;font-size:25px;color:rgba(220,228,240,.75)}</style>`);
+const { renderer, scene, camera } = setup(50, [.02, .025, .02], [.08, .1, .08]);
+renderer.toneMappingExposure = 1.2;
+const rnd = mulberry32(1990);
+const glow = softTex();
+function hash(x, y, z) { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); }
+function vnoise(x, y, z) { const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf); let r = 0;
+  for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) for (let dz = 0; dz < 2; dz++)
+    r += hash(xi + dx, yi + dy, zi + dz) * (dx ? u : 1 - u) * (dy ? v : 1 - v) * (dz ? w : 1 - w); return r; }
+const fbm = (x, y, z) => vnoise(x, y, z) * .5 + vnoise(x * 2.1, y * 2.1, z * 2.1) * .27 + vnoise(x * 4.3, y * 4.3, z * 4.3) * .15 + vnoise(x * 9, y * 9, z * 9) * .08;
+// rock colour + bump texture (fractal, warm orange-brown with darker cracks and lighter mineral crust)
+function rockCanvas() { const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); const im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const f = fbm(x / 48, y / 48, 0), f2 = fbm(x / 9, y / 9, 3), crack = 1 - .35 * Math.pow(Math.abs(fbm(x / 30, y / 30, 7) - .5) < .04 ? 1 : 0, 1) * 0;
+    const k = (.3 + 1.0 * f * f + .35 * f2) * crack; const i = (y * N + x) * 4;
+    im.data[i] = Math.min(255, 140 * k + 14); im.data[i + 1] = Math.min(255, 84 * k + 8); im.data[i + 2] = Math.min(255, 50 * k + 5); im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); return c; }
+
+function rockCanvasG() { const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); const im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const f = fbm(x / 48, y / 48, 0), f2 = fbm(x / 9, y / 9, 3); const k = .35 + .9 * f * f + .35 * f2; const i = (y * N + x) * 4;
+    im.data[i] = Math.min(255, 118 * k + 10); im.data[i + 1] = Math.min(255, 116 * k + 10); im.data[i + 2] = Math.min(255, 104 * k + 10); im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); return c; }
+const rc = rockCanvasG();
+const rt = new THREE.CanvasTexture(rc); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.colorSpace = THREE.SRGBColorSpace; rt.repeat.set(4, 4);
+const rb = new THREE.CanvasTexture(rc); rb.wrapS = rb.wrapT = THREE.RepeatWrapping; rb.repeat.set(4, 4);
+const rockMat = new THREE.MeshStandardMaterial({ map: rt, bumpMap: rb, bumpScale: 8, roughness: .9, color: '#7d7a6e', side: THREE.DoubleSide });
+// passage: a big noisy tube (radius ~9-10 units = 90-100 m, i.e. ~200 m tall), axis along -z
+const L = 160, seg = 220, rs = 90; const tg = new THREE.CylinderGeometry(10, 10, L, rs, seg, true); const tp = tg.attributes.position;
+for (let i = 0; i < tp.count; i++) { let x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i); const a = Math.atan2(z, x);
+  const n = fbm(Math.cos(a) * 2 + 3, Math.sin(a) * 2, y * .06) - .5, n2 = vnoise(Math.cos(a) * 9, Math.sin(a) * 9, y * .4) - .5;
+  let r = 10 * (1 + .45 * n + .08 * n2); let px = Math.cos(a) * r * .85, pz = Math.sin(a) * r;
+  if (pz < -6.5) pz = -6.5 - (pz + 6.5) * .08;  // flatten the floor
+  tp.setXYZ(i, px, pz, -y); }
+tg.computeVertexNormals();
+const tube = new THREE.Mesh(tg, rockMat);
+scene.add(tube);
+// tube local: x->?, keep simple: after rotations, local z (pz) maps to world y. Verify floor at y ~ -6.5
+// skylight (doline) high in the ceiling at z=-40: light shaft + bright hole
+const shaftMat = new THREE.MeshBasicMaterial({ color: '#fff4d6', transparent: true, opacity: .26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const shaft = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 6.5, 22, 40, 1, true), shaftMat); shaft.position.set(1, 3, -46); shaft.rotation.z = .12; scene.add(shaft);
+const shaft2 = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 4.5, 22, 40, 1, true), shaftMat.clone()); shaft2.material.opacity = .34; shaft2.position.copy(shaft.position); shaft2.rotation.z = .12; scene.add(shaft2);
+const hole = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#fffbe8', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); hole.scale.set(16, 9, 1); hole.position.set(2.3, 12.5, -46); scene.add(hole);
+const sunPool = new THREE.SpotLight('#fff1d0', 900, 60, .42, .55, 1.2); sunPool.position.set(2.5, 16, -46); sunPool.target.position.set(0, -6.5, -46); scene.add(sunPool, sunPool.target);
+// jungle under the skylight: trees = trunks + clustered leaf blobs
+const leafMats = ['#2f7d3a', '#3d9447', '#24652f', '#4ea653'].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .85 }));
+const trunkMat = new THREE.MeshStandardMaterial({ color: '#4a3826', roughness: .9 });
+const jungle = new THREE.Group(); scene.add(jungle);
+for (let i = 0; i < 150; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 7.5; const x = Math.cos(a) * r, z = -46 + Math.sin(a) * r * 1.4; const h = .8 + rnd() * 2.2;
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(.06, .1, h, 6), trunkMat); tr.position.set(x, -6.5 + h / 2, z); jungle.add(tr);
+  for (let k = 0; k < 3; k++) { const s = .45 + rnd() * .7; const lf = new THREE.Mesh(new THREE.ConeGeometry(s * .55, s * 2.6, 7), leafMats[(rnd() * 4) | 0]); lf.position.set(x + (rnd() - .5) * .5, -6.5 + h + k * s * .9, z + (rnd() - .5) * .5); jungle.add(lf); } }
+// ghost skyscraper (40 storeys ~150 m = 15 units) standing in the passage at z=-24
+const skyG = new THREE.Group(); const SKY_H = 15;
+const skyBox = new THREE.Mesh(new THREE.BoxGeometry(3.2, SKY_H, 3.2), new THREE.MeshBasicMaterial({ color: '#ffb547', transparent: true, opacity: .22, depthWrite: false }));
+const skyEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.2, SKY_H, 3.2)), new THREE.LineBasicMaterial({ color: '#ffb547', transparent: true, opacity: .95 }));
+skyG.add(skyBox, skyEdge);
+const fl = []; for (let i = 1; i < 40; i++) { const y = -SKY_H / 2 + i * SKY_H / 40; fl.push(-1.6, y, 1.6, 1.6, y, 1.6, 1.6, y, 1.6, 1.6, y, -1.6); }
+const flG = new THREE.BufferGeometry(); flG.setAttribute('position', new THREE.Float32BufferAttribute(fl, 3));
+const floors = new THREE.LineSegments(flG, new THREE.LineBasicMaterial({ color: '#ffcf7a', transparent: true, opacity: .4 })); skyG.add(floors);
+skyG.position.set(-2.6, -6.5 + SKY_H / 2, -34); scene.add(skyG);
+
+const caver = new THREE.Group(); const cm = new THREE.MeshStandardMaterial({ color: '#d8642a', roughness: .7 });
+const cb = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .1, 4, 8), cm); cb.position.y = .1; caver.add(cb);
+const ch = new THREE.Mesh(new THREE.SphereGeometry(.04, 12, 8), new THREE.MeshStandardMaterial({ color: '#f2d24a' })); ch.position.y = .21; caver.add(ch);
+const cl2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#fff6d8', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); cl2.scale.setScalar(.5); cl2.position.y = .22; caver.add(cl2);
+caver.position.set(.6, -6.5, -14); caver.scale.setScalar(2.2); scene.add(caver);
+// height ruler on the right wall side
+const rulerMat = new THREE.LineBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: 0 });
+const rulerG = new THREE.BufferGeometry().setFromPoints([V(6, -6.5, -30), V(6, 13.5, -30), V(5.4, -6.5, -30), V(6.6, -6.5, -30), V(5.4, 13.5, -30), V(6.6, 13.5, -30)]);
+const ruler = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 20, 8), new THREE.MeshBasicMaterial({ color: '#7fd4ff', transparent: true, opacity: 0 })); ruler.position.set(5, 3.5, -30); scene.add(ruler); const rulerMat2 = ruler.material;
+// mist / cloud near the ceiling + floating particles
+const mistMat = new THREE.SpriteMaterial({ map: glow, color: '#dfe8e0', transparent: true, opacity: .06, depthWrite: false });
+const mists = []; for (let i = 0; i < 10; i++) { const m = new THREE.Sprite(mistMat); m.scale.set(10 + rnd() * 10, 3 + rnd() * 3, 1); m.position.set((rnd() - .5) * 10, 7 + rnd() * 3, -30 - rnd() * 40); scene.add(m); mists.push([m, rnd()]); }
+scene.fog = new THREE.FogExp2('#26302a', .018);
+scene.add(new THREE.HemisphereLight('#cfe0d0', '#1a1c18', .55));
+const k1 = new THREE.PointLight('#e9f2ff', 90, 50, 1.4); k1.position.set(0, 0, -8); scene.add(k1);
+const k2 = new THREE.PointLight('#ffd9a0', 120, 40, 1.5); k2.position.set(-4, -2, -28); scene.add(k2);
+const E = id => document.getElementById(id);
+const lab = labels(camera, [
+  { el: E('pH'), t0: 1.2, t1: 3.6, at: [5, 3.5, -30], pos: (x, y) => [cl(x + 130, 300, 820), y], col: '#7fd4ff' },
+  { el: E('pS'), t0: 2.4, t1: 4.6, at: [-2.6, 8.6, -34], pos: (x, y) => [cl(x + 120, 380, 700), cl(y - 170, 470, 1400)], col: '#ffb547' },
+  { el: E('pP'), t0: .6, t1: 2.4, at: [.6, -5.9, -14], pos: (x, y) => [x - 170, y - 110], col: '#ffb547' },
+  { el: E('pJ'), t0: 4.5, at: [0, -3.5, -46], pos: (x, y) => [cl(x, 300, 780), cl(y + 260, 600, 1450)], col: '#7fd47f' },
+]);
+function render(t) { t = cl(t, 0, DUR);
+  const u = eio(ramp(t, 0, DUR));
+  camera.position.set(1.5 - 1 * u, -3.5 + 1.0 * u, 12 - 30 * u); camera.lookAt(V(0, 1.5, -30).lerp(V(0, -2.5, -48), sm(ramp(t, 3.2, 6.3)))); camera.updateMatrixWorld();
+  E('ctr').style.opacity = sm(ramp(t, .05, .35)) * (1 - sm(ramp(t, 1.0, 1.3)));
+  rulerMat2.opacity = sm(ramp(t, 1.0, 1.5)) * (1 - sm(ramp(t, 3.5, 3.9)));
+  const sk = sm(ramp(t, 2.2, 2.8)) * (1 - sm(ramp(t, 4.6, 5.1)));
+  skyBox.material.opacity = .22 * sk; skyEdge.material.opacity = .95 * sk; floors.material.opacity = .7 * sk; skyG.scale.y = .02 + .98 * eout(ramp(t, 2.2, 3.0)); skyG.position.y = -6.5 + SKY_H * skyG.scale.y / 2;
+  mists.forEach(([m, r]) => { m.position.x += 0; m.material.opacity = .06; m.position.x = m.position.x; });
+  shaftMat.opacity = .24 + .03 * Math.sin(t * 2);
+  renderer.render(scene, camera); lab(t);
+}
+await ready(render);
+</script>
+</body>
+</html>

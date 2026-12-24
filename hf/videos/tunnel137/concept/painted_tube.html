@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// tunnel137 r2: /painted-story how London dug the first subway in 1863. Own painting (generic Victorian street, generic steam engine), no logos.
+// Sources: TfL heritage leaflet (foi.tfl.gov.uk TUBE160): "first underground railway in the world", Paddington (Bishop's Road) to Farringdon Street,
+// "hauled by a steam engine", "Around 40,000 passengers" on the first day; tfl.gov.uk history: "shallow cut-and-cover tunnels along existing streets";
+// London Transport Museum: trench ~10 m wide and ~6 m deep, brick walls and arch, road rebuilt on top; ~3.7 mi (6 km, Guinness); opened 10 Jan 1863.
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+function person(x,y,s,seed,arms){g.save();g.translate(x,y);g.scale(s,s);const R=R0(seed*97+5);const hw=16+R()*6,hh=80+R()*18;g.fillStyle='#120e1a';
+  g.beginPath();g.moveTo(-hw,0);g.lineTo(-hw*0.9,-hh*0.62);g.quadraticCurveTo(-hw,-hh*0.86,0,-hh*0.88);g.quadraticCurveTo(hw,-hh*0.86,hw*0.9,-hh*0.62);g.lineTo(hw,0);g.closePath();g.fill();g.beginPath();g.arc(0,-hh*0.97,10,0,7);g.fill();
+  if(arms>0){g.strokeStyle='#120e1a';g.lineWidth=7;g.lineCap='round';const up=arms*(0.8+0.2*Math.sin(seed));g.beginPath();g.moveTo(-hw*0.7,-hh*0.7);g.lineTo(-hw*0.7-14,-hh*0.7-38*up);g.moveTo(hw*0.7,-hh*0.7);g.lineTo(hw*0.7+14,-hh*0.7-38*up);g.stroke();}g.restore();}
+function caption(txt,sub,t0,t1,lt,y,sub2){if(lt<t0||lt>t1+0.15)return;const a=Math.min(CL((lt-t0)/0.25),CL((t1+0.15-lt)/0.15));g.save();g.globalAlpha=a;g.textAlign='left';
+  g.font="400 70px "+DISP;const w1=g.measureText(txt).width;g.font="italic 500 44px "+SERIF;const w2=sub?g.measureText(sub).width:0;g.font="italic 500 34px "+SERIF;const w3=sub2?g.measureText(sub2).width:0;const W=Math.max(w1,w2,w3)+90;const H=sub2?205:155;
+  const sc=0.85+0.15*EBK((lt-t0)/0.4);const x=540-W/2+(1-E3((lt-t0)/0.4))*-20;g.translate(540,y+H/2);g.scale(sc,sc);g.translate(-540,-y-H/2);
+  g.fillStyle='rgba(10,12,26,.84)';g.fillRect(x,y,W,H);g.fillStyle='#f0b050';g.fillRect(x,y,7,H*EIO((lt-t0)/0.35));
+  g.fillStyle='#f6f0e6';g.font="400 70px "+DISP;g.fillText(txt,x+45,y+76);if(sub){g.fillStyle='#e0cdb0';g.font="italic 500 44px "+SERIF;g.fillText(sub,x+45,y+131);}
+  if(sub2){g.fillStyle='rgba(224,205,176,'+CL((lt-t0-0.5)/0.3)+')';g.font="italic 500 34px "+SERIF;g.fillText(sub2,x+45,y+182);}g.restore();}
+
+
+const SKY=off(1080,1920,(p,w,h)=>{const R=R0(18);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#1a1420');s.addColorStop(.35,'#4a3428');s.addColorStop(.5,'#7a5634');s.addColorStop(1,'#140e0a');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,1400,R,-40,0,w+80,h,['#5a3c28','#2a1c18','#8a6040','#3a2820'],220,30,0.05,0.08,0.22);
+  // building silhouettes along the street
+  const B=[[0,560,180],[170,610,150],[310,520,200],[500,590,170],[660,540,190],[840,600,240]];
+  B.forEach(([x,y,bw])=>{p.fillStyle='#1c130f';p.fillRect(x,y,bw,700-y+60);for(let k=0;k<4;k++){p.fillStyle='rgba(255,190,100,'+(R()<.55?.5:.08)+')';p.fillRect(x+20+k*(bw-40)/4,y+40+((k*37)%60),18,30);}
+    p.fillStyle='#1c130f';p.fillRect(x+bw*.6,y-50,22,50);});
+  // ground cross-section: soil layers below street level (y 760)
+  const dg=p.createLinearGradient(0,760,0,1300);dg.addColorStop(0,'#5a3c22');dg.addColorStop(.5,'#3e2816');dg.addColorStop(1,'#1e140c');p.fillStyle=dg;p.fillRect(0,760,w,560);
+  strokes(p,1100,R,-40,770,w+80,540,['#6a4828','#2e1e10','#7a5634','#4a3018'],160,10,0,0.1,0.25);
+  p.fillStyle='#8a7a66';p.fillRect(0,744,w,20);});
+const TX=110, TW=860, TT=800, TB=1150; // trench box
+function gaslamp(x,lt){g.fillStyle='#120c0a';g.fillRect(x-4,600,8,145);g.save();g.globalCompositeOperation='lighter';const rg=g.createRadialGradient(x,598,2,x,598,90);rg.addColorStop(0,'rgba(255,210,130,'+(0.75+0.1*Math.sin(lt*7+x))+')');rg.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=rg;g.fillRect(x-90,508,180,180);g.restore();}
+function bricks(f){ // brick walls + arch built up to fraction f
+  const R=R0(3); g.save(); g.fillStyle='#8a3a22';
+  const wallH=(TB-TT-120)*CL(f*2); g.fillRect(TX+20,TB-wallH,46,wallH); g.fillRect(TX+TW-66,TB-wallH,46,wallH);
+  g.strokeStyle='rgba(30,10,6,.6)'; g.lineWidth=2; for(let y=TB;y>TB-wallH;y-=22){g.beginPath();g.moveTo(TX+20,y);g.lineTo(TX+66,y);g.moveTo(TX+TW-66,y);g.lineTo(TX+TW-20,y);g.stroke();}
+  const af=CL(f*2-1); if(af>0){ g.lineWidth=46; g.strokeStyle='#8a3a22'; g.beginPath(); g.ellipse(540,TT+120,TW/2-43,110,0,Math.PI,Math.PI+Math.PI*af); g.stroke();
+    g.lineWidth=2; g.strokeStyle='rgba(30,10,6,.5)'; for(let k=0;k<30*af;k++){const a=Math.PI+k/30*Math.PI; g.beginPath(); g.moveTo(540+Math.cos(a)*(TW/2-66),TT+120+Math.sin(a)*87); g.lineTo(540+Math.cos(a)*(TW/2-20),TT+120+Math.sin(a)*133); g.stroke();} }
+  g.restore(); }
+function train(x,lt,a){ g.save(); g.globalAlpha=a; g.translate(x,TB-20);
+  g.fillStyle='#1e1a18'; g.fillRect(-170,-120,170,100); g.fillRect(-60,-160,40,45); g.fillStyle='#3a2a20'; g.fillRect(-250,-150,80,130);
+  for(let c=0;c<3;c++){ const cx=-280-c*200; g.fillStyle='#5a3a24'; g.fillRect(cx-180,-130,175,110); for(let k=0;k<4;k++){ g.fillStyle='rgba(255,200,110,'+(0.6+0.15*Math.sin(lt*5+k))+')'; g.fillRect(cx-165+k*42,-110,28,34);} }
+  g.fillStyle='#0c0a08'; for(let k=0;k<12;k++){ g.beginPath(); g.arc(-40-k*70,-14,18,0,7); g.fill(); }
+  // steam puffs
+  for(let i=0;i<6;i++){ const ph=(lt*1.4+i/6)%1; g.save(); g.globalAlpha=a*0.5*(1-ph); g.fillStyle='#d8d0c4'; g.beginPath(); g.arc(-40-ph*260,-170-ph*60,24+ph*40,0,7); g.fill(); g.restore(); }
+  g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.textAlign='left';
+  const S=1+0.06*EIO(lt/6.3);g.save();g.translate(540,860);g.scale(S,S);g.translate(-540,-860);
+  g.drawImage(SKY,0,0); [150,520,900].forEach(x=>gaslamp(x,lt));
+  // trench opens (0.2-1.4): dark cut in the street + soil
+  const op=EIO((lt-0.2)/1.1), cover=EIO((lt-3.2)/0.8);
+  g.save(); g.fillStyle='#0e0906'; const d=(TB-TT)*op; g.fillRect(TX,744,TW,(TT-744)+d*(1)); g.restore();
+  // workers with shovels in the trench (phase 0-1)
+  if(lt<4.3){ g.save(); g.globalCompositeOperation='lighter'; g.globalAlpha=CL((lt-0.4)/0.4)*(1-CL((lt-3.9)/0.4)); [330,750].forEach(x=>{const rg=g.createRadialGradient(x,TB-80,10,x,TB-80,360);rg.addColorStop(0,'rgba(255,190,110,.55)');rg.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=rg;g.fillRect(TX,744,TW,TB-744);}); g.restore(); }
+  if(lt<3.6){ const o=CL((lt-3.3)/0.3); g.save(); g.globalAlpha=1-o; for(let i=0;i<6;i++){ const bob=Math.abs(Math.sin(lt*4+i))*.8; person(220+i*130,TT+(TB-TT)*op-6,1.1,i+2,bob);} g.restore(); }
+  bricks(EIO((lt-1.6)/1.5));
+  // road rebuilt on top (3.2-4.0)
+  if(cover>0){ g.fillStyle='#8a7a66'; g.fillRect(TX,744,TW*cover,20); g.fillStyle='#5a3c22'; g.fillRect(TX,764,TW*cover,TT-764+20); }
+  // street people + horse cab on top after cover
+  if(lt>3.8){ const a=CL((lt-3.8)/0.4); g.save(); g.globalAlpha=a; for(let i=0;i<5;i++) person(180+i*170+Math.sin(lt+i)*14,744,.9,i+11,0); g.restore(); }
+  // train runs inside (4.3-)
+  if(lt>4.2){ train(-200+1500*EIO((lt-4.2)/2.2),lt,CL((lt-4.2)/0.2)); }
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  {const v=g.createRadialGradient(540,900,300,540,900,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,1080,1920);}
+  g.save();g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=24;g.fillStyle='#f6f0e6';g.font="italic 500 80px "+SERIF;g.fillText('How London dug',104,258);g.restore();
+  {let fs=90;g.font="400 "+fs+"px "+DISP;let tw=g.measureText('the first subway').width;
+   const wp=EIO(lt/0.5);g.save();g.beginPath();g.rect(0,270,(tw+180)*wp,160);g.clip();tornPath(g,110,292,tw+44,fs*1.22,12,9);g.fillStyle='#d23a30';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';g.fillStyle='#fff4e6';g.fillText('the first subway',132,292+fs*0.92);g.restore();}
+  caption('first, dig up the street','a trench right under the road',0.15,2.05,lt,1330);
+  caption('brick walls, a brick roof','then the road goes back on top',2.2,4.15,lt,1330);
+  caption('January 1863: it opens','about 40,000 rode it on day one',4.3,9,lt,1330,'steam trains, Paddington to Farringdon, ~3.7 miles');}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
