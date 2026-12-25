@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// niagara138 r1: /flat-science why you shiver when you're cold. Generic flat body, own drawing.
+// Sources: Cleveland Clinic (health/symptoms/21476-chills): muscles relax and contract involuntarily to warm the body; average core 98.6 F / 37 C.
+// PubMed 11394237: peak shivering heat production ~4.9x resting metabolism ('up to 5x'). Shapes illustrative.
+const E3=(x)=>x<0?0:x>1?1:1-Math.pow(1-x,3), EIO=(x)=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, CL=(x)=>x<0?0:x>1?1:x;
+const EX=(x)=>x<=0?0:x>=1?1:1-Math.pow(2,-10*x);
+const EBK=(x)=>{ x=CL(x); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const SANS="Inter,'DejaVu Sans',Helvetica,Arial,sans-serif";
+function R0(s){ return function(){ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+function off(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const g=document.getElementById('c').getContext('2d');
+const ICE='#8fe9ff', WARM='#ffb35a', GOLD='#ffd36a', RED='#ff6b7d', ORG='#ff8a3d';
+const bg=off(1080,1920,(p,w,h)=>{ const gr=p.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#050a24'); gr.addColorStop(.5,'#0c1640'); gr.addColorStop(1,'#120f36'); p.fillStyle=gr; p.fillRect(0,0,w,h);
+  p.filter='blur(110px)'; [[220,700,300,'rgba(90,170,255,.22)'],[880,1000,320,'rgba(120,230,255,.16)'],[540,1450,340,'rgba(140,110,255,.14)']].forEach(([x,y,r,c])=>{ p.fillStyle=c; p.beginPath(); p.arc(x,y,r,0,7); p.fill(); }); p.filter='none';
+  const R=R0(12); for(let i=0;i<120;i++){ p.fillStyle='rgba(255,255,255,'+(0.2+R()*0.5)+')'; p.beginPath(); p.arc(R()*w,170+R()*800,0.8+R()*1.6,0,7); p.fill(); } });
+const GRAIN=off(1080,1920,(p,w,h)=>{ const R=R0(77); for(let i=0;i<90000;i++){ p.fillStyle=R()<.5?'rgba(0,0,0,'+(R()*.08)+')':'rgba(255,255,255,'+(R()*.06)+')'; p.fillRect(R()*w,R()*h,1+R()*2,1+R()*2); } });
+const lerp=(a,b,t)=>a+(b-a)*t;
+function mixC(c1,c2,t){ const h=(c)=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)); const a=h(c1),b=h(c2); return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')+')'; }
+function tag(big,small,y,col,a,bs){ if(a<=0) return; g.save(); g.globalAlpha=CL(a*1.5); const s=0.7+0.3*EBK(a); bs=bs||68;
+  g.font='900 '+bs+'px '+SANS; const w1=g.measureText(big).width; g.font='italic 500 38px '+SANS; const w2=g.measureText(small).width; const w=Math.min(900,Math.max(w1,w2)+100), hh=bs+96;
+  g.translate(540,y+(1-E3(a))*40); g.scale(s,s); g.fillStyle='rgba(10,10,44,.95)'; g.beginPath(); g.roundRect(-w/2,-hh/2,w,hh,40); g.fill(); g.strokeStyle=col; g.lineWidth=5; g.shadowColor=col; g.shadowBlur=24; g.stroke(); g.shadowBlur=0;
+  g.textAlign='center'; g.fillStyle=col; g.font='900 '+bs+'px '+SANS; g.fillText(big,0,-hh/2+bs+18); g.fillStyle='rgba(255,255,255,.88)'; g.font='italic 500 38px '+SANS; g.fillText(small,0,hh/2-30); g.restore(); }
+
+
+
+const PX=400, PY=930;
+function body(a,lt,shake,heat){ g.save(); g.globalAlpha=a; const jx=Math.sin(lt*70)*6*shake, jy=Math.cos(lt*83)*3*shake; g.translate(PX+jx,PY+jy);
+  const col=mixC('#22307a','#6a2a4a',heat); g.shadowColor=heat>0.3?WARM:ICE; g.shadowBlur=30; g.fillStyle=col;
+  g.beginPath(); g.arc(0,-260,72,0,7); g.fill(); g.beginPath(); g.roundRect(-120,-170,240,330,70); g.fill();
+  g.beginPath(); g.roundRect(108,-150,54,270,27); g.fill(); g.beginPath(); g.roundRect(-162,-150,54,270,27); g.fill();
+  g.beginPath(); g.roundRect(-100,140,80,260,36); g.fill(); g.beginPath(); g.roundRect(20,140,80,260,36); g.fill();
+  g.shadowBlur=0; g.strokeStyle=heat>0.3?'rgba(255,179,90,.7)':'rgba(143,233,255,.6)'; g.lineWidth=4; g.beginPath(); g.arc(0,-260,72,0,7); g.stroke(); g.beginPath(); g.roundRect(-120,-170,240,330,70); g.stroke();
+  // brain glow
+  const b=CL((lt-0.9)/0.4); if(b>0){ g.save(); g.globalAlpha=a*b; g.fillStyle=GOLD; g.shadowColor=GOLD; g.shadowBlur=30+10*Math.sin(lt*8); g.beginPath(); g.ellipse(0,-280,40,26,0,0,7); g.fill(); g.restore(); }
+  // muscles (arms, chest, thighs) light up
+  if(shake>0){ const M=[[-135,-20,22,110],[135,-20,22,110],[-55,-80,46,60],[55,-80,46,60],[-60,250,30,100],[60,250,30,100]];
+    M.forEach(([x,y,w,h],i)=>{ const f=0.6+0.4*Math.sin(lt*40+i*1.7); g.save(); g.globalAlpha=a*shake*f; g.fillStyle=ORG; g.shadowColor=ORG; g.shadowBlur=26; g.beginPath(); g.ellipse(x,y,w,h*0.5+8,0,0,7); g.fill(); g.restore(); }); }
+  g.restore();
+  // shaking lines beside the body
+  if(shake>0){ g.save(); g.globalAlpha=a*shake; g.strokeStyle=ORG; g.lineWidth=7; g.lineCap='round'; g.shadowColor=ORG; g.shadowBlur=16;
+    [[-1,-60],[1,-60],[-1,60],[1,60],[-1,220],[1,220]].forEach(([s,y],i)=>{ const off=6*Math.sin(lt*50+i); g.beginPath(); g.moveTo(PX+s*(205+off),PY+y-30); g.lineTo(PX+s*(225+off),PY+y-10); g.lineTo(PX+s*(205+off),PY+y+10); g.lineTo(PX+s*(225+off),PY+y+30); g.stroke(); }); g.restore(); }
+}
+function coldArrows(a,lt){ if(a<=0) return; g.save(); g.globalAlpha=a; g.strokeStyle=ICE; g.fillStyle=ICE; g.lineWidth=10; g.lineCap='round'; g.shadowColor=ICE; g.shadowBlur=18;
+  [[-1,-220],[1,-120],[-1,40],[1,200],[-1,300]].forEach(([s,y],i)=>{ const ph=((lt*0.9+i*0.23)%1), x0=PX+s*(420-ph*160), x1=x0-s*90; g.globalAlpha=a*Math.sin(ph*Math.PI);
+    g.beginPath(); g.moveTo(x0,PY+y); g.lineTo(x1,PY+y); g.stroke(); g.beginPath(); g.moveTo(x1-s*6,PY+y); g.lineTo(x1+s*22,PY+y-18); g.lineTo(x1+s*22,PY+y+18); g.closePath(); g.fill(); });
+  // snowflakes
+  const R=R0(31); for(let i=0;i<26;i++){ const x=80+R()*920, ph=(lt*0.25+R())%1, y=470+ph*820; g.globalAlpha=a*0.8*Math.sin(ph*Math.PI); g.lineWidth=3; g.save(); g.translate(x,y); g.rotate(lt+i); for(let k=0;k<3;k++){ g.rotate(Math.PI/3); g.beginPath(); g.moveTo(-12,0); g.lineTo(12,0); g.stroke(); } g.restore(); }
+  g.restore(); }
+function thermo(a,lt){ if(a<=0) return; const x=800, y=760; g.save(); g.globalAlpha=a; const s=0.6+0.4*EBK(a); g.translate(x,y); g.scale(s,s);
+  g.fillStyle='rgba(10,10,44,.92)'; g.strokeStyle=ICE; g.lineWidth=5; g.beginPath(); g.roundRect(-34,-150,68,260,34); g.fill(); g.stroke(); g.beginPath(); g.arc(0,130,52,0,7); g.fill(); g.stroke();
+  const lev=0.55+0.04*Math.sin(lt*3); g.fillStyle=RED; g.shadowColor=RED; g.shadowBlur=16; g.beginPath(); g.arc(0,130,36,0,7); g.fill(); g.fillRect(-14,110-200*lev,28,200*lev+20); g.shadowBlur=0;
+  g.fillStyle='#fff'; g.font='900 54px '+SANS; g.textAlign='center'; g.fillText('37 °C',0,-185); g.fillStyle=ICE; g.font='700 38px '+SANS; g.fillText('98.6 °F',0,240); g.restore(); }
+function meter(a,lt){ if(a<=0) return; const x=800, y=1010, H=400; g.save(); g.globalAlpha=CL(a*1.5); const s=0.7+0.3*EBK(a); g.translate(x,y); g.scale(s,s);
+  g.fillStyle='rgba(10,10,44,.92)'; g.strokeStyle=WARM; g.lineWidth=5; g.shadowColor=WARM; g.shadowBlur=18; g.beginPath(); g.roundRect(-70,-H/2,140,H,30); g.fill(); g.stroke(); g.shadowBlur=0;
+  const f=EIO(CL((lt-4.5)/1.1)); const gr=g.createLinearGradient(0,H/2,0,-H/2); gr.addColorStop(0,ORG); gr.addColorStop(1,GOLD); g.fillStyle=gr; g.shadowColor=ORG; g.shadowBlur=24;
+  g.beginPath(); g.roundRect(-50,H/2-20-(H-40)*f,100,(H-40)*f,20); g.fill(); g.shadowBlur=0;
+  g.fillStyle='rgba(255,255,255,.5)'; for(let k=1;k<5;k++){ g.fillRect(-70,H/2-20-(H-40)*k/5,26,4); }
+  g.fillStyle='rgba(255,255,255,.8)'; g.font='700 34px '+SANS; g.textAlign='center'; g.fillText('1x rest',0,H/2+50);
+  const n=1+4*f; g.fillStyle=GOLD; g.font='900 84px '+SANS; g.shadowColor=GOLD; g.shadowBlur=24; g.fillText((f>0.98?'5':n.toFixed(1))+'x',0,-H/2-40); g.restore(); }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.drawImage(bg,0,0);
+  const Z=1+0.05*EIO(lt/6.3); g.save(); g.translate(540,880); g.scale(Z,Z); g.translate(-540,-880);
+  const shake=EIO(CL((lt-2.2)/0.4)), heat=EIO(CL((lt-4.4)/1.4));
+  coldArrows(E3(lt/0.4)*(1-0.6*heat),lt);
+  body(E3(lt/0.4),lt,shake,heat);
+  thermo(CL((lt-0.3)/0.35)*(1-CL((lt-4.2)/0.25)),lt);
+  // brain signal line from head to muscles (1.2..2.4)
+  { const a=CL((lt-1.1)/0.3)*(1-CL((lt-2.6)/0.3)); if(a>0){ g.save(); g.globalAlpha=a; g.strokeStyle=GOLD; g.lineWidth=6; g.setLineDash([16,14]); g.lineDashOffset=-lt*120; g.shadowColor=GOLD; g.shadowBlur=14;
+    g.beginPath(); g.moveTo(PX,PY-280); g.lineTo(PX-135,PY-20); g.moveTo(PX,PY-280); g.lineTo(PX+135,PY-20); g.moveTo(PX,PY-280); g.lineTo(PX,PY+250); g.stroke(); g.restore();
+    g.save(); g.globalAlpha=a; g.fillStyle='#fff'; g.font='800 46px '+SANS; g.textAlign='center'; g.shadowColor='rgba(0,0,0,.6)'; g.shadowBlur=12; g.fillText('"too cold!"',PX,PY-370); g.restore(); } }
+  meter(CL((lt-4.3)/0.4),lt);
+  // heat waves rising from the body
+  if(heat>0){ g.save(); g.strokeStyle=WARM; g.lineWidth=6; g.lineCap='round'; g.shadowColor=WARM; g.shadowBlur=14; for(let i=0;i<5;i++){ const ph=(lt*0.8+i/5)%1; g.globalAlpha=heat*Math.sin(ph*Math.PI); const x=PX-120+i*60, y=PY-350-ph*90;
+    g.beginPath(); for(let k=0;k<=12;k++){ const yy=y+k*8; const xx=x+Math.sin(k*0.9+lt*6)*10; k?g.lineTo(xx,yy):g.moveTo(xx,yy);} g.stroke(); } g.restore(); }
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  const fo=(t0,t1)=>Math.min(CL((lt-t0)/0.35),t1?CL((t1-lt)/0.15):1);
+  tag('your brain senses the cold','and orders your muscles to move',1370,ICE,fo(0.25,2.15),54);
+  tag('muscles tense and relax, fast','every twitch makes heat',1370,ORG,fo(2.25,4.25),54);
+  tag('up to 5x more heat','than when you are at rest',1370,GOLD,fo(4.35),68);
+  g.save(); g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=20; g.fillStyle='#fff'; g.font='800 80px '+SANS; g.textAlign='center'; g.fillText('Why you shiver',540,270);
+  g.font='900 96px '+SANS; g.translate(540,390); g.fillStyle=ICE; g.shadowColor='rgba(143,233,255,.9)'; g.shadowBlur=30; g.fillText("when you're cold",0,0); g.restore(); }
+window.DUR=6.33; window.draw=draw; draw(0.5); document.fonts.load('800 40px Inter').then(()=>{ draw(2); document.title='ok'; });
+</script></body></html>

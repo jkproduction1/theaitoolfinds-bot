@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// niagara138 r0: /paper-collage why they once turned off Niagara Falls (American Falls dewatering, 1969). Generic falls, own drawing, not a map.
+// Sources: USACE/DVIDS: cofferdam 600 ft, completed June 12 1969, removed Nov 25 1969, to study erosion / rockfall talus; History.com: about 28,000 tons
+// of rock and dirt, '100-foot-high dry cliff', water diverted to Horseshoe Falls (gets ~90% of the flow, niagarafallsusa.com). Not to scale.
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const INK='#2b1d12', TEAL='#1f7a6e', ORG='#e2571e';
+// kraft-paper background
+const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f1e2c2');gr.addColorStop(.55,'#e6cf9f');gr.addColorStop(1,'#d9bd86');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(120,80,30,.10)';p.beginPath();p.arc(x,y,0.4+2.2*(y/h),0,7);p.fill();}
+  const R=R0(9);p.strokeStyle='rgba(120,80,30,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
+  // big torn teal paper patch behind the visual
+  p.save();p.translate(0,0);tornPath(p,60,520,960,640,31,14);p.fillStyle='rgba(60,90,140,.14)';p.fill();p.restore();});
+const caps=(p,x,y,w,h)=>{const r=h/2;p.beginPath();p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);p.lineTo(x+r,y+h);p.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);p.closePath();};
+function put(img,x,y,lt,seed,a,rot){ const j=jit(lt,seed,1); g.save(); g.translate(x+j[0],y+j[1]); g.rotate((rot||0)+j[2]); g.scale(a,a); g.drawImage(img,-img.ox-(img.width-2*img.ox)/2+0,-img.oy-(img.height-2*img.oy-20)/2); g.restore(); }
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function label(lt,t0,t1,txt,x,y,rot,size,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.35), out=CL((lt-t1)/0.25); if(out>=1) return; const j=jit(lt,x|0,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(a,a); g.globalAlpha=1-out; g.font=size+"px "+MK; g.fillStyle=col; g.textAlign='center'; g.fillText(txt,0,0); g.restore(); }
+
+
+const BLUE='#2c5d8f';
+
+const ROCK='#8c8478', WATER='#3f7fb8', FOAM='#eef6fb', GREEN='#4f7a3a';
+const CRY=700, BASE=1065;  // crest line and river level on screen
+// cliff + island + lower river as one torn-paper backdrop
+const SCENESRC=off(980,620,(p,w,h)=>{ const R=R0(5), oy=520;
+  // upper river (blue paper)
+  p.fillStyle='#5b93c6'; p.beginPath(); p.moveTo(0,40); for(let x=0;x<=w;x+=40) p.lineTo(x,30+R()*14); p.lineTo(w,190); p.lineTo(0,190); p.closePath(); p.fill();
+  // rock face behind both falls
+  p.fillStyle='#7d756a'; p.fillRect(0,170,w,380); p.fillStyle='#958c7e'; for(let i=0;i<26;i++){ p.fillRect(R()*w,180+R()*340,30+R()*90,6+R()*10); }
+  // island (generic) between the falls
+  p.fillStyle='#3e6530'; p.beginPath(); p.moveTo(470,170); p.lineTo(470,120); for(let x=470;x<=575;x+=12) p.lineTo(x,95-R()*30); p.lineTo(575,170); p.lineTo(575,520); p.lineTo(470,520); p.closePath(); p.fill();
+  p.fillStyle='#6b5e4e'; p.fillRect(470,170,105,350);
+  for(let k=0;k<6;k++){ const tx=478+k*17, ty=70+R()*30; p.fillStyle=k%2?'#2f5226':'#4f7a3a'; p.beginPath(); p.moveTo(tx,ty+60); p.lineTo(tx+14,ty); p.lineTo(tx+28,ty+60); p.closePath(); p.fill(); }
+  // lower river
+  p.fillStyle='#2f6a9c'; p.fillRect(0,545,w,75);
+  dotsOn(p,w,h,'rgba(0,0,0,.07)',8,1.3); });
+const SCENE=sticker(SCENESRC,10);
+const SX=50, SY=CRY-170-30; // scene top-left on screen (sticker offset handled below)
+// talus: loose rock pile at the base of the small falls
+const TALSRC=off(330,140,(p,w,h)=>{ const R=R0(21); for(let i=0;i<34;i++){ const x=10+R()*(w-20), y=40+R()*(h-50)+ (Math.abs(x-w/2)/w)*60; const r=10+R()*22; p.fillStyle=['#6c6356','#8c8478','#a59c8c','#5a5148'][i%4]; p.beginPath(); p.moveTo(x-r,y); p.lineTo(x-r*.4,y-r); p.lineTo(x+r*.7,y-r*.8); p.lineTo(x+r,y+r*.3); p.lineTo(x,y+r*.6); p.closePath(); p.fill(); } });
+const TAL=sticker(TALSRC,6);
+// cofferdam: torn rock-and-dirt strip
+const DAMSRC=off(340,64,(p,w,h)=>{ const R=R0(33); p.fillStyle='#8a6a44'; p.beginPath(); p.moveTo(0,h); for(let x=0;x<=w;x+=17) p.lineTo(x,8+R()*14); p.lineTo(w,h); p.closePath(); p.fill(); for(let i=0;i<40;i++){ p.fillStyle=['#6c6356','#a59c8c','#5a4630'][i%3]; p.beginPath(); p.arc(R()*w,22+R()*36,4+R()*7,0,7); p.fill(); } });
+const DAM=sticker(DAMSRC,7);
+function curtain(x0,x1,crest,amt,lt,seed,top){ // falling water between x0..x1, from crest(x) down to BASE, alpha amt; top = fraction of curtain still dry from top
+  if(amt<=0.01) return; const R=R0(seed); g.save(); g.globalAlpha=amt;
+  g.beginPath(); for(let x=x0;x<=x1;x+=6){ const y=crest(x)+(BASE-crest(x))*top; x===x0?g.moveTo(x,y):g.lineTo(x,y); } g.lineTo(x1,BASE); g.lineTo(x0,BASE); g.closePath();
+  const gr=g.createLinearGradient(0,CRY,0,BASE); gr.addColorStop(0,'#6fa4d4'); gr.addColorStop(.25,'#d9ecf7'); gr.addColorStop(1,'#f4fbff'); g.fillStyle=gr; g.fill(); g.clip();
+  for(let i=0;i<70;i++){ const x=x0+R()*(x1-x0), sp=380+R()*260, L=50+R()*90, ph=(lt*sp/ (BASE-CRY) + R())%1; const y=crest(x)+(BASE-crest(x)+L)*ph-L;
+    g.strokeStyle=R()<.5?'rgba(70,120,170,.45)':'rgba(255,255,255,.9)'; g.lineWidth=3+R()*5; g.beginPath(); g.moveTo(x,y); g.lineTo(x+(R()-.5)*4,y+L); g.stroke(); }
+  g.restore(); }
+function mist(x0,x1,amt,lt,seed){ if(amt<=0.01) return; const R=R0(seed); g.save(); g.filter='blur(16px)'; for(let i=0;i<14;i++){ const x=x0+R()*(x1-x0), ph=(lt*0.5+R())%1, r=40+R()*50+ph*40; g.globalAlpha=amt*0.55*(1-ph); g.fillStyle='#f6fbff'; g.beginPath(); g.arc(x+(R()-.5)*30,BASE+10-ph*90,r,0,7); g.fill(); } g.restore(); }
+const HS=(x)=>CRY+40-Math.sin(CL((x-80)/440)*Math.PI)*-60;   // horseshoe crest dips back (curved)
+const AM=(x)=>CRY-10;                                         // small straight falls
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
+  const S=1+0.045*EIO(lt/6.3);
+  g.save(); g.translate(540,880); g.scale(S*0.95,S*0.95); g.translate(-540,-880);
+  const ap=EBK((lt-0.02)/0.5); { const j=jit(lt,3,1); g.save(); g.translate(540+j[0],SY+310+j[1]); g.scale(ap,ap); g.drawImage(SCENE,-SCENE.width/2,-SCENE.height/2); g.restore(); }
+  // flow states: small falls dries 1.4..2.6, comes back 5.0..5.9
+  const dry=EIO((lt-1.4)/1.2)*(1-EIO((lt-5.0)/0.9)), back=EIO((lt-5.0)/0.9);
+  { const R=R0(4); g.save(); g.globalAlpha=ap*0.8; g.strokeStyle='rgba(255,255,255,.75)'; g.lineCap='round'; g.lineWidth=4;
+    for(let i=0;i<34;i++){ const x=80+R()*920, ph=(lt*0.9+R())%1, y=SY+60+ph*130, L=30+R()*40; if(x>620&&dry>0.5&&lt<5) continue; g.globalAlpha=ap*0.8*Math.sin(ph*Math.PI); g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+L*0.4); g.stroke(); } g.restore(); }
+  curtain(95,515,HS,ap,lt,7,0);
+  mist(95,515,ap*(1+0.2*Math.sin(lt*3)),lt,9);
+  // small falls: dry from the top, refills from the top
+  if(lt<5.0) curtain(640,1000,AM,ap,lt,11,dry); else curtain(640,1000,AM,ap,lt,11,1-back);
+  mist(640,1000,ap*(1-dry),lt,13);
+  // talus pile visible when dry
+  if(dry>0.05){ g.save(); g.globalAlpha=CL(dry*1.6); put(TAL,820,BASE-38,lt,22,1.0,0); g.restore(); }
+  // cofferdam slides in across the upper river above the small falls (0.7..1.3), away at 4.9..5.4
+  { const din=EBK((lt-0.7)/0.5), dout=EIO((lt-4.85)/0.5); if(din>0.01&&dout<1){ g.save(); g.globalAlpha=1-dout; put(DAM,820,CRY-95-dout*40,lt,31,din,-0.03); g.restore(); } }
+  label(lt,1.0,4.6,'600 ft dam',820,CRY-150,-0.04,54,'#b3261e');
+  // dry cliff measure (2.4..)
+  if(lt>2.3&&lt<4.9){ const c=EIO((lt-2.35)/0.5), o=CL((lt-4.6)/0.3); g.save(); g.globalAlpha=1-o; if(c>0){ const e=marker(g,[[985,BASE-20],[990,850],[985,CRY+20]],c,12,'#b3261e'); if(c>.95) arrowHead(g,e[0],e[1],e[2],30,12,'#b3261e'); } g.restore();
+    label(lt,2.6,4.6,'100 ft',860,860,-0.05,66,'#b3261e'); label(lt,2.7,4.6,'dry cliff',860,925,-0.05,48,'#b3261e'); }
+  label(lt,2.9,4.7,'still roaring',300,CRY-40,0.03,52,'#1f4f7a');
+  // beat 3: geologists' magnifier over the rocks
+  if(lt>4.2&&lt<5.6){ const a=EBK((lt-4.25)/0.4)*(1-CL((lt-5.3)/0.3)); if(a>0.01){ const x=790+Math.sin(lt*2.2)*40, y=BASE-80+Math.cos(lt*1.7)*12; g.save(); g.translate(x,y); g.scale(a,a);
+    g.strokeStyle='#2b1d12'; g.lineWidth=14; g.beginPath(); g.arc(0,0,62,0,7); g.stroke(); g.lineWidth=20; g.lineCap='round'; g.beginPath(); g.moveTo(44,44); g.lineTo(100,100); g.stroke(); g.fillStyle='rgba(255,255,255,.25)'; g.beginPath(); g.arc(0,0,55,0,7); g.fill(); g.restore(); } }
+  label(lt,5.25,99,'back on!',820,CRY-60,0.05,64,'#b3261e');
+  g.restore();
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("Why they turned off",100+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 100px "+SERIF;const hw=g.measureText("Niagara Falls").width/2+40;g.save();g.translate(104+hw+j[0],410+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=BLUE;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.font="italic 500 100px "+SERIF;g.textAlign='center';g.fillText("Niagara Falls",0,34);g.textAlign='left';g.restore();}}
+  const D="400 ",c0='#17222b',red='#b3261e';
+  tag(lt,0.3,2.05,110,1210,-0.03,560,[{t:'1969: the US Army dammed it',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'a 600-ft wall across the river',f:"italic 500 48px "+SERIF,s:48,c:red}],21,0);
+  tag(lt,2.2,4.0,110,1210,0.02,560,[{t:'28,000 tons of rock and dirt',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'the big falls kept roaring',f:"italic 500 48px "+SERIF,s:48,c:red}],12,1);
+  tag(lt,4.15,99,110,1210,-0.02,600,[{t:'why? to study the falling rock',f:D+"60px "+DISP,s:60,c:c0,hl:0.3},{t:'5 months later, it came back on',f:"italic 500 48px "+SERIF,s:48,c:red}],17,0);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// silver139 r2: /painted-story how the Hunt brothers tried to corner the world's silver. Own painting, generic silhouettes (no portraits), no logos.
+// Sources: Portland State (web.pdx.edu/~jjackson/HuntSilver.html): Nelson Bunker and William Herbert Hunt, COMEX Silver Rule 7 (7 Jan 1980) limited positions,
+// Silver Thursday 27 Mar 1980 close ~$10.40; BullionVault: ~$6/oz early 1979, high near $50 in Jan 1980 (sources differ: $46.80-$49.45), crash to ~$10.
+const g=document.getElementById('c').getContext('2d');
+function strokes(p,n,R,x0,y0,w,h,cols,len,wid,ang,a0,a1){a0=a0??0.08;a1=a1??0.22;for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,l=len*(0.5+R()),a=(ang||0)+(R()-.5)*0.5;
+  p.strokeStyle=cols[Math.floor(R()*cols.length)];p.globalAlpha=a0+R()*a1;p.lineWidth=wid*(0.5+R());p.lineCap='round';p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+Math.cos(a)*l*.5,y+Math.sin(a)*l*.5+(R()-.5)*6,x+Math.cos(a)*l,y+Math.sin(a)*l);p.stroke();}p.globalAlpha=1;}
+function person(x,y,s,seed,arms){g.save();g.translate(x,y);g.scale(s,s);const R=R0(seed*97+5);const hw=16+R()*6,hh=80+R()*18;g.fillStyle='#120e1a';
+  g.beginPath();g.moveTo(-hw,0);g.lineTo(-hw*0.9,-hh*0.62);g.quadraticCurveTo(-hw,-hh*0.86,0,-hh*0.88);g.quadraticCurveTo(hw,-hh*0.86,hw*0.9,-hh*0.62);g.lineTo(hw,0);g.closePath();g.fill();g.beginPath();g.arc(0,-hh*0.97,10,0,7);g.fill();
+  if(arms>0){g.strokeStyle='#120e1a';g.lineWidth=7;g.lineCap='round';const up=arms*(0.8+0.2*Math.sin(seed));g.beginPath();g.moveTo(-hw*0.7,-hh*0.7);g.lineTo(-hw*0.7-14,-hh*0.7-38*up);g.moveTo(hw*0.7,-hh*0.7);g.lineTo(hw*0.7+14,-hh*0.7-38*up);g.stroke();}g.restore();}
+function caption(txt,sub,t0,t1,lt,y,sub2){if(lt<t0||lt>t1+0.15)return;const a=Math.min(CL((lt-t0)/0.25),CL((t1+0.15-lt)/0.15));g.save();g.globalAlpha=a;g.textAlign='left';
+  g.font="400 70px "+DISP;const w1=g.measureText(txt).width;g.font="italic 500 44px "+SERIF;const w2=sub?g.measureText(sub).width:0;g.font="italic 500 42px "+SERIF;const w3=sub2?g.measureText(sub2).width:0;const W=Math.max(w1,w2,w3)+90;const H=sub2?212:155;
+  const sc=0.85+0.15*EBK((lt-t0)/0.4);const x=540-W/2+(1-E3((lt-t0)/0.4))*-20;g.translate(540,y+H/2);g.scale(sc,sc);g.translate(-540,-y-H/2);
+  g.fillStyle='rgba(10,12,26,.84)';g.fillRect(x,y,W,H);g.fillStyle='#f0b050';g.fillRect(x,y,7,H*EIO((lt-t0)/0.35));
+  g.fillStyle='#f6f0e6';g.font="400 70px "+DISP;g.fillText(txt,x+45,y+76);if(sub){g.fillStyle='#e0cdb0';g.font="italic 500 44px "+SERIF;g.fillText(sub,x+45,y+131);}
+  if(sub2){g.fillStyle='rgba(224,205,176,'+CL((lt-t0-0.15)/0.3)+')';g.font="italic 500 42px "+SERIF;g.fillText(sub2,x+45,y+188);}g.restore();}
+
+
+
+const BG=off(1080,1920,(p,w,h)=>{const R=R0(18);const s=p.createLinearGradient(0,0,0,h);s.addColorStop(0,'#141620');s.addColorStop(.4,'#2a2a34');s.addColorStop(.62,'#3a3640');s.addColorStop(1,'#0c0c10');p.fillStyle=s;p.fillRect(0,0,w,h);
+  strokes(p,1400,R,-40,0,w+80,h,['#3a3a48','#1c1c26','#5a5866','#2a2832'],220,30,0.05,0.08,0.22);
+  // vault back wall: arched door + rivets
+  p.fillStyle='#24242c';p.beginPath();p.arc(540,700,330,Math.PI,0);p.lineTo(870,1180);p.lineTo(210,1180);p.closePath();p.fill();
+  strokes(p,500,R,210,380,660,800,['#34343e','#1a1a22','#44444e'],90,14,0,0.1,0.25);
+  p.strokeStyle='rgba(200,190,170,.18)';p.lineWidth=10;p.beginPath();p.arc(540,700,300,Math.PI,0);p.stroke();
+  p.fillStyle='#1a1610';p.fillRect(0,1180,w,h-1180);strokes(p,600,R,-40,1180,w+80,300,['#2a2418','#14100a','#3a3020'],160,12,0,0.1,0.25);});
+const BAR=off(170,70,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f4f6fa');gr.addColorStop(.5,'#b9bec8');gr.addColorStop(1,'#7c8290');p.fillStyle=gr;p.beginPath();p.moveTo(18,0);p.lineTo(152,0);p.lineTo(170,70);p.lineTo(0,70);p.closePath();p.fill();
+  p.fillStyle='rgba(255,255,255,.7)';p.fillRect(26,6,118,8);const R=R0(4);strokes(p,40,R,0,0,170,70,['#ffffff','#8a909c'],40,4,0,0.1,0.3);});
+function bars(f,lt){ // stacks grow
+  const N=Math.floor(42*f); let k=0; g.save(); g.globalCompositeOperation='lighter'; const rg=g.createRadialGradient(540,1080,40,540,1080,520);rg.addColorStop(0,'rgba(220,230,255,'+(0.28*f)+')');rg.addColorStop(1,'rgba(200,210,255,0)');g.fillStyle=rg;g.fillRect(0,600,1080,700);g.restore();
+  for(let row=0;row<6;row++){ const cnt=7-row; for(let c=0;c<cnt;c++){ if(k>=N) break; const x=540-(cnt*150)/2+c*150+75, y=1160-row*62; g.drawImage(BAR,x-85,y-70); k++; } } }
+function man(x,y,s,seed,lean){ g.save(); g.translate(x,y); g.scale(s,s); g.rotate(lean||0); g.fillStyle='#0a0a0e';
+  g.beginPath(); g.moveTo(-34,0); g.lineTo(-30,-120); g.quadraticCurveTo(-40,-170,0,-176); g.quadraticCurveTo(40,-170,30,-120); g.lineTo(34,0); g.closePath(); g.fill();
+  g.beginPath(); g.arc(0,-196,22,0,7); g.fill(); // hat
+  g.beginPath(); g.ellipse(0,-214,40,8,0,0,7); g.fill(); g.fillRect(-22,-244,44,32); g.restore(); }
+function chart(f,lt,crash){ const x0=150,x1=930,yB=1150,yT=560; g.save();
+  g.fillStyle='rgba(14,14,20,.82)'; g.fillRect(x0-40,yT-60,x1-x0+80,yB-yT+120);
+  g.strokeStyle='rgba(230,220,200,.25)'; g.lineWidth=2; for(let v=10;v<=50;v+=10){ const y=yB-(v/52)*(yB-yT); g.beginPath(); g.moveTo(x0,y); g.lineTo(x1,y); g.stroke(); g.fillStyle='rgba(230,220,200,.6)'; g.font="italic 500 30px "+SERIF; g.fillText('$'+v,x0-2,y-8); }
+  // approx monthly path: early 1979 ~6 -> Jan 1980 ~48 -> Mar 1980 ~10.5
+  const P=[[0,6],[0.2,7.5],[0.4,9],[0.55,14],[0.65,18],[0.72,32],[0.78,48],[0.84,36],[0.9,28],[0.96,15],[1,10.5]];
+  const lim=0.78*CL(f)+0.22*CL(crash);
+  g.strokeStyle='#e8ecf4'; g.lineWidth=9; g.lineCap='round'; g.lineJoin='round'; g.shadowColor='rgba(220,230,255,.8)'; g.shadowBlur=18; g.beginPath(); let last=null;
+  for(let i=0;i<P.length;i++){ let [t,v]=P[i]; if(t>lim){ const [t0,v0]=P[i-1]; const u=(lim-t0)/(t-t0); v=v0+(v-v0)*u; t=lim; }
+    const x=x0+t*(x1-x0), y=yB-(v/52)*(yB-yT); i?g.lineTo(x,y):g.moveTo(x,y); last=[x,y,v]; if(t>=lim) break; }
+  g.stroke(); g.shadowBlur=0; if(last){ g.fillStyle=crash>0.02?'#ff5a4a':'#ffffff'; g.beginPath(); g.arc(last[0],last[1],16,0,7); g.fill(); }
+  g.fillStyle='rgba(230,220,200,.75)'; g.font="italic 500 34px "+SERIF; g.fillText('1979',x0,yB+48); g.fillText('1980',x0+0.72*(x1-x0),yB+48);
+  g.restore(); return last; }
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.textAlign='left';
+  const S=1+0.06*EIO(lt/6.3);g.save();g.translate(540,860);g.scale(S,S);g.translate(-540,-860);
+  g.drawImage(BG,0,0);
+  const ch=EIO((lt-2.1)/0.45); // vault fades to chart
+  bars(EIO((lt-0.15)/1.6),lt);
+  if(lt<2.6){ const a=CL((lt-0.3)/0.4)*(1-ch); g.save(); g.globalAlpha=a; man(330+10*Math.sin(lt),1185,1.35,1,-0.02); man(760-10*Math.sin(lt),1185,1.3,2,0.02); g.restore(); }
+  if(ch>0){ g.save(); g.globalAlpha=ch; const e=chart(EIO((lt-2.3)/1.6),lt,EIO((lt-4.3)/1.0));
+    if(e&&lt>3.2&&lt<4.5){ g.fillStyle='#ffffff'; g.font="400 64px "+DISP; g.fillText('~$6',240,1075); g.globalAlpha=ch*CL((lt-3.4)/0.3); g.fillText('nearly $50',e[0]-420,e[1]+20); }
+    if(lt>4.3){ const a=CL((lt-4.3)/0.3); g.save(); g.globalAlpha=a; const px=150+0.78*780; g.strokeStyle='#ff5a4a'; g.lineWidth=5; g.setLineDash([14,12]); g.beginPath(); g.moveTo(px,540); g.lineTo(px,540+610*EIO((lt-4.3)/0.5)); g.stroke(); g.setLineDash([]);
+      g.fillStyle='#d23a30'; g.font="400 44px "+DISP; const tw=g.measureText('new rules').width; g.save(); g.translate(px-tw/2-26,470); g.rotate(-0.03); tornPath(g,0,0,tw+52,74,7,6); g.fill(); g.fillStyle='#fff4e6'; g.fillText('new rules',26,52); g.restore();
+      if(lt>5.0){ g.globalAlpha=CL((lt-5.0)/0.3); g.fillStyle='#ff8a7a'; g.font="400 64px "+DISP; g.fillText('~$10',e[0]-90,e[1]+85); } g.restore(); }
+    g.restore(); }
+  g.restore();
+  g.drawImage(GRAIN,0,0);
+  {const v=g.createRadialGradient(540,900,300,540,900,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,1080,1920);}
+  g.save();g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=24;g.fillStyle='#f6f0e6';g.font="italic 500 80px "+SERIF;g.fillText('How two brothers tried',104,258);g.restore();
+  {let fs=90;g.font="400 "+fs+"px "+DISP;let tw=g.measureText("to buy all the silver").width;
+   const wp=EIO(lt/0.5);g.save();g.beginPath();g.rect(0,270,(tw+180)*wp,160);g.clip();tornPath(g,110,292,tw+44,fs*1.22,12,9);g.fillStyle='#6c7688';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8;g.fill();g.shadowColor='transparent';g.fillStyle='#fff4e6';g.fillText("to buy all the silver",132,292+fs*0.92);g.restore();}
+  caption('1979: two Texas oil brothers',"start buying up the world's silver",0.15,2.05,lt,1330);
+  caption('silver jumps from ~$6','to nearly $50 an ounce by January 1980',2.2,4.15,lt,1330);
+  caption('Silver Thursday, 1980','March 27: the price crashes to about $10',4.3,9,lt,1330,'after the exchange limited buying on credit');}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("400 30px 'DM Serif Display'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>

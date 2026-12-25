@@ -1,0 +1,11 @@
+[image2 @ 0x55cc4bbdb980] Could not open file : /home/claude/theaitoolfinds-bot/hf/videos/niagara138/concept/frames_paper_niagara/f0136.jpg
+[in#0/image2 @ 0x55cc4bbdb880] Error during demuxing: Input/output error
+[in#0/image2 @ 0x55cc4bbdb880] Error retrieving a packet from demuxer: Input/output error
+ffmpeg: this sandbox ran x264 at -preset veryfast -crf 15 instead of -preset medium -crf 18. That's much faster and keeps most of the picture quality, but the file is usually larger.
+Traceback (most recent call last):
+  File "/home/claude/theaitoolfinds-bot/hf/videos/niagara138/concept/render2d.py", line 40, in <module>
+    im = Image.open(FR / f"f{TF:04d}.jpg").resize((280, 498)); top = 34
+         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/PIL/Image.py", line 3685, in open
+    fp = builtins.open(filename, "rb")
+FileNotFoundError: [Errno 2] No such file or directory: '/home/claude/theaitoolfinds-bot/hf/videos/niagara138/concept/frames_paper_niagara/f0170.jpg'

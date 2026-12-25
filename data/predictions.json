@@ -10501,5 +10501,172 @@
    "visuals": 17,
    "ending": 4
   }
+ },
+ {
+  "name": "silver139",
+  "date": "2026-12-25",
+  "score": 53,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 16,
+   "hook_end_s": 6.15,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 31.7,
+   "words": 60,
+   "pace": 0.75,
+   "length": 0.86,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.07,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "po CTA ještě 5.8 s",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "niagara138",
+  "date": "2026-12-25",
+  "score": 57,
+  "mode": "script",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 5.77,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.6,
+   "dur_s": 28.6,
+   "words": 52,
+   "pace": 0.75,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "visuals": 0.5,
+   "ending": 0.53,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "silver139",
+  "date": "2026-12-25",
+  "score": 49,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 16,
+   "hook_end_s": 5.32,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.9,
+   "dur_s": 33.2,
+   "words": 60,
+   "pace": 0.16,
+   "length": 0.56,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 3.5,
+   "visual_changes": 79,
+   "visuals": 0.6,
+   "ending": 0.77,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "video má 33 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
+ },
+ {
+  "name": "niagara138",
+  "date": "2026-12-25",
+  "score": 63,
+  "mode": "full",
+  "features": {
+   "hook": 0.4,
+   "hook_words": 15,
+   "hook_end_s": 4.56,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 1.82,
+   "dur_s": 30.2,
+   "words": 52,
+   "pace": 0.1,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.75,
+   "visual_changes": 81,
+   "visuals": 0.9,
+   "ending": 0.94,
+   "angle": "app-demo",
+   "topic": 0.35,
+   "hot_words": 0,
+   "soft_words": 0
+  },
+  "flags": [
+   "jen 0 „virální“ slova (Země/vesmír/katastrofa/slavné místo…; cíl ≥3)",
+   "první prompt není virální téma (ten je hook)"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
  }
 ]

@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'DM Serif Display';src:url(dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:italic;src:url(eb-garamond-latin-500-italic.woff2)}
+@font-face{font-family:'EB Garamond';font-weight:500;font-style:normal;src:url(eb-garamond-latin-500-normal.woff2)}
+@font-face{font-family:'Permanent Marker';src:url(permanent-marker-latin-400-normal.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}</style><script src="common.js"></script></head><body><canvas id="c" width="1080" height="1920"></canvas><script id="main" type="text/plain">
+// silver139 r0: /paper-collage why gas stations barely make money on gas. Generic pump + store, no brands.
+// Sources: NACS 'Who Makes Money Selling Gas' (convenience.org): gross markup ~35 c/gal, card fees 8.4 c/gal (2023, largest retail expense),
+// total retail costs ~22 c, ~13 c/gal net before taxes; NACS fuel fact sheet: 'Virtually any item inside the store can carry a healthier profit margin'.
+const g=document.getElementById('c').getContext('2d'), MK="'Permanent Marker',cursive";
+function jit(t,seed,a){const R=R0(1+seed*131+Math.floor(t*12)*977);R();return [(R()-.5)*2*a,(R()-.5)*2*a,(R()-.5)*0.006*a];}
+const dotsOn=(p,w,h,col,s,r)=>{p.save();p.globalCompositeOperation='source-atop';for(let y=0;y<h;y+=s)for(let x=(y/s%2)*s/2;x<w;x+=s){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,7);p.fill();}p.restore();};
+const INK='#2b1d12', TEAL='#1f7a6e', ORG='#e2571e';
+// kraft-paper background
+const BG=off(1080,1920,(p,w,h)=>{const gr=p.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#f1e2c2');gr.addColorStop(.55,'#e6cf9f');gr.addColorStop(1,'#d9bd86');p.fillStyle=gr;p.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=13)for(let x=(y/13%2)*6.5;x<w;x+=13){p.fillStyle='rgba(120,80,30,.10)';p.beginPath();p.arc(x,y,0.4+2.2*(y/h),0,7);p.fill();}
+  const R=R0(9);p.strokeStyle='rgba(120,80,30,.10)';p.lineWidth=2;for(let i=0;i<60;i++){const x=R()*w,y=R()*h;p.beginPath();p.moveTo(x,y);p.lineTo(x+30+R()*80,y+(R()-.5)*8);p.stroke();}
+  // big torn teal paper patch behind the visual
+  p.save();p.translate(0,0);tornPath(p,60,520,960,640,31,14);p.fillStyle='rgba(60,90,140,.14)';p.fill();p.restore();});
+const caps=(p,x,y,w,h)=>{const r=h/2;p.beginPath();p.moveTo(x+r,y);p.lineTo(x+w-r,y);p.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);p.lineTo(x+r,y+h);p.arc(x+r,y+r,r,Math.PI/2,Math.PI*1.5);p.closePath();};
+function put(img,x,y,lt,seed,a,rot){ const j=jit(lt,seed,1); g.save(); g.translate(x+j[0],y+j[1]); g.rotate((rot||0)+j[2]); g.scale(a,a); g.drawImage(img,-img.ox-(img.width-2*img.ox)/2+0,-img.oy-(img.height-2*img.oy-20)/2); g.restore(); }
+const TAPE='rgba(240,232,200,.85)';
+function tag(lt,t0,t1,x,y,rot,W,lines,seed,side){ if(lt<t0||lt>t1+.3) return; const a=EBK((lt-t0)/0.45), out=CL((lt-t1)/0.25);
+  let HH=30; lines.forEach(L=>{L._y=HH+L.s*0.8;HH+=L.s*1.06;g.font=L.f;W=Math.max(W,g.measureText(L.t).width+90);}); HH+=18; const j=jit(lt,seed,1.2);
+  g.save(); g.translate(x+W/2+j[0],y+HH/2+j[1]+out*60); g.rotate(rot+j[2]+(1-a)*0.25+out*.1); g.scale(0.4+0.6*a,0.4+0.6*a); g.globalAlpha=CL((lt-t0)/0.12)*(1-out); g.translate(-W/2,-HH/2);
+  tornPath(g,0,0,W,HH,seed,7); g.fillStyle='#f6f1e4'; g.shadowColor='rgba(30,20,10,.45)'; g.shadowBlur=20; g.shadowOffsetY=12; g.fill(); g.shadowColor='transparent';
+  lines.forEach(L=>{ g.font=L.f; const w=g.measureText(L.t).width;
+    if(L.hl!=null){const hl=EIO((lt-t0-L.hl)/0.4); if(hl>0){ g.fillStyle='rgba(255,214,0,.9)'; g.beginPath(); g.moveTo(24,L._y-L.s*0.78); g.lineTo(24+(w+24)*hl,L._y-L.s*0.84); g.lineTo(24+(w+24)*hl,L._y+L.s*0.22); g.lineTo(24,L._y+L.s*0.2); g.closePath(); g.fill(); }}
+    g.fillStyle=L.c; g.fillText(L.t,36,L._y); });
+  g.fillStyle=TAPE; g.save(); g.translate(side?W-30:30,-4); g.rotate(side?0.5:-0.5); g.fillRect(-46,-14,92,30); g.restore(); g.restore(); }
+function label(lt,t0,t1,txt,x,y,rot,size,col){ if(lt<t0) return; const a=EBK((lt-t0)/0.35), out=CL((lt-t1)/0.25); if(out>=1) return; const j=jit(lt,x|0,0.8);
+  g.save(); g.translate(x+j[0],y+j[1]); g.rotate(rot); g.scale(a,a); g.globalAlpha=1-out; g.font=size+"px "+MK; g.fillStyle=col; g.textAlign='center'; g.fillText(txt,0,0); g.restore(); }
+
+
+
+const BLUE='#2c5d8f', RED='#b3261e', GRN='#2f7d4f';
+const PUMPSRC=off(300,560,(p,w,h)=>{ p.fillStyle='#d8432a'; p.beginPath(); p.roundRect(20,40,200,500,22); p.fill();
+  p.fillStyle='#b3311d'; p.fillRect(20,470,200,70); p.fillStyle='#f6f1e4'; p.beginPath(); p.roundRect(45,80,150,110,12); p.fill();
+  p.fillStyle='#17222b'; p.font="700 34px Inter,sans-serif"; p.fillText('GAS',62,130); p.font="600 22px Inter,sans-serif"; p.fillText('per gallon',66,168);
+  p.fillStyle='#2b1d12'; for(let k=0;k<3;k++){ p.beginPath(); p.roundRect(55+k*48,230,36,60,8); p.fill(); }
+  p.fillStyle='#f2b631'; p.fillRect(45,320,150,24);
+  // hose + nozzle
+  p.strokeStyle='#2b1d12'; p.lineWidth=14; p.lineCap='round'; p.beginPath(); p.moveTo(220,260); p.quadraticCurveTo(290,330,262,440); p.stroke();
+  p.fillStyle='#2b1d12'; p.beginPath(); p.roundRect(236,200,48,90,10); p.fill();
+  dotsOn(p,w,h,'rgba(0,0,0,.08)',8,1.3); });
+const PUMP=sticker(PUMPSRC,10);
+function coinSrc(txt,col){ return sticker(off(150,150,(p)=>{ p.beginPath(); p.arc(75,75,70,0,7); p.fillStyle=col; p.fill(); p.lineWidth=6; p.strokeStyle='rgba(0,0,0,.18)'; p.beginPath(); p.arc(75,75,56,0,7); p.stroke();
+  p.fillStyle='#3a2a10'; p.font="700 46px Inter,sans-serif"; p.textAlign='center'; p.fillText(txt,75,92); }),6); }
+const COIN=coinSrc('¢','#e8b84a'), COIN2=coinSrc('13¢','#e8b84a');
+const CARDSRC=off(300,190,(p,w,h)=>{ p.fillStyle=BLUE; p.beginPath(); p.roundRect(0,0,300,190,22); p.fill(); p.fillStyle='#f2b631'; p.beginPath(); p.roundRect(30,60,60,46,8); p.fill();
+  p.fillStyle='rgba(255,255,255,.85)'; p.font="600 26px 'JetBrains Mono',monospace"; p.fillText('•••• •••• 4821',30,150); });
+const CARD=sticker(CARDSRC,8);
+const STORESRC=off(470,400,(p,w,h)=>{ p.fillStyle='#f6f1e4'; p.fillRect(10,90,450,300); p.fillStyle=GRN; p.fillRect(0,50,470,60);
+  for(let k=0;k<8;k++){ p.fillStyle=k%2?'#f6f1e4':GRN; p.beginPath(); p.moveTo(k*59,110); p.lineTo(k*59+59,110); p.lineTo(k*59+29,140); p.closePath(); p.fill(); }
+  p.fillStyle='#17222b'; p.font="400 40px 'DM Serif Display',serif"; p.textAlign='center'; p.fillText('STORE',235,95);
+  // window with shelves of snacks + coffee cup
+  p.fillStyle='#bfe0e8'; p.fillRect(40,170,250,190); const C=['#e2571e','#f2b631','#2c5d8f','#b3261e','#2f7d4f'];
+  for(let r=0;r<3;r++) for(let c=0;c<6;c++){ p.fillStyle=C[(r*6+c)%5]; p.fillRect(54+c*39,186+r*60,30,44); }
+  p.fillStyle='#6b4a2a'; p.fillRect(310,170,120,220);
+  dotsOn(p,w,h,'rgba(0,0,0,.07)',8,1.2); });
+const STORE=sticker(STORESRC,10);
+const CUPSRC=off(150,190,(p)=>{ p.fillStyle='#f6f1e4'; p.beginPath(); p.moveTo(20,40); p.lineTo(130,40); p.lineTo(115,180); p.lineTo(35,180); p.closePath(); p.fill(); p.fillStyle='#6b4a2a'; p.fillRect(14,22,122,26); p.fillStyle=RED; p.fillRect(30,90,92,36);
+  p.strokeStyle='rgba(120,120,120,.6)'; p.lineWidth=5; p.lineCap='round'; for(let k=0;k<3;k++){ p.beginPath(); p.moveTo(55+k*22,12); p.quadraticCurveTo(45+k*22,-2,58+k*22,-18); p.stroke(); } });
+const CUP=sticker(CUPSRC,8);
+const CHIPSRC=off(140,190,(p)=>{ p.fillStyle='#f2b631'; p.beginPath(); p.moveTo(14,10); p.lineTo(126,10); p.lineTo(132,180); p.lineTo(8,180); p.closePath(); p.fill(); p.fillStyle=RED; p.beginPath(); p.arc(70,95,40,0,7); p.fill(); p.fillStyle='#f6f1e4'; p.font="700 30px Inter,sans-serif"; p.textAlign='center'; p.fillText('chips',70,106); });
+const CHIPS=sticker(CHIPSRC,8);
+function draw(lt){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.drawImage(BG,0,0);
+  const S=1+0.045*EIO(lt/6.3);
+  g.save(); g.translate(540,880); g.scale(S*0.95,S*0.95); g.translate(-540,-880);
+  // beat 1+2: pump on the left
+  const pumpOut=EIO((lt-4.0)/0.5), pumpX=330-260*pumpOut;
+  { const a=EBK((lt-0.05)/0.5); if(pumpOut<1){ g.save(); g.globalAlpha=1-pumpOut*0.6; put(PUMP,pumpX,900,lt,3,1.0*a*(1-0.35*pumpOut),-0.03); g.restore(); } }
+  // coins pile from the pump (beat 1): 6 coins = ~35c
+  const NC=6, X0=640, Y0=1020;
+  for(let i=0;i<NC;i++){ const t0=0.5+i*0.13; if(lt<t0) continue; const a=EBK((lt-t0)/0.35);
+    // beat 2: coins 0..3 (card + costs) fly away to the top right
+    let fx=0,fy=0,fa=1; if(i<4){ const f=EIO((lt-2.5-i*0.12)/0.6); fx=f*(i<2?380:420); fy=-f*(i<2?260:520); fa=1-f; }
+    if(i>=4&&lt>3.0+(i-4)*0.6){ const f=EIO((lt-3.0-(i-4)*0.6)/0.5); fx=i===4?f*400:0; fy=i===4?-f*420:0; fa=1-f; }
+    if(fa<=0.01) continue; g.save(); g.globalAlpha=fa; put(COIN,X0+(i%3)*130+fx,Y0-Math.floor(i/3)*120+fy,lt,10+i,0.85*a,0); g.restore(); }
+  label(lt,0.9,2.4,'~35¢',800,720,-0.05,96,RED);
+  // beat 2: card swoops in and takes coins
+  if(lt>2.2&&lt<4.1){ const a=EBK((lt-2.2)/0.45), o=CL((lt-3.8)/0.3); g.save(); g.globalAlpha=1-o; put(CARD,820-40*Math.sin(lt*2),560,lt,30,0.9*a,0.12); g.restore();
+    label(lt,2.5,3.85,'- 8.4¢ card fees',620,700,0.03,50,RED); label(lt,3.0,3.85,'- wages, rent, power',700,1150,-0.03,42,'#2b1d12'); }
+  // beat 3: last coin (13c) + arrow into the store
+  if(lt>3.9){ const a=EBK((lt-3.9)/0.45);
+    put(STORE,700,880,lt,50,0.95*EBK((lt-4.05)/0.5),0.02);
+    const cx=200+60*EIO((lt-4.0)/0.6); put(COIN2,cx,1060,lt,60,1.0*a,0);
+    const c=EIO((lt-4.4)/0.5); if(c>0){ const e=marker(g,[[cx+90,1040],[360,960],[470,900]],c,14,RED); if(c>.95) arrowHead(g,e[0],e[1],e[2],34,14,RED); }
+    put(CUP,560+10*Math.sin(lt*3),640,lt,70,0.9*EBK((lt-4.7)/0.4),-0.12); put(CHIPS,860-10*Math.sin(lt*3),620,lt,71,0.9*EBK((lt-4.85)/0.4),0.14);
+    label(lt,5.0,99,'better margins in here',650,560,-0.03,44,'#2b1d12'); }
+  g.restore();
+  {const j=jit(lt,5,1);g.save();g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=10;g.fillStyle=INK;g.font="500 84px "+SERIF;g.fillText("Why gas stations",100+j[0],285+j[1]);g.restore();
+   const a=EBK((lt-0.1)/0.5);if(a>0){g.font="italic 500 100px "+SERIF;const hw=g.measureText("barely profit").width/2+40;g.save();g.translate(104+hw+j[0],410+j[1]);g.rotate(-0.035+(1-a)*.2);g.scale(a,a);tornPath(g,-hw,-70,2*hw,136,19,8);g.fillStyle=BLUE;g.shadowColor='rgba(30,20,10,.4)';g.shadowBlur=16;g.shadowOffsetY=9;g.fill();g.shadowColor='transparent';
+     g.fillStyle='#fff7ea';g.font="italic 500 100px "+SERIF;g.textAlign='center';g.fillText("barely profit",0,34);g.textAlign='left';g.restore();}}
+  const D="400 ",c0='#17222b';
+  tag(lt,0.3,2.25,110,1210,-0.03,560,[{t:'a gallon earns ~35¢',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'before any costs · per US gallon (3.8 L)',f:"italic 500 46px "+SERIF,s:46,c:RED}],21,0);
+  tag(lt,2.4,4.0,110,1210,0.02,560,[{t:'card fees eat 8.4¢',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'plus wages, rent, power',f:"italic 500 56px "+SERIF,s:56,c:RED}],12,1);
+  tag(lt,4.15,99,110,1210,-0.02,600,[{t:'~13¢ left per gallon',f:D+"76px "+DISP,s:76,c:c0,hl:0.3},{t:'the real money is in the snacks',f:"italic 500 56px "+SERIF,s:56,c:RED}],17,0);
+  g.drawImage(GRAIN,0,0);}
+window.DUR=6.33;window.draw=draw;draw(0.5);document.title='ok';
+</script><script>Promise.all([document.fonts.load("400 40px 'DM Serif Display'"),document.fonts.load("italic 500 30px 'EB Garamond'"),document.fonts.load("500 30px 'EB Garamond'"),document.fonts.load("40px 'Permanent Marker'")]).then(()=>{const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);});</script></body></html>
