@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What if every volcano on Earth erupted at once</title>
+<!-- earth140 r0: /what-if every volcano on Earth erupted at once. earth8/earth73 what-if look: stylised 3D globe, real coastlines.
+  Facts: USGS FAQ "How many active volcanoes are there on Earth?" (usgs.gov/faqs/how-many-active-volcanoes-are-there-earth):
+  "There are about 1,350 potentially active volcanoes worldwide". ~60 real volcano locations drawn (approx. lat/lon), not all 1,350.
+  Ash blocking sunlight = volcanic winter (real effect of big eruptions, e.g. Tambora 1815 -> "year without a summer"); the
+  all-at-once scenario is a what-if (labelled on screen). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">1,350 volcanoes <span class="hb">erupt at once</span></div>
+    <div class="cap" id="c2">Ash blocks the Sun: <span class="hb">volcanic winter</span></div>
+    <div id="note">what-if · not to scale</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, mulberry32, setup, injectCSS, ready } from './studio.js';
+import { globeTex, ll2v, stars, glowSprite, CAPCSS, caps } from './geo.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(32, [.01, .012, .03], [.05, .06, .13]);
+const rnd = mulberry32(140);
+stars(scene, rnd);
+const RE = 4, earth = new THREE.Group(); scene.add(earth);
+const eMat = new THREE.MeshStandardMaterial({ map: globeTex(), roughness: .75, envMapIntensity: .5 });
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(RE, 128, 96), eMat));
+const atm = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.05, 64, 48), new THREE.MeshBasicMaterial({ color: '#7cc4ff', transparent: true, opacity: .18, side: THREE.BackSide })); scene.add(atm);
+// ash shell (noise texture) that thickens
+function ashTex() { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.fillStyle = 'rgba(70,64,60,.55)'; g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 2600; i++) { const x = rnd() * 1024, y = 40 + rnd() * 432, r = 8 + rnd() * 46; const v = 60 + rnd() * 70 | 0;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${v},${v - 6},${v - 10},.5)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const ashMat = new THREE.MeshStandardMaterial({ map: ashTex(), transparent: true, opacity: 0, roughness: 1, depthWrite: false });
+const ash = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.035, 96, 64), ashMat); earth.add(ash);
+// real volcanoes (approx. lat, lon)
+const VOL = [[-39.4,-71.9],[-41.1,-72.5],[-23.4,-67.7],[-27.1,-68.5],[-16.3,-71.4],[-0.7,-78.4],[-1.5,-78.8],[4.9,-75.3],[19.0,-98.6],[19.5,-103.6],
+ [14.5,-90.9],[10.5,-84.7],[12.0,-86.2],[46.2,-122.2],[46.9,-121.8],[41.4,-122.2],[44.4,-110.6],[19.4,-155.3],[19.5,-155.6],[60.5,-152.7],[54.8,-164.0],
+ [55.4,-161.9],[58.3,-155.0],[56.1,160.6],[56.6,161.4],[35.4,138.7],[31.6,130.7],[32.9,131.1],[36.4,138.5],[15.1,120.4],[13.3,123.7],[14.0,121.0],
+ [-6.1,105.4],[-7.5,110.4],[-8.2,118.0],[3.2,98.4],[-8.1,112.9],[-4.3,152.2],[-39.3,175.6],[-37.5,177.2],[-20.5,-175.4],[64.0,-19.7],[63.6,-19.6],
+ [37.7,15.0],[40.8,14.4],[38.8,15.2],[36.4,25.4],[-1.5,29.3],[-3.1,37.4],[13.6,40.7],[4.2,9.2],[-77.5,167.2],[16.7,-62.2],[14.8,-61.2],[52.4,-176.0],
+ [51.9,178.1],[44.0,145.0],[-15.4,167.8],[-19.5,169.4],[1.4,124.8],[-2.2,-79.9],[-45.9,-72.8],[0.7,-77.9],[61.3,-152.2]];
+function smokeTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  for (let i = 0; i < 9; i++) { const x = 40 + rnd() * 48, y = 40 + rnd() * 48, r = 22 + rnd() * 20, gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  return new THREE.CanvasTexture(c); }
+const sTex = smokeTex();
+const vols = VOL.map(([la, lo]) => {
+  const p = ll2v(la, lo, RE), n = p.clone().normalize(), t0 = .45 + rnd() * 1.9;
+  const glow = glowSprite('rgba(255,110,30,1)', .45, 0); glow.position.copy(p.clone().addScaledVector(n, .03)); earth.add(glow);
+  const core = glowSprite('rgba(255,230,150,1)', .16, 0); core.position.copy(glow.position); earth.add(core);
+  const puffs = [];
+  for (let k = 0; k < 9; k++) { const m = new THREE.SpriteMaterial({ map: sTex, color: new THREE.Color().setHSL(.06, .1, .16 + k * .03), transparent: true, opacity: 0, depthWrite: false });
+    const s = new THREE.Sprite(m); earth.add(s); puffs.push(s); }
+  return { p, n, t0, glow, core, puffs, ph: rnd() * 6 };
+});
+const sun = new THREE.DirectionalLight('#fff3e0', 3.2); sun.position.set(-30, 18, 26); scene.add(sun);
+const fill = new THREE.HemisphereLight('#9fb8ff', '#05060c', .25); scene.add(fill);
+const SPEED = 1.0;
+function render(t) { t = cl(t * SPEED, 0, DUR);
+  // globe turns from the Americas over the Pacific Ring of Fire
+  earth.rotation.set(.22, 1.25 + .75 * eio(ramp(t, 0, DUR)), 0);
+  for (const v of vols) { const a = ramp(t, v.t0, v.t0 + .35), g = ramp(t, v.t0, v.t0 + 3.2);
+    const fl = .85 + .15 * Math.sin(t * 9 + v.ph);
+    v.glow.material.opacity = sm(a) * fl * (1 - .35 * ramp(t, 4, 6)); v.glow.scale.setScalar((.25 + .45 * eout(a)) * fl);
+    v.core.material.opacity = sm(a) * fl;
+    v.puffs.forEach((s, k) => { const h = eout(g) * (.06 + k * .14), sz = (.07 + k * .055) * (.4 + .9 * eout(g));
+      s.position.copy(v.p).addScaledVector(v.n, .05 + h); s.scale.set(sz, sz, 1); s.material.opacity = .82 * sm(ramp(t, v.t0 + k * .08, v.t0 + k * .08 + .3)); }); }
+  const af = sm(ramp(t, 2.6, 5.6)); ashMat.opacity = .8 * af; ash.rotation.y = t * .05;
+  sun.intensity = 3.2 * (1 - .62 * af); atm.material.opacity = .18 * (1 - .6 * af);
+  camera.position.set(0, .6, 25.5 - 3 * eio(ramp(t, 0, DUR))); camera.lookAt(0, 1.5, 0); camera.updateMatrixWorld();
+  renderer.render(scene, camera);
+  caps(t, [['c1', .2, 2.85], ['c2', 3.0, null]]);
+  document.getElementById('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>

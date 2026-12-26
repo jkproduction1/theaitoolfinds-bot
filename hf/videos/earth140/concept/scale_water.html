@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All the water on Earth in one ball</title>
+<!-- earth140 r2: /scale all the water on Earth in one ball.
+  Facts: USGS Water Science School "How Much Water is There on Earth?" (usgs.gov/water-science-school/science/how-much-water-there-earth):
+  all water "would be about 860 miles (about 1,385 kilometers) in diameter", volume "1,386 million cubic kilometers".
+  Earth mean diameter 12,742 km (NASA Earth fact sheet) -> ball/Earth = 0.1087, drawn in TRUE proportion, sitting over the central USA
+  as in the USGS illustration. Oceans fading to dry seafloor = illustration of where the water comes from. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script src="d3-array.min.js"></script><script src="d3-geo.min.js"></script><script src="topojson-client.min.js"></script><script src="land_50m.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="ov">
+    <svg id="lines" width="1080" height="1920"></svg>
+    <div class="cap" id="c1">All of Earth's water <span class="hb">in one ball</span></div>
+    <div class="cap" id="c2">Only <span class="hb">860 miles</span> wide</div>
+    <div class="pill" id="p1">1,385 km</div>
+    <div id="note">true scale · USGS</div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, popS, V, mulberry32, setup, injectCSS, ready, labels } from './studio.js';
+import { globeTex, ll2v, stars, glowSprite, CAPCSS, caps } from './geo.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CAPCSS);
+const { renderer, scene, camera } = setup(32, [.01, .012, .03], [.05, .06, .13]);
+const rnd = mulberry32(142);
+stars(scene, rnd);
+const RE = 4, earth = new THREE.Group(); scene.add(earth);
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(RE, 128, 96), new THREE.MeshStandardMaterial({ map: globeTex(), roughness: .75, envMapIntensity: .5 })));
+const dryMat = new THREE.MeshStandardMaterial({ map: globeTex({ sea: '#6f604f', land: '#7fbf6a', poles: 'rgba(240,240,240,.9)' }), roughness: .9, transparent: true, opacity: 0 });
+earth.add(new THREE.Mesh(new THREE.SphereGeometry(RE * 1.002, 128, 96), dryMat));
+const atm = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.05, 64, 48), new THREE.MeshBasicMaterial({ color: '#7cc4ff', transparent: true, opacity: .18, side: THREE.BackSide })); scene.add(atm);
+// the water ball, true proportion: 1,385 / 12,742 of Earth's diameter
+const RW = RE * 1385 / 12742;
+const ballC = ll2v(39, -98, RE + RW * .92), nrm = ballC.clone().normalize();
+const ball = new THREE.Mesh(new THREE.SphereGeometry(RW, 96, 64), new THREE.MeshPhysicalMaterial({ color: '#2a7fe0', roughness: .22, metalness: 0, clearcoat: .6, clearcoatRoughness: .25, envMapIntensity: .6 }));
+earth.add(ball);
+const shine = glowSprite('rgba(120,190,255,1)', RW * 5, 0); earth.add(shine);
+const sun = new THREE.DirectionalLight('#fff3e0', 3.2); sun.position.set(-26, 20, 26); scene.add(sun);
+scene.add(new THREE.HemisphereLight('#9fb8ff', '#05060c', .3));
+earth.rotation.set(.5, .02, 0);
+const wp = new THREE.Vector3();
+const lab = labels(camera, [{ el: document.getElementById('p1'), at: () => [wp.x, wp.y, wp.z], pos: (x, y) => [x + 250, y - 150], t0: 3.4 }]);
+function render(t) { t = cl(t, 0, DUR);
+  earth.rotation.y = .02 + .1 * eio(ramp(t, 0, DUR));
+  const g = ramp(t, .7, 2.6), dr = sm(ramp(t, .6, 2.4));
+  dryMat.opacity = dr; atm.material.opacity = .18 * (1 - .3 * dr);
+  const s = popS(g) * (g > 0 ? 1 : 0) || 0.0001; ball.scale.setScalar(Math.max(.0001, s));
+  ball.position.copy(ll2v(39, -98, RE + RW * .92 * Math.max(.2, s)));
+  shine.position.copy(ball.position); shine.material.opacity = .12 * sm(g); shine.scale.setScalar(RW * 5 * Math.max(.01, s));
+  ball.getWorldPosition(wp); wp.y += RW * .3;
+  // camera: whole globe, then glides in close to the ball
+  const k = eio(ramp(t, 2.4, DUR));
+  const cam = wp.clone().multiplyScalar(0).add(V(0, 0, 0));
+  camera.position.set(0 + 1 * k, 1 + 2 * k, 24 - 11 * k);
+  camera.lookAt(V(0, 1.2, 0).lerp(wp, .85 * k)); camera.updateMatrixWorld();
+  renderer.render(scene, camera);
+  lab(t);
+  caps(t, [['c1', .2, 3.0], ['c2', 3.2, null]]);
+  document.getElementById('note').style.opacity = sm(ramp(t, .5, 1)); }
+await ready(render);
+</script>
+</body>
+</html>
