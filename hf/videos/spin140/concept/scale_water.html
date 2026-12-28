@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>All of Earth's water versus Earth</title>
+<!-- spin140 r2. Facts: USGS Water Science School: all water on, in and above Earth = 332.5 million mi3 = a sphere "about 860 miles (about 1,385 km) in
+ diameter"; oceans hold about 96.5 % of it. Non-ocean rest 3.5 % -> diameter 860*0.0346^(1/3) = 280 mi. Radii to scale: 1385/12742 = .1087, .0354.
+ Sea floor relief from Blue Marble bathymetry shading, exaggerated. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov"><svg id="lines" width="1080" height="1920"></svg>
+<div class="cap" id="c1">Take <span class="hb">all the water</span><br>off the Earth</div>
+<div class="cap" id="c2">It fits in <span class="hb">one ball</span></div>
+<div class="cap" id="c3">Without the oceans,<br><span class="hb">only this is left</span></div>
+<div class="dim" id="d1">860 miles<small>1,385 km</small></div><div class="dim" id="d2">280 miles<small>ice, groundwater, lakes, rivers</small></div>
+<div id="note">to scale · USGS data · sea floor relief exaggerated</div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
+import { makeEarth, ll, D2R, CAPCSS } from './earth.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + `.dim{position:absolute;color:#fff;font-weight:800;font-size:64px;letter-spacing:-1.5px;white-space:nowrap;opacity:0;transform:translate(-50%,0);text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.7),0 4px 30px #000}.dim small{display:block;font-size:36px;font-weight:600;letter-spacing:0;color:#d4e6f5}</style>`);
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); document.getElementById('stage').prepend(renderer.domElement);
+const cam = new THREE.PerspectiveCamera(32, W / H, .01, 100); const E = await makeEarth(renderer); const U = E.u; const tv = new THREE.Vector3();
+const R1 = 1385 / 12742, R2 = R1 * Math.cbrt(1 - .9654); const LAT = 33, LON = 0; // ball sits over the camera meridian
+const px = v => { tv.copy(v).project(cam); return [(tv.x + 1) / 2 * W, (1 - tv.y) / 2 * H]; };
+function render(t) { t = cl(t, 0, DUR); const gl = -52 - 42 * eio(ramp(t, .2, 2.6)) - 1.2 * t; // Atlantic drains, the USA arrives under the ball
+  U.uSpin.value = -gl * D2R; U.uCloudOff.value = .02 * t; U.uCloud.value = 1 - sm(ramp(t, .35, 1.3)); U.uDry.value = sm(ramp(t, .5, 2.1));
+  const z = eio(ramp(t, 1.7, 3.3)), z2 = eio(ramp(t, 4.0, 5.1)); const B = ll(LAT, LON, 1 + R1 * (1.02 + .12 * (1 - z)));
+  const grow = eio(ramp(t, .8, 2.2)); const mel = eio(ramp(t, 4.0, 4.7));
+  U.uB1.value.set(B.x, B.y, B.z, R1 * Math.max(.02, Math.cbrt(grow)) * (1 - .0 * mel)); U.uB1a.value = sm(ramp(t, .8, 1.0)) * (1 - sm(ramp(t, 4.05, 4.6)));
+  const b2 = ll(LAT, LON, 1 + R2 * 1.03); U.uB2.value.set(b2.x, b2.y, b2.z, R2); U.uB2a.value = sm(ramp(t, 4.05, 4.5));
+  const D = 6.2 - 3.55 * z - .12 * z2 - .03 * t, la = 14 - 6 * z - 2 * z2, lo = 5 * Math.sin((t - 2) * .32);
+  cam.position.copy(ll(la, lo, D)); const L0 = new THREE.Vector3(0, .12, 0), L1 = ll(LAT, 0, 1.0); cam.up.set(0, 1, 0); cam.lookAt(L0.lerp(new THREE.Vector3(0, L1.y - .02, L1.z * .9), z));
+  U.uSun.value.set(-.72, .52, .62).normalize(); U.uExpo.value = 1.0 + .1 * z; E.draw(cam, t);
+  // dimension brackets measured on the real silhouette
+  let s = ''; const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+  const br = (c, r, a, id, dy) => { const el = document.getElementById(id); el.style.opacity = a; if (a < .01) return; const [x0] = px(c.clone().addScaledVector(right, -r)), [x1] = px(c.clone().addScaledVector(right, r)); const [cx, cy] = px(c); const rr = (x1 - x0) / 2, y = cy + rr + dy, g = eout(a);
+    const l = cx - rr * g, q = cx + rr * g; s += `<g opacity="${a}" stroke="#fff" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 2px 6px #000)"><line x1="${l}" y1="${y}" x2="${q}" y2="${y}"/><line x1="${l}" y1="${y - 16}" x2="${l}" y2="${y + 16}"/><line x1="${q}" y1="${y - 16}" x2="${q}" y2="${y + 16}"/></g>`; el.style.left = cx + 'px'; el.style.top = (y + 26) + 'px'; };
+  br(B, R1, sm(ramp(t, 2.9, 3.3)) * (1 - sm(ramp(t, 3.95, 4.15))), 'd1', 40); br(b2, R2, sm(ramp(t, 4.9, 5.3)), 'd2', 40);
+  { const a = sm(ramp(t, 4.2, 4.7)); if (a > 0) { const [cx, cy] = px(B), [x1, y1] = px(B.clone().addScaledVector(right, R1)); const rr = Math.hypot(x1 - cx, y1 - cy); s += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="rgba(120,200,255,.05)" stroke="#bfe6ff" stroke-width="4" stroke-dasharray="16 14" stroke-dashoffset="${-t * 14}" opacity="${a * .85}"/>`; } }
+  document.getElementById('lines').innerHTML = s;
+  [[.1, 2.0], [2.1, 4.0], [4.1, 99]].forEach(([a0, a1], i) => { const el = document.getElementById('c' + (i + 1)); const p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
+  document.getElementById('note').style.opacity = sm(ramp(t, 2.6, 3)); }
+await ready(render);
+</script></body></html>
