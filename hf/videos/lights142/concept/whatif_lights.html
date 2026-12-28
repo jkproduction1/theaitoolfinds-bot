@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>What if every light on Earth went out</title>
+<!-- lights142 r0. Facts: CIRES/University of Colorado 10 Jun 2016 (Falchi et al., Science Advances, New World Atlas of Artificial Sky Brightness): the Milky Way is hidden from
+ one third of humanity and 80 percent of Americans. City lights: NASA Black Marble. Skyline is a generic city; Milky Way brightness as in a long exposure photo. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov">
+<div class="cap" id="c0">Every light on Earth<br><span class="hb">goes out</span></div>
+<div class="cap" id="c1">Then you look up<br>from <span class="hb">your city</span></div>
+<div class="cap" id="c2"><span class="hb">80% of Americans</span><br>can't see this today</div>
+<div id="note"></div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
+import { makeEarth, ll, D2R, CAPCSS, SS } from './earth.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '</style>');
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); document.getElementById('stage').prepend(renderer.domElement);
+const cam = new THREE.PerspectiveCamera(32, W / H, .01, 100); const E = await makeEarth(renderer); const U = E.u;
+const FS = `precision highp float;uniform vec2 uRes;uniform float uT,uOut,uPan,uFade;out vec4 o;
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float a=.5,s=0.;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<7;i++){s+=a*n2(p);p=r*p*2.03+5.3;a*=.5;}return s;}
+vec3 star(vec2 p,float sc,float th,float sz,float dens){vec2 q=p*sc,i=floor(q),f=fract(q)-.5;float h=h2(i+sc);vec3 c=vec3(0);if(h>th-dens){vec2 d=f-(vec2(h2(i+3.1),h2(i+7.7))-.5)*.7;float b=pow(h2(i+1.3),7.)*1.0+.05;b*=.85+.15*sin(uT*7.+h*900.);float r=length(d)*(sz/sc);c=b*exp(-r*r*1.6)*mix(vec3(1.,.74,.50),vec3(.62,.78,1.),h2(i+9.9));}return c;}
+vec3 milky(vec2 p){
+ float an=1.02;vec2 q=mat2(cos(an),-sin(an),sin(an),cos(an))*(p-vec2(-.02,.16));
+ float y=q.y+(fb(vec2(q.x*1.6,3.))-.5)*.12;float core=exp(-q.x*q.x*9.);
+ float wd=.095+.115*core;float b=exp(-y*y/(wd*wd)),wide=exp(-y*y/(wd*wd*6.));
+ vec2 wq=q+.10*vec2(fb(q*4.)-.5,fb(q*4.+7.)-.5);float t1=fb(wq*vec2(5.,7.)+2.),t2=fb(wq*vec2(15.,20.)+t1*2.),t3=fb(wq*46.);
+ float glow=(b*(.30+1.25*core)+wide*.13)*pow(clamp(.30+1.25*(t1-.18)+.55*(t2-.5)+.25*(t3-.5),0.,2.),1.7);
+ // dust: a jagged central rift with branches and small dark clouds
+ float d1=fb(wq*vec2(5.5,12.)+vec2(8.,1.)),d2=fb(wq*vec2(15.,30.)+d1*3.);float rift=exp(-pow((y+.012-.10*(d1-.5))/(.024+.032*core),2.));
+ float dust=clamp(smoothstep(.42,.70,rift*.60+d1*.42+d2*.30)+.75*smoothstep(.56,.70,d1*.62+d2*.42)*b,0.,1.);
+ glow*=1.-.93*dust;
+ vec3 cc=mix(vec3(.42,.55,1.),vec3(1.,.74,.46),clamp(core*1.25*b+.10,0.,1.));cc=mix(cc,vec3(.85,.34,.20),dust*.55);
+ vec3 c=cc*glow*.40;
+ float nb=smoothstep(.70,.86,n2(wq*13.+3.)*.62+t2*.42)*b*(1.-dust*.5);c+=vec3(.95,.13,.25)*nb*.16;
+ float ds=(b*.9+wide*.35)*(1.-.85*dust);vec3 st=star(p,520.,.975,1500.,.10*ds)*.55+star(p,300.,.972,1050.,.05*ds)*.9+star(p,130.,.985,640.,.01*ds)*1.8+star(p,30.,.955,330.,0.)*3.2;
+ float fine=pow(n2(p*1150.),7.)*ds*.32;return c+st+fine*cc;}
+// skyline: returns depth layer coverage; windows as emissive
+vec2 bld(float x,float s,float base,float amp){float i=floor(x*s),f=fract(x*s);float h=base+amp*pow(h2(vec2(i,s)),1.8);float k=h2(vec2(i,s+4.));if(k>.55&&f>.22&&f<.78)h+=amp*.16;if(k>.82&&abs(f-.5)<.10)h+=amp*.22;if(k>.90&&abs(f-.5)<.014)h+=amp*.42;return vec2(h,i);}
+void main(){vec2 uv=gl_FragCoord.xy/uRes;vec2 p=(gl_FragCoord.xy-.5*uRes)/uRes.y;float pan=uPan;vec2 sky=p+vec2(0.,-.02+pan*.55);
+ float on=1.-uOut;
+ vec3 mw=milky(sky*1.0);float ex=.20;float alt=clamp((sky.y+.42)*1.2,0.,1.);
+ vec3 night=mix(vec3(.012,.019,.034),vec3(.0022,.0036,.0095),alt);night+=vec3(.03,.07,.045)*.25*exp(-pow((sky.y+.36)*7.,2.))*(.6+.8*fb(sky*vec2(3.,6.)));
+ vec3 dark=night+mw*smoothstep(-.52,-.18,sky.y)*1.15;
+ // light-polluted sky: orange dome swallows everything but a few stars
+ float sm1=fb(sky*vec2(2.2,3.4)+uT*.02);vec3 pol=mix(vec3(.34,.135,.045),vec3(.022,.017,.026),smoothstep(-.50,.30,sky.y))*(.55+.95*sm1);vec3 bs=star(sky,36.,.93,300.,0.)*1.0;
+ vec3 c=mix(dark,pol+bs*.6,smoothstep(0.,1.,on));
+ // three layers of buildings
+ float gy=sky.y+.5;for(int k=0;k<3;k++){float s=k==0?19.:k==1?12.5:7.6;float bs2=k==0?.055:k==1?.020:-.055;float am=k==0?.20:k==1?.21:.20;float xx=p.x+float(k)*3.17+pan*0.;vec2 b=bld(xx,s,bs2,am);
+  if(gy<b.x){float far=k==0?1.:k==1?.5:.0;vec3 bc=mix(vec3(.0035,.0045,.008),vec3(.012,.017,.030),far);vec3 lit=mix(vec3(.0065,.0055,.0085),vec3(.075,.036,.020),far)*(1.+1.4*exp(-gy*7.)*vec3(1.,.6,.35));c=mix(bc,lit,on);
+   float fx=fract(xx*s);float edge=smoothstep(0.,.02,fx)*smoothstep(0.,.02,1.-fx);
+   float cw=k==0?230.:k==1?165.:112.;vec2 g=vec2(xx*cw*1.25,gy*cw);vec2 gi=floor(g),gf=fract(g);float win=step(.24,gf.x)*step(gf.x,.76)*step(.26,gf.y)*step(gf.y,.72);
+   float r=h2(gi+float(k)*31.);float litw=step(.52,r)*step(gy,b.x-.012)*edge;float off=h2(vec2(b.y,float(k)+2.))*.62+h2(gi+5.)*.25;float wo=1.-smoothstep(off,off+.06,uOut*1.02);
+   vec3 wc=mix(vec3(1.,.62,.28),vec3(.80,.90,1.),step(.86,h2(gi+11.)));c+=wc*win*litw*wo*(.12+1.5*pow(h2(gi+17.),2.5))*mix(1.25,.55,far);}}
+ c+=vec3(.60,.27,.10)*on*exp(-gy*9.)*.30;c+=vec3(1.,.55,.22)*on*.05*exp(-gy*14.);
+ if(gy<.5){vec2 a=vec2(p.x-.147,gy-.348);float rl=exp(-dot(a,a)*9000.)*on*(.5+.5*sin(uT*4.));c+=vec3(1.,.05,.03)*rl*1.2;}
+ float v=1.-.35*dot(p,p)*1.6;c*=v*uFade;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(h2(gl_FragCoord.xy+uT*60.)-.5)/110.;o=vec4(c,1.);}`;
+const gU = { uRes: { value: new THREE.Vector2(1080 * SS, 1920 * SS) }, uT: { value: 0 }, uOut: { value: 0 }, uPan: { value: 0 }, uFade: { value: 1 } };
+const gm = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: gU, vertexShader: 'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FS, depthTest: false }); const gs = new THREE.Scene(), gq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), gm); gq.frustumCulled = false; gs.add(gq); const gc = new THREE.Camera();
+const TC = 2.45;
+function render(t) { t = cl(t, 0, DUR);
+  if (t < TC) { const lon = -86 + 5 * t; U.uSpin.value = -lon * D2R; U.uCloudOff.value = .7; U.uCloud.value = .5; U.uNightB.value = 5.5; U.uSun.value.set(.80, .34, -.62).normalize(); U.uOff.value = sm(ramp(t, .55, 2.1)); U.uFade.value = 1 - sm(ramp(t, TC - .22, TC)); U.uExpo.value = 1.15; cam.position.copy(ll(24, 0, 4.15 - .16 * t)); cam.up.set(0, 1, 0); cam.lookAt(ll(27, 0, .52)); E.draw(cam, t);
+  } else { const u = t - TC; gU.uT.value = t; gU.uOut.value = sm(ramp(u, .55, 1.75)); gU.uPan.value = -.10 + .36 * eio(ramp(u, .9, 3.6)); gU.uFade.value = sm(ramp(u, 0, .25)); renderer.render(gs, gc); }
+  [[-.3, 2.2], [2.55, 4.15], [4.2, 99]].forEach(([a0, a1], i) => { const el = document.getElementById('c' + i); const p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
+  const n = document.getElementById('note'); n.textContent = t < TC ? 'city lights: NASA satellite data' : 'as a long-exposure camera sees it'; n.style.opacity = t < TC ? sm(ramp(t, .3, .7)) * (1 - ramp(t, 2.1, 2.3)) : sm(ramp(t, 4.4, 4.8)); }
+await ready(render);
+</script></body></html>

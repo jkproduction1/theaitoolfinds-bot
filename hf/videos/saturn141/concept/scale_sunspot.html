@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The biggest sunspot ever vs Earth</title>
+<!-- saturn141 r2. Facts: Guinness World Records: 8 April 1947, about 18 billion km2 (7 billion mi2), "equivalent to 36 times the surface area of the Earth" (BAA: ~6,000 millionths of the
+ hemisphere, matches). Scene scale: 1 unit = Earth radius; group drawn as two main spots + small ones with total area 18e9 km2 = 443 Earth-radius^2. Colours as in filtered photos. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov"><svg id="lines" width="1080" height="1920"></svg><div class="cap" id="c0">This is <span class="hb">Earth</span></div>
+<div class="cap" id="c1">And these are<br><span class="hb">sunspots from 1947</span></div><div class="cap" id="c2">36 times Earth's<br><span class="hb">entire surface</span></div>
+<div id="tg">Earth</div><div id="note">true size · Earth placed next to the Sun for comparison</div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, injectCSS, ready } from './studio.js';
+import { pass, SS } from './sky.js'; import { makeEarth, ll, D2R, CAPCSS } from './earth.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '#note{top:1625px}#tg{position:absolute;transform:translate(-50%,0);color:#fff;font-weight:800;font-size:50px;text-shadow:0 0 6px #000,0 3px 12px #000,0 0 26px #000;opacity:0}</style>');
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); document.getElementById('stage').prepend(renderer.domElement);
+const cam = new THREE.PerspectiveCamera(32, W / H, .05, 4000);
+const SP = `
+vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+// granulation: animated voronoi borders. returns 0 lane .. 1 cell centre
+float gran(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec2 q=h22(i+g);q=.5+.42*sin(uT*.8+6.283*q);float d=length(g+q-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return smoothstep(.0,.38,b-a);}
+// spots: xy centre, z umbra radius, w penumbra radius (Earth radii)
+const int NSP=9;const vec4 SPT[9]=vec4[9](vec4(-7.5,1.5,3.9,8.3),vec4(8.2,-2.0,3.2,7.0),vec4(-1.2,5.8,.9,2.3),vec4(1.2,-3.6,1.1,2.7),vec4(.6,1.6,.7,1.7),vec4(13.6,4.6,.8,2.0),vec4(-14.6,-4.6,.8,1.9),vec4(3.6,5.6,.45,1.1),vec4(-3.8,-7.2,.5,1.3));
+vec3 sunCol(vec2 p,float px,out float glow){
+ vec2 wp=p+vec2(fbm3(vec3(p*.22,1.))-.5,fbm3(vec3(p*.22,9.))-.5)*1.7;float um=0.,pen=0.,fil=0.;
+ for(int i=0;i<NSP;i++){vec4 s=SPT[i];vec2 q=wp-s.xy;q.x*=.92;float r=length(q),th=atan(q.y,q.x);float ir=1.+.34*(fbm3(vec3(cos(th)*1.7,sin(th)*1.7,float(i)*7.))-.5)*2.;r=r*1.05/ir;
+  float k=(r-s.z)/(s.w-s.z);float n=floor(250.*sqrt(s.w/8.));float a=th*n/6.2831853*1.6+1.5*n3(vec3(r*.8,th*4.,float(i)));float flow=uT*.5;
+  float f1=n3(vec3(a,r*.55-flow,float(i)*3.)),f2=n3(vec3(a*2.7,r*1.3-flow*1.4,float(i)*3.+9.));float ff=f1*.55+f2*.45;
+  float edge=(ff-.5)*.34+(n3(vec3(th*5.,r*.3,float(i)+50.))-.5)*.30;float pp=1.-smoothstep(.86,1.06,k+edge);float uu=1.-smoothstep(-.12,.16,k+edge*1.3);if(pp>pen){pen=pp;fil=ff*(.75+.35*clamp(k,0.,1.));}um=max(um,uu);}
+ vec2 gp=p+.25*vec2(n3(vec3(p*3.,1.))-.5,n3(vec3(p*3.,6.))-.5);float g=gran(gp*4.6)*.60+gran(gp*9.5+7.)*.40;float vis=smoothstep(.45,.08,px*4.6);g=mix(.72,g,vis);float big=fbm3(vec3(p*.35,uT*.1));
+ float I=mix(.46,.86,g)*(.66+.68*big);
+ float fp=mix(.13,.62,smoothstep(.30,.75,fil));I=mix(I,fp,pen);float ui=.018+.05*fbm3(vec3(p*1.3,uT*.15))*fbm3(vec3(p*3.,2.));I=mix(I,ui,um);
+ float fac=smoothstep(.60,.78,fbm(vec3(p*.55+3.,uT*.05)))*(1.-pen)*exp(-dot(p,p)*.0018);I+=fac*.35;glow=I;
+ return mix(mix(vec3(.55,.045,.004),vec3(1.05,.235,.018),smoothstep(0.,.5,I)),vec3(1.45,.62,.13),smoothstep(.45,1.10,I))*I*1.18;}
+`;
+const SUN = pass(renderer, SP + `uniform vec3 uE;
+void main(){vec3 ro,rd;ray(ro,rd);const float R=109.;vec3 C=vec3(0.,0.,-R);vec2 e=sph(ro,rd,C,R);vec3 c=bgc(rd)*.4;float tc=dot(C-ro,rd);vec3 pc=ro+rd*max(tc,0.);float d=(length(pc-C)-R);
+ if(e.x>0.){vec3 p=ro+rd*e.x,n=(p-C)/R;float mu=max(dot(n,-rd),0.);vec2 q=vec2(atan(n.x,n.z),asin(n.y))*R;float px=e.x*2.*tan(.279)/uRes.y/max(mu,.15);float gl;c=sunCol(q,px,gl);c*=mix(.30,1.,pow(mu,.55))*vec3(1.,mix(.72,1.,mu),mix(.45,1.,mu));
+  // faint shadow/occlusion is not physical here; only the limb glow
+  c+=vec3(1.,.28,.05)*pow(1.-mu,4.)*.35;}
+ else{float an=atan(pc.y-C.y,pc.x-C.x);float pr=fbm(vec3(an*46.,d*.30-uT*.15,uT*.1));c+=vec3(1.4,.36,.06)*(exp(-d*.55)*1.0+exp(-d*.12)*.26*(0.4+pr));float pm=smoothstep(.52,.80,fbm(vec3(an*30.+2.,d*.16,uT*.08))+.22*exp(-d*.3)-.05)*exp(-d*.16);c+=vec3(1.5,.30,.06)*pm*.8;}
+ fin(c);}`);
+// Earth pass: same shader as spin140, rendered only inside its disc (transparent outside)
+const E = await makeEarth(renderer); const eScene = E; renderer.setPixelRatio(SS); renderer.setSize(W, H); renderer.autoClear = false;
+E.mat.transparent = true; E.mat.fragmentShader = E.mat.fragmentShader.replace('o=vec4(x,1.);', 'float ea=0.;{float tc=-dot(ro,rd);float dd=length(ro+rd*tc);float px=length(ro)*2.*tan(.279)/uRes.y;ea=1.-smoothstep(1.-px*.7,1.+px*.7,dd);float ha=exp(-max(dd-1.,0.)*70.)*.55;ea=max(ea,ha);}o=vec4(x,ea);'); E.mat.needsUpdate = true; E.u.uRes.value.set(W * SS, H * SS);
+const $ = i => document.getElementById(i), tv = V(0, 0, 0); const EP = V(-3.0, -10.2, 6);
+const ecam = new THREE.PerspectiveCamera(32, W / H, .05, 4000);
+function render(t) { t = cl(t, 0, DUR); renderer.clear(); const k = eio(ramp(t, 1.05, 3.5)); const dist = 7.2 * Math.pow(90 / 7.2, k) * (1 - .035 * ramp(t, 3.5, 6.33)); const tgt = EP.clone().lerp(V(-.4, -2.0, 0), eio(ramp(t, 1.05, 3.3)));
+  cam.position.copy(tgt).add(V(Math.sin(.12 * (1 - k) + .01 * t) * dist, -.20 * dist * (1 - .55 * k), dist * .985)); cam.up.set(0, 1, 0); cam.lookAt(tgt); SUN.u.uExpo.value = .92; SUN.draw(cam, t);
+  // Earth in its own frame
+  ecam.position.copy(cam.position).sub(EP); ecam.quaternion.copy(cam.quaternion); ecam.updateMatrixWorld(); E.u.uSun.value.set(-.62, .30, .72).normalize(); E.u.uSpin.value = (95 + t * 5) * D2R; E.u.uCloudOff.value = .2; E.u.uExpo.value = 1.12; E.draw(ecam, t);
+  tv.copy(EP).project(cam); const x = (tv.x + 1) / 2 * W, y = (1 - tv.y) / 2 * H, rr = 1 / Math.tan(16 * D2R) * H / 2 / cam.position.distanceTo(EP); const a = sm(ramp(t, 3.2, 3.6)); $('lines').innerHTML = `<g opacity="${a}"><circle cx="${x}" cy="${y}" r="${rr + 16}" fill="none" stroke="#fff" stroke-width="5" style="filter:drop-shadow(0 0 6px #000)"/></g>`; $('tg').style.opacity = a; $('tg').style.left = x + 'px'; $('tg').style.top = (y + rr + 26) + 'px';
+  [[-.3, 1.4], [1.6, 3.7], [3.8, 99]].forEach(([a0, a1], i) => { const el = $('c' + i); const p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; }); $('note').style.opacity = sm(ramp(t, 1.8, 2.2)); }
+await ready(render);
+</script></body></html>

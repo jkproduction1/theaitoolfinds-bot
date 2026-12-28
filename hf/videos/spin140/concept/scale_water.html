@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { W, H, DUR, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
 import { makeEarth, ll, D2R, CAPCSS } from './earth.js';
-injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + `.dim{position:absolute;color:#fff;font-weight:800;font-size:64px;letter-spacing:-1.5px;white-space:nowrap;opacity:0;transform:translate(-50%,0);text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.7),0 4px 30px #000}.dim small{display:block;font-size:36px;font-weight:600;letter-spacing:0;color:#d4e6f5}</style>`);
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + `.dim{position:absolute;color:#fff;font-weight:800;font-size:64px;letter-spacing:-1.5px;white-space:nowrap;opacity:0;transform:translate(-50%,0);text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.7),0 4px 30px #000}.dim small{display:block;font-size:40px;font-weight:800;letter-spacing:-.5px;color:#fff;text-shadow:0 0 5px #000,0 2px 8px #000,0 0 24px #000}</style>`);
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); document.getElementById('stage').prepend(renderer.domElement);
 const cam = new THREE.PerspectiveCamera(32, W / H, .01, 100); const E = await makeEarth(renderer); const U = E.u; const tv = new THREE.Vector3();
 const R1 = 1385 / 12742, R2 = R1 * Math.cbrt(1 - .9654); const LAT = 33, LON = 0; // ball sits over the camera meridian
@@ -31,7 +31,7 @@ function render(t) { t = cl(t, 0, DUR); const gl = -52 - 42 * eio(ramp(t, .2, 2.
   let s = ''; const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
   const br = (c, r, a, id, dy) => { const el = document.getElementById(id); el.style.opacity = a; if (a < .01) return; const [x0] = px(c.clone().addScaledVector(right, -r)), [x1] = px(c.clone().addScaledVector(right, r)); const [cx, cy] = px(c); const rr = (x1 - x0) / 2, y = cy + rr + dy, g = eout(a);
     const l = cx - rr * g, q = cx + rr * g; s += `<g opacity="${a}" stroke="#fff" stroke-width="5" stroke-linecap="round" style="filter:drop-shadow(0 2px 6px #000)"><line x1="${l}" y1="${y}" x2="${q}" y2="${y}"/><line x1="${l}" y1="${y - 16}" x2="${l}" y2="${y + 16}"/><line x1="${q}" y1="${y - 16}" x2="${q}" y2="${y + 16}"/></g>`; el.style.left = cx + 'px'; el.style.top = (y + 26) + 'px'; };
-  br(B, R1, sm(ramp(t, 2.9, 3.3)) * (1 - sm(ramp(t, 3.95, 4.15))), 'd1', 40); br(b2, R2, sm(ramp(t, 4.9, 5.3)), 'd2', 40);
+  br(B, R1, sm(ramp(t, 2.2, 2.5)) * (1 - sm(ramp(t, 3.95, 4.15))), 'd1', 40); br(b2, R2, sm(ramp(t, 4.9, 5.3)), 'd2', 40);
   { const a = sm(ramp(t, 4.2, 4.7)); if (a > 0) { const [cx, cy] = px(B), [x1, y1] = px(B.clone().addScaledVector(right, R1)); const rr = Math.hypot(x1 - cx, y1 - cy); s += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="rgba(120,200,255,.05)" stroke="#bfe6ff" stroke-width="4" stroke-dasharray="16 14" stroke-dashoffset="${-t * 14}" opacity="${a * .85}"/>`; } }
   document.getElementById('lines').innerHTML = s;
   [[.1, 2.0], [2.1, 4.0], [4.1, 99]].forEach(([a0, a1], i) => { const el = document.getElementById('c' + (i + 1)); const p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });

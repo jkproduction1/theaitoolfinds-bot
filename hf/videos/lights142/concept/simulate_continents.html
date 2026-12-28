@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>All continents crash into one</title>
+<!-- lights142 r1. Facts: University of Bristol 25 Sep 2023 (Farnsworth et al., Nature Geoscience 16, 901): supercontinent Pangea Ultima expected within the next 250 million
+ years; widespread 40-50 C; only 8-16 % of land habitable for mammals. Plate paths simplified (after Scotese's Pangea Ultima idea: the Atlantic closes). -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov"><svg id="lines" width="1080" height="1920"></svg>
+<div class="cap" id="c0">The Atlantic<br><span class="hb">closes again</span></div>
+<div class="cap" id="c1">Every continent<br><span class="hb">crashes into one</span></div>
+<div class="cap" id="c2">Too hot for<br><span class="hb">most mammals</span></div>
+<div id="yr"></div><div id="note">plate paths simplified · University of Bristol, 2023</div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
+import { makeEarth, plateRot, mv, ll, D2R, CAPCSS } from './earth.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + `#yr{position:absolute;left:0;right:0;top:1395px;text-align:center;color:#fff;font-weight:800;font-size:84px;letter-spacing:-2px;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #000,0 4px 34px #000}</style>`);
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); document.getElementById('stage').prepend(renderer.domElement);
+const cam = new THREE.PerspectiveCamera(32, W / H, .01, 100); const E = await makeEarth(renderer); const U = E.u; U.uPl.value = 1;
+// Atlantic closing = the real opening rotations run backwards (Bullard et al. 1965 fit): N.America 67.6N 12W 74.8deg, S.America 44N 30.6W 57deg
+const P = [[[67.6, -12, 74.8]], [[44, -30.6, 57]], [], [[0, 100, 5]], [[0, 130, 4]], mv(-25, 134, -10, 80, 40), mv(-85, 60, -48, 55, -40)];
+function render(t) { t = cl(t, 0, DUR); const k = .0 + 1.0 * eio(ramp(t, .25, 4.35)); P.forEach((p, i) => plateRot(U.uRot.value[i], p, i === 5 || i === 6 ? eio(ramp(t, .4, 4.6)) : k));
+  const lon = -34 + 42 * eio(ramp(t, .6, 4.6)) + 1.5 * t; U.uSpin.value = -lon * D2R; U.uCloudOff.value = .5 + .12 * t; U.uCloud.value = .55 - .35 * sm(ramp(t, 3, 4.6)); U.uHot.value = sm(ramp(t, 3.7, 5.1)); U.uSun.value.set(-.5, .38, .78).normalize(); U.uExpo.value = 1.05;
+  cam.position.copy(ll(8, 0, 6.05 - .45 * eio(ramp(t, 2.5, 5.6)))); cam.up.set(0, 1, 0); cam.lookAt(0, .10, 0); E.draw(cam, t);
+  const y = Math.round(250 * k / 5) * 5; document.getElementById('yr').textContent = y < 5 ? 'Today' : '+' + y + ' million years';
+  [[-.3, 1.7], [1.75, 4.0], [4.05, 99]].forEach(([a0, a1], i) => { const el = document.getElementById('c' + i); const p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
+  document.getElementById('note').style.opacity = sm(ramp(t, .5, .9)); }
+await ready(render);
+</script></body></html>

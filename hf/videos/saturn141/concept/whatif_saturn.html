@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>What if you fell into Saturn</title>
+<!-- saturn141 r0. Facts (science.nasa.gov/saturn/facts): main rings typically about 30 ft (10 m) thick; equatorial winds 1,600 ft/s = 1,090 mph; "doesn't have a true surface";
+ pressure and temperature deep inside "would crush, melt, and vaporize any spacecraft". Saturn picture: Solar System Scope CC BY 4.0. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov"><div class="cap" id="c0">Its giant rings are only<br><span class="hb">30 feet thick</span></div>
+<div class="cap" id="c1">You fall through<br><span class="hb">1,000 mph winds</span></div><div class="cap" id="c2">No ground. Pressure<br><span class="hb">crushes you</span></div><div id="note"></div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, V, injectCSS, ready } from './studio.js';
+import { RoomEnvironment } from './RoomEnvironment.js'; import { pass, tex, SS } from './sky.js'; import { CAPCSS } from './earth.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '</style>');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); document.getElementById('stage').prepend(renderer.domElement); renderer.setPixelRatio(SS); renderer.setSize(W, H); renderer.autoClear = false;
+const cam = new THREE.PerspectiveCamera(36, W / H, .01, 200);
+const A = pass(renderer, `uniform sampler2D tS;
+float rnd1(float x){return h31(vec3(floor(x),3.,7.));}float n1(float x){float f=fract(x);f=f*f*(3.-2.*f);return mix(rnd1(x),rnd1(x+1.),f);}
+vec4 ring(float r){ // real radii in Saturn radii: C 1.24-1.53, B 1.53-1.95, Cassini 1.95-2.03, A 2.03-2.27, Encke 2.214
+ float d=0.;float fine=.55*n1(r*160.)+.30*n1(r*420.)+.15*n1(r*900.);
+ if(r>1.24&&r<1.527)d=.10+.22*fine*smoothstep(1.24,1.5,r);else if(r>=1.527&&r<1.95)d=.62+.48*fine;else if(r>=1.95&&r<2.03)d=.05+.10*fine;else if(r>=2.03&&r<2.27)d=.50+.22*fine;
+ d*=1.-.95*smoothstep(.006,.002,abs(r-2.214));d*=smoothstep(1.235,1.25,r)*(1.-smoothstep(2.262,2.27,r));
+ vec3 c=mix(vec3(.42,.34,.26),vec3(.86,.74,.57),clamp(d*.75+.35*fine,0.,1.));return vec4(c,clamp(d,0.,1.));}
+void main(){vec3 ro,rd;ray(ro,rd);vec3 S=uSun;const float ob=.902;vec3 k=vec3(1.,1./ob,1.);vec3 r2=ro*k,d2=rd*k;float L=length(d2);d2/=L;vec2 e=sph(r2,d2,vec3(0),1.);float ts=e.x>0.?e.x/L:1e9;
+ vec3 c=bgc(rd);
+ if(ts<1e8){vec3 p=ro+rd*ts,n=normalize(p*k*k),m=normalize(p*k);vec3 mr=rotY(m,uT*.05);vec3 tx=lin(textureLod(tS,uvOf(mr),0.).rgb);float lat=m.y;float bf=fbm(vec3(lat*46.,atan(m.x,m.z)*1.6+uT*.02,1.))-.5;float bz=n1(lat*70.+bf*2.)*.6+n1(lat*170.+bf*5.)*.4;tx*=.80+.42*bz;tx=mix(tx,tx*vec3(1.08,.98,.82),.7);
+  float nl=dot(n,S);float lit=smoothstep(-.03,.22,nl)*max(nl,0.)+.0;float t0=-p.y/S.y;float sh=1.;if(t0>0.){vec3 q=p+S*t0;float r=length(q.xz);sh=1.-.88*ring(r).a;}
+  c=tx*lit*sh*1.75*vec3(1.05,.95,.80)+tx*.010;float mu=max(dot(n,-rd),0.);c*=.55+.5*mu;c+=vec3(1.,.78,.50)*pow(1.-mu,4.)*.35*smoothstep(-.1,.4,nl);}
+ float tr=-ro.y/rd.y;if(tr>0.&&tr<ts){vec3 p=ro+rd*tr;float r=length(p.xz);vec4 g=ring(r);if(g.a>0.){vec2 s=sph(p*k,normalize(S*k),vec3(0),1.);float sd=s.y>0.&&s.x>-9.&&dot(p,S)<0.?.03:1.;if(s.x<0.)sd=1.;
+   float near=smoothstep(.55,.05,tr);float gr=mix(1.,.45+1.2*n3(p*900.),near);float fw=pow(max(dot(rd,S),0.),6.);vec3 rc=g.rgb*(1.05+fw*1.6)*sd*gr;c=mix(c,rc*.80,g.a*.96);}}
+ fin(c);}`, { tS: await tex('saturn.jpg') });
+const B = pass(renderer, `uniform float uDeep,uFlash;
+float hmap(vec2 q){float a=n3(vec3(q*.085,1.)),b=n3(vec3(q*.21+a*2.,5.));return -7.+13.*pow(a,1.7)+5.5*b*b;}
+float field(vec3 p,int hq){vec3 w=p+vec3(uT*2.2,0.,uT*.3);float h=hmap(w.xz*vec2(.75,1.));float d=(h-p.y)*.42;if(d<-1.6)return 0.;float f=n3(w*.55)*.55+n3(w*1.25+3.)*.28;if(hq>0)f+=n3(w*2.9+7.)*.13+n3(w*6.3)*.07;else f+=.10;return clamp(d+(f-.52)*3.1,0.,1.);}
+void main(){vec3 ro,rd;ray(ro,rd);vec3 S=uSun;float D=uDeep;
+ vec3 zen=mix(vec3(.38,.235,.125),vec3(.010,.005,.004),D),hor=mix(vec3(.88,.46,.18),vec3(.10,.030,.010),D),low=mix(vec3(.60,.27,.09),vec3(.020,.006,.003),D);
+ float y=rd.y;vec3 sky=mix(hor,zen,smoothstep(-.02,.62,y));sky=mix(sky,low,smoothstep(.0,-.5,y));float su=max(dot(rd,S),0.);sky+=vec3(1.5,.95,.48)*(pow(su,500.)*6.+pow(su,40.)*.45+pow(su,6.)*.16)*(1.-D);
+ vec3 lc=mix(vec3(1.18,.70,.33),vec3(.20,.075,.026),D),am=mix(vec3(.155,.078,.040),vec3(.016,.007,.005),D);
+ vec3 col=vec3(0);float T=1.;float t=.6+.35*h31(vec3(gl_FragCoord.xy,1.));float ph=.55+1.5*pow(su,5.);
+ for(int i=0;i<96;i++){vec3 p=ro+rd*t;if(p.y>14.&&rd.y>0.)break;if(p.y>14.){t+=max((p.y-14.)*.8,.3);continue;}float d=field(p,1);d*=smoothstep(1.5,4.,t);float st=.24+t*.021;if(d>.01){float o1=field(p+S*.7,0),o2=field(p+S*1.9,0),o3=field(p+S*4.2,0);float od=o1*.9+o2*1.5+o3*2.2;float li=exp(-od*.95)+.22*exp(-od*.22);float pw=1.-exp(-d*3.2);
+   vec3 cc=am*(1.1+.09*p.y)*(.6+.6*pw)+lc*li*ph*pw;float fd=length(p-ro-vec3(5.,-2.,-17.));cc+=vec3(.70,.82,1.30)*uFlash*exp(-fd*.30)*4.*(.15+pw);float a=1.-exp(-d*st*1.9);cc=mix(sky,cc,exp(-t*mix(.014,.030,D)));col+=T*a*cc;T*=1.-a;if(T<.02)break;}t+=st;if(t>70.)break;}
+ col+=T*sky;vec2 v=gl_FragCoord.xy/uRes-.5;
+ // wind streaks
+ vec2 sp=vec2(gl_FragCoord.x/uRes.y*3.+uT*5.,gl_FragCoord.y/uRes.y*150.);float st=n3(vec3(sp.x*1.2,floor(sp.y),4.));col+=hor*smoothstep(.88,.99,st)*.05*(1.-uDeep*.5);
+ col*=1.-dot(v,v)*(.7+1.1*uDeep);fin(col);}`, { uDeep: 0, uFlash: 0 });
+// ===== you: a small falling astronaut
+const oS = new THREE.Scene(), oC = new THREE.PerspectiveCamera(26, W / H, .1, 100); oC.position.z = 20; const man = new THREE.Group(); oS.add(man);
+{ const pm = new THREE.PMREMGenerator(renderer); oS.environment = pm.fromScene(new RoomEnvironment(), .04).texture; oS.environmentIntensity = .35; }
+const suit = new THREE.MeshStandardMaterial({ color: '#cfc4b2', roughness: .8 }), grey = new THREE.MeshStandardMaterial({ color: '#6d6f75', roughness: .6, metalness: .3 }), vis = new THREE.MeshStandardMaterial({ color: '#c98a2c', roughness: .12, metalness: 1 }), red = new THREE.MeshStandardMaterial({ color: '#ff4b1f', roughness: .6 });
+const cap = (r, l, m, p, x, y, z, rx = 0, rz = 0) => { const g = new THREE.Group(); const o = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 8, 24), m); o.position.y = -l / 2; g.add(o); g.position.set(x, y, z); g.rotation.set(rx, 0, rz); p.add(g); return g; };
+{ const t = new THREE.Mesh(new THREE.CapsuleGeometry(.36, .5, 10, 32), suit); t.scale.z = .8; man.add(t); const pk = new THREE.Mesh(new THREE.BoxGeometry(.66, .84, .34, 4, 4, 4), suit); pk.position.set(0, .08, -.4); man.add(pk); const pt = new THREE.Mesh(new THREE.BoxGeometry(.5, .2, .06), grey); pt.position.set(0, .3, -.59); man.add(pt);
+  const h = new THREE.Mesh(new THREE.SphereGeometry(.33, 40, 30), suit); h.position.y = .80; man.add(h); const v = new THREE.Mesh(new THREE.SphereGeometry(.29, 40, 30), vis); v.position.set(0, .81, .10); v.scale.set(1, .86, .92); man.add(v); const nk = new THREE.Mesh(new THREE.TorusGeometry(.25, .06, 12, 40), grey); nk.rotation.x = Math.PI / 2; nk.position.y = .52; man.add(nk); const cp = new THREE.Mesh(new THREE.BoxGeometry(.34, .22, .08), grey); cp.position.set(0, .14, .30); man.add(cp); }
+const aL = cap(.125, .42, suit, man, .38, .36, 0, 0, 1.9), aR = cap(.125, .42, suit, man, -.38, .36, 0, 0, -1.7), lL = cap(.155, .5, suit, man, .18, -.42, 0, .1, .45), lR = cap(.155, .5, suit, man, -.18, -.42, 0, -.1, -.35); const lim = [];
+for (const [a, l, rx, rz, k] of [[aL, .42, -.6, .5, 0], [aR, .42, -.5, -.6, 0], [lL, .5, .8, 0, 1], [lR, .5, 1.1, 0, 1]]) { const f = cap(k ? .135 : .11, k ? .46 : .36, suit, a, 0, -l, 0, rx, rz); lim.push([a, f, a.rotation.clone(), f.rotation.clone()]); const e = new THREE.Mesh(new THREE.SphereGeometry(k ? .17 : .13, 20, 16), grey); e.position.set(0, -(k ? .56 : .46), k ? .06 : 0); if (k) e.scale.set(.85, .7, 1.35); f.add(e); const b = new THREE.Mesh(new THREE.TorusGeometry(k ? .15 : .125, .022, 8, 28), red); b.rotation.x = Math.PI / 2; b.position.y = -.12; f.add(b); }
+const key = new THREE.DirectionalLight('#ffd9a0', 4); key.position.set(-4, 3, -4); const rim = new THREE.DirectionalLight('#ffb060', 3); rim.position.set(3, 5, -5); const fl = new THREE.HemisphereLight('#ffd6a0', '#a85a22', .9); oS.add(key, rim, fl);
+const $ = i => document.getElementById(i), T1 = 2.15;
+function render(t) { t = cl(t, 0, DUR); renderer.clear(); const f1 = 1 - sm(ramp(t, T1 - .22, T1));
+  if (t < T1) { const k = eio(ramp(t, .5, T1 + .5)); renderer.toneMapping = THREE.NoToneMapping; A.u.uSun.value.set(-.72, .36, .58).normalize(); const p0 = V(-1.1, 1.42, 5.6), p1 = V(.55, .30, 1.35); cam.position.lerpVectors(p0, p1, k); cam.position.x += .12 * t; cam.up.set(.16 * (1 - k), 1, 0); cam.lookAt(V(.12, -.10, 0).lerp(V(-.1, .12, 0), k)); A.u.uExpo.value = 1.15; A.u.uFade.value = 1; A.draw(cam, t);
+    if (f1 < 1) { B.u.uFade.value = 1; } }
+  if (t >= T1 - .001) { const u = t - T1, deep = sm(ramp(t, 3.75, 5.0)); cam.up.set(.10 * Math.sin(u * .9), 1, 0); cam.position.set(2.5 * u, 17.5 - 1.7 * u - 1.2 * deep, -1.2 * u); cam.lookAt(cam.position.clone().add(V(.08 * Math.sin(u), -.20 - .03 * u, -1))); B.u.uSun.value.set(-.34, .16, -.92).normalize(); B.u.uDeep.value = deep; const fla = Math.max(Math.exp(-Math.abs(t - 4.95) * 16), .8 * Math.exp(-Math.abs(t - 5.2) * 22), .9 * Math.exp(-Math.max(0, t - 5.75) * 5) * ramp(t, 5.7, 5.75)); B.u.uFlash.value = fla; B.u.uExpo.value = 1.0; B.u.uFade.value = 1; B.draw(cam, t);
+    const a = eout(ramp(u, .0, .9)); const cr = sm(ramp(t, 4.9, 6.3)); man.position.set(.15 + .35 * Math.sin(u * 1.3), 4.2 - 4.9 * a - .25 * Math.sin(u * 1.7), 0); man.rotation.set(-.95 + .35 * Math.sin(u * 1.2), .5 + u * .55, .35 + .4 * Math.sin(u * .9)); man.scale.set(1.55 - .10 * cr, 1.55 - .16 * cr, 1.55 - .10 * cr).multiplyScalar(.52 - .10 * ramp(u, 0, 4)); lim.forEach(([p, q, r0, r1], i) => { p.rotation.z = r0.z + .28 * Math.sin(t * 5.2 + i * 1.7) * (1 - .6 * cr); p.rotation.x = r0.x + .3 * Math.sin(t * 4.3 + i * 2.1); q.rotation.x = r1.x + .3 * Math.sin(t * 6.1 + i) + .5 * cr; });
+    key.intensity = 5 * (1 - deep) + .3; rim.intensity = 3 - 1.2 * deep + 6 * fla; rim.color.set(fla > .2 ? '#cfe0ff' : '#ffb060'); fl.intensity = .55 - .48 * deep; oS.environmentIntensity = .16 * (1 - .8 * deep); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.clearDepth(); renderer.render(oS, oC); }
+  [[-.3, 1.95], [2.25, 4.0], [4.1, 99]].forEach(([a0, a1], i) => { const el = $('c' + i); const p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
+  const n = $('note'); n.textContent = t < T1 ? 'main rings, typical thickness · NASA' : 'NASA data · clouds stylised'; n.style.opacity = sm(ramp(t, .3, .7)); }
+await ready(render);
+</script></body></html>
