@@ -10668,5 +10668,46 @@
    "visuals": 17,
    "ending": 4
   }
+ },
+ {
+  "name": "spin140",
+  "date": "2026-12-29",
+  "score": 64,
+  "mode": "full",
+  "features": {
+   "hook": 0.23,
+   "hook_words": 11,
+   "hook_end_s": 3.84,
+   "tool_named_s": null,
+   "payoff": 0.5,
+   "wps": 1.49,
+   "dur_s": 31.7,
+   "words": 45,
+   "pace": 0.0,
+   "length": 0.85,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 2.75,
+   "visual_changes": 98,
+   "visuals": 0.9,
+   "ending": 0.93,
+   "angle": null,
+   "topic": 0.5
+  },
+  "flags": [
+   "hook končí v 3.8 s (cíl ≤2,5 s)",
+   "video má 32 s (cíl 18–31 s; všechna IG videa nad 33 s měla ≤23k)",
+   "post.json nemá \"angle\" (typ tématu) → topic 0,5"
+  ],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
  }
 ]
