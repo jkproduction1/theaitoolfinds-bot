@@ -48,6 +48,9 @@ Garamond italic + JetBrains Mono. Orange pill **@theaitoolfinds** always at y≈
 - Motion like After Effects: long ease-outs on arrivals (expo.out), springy pops (back.out), blur-in/blur-out,
   short exits, overlap, motion blur on. A new visual every 2–3 s. Hook frame (t=0) already shows the visual.
 - Sound: ElevenLabs voice, our music (t1 energetic / t2 chill / t3 dark rebel) at ~0.10, and SUBTLE sfx
+- **Music ducks under the voice (Jan, 2026-12-29, always):** `hf/render.sh` ends with `hf/mix.py`, which remixes the stems:
+  music full (MUSIC_GAP 0.13) while results play, ~11 dB lower while the voice talks (sidechain), whole video -14 LUFS / -1 dBTP.
+  Jan: the music was too loud under the voice and every video was too quiet. Re-run `python3 hf/mix.py <name>` alone to remix without re-rendering.
   (soft click on label boxes, pop on cards, faint whoosh on cuts): felt more than heard (house.write_sfx).
 - Reference build: `hf/videos/claude7/build.py` (listicle), `hf/videos/opencode/build.py` (tool),
   `hf/videos/rea/build_reference.py` (first film). Copy the closest one and change scenes, don't start blank.
