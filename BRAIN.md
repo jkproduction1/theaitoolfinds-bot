@@ -49,7 +49,7 @@ Garamond italic + JetBrains Mono. Orange pill **@theaitoolfinds** always at y≈
   short exits, overlap, motion blur on. A new visual every 2–3 s. Hook frame (t=0) already shows the visual.
 - Sound: ElevenLabs voice, our music (t1 energetic / t2 chill / t3 dark rebel) at ~0.10, and SUBTLE sfx
 - **Voice loud, music steady and low (Jan, 2026-12-29, always):** `hf/render.sh` ends with `hf/mix.py`, which remixes the stems:
-  voice compressed + loud, music one steady MUSIC_VOL 0.08 that is clearly audible in the background (no ducking; 0.045 was too quiet), whole video -12 LUFS / -1 dBTP (Jan found -15 too quiet).
+  voice compressed + loud, music one steady MUSIC_VOL 0.07 that is clearly audible in the background (no ducking; 0.045 was too quiet), whole video -12 LUFS / -1 dBTP (Jan found -15 too quiet).
   Re-run `python3 hf/mix.py <name>` alone to remix without re-rendering.
   (soft click on label boxes, pop on cards, faint whoosh on cuts): felt more than heard (house.write_sfx).
 - Reference build: `hf/videos/claude7/build.py` (listicle), `hf/videos/opencode/build.py` (tool),

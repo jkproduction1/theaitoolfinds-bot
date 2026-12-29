@@ -4,7 +4,7 @@ Voice loud, music one steady low level under it (no ducking: Jan, 2026-12-29, "o
 Then the whole mix is normalised to -12 LUFS / -1 dBTP (loud on a phone; Jan found -15 too quiet). Video stream is copied untouched.
 
 Stems come from the <audio> clips in hf/work/<name>/index.html: #vo (voice), #mus (music), #fx (sfx).
-MUSIC_VOL (env, default 0.08) = steady music level; the data-volume in index.html is ignored.
+MUSIC_VOL (env, default 0.07) = steady music level; the data-volume in index.html is ignored.
 Called automatically at the end of hf/render.sh; safe to re-run on its own (no re-render needed).
 """
 import os, re, subprocess, sys
@@ -20,7 +20,7 @@ vo, mus, fx = clips.get("vo"), clips.get("mus"), clips.get("fx")
 if not (vo and mus):
     sys.exit("mix: no #vo/#mus clip, keeping the rendered audio")
 final = W / "renders" / "final.mp4"
-gap = float(os.getenv("MUSIC_VOL", "0.08"))
+gap = float(os.getenv("MUSIC_VOL", "0.07"))
 
 def inp(c):
     return ["-i", str(W / c["src"])]
