@@ -1,7 +1,7 @@
 """hf/mix.py <name>  -> remix the audio of hf/work/<name>/renders/final.mp4 from its stems (Jan, 2026-12-29).
 
 Voice loud, music one steady low level under it (no ducking: Jan, 2026-12-29, "one level, voice loud, music quieter").
-Then the whole mix is normalised to -12 LUFS / -1 dBTP (loud on a phone; Jan found -15 too quiet). Video stream is copied untouched.
+Then the whole mix is normalised to -14 LUFS / -1.5 dBTP (Instagram level, clean: no clipping, voice quality kept). Video stream is copied untouched.
 
 Stems come from the <audio> clips in hf/work/<name>/index.html: #vo (voice), #mus (music), #fx (sfx).
 MUSIC_VOL (env, default 0.07) = steady music level; the data-volume in index.html is ignored.
@@ -34,18 +34,26 @@ args = ["ffmpeg", "-v", "error", "-y", "-i", str(final)] + inp(vo) + inp(mus) + 
 dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(final)],
                      capture_output=True, text=True).stdout.strip()
 f = [place(1, vo, vo.get("data-volume", 1), "v0"),
-     # voice: compressed + boosted so it sounds full and loud on a phone speaker
-     "[v0]acompressor=threshold=0.08:ratio=4:attack=5:release=120:makeup=2.5[v]",
+     # voice: gentle compression only (keeps the ElevenLabs quality; no squashing)
+     "[v0]acompressor=threshold=0.1:ratio=2:attack=10:release=150:makeup=1.5[v]",
      place(2, mus, gap, "m"),
      ]
 mixin = "[v][m]"
 if fx:
     f.append(place(3, fx, fx.get("data-volume", 1), "x")); mixin += "[x]"
 n = 3 if fx else 2
-f.append(f"{mixin}amix=inputs={n}:normalize=0:duration=longest,atrim=duration={dur},"
-         "loudnorm=I=-12:TP=-1:LRA=7,alimiter=limit=0.84,aresample=48000[out]")
+f.append(f"{mixin}amix=inputs={n}:normalize=0:duration=longest,atrim=duration={dur}[out]")
+wav = final.with_name("mix.wav")
+subprocess.run(args + ["-filter_complex", ";".join(f), "-map", "[out]", "-ar", "48000", str(wav)], check=True)
+# Instagram level: -14 LUFS, true peak -1.5 dBTP, two-pass linear loudnorm = one clean gain change, no limiter distortion
+import json
+m = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                    "-f", "null", "-"], capture_output=True, text=True).stderr
+j = json.loads(m[m.rindex("{"):m.rindex("}") + 1])
+ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+      f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}")
 tmp = final.with_name("final_mix.mp4")
-subprocess.run(args + ["-filter_complex", ";".join(f), "-map", "0:v", "-map", "[out]", "-c:v", "copy",
-                       "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], check=True)
-tmp.replace(final)
-print(f"mix: voice + steady music {gap}, -12 LUFS -> {final}")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(final), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-af", ln + ",aresample=48000",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], check=True)
+tmp.replace(final); wav.unlink()
+print(f"mix: voice + steady music {gap}, -14 LUFS / -1.5 dBTP -> {final}")
