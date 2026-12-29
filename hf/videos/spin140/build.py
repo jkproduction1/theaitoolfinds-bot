@@ -277,5 +277,5 @@ F2('#end',{scale:1},{scale:1.04,duration:Math.max(1,DUR-END-0.3),ease:'none'},EN
 {let gx=[-200,260,-120,300,-260],gy=[200,700,-100,500,0];for(let i=0;i<Math.ceil(DUR/2.6);i++){const a=i%5,b=(i+1)%5;F2('#glow',{x:gx[a]+200,y:gy[a]-200},{x:gx[b]+200,y:gy[b]-200,duration:2.6,ease:'sine.inOut'},i*2.6);}}
 """
 JS = JS.replace("__SCENES__", "").replace("__TY__", json.dumps(TY)).replace("__KP__", json.dumps(KEYPOS)).replace("__CMD__", CMD).replace("__END__", str(END))
-F.write(CSS, JS, music_vol=0.10)
+F.write(CSS, JS, music_vol=0.065)  # Jan 12-29: voice too quiet vs music
 _ix = W / "index.html"; _ix.write_text(_ix.read_text().replace('data-motion-blur="on"', 'data-motion-blur="off"'))
