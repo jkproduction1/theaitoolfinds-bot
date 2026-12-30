@@ -1,48 +1,48 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "app_demo": [
     {
-      "title": "You vs space: opening the airlock (PROMPTS)",
+      "title": "You vs space: drifting off the space station (PROMPTS)",
       "commands": [
-        "/what-if you opened the airlock on the space station",
-        "/simulate Jupiter's moon Europa spraying water through its ice shell",
-        "/scale Verona Rupes, the tallest cliff in the solar system, versus a skyscraper"
+        "/what-if you drifted away from the space station with no tether",
+        "/simulate a meteor shower seen from the surface of the Moon",
+        "/scale the dwarf planet Ceres versus Texas"
       ],
-      "why": "„Co když TY…“ ve vesmíru jsou naše top posty za poslední měsíc (space121 60k, sun123 21k)."
+      "why": "„Co když TY…“ ve vesmíru jsou naše top posty (space121 60k, sun123 21k)."
     },
     {
-      "title": "Earth what-if: a new ice age overnight (PROMPTS)",
+      "title": "Earth what-if: Earth with rings like Saturn (PROMPTS)",
       "commands": [
-        "/what-if Earth slid into a new ice age overnight",
-        "/simulate La Palma's volcano collapsing into the Atlantic",
-        "/scale Siberia's Batagaika crater versus a city block"
+        "/what-if Earth had rings like Saturn",
+        "/deep-dive the boiling river hidden in the Amazon jungle",
+        "/scale the Antarctic ice sheet versus Europe"
       ],
       "why": "Earth what-ify s jedním obřím obrazem planety jsou náš největší hit (earth8 1,2M, earth73 261k)."
     },
     {
-      "title": "Nature at its most dangerous: quicksand and hurricanes (PROMPTS)",
+      "title": "Nature at its most dangerous: dust walls and whirlpools (PROMPTS)",
       "commands": [
-        "/what-if you stepped into quicksand",
-        "/simulate a Category 5 hurricane from inside its eye",
-        "/deep-dive Death Valley on the hottest day ever recorded"
+        "/simulate a giant dust storm swallowing Phoenix, Arizona",
+        "/what-if you swam into the Maelstrom whirlpool off Norway",
+        "/explain-3d how Old Faithful builds up pressure before it erupts"
       ],
       "why": "Nebezpečná příroda patří k top postům (storm45 129k), měkká každodenní témata padají na 2–4k."
     },
     {
-      "title": "What's inside: the hidden world (PROMPTS, 3D)",
+      "title": "What's inside: under the volcano and the Moon (PROMPTS, 3D)",
       "commands": [
-        "/x-ray an anglerfish hunting in the pitch-black deep sea",
-        "/zoom-in a single grain of sand until you see what it's made of",
-        "/explain-3d how a termite mound cools itself in the desert"
+        "/x-ray a volcano's magma chamber minutes before it erupts",
+        "/zoom-in a single drop of seawater until you see what lives in it",
+        "/deep-dive a lava tube on the Moon big enough to hide a city"
       ],
       "why": "„What's inside“ 3D je ověřený formát (inside3 145k, space7 213k)."
     },
     {
-      "title": "Famous explainer styles: London, Chicago, yawns (PROMPTS)",
+      "title": "Famous explainer styles: Vesuvius, Petra, head rush (PROMPTS)",
       "commands": [
-        "/paper-collage why Big Ben is slowly leaning",
-        "/flat-science why yawning is contagious",
-        "/painted-story the night the Great Chicago Fire began"
+        "/painted-story the day Vesuvius buried Pompeii",
+        "/paper-collage how Petra was carved out of a cliff",
+        "/flat-science why you see stars when you stand up too fast"
       ],
       "why": "Slavné styly paper-collage / flat-science / painted-story nesou styles33 178k a styles19/44 přes 100k."
     }
