@@ -13,7 +13,8 @@ NAME = sys.argv[1]
 args = sys.argv[2:]
 video = args and args[0] == "video"
 K = args[1] if video else None
-tmp = Path(tempfile.mkdtemp(prefix=f"{NAME}_")) if video else HERE
+tmp = Path("/tmp/claude-0/fr") / NAME if video else HERE
+tmp.mkdir(parents=True, exist_ok=True)
 jobs = [(i / 30, tmp / f"f{i:04d}.jpg") for i in range(190)] if video else \
        [(float(a), HERE / f"{NAME}_t{float(a):.2f}.jpg") for a in (args or ["0.8", "3.0", "5.6"])]
 
@@ -32,7 +33,10 @@ with sync_playwright() as pw:
         print("errors:", errs[:6], flush=True)
     pg.wait_for_timeout(200)
     st = pg.locator("#stage")
+    pg.set_default_timeout(180000)
     for t, path in jobs:
+        if video and path.exists():
+            continue  # resumable
         pg.evaluate("t => window.renderAt(t)", t)
         st.screenshot(path=str(path), type="jpeg", quality=90)
     b.close()

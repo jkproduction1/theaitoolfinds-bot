@@ -86,7 +86,7 @@ flat=np.clip(1-slope*2.2,0,1); veg=np.clip(fbm(n,24,7,.62)*.5+.45,0,1)*flat*np.c
 c=c*(1-.62*veg[...,None])+np.array([62,74,44])*.62*veg[...,None]
 dv=np.clip(fbm(n,60,6,.65)*.4+.25,0,1)*flat*np.clip((1300-h)/300,0,1); c=c*(1-.4*dv[...,None])+np.array([116,110,78])*.4*dv[...,None]
 lum=c.mean(-1,keepdims=True); c=lum+(c-lum)*.95; c*=ao[...,None]
-rv=gaussian_filter(river_mask(n).astype(float),1.3); rv=np.clip(rv*4,0,1)[...,None]; c=c*(1-rv)+np.array([60,84,74])*rv
+rv=gaussian_filter(river_mask(n).astype(float),1.3); rv=np.clip(rv*4,0,1)[...,None]; c=c*(1-rv)+np.array([74,86,72])*rv
 Image.fromarray(np.clip(c,0,255).astype(np.uint8)).save('canyon_c.jpg',quality=93)
 v=np.clip((h-HM)/HX*65535,0,65535).astype(np.uint32)
 Image.fromarray(np.stack([v>>8,v&255,np.zeros_like(v)],-1).astype(np.uint8)).save('canyon_h.png')

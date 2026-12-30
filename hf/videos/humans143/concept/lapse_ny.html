@@ -9,15 +9,15 @@
 import * as THREE from 'three';
 import { W, H, DUR, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
 import { CAPCSS } from './earth.js'; import { makeStreet } from './street.js';
-injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '#ov::before{background:linear-gradient(180deg,rgba(6,14,34,.30) 0%,rgba(6,14,34,.28) 55%,rgba(6,10,24,0) 100%)}</style>');
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '#ov::before{background:linear-gradient(180deg,rgba(4,26,70,.34) 0%,rgba(8,22,50,.26) 55%,rgba(6,10,24,0) 100%)}</style>');
 const SS = +(new URLSearchParams(location.search).get('ss') || 1.5); const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(SS); renderer.setSize(W, H); document.getElementById('stage').prepend(renderer.domElement);
-const S = makeStreet(renderer); renderer.toneMappingExposure = 1.12;
+const S = makeStreet(renderer); S.U.uFogA.value.set('#a9c8ea'); S.U.uFogK.value = .0017; renderer.toneMappingExposure = 1.12;
 export const yearAt = t => t < .7 ? 0 : t < 2.6 ? 10 * Math.pow(ramp(t, .7, 2.6), 1.6) : t < 3.0 ? 10 + 2 * ramp(t, 2.6, 3) : 12 + 88 * sm(ramp(t, 3.0, 4.9));
 function render(t) { t = cl(t, 0, DUR); const y = yearAt(t); S.U.uY.value = y; S.U.uT.value = t;
   const a = -.55 + .5 * ramp(t, 0, DUR); S.setSun(new THREE.Vector3(.44 + .16 * a, .80, .46).normalize(), '#ffd9a6', 6.2);
   const u = eio(ramp(t, 0, DUR)); S.cam.position.set(-1.6 + 1.4 * u, 7.2 - 1.6 * u, 21 - 9 * u); S.cam.lookAt(.2, 13.5 - 1.5 * u, -60); S.cam.updateMatrixWorld(); renderer.render(S.scene, S.cam);
   document.getElementById('yr').textContent = 'YEAR ' + Math.round(y);
-  [[-.3, 1.7], [1.8, 3.3], [4.3, 99]].forEach(([a0, a1], i) => { const el = document.getElementById('c' + i), p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
+  [[-.3, 1.7], [1.8, 3.65], [3.75, 99]].forEach(([a0, a1], i) => { const el = document.getElementById('c' + i), p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
   document.getElementById('note').style.opacity = sm(ramp(t, .4, .8)); }
 await ready(render);
 </script></body></html>

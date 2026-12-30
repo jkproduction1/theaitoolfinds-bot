@@ -1,14 +1,14 @@
 // humans143: a jumbled layer of stylised people (own geometry). Units: metres. Part ids: 0 skin, 1 shirt, 2 trousers, 3 hair, 4 shoes
 import * as THREE from 'three';
 import { mulberry32 } from './studio.js';
-function limb(a, b, r0, r1, part, out, seg = 9) { const d = b.clone().sub(a), L = d.length(); const g = new THREE.CapsuleGeometry(1, 1, 4, seg).toNonIndexed(); const p = g.attributes.position;
+function limb(a, b, r0, r1, part, out, seg = 7) { const d = b.clone().sub(a), L = d.length(); const g = new THREE.CapsuleGeometry(1, 1, 3, seg).toNonIndexed(); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { let y = p.getY(i); const top = y > 0; const r = top ? r1 : r0; const yy = top ? (y - .5) * r + L / 2 : (y + .5) * r - L / 2; p.setXYZ(i, p.getX(i) * r, yy, p.getZ(i) * r); }
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); g.applyQuaternion(q); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); out.push([g, part]); }
 export function personGeo(seed) { const r = mulberry32(seed), V = (x, y, z) => new THREE.Vector3(x, y, z), out = []; const R = s => (r() - .5) * 2 * s;
   const pel = V(0, 0, 0), bend = V(R(.10), .50, R(.14)), neck = bend.clone().add(V(R(.03), .08, R(.03))), head = neck.clone().add(V(R(.05), .15, R(.05)));
   // torso: two overlapping flattened capsules
-  const t = []; limb(pel, bend, .135, .165, 1, t, 14); t[0][0].scale(1.15, 1, .78); out.push(t[0]);
-  limb(bend, neck, .055, .052, 0, out); { const h = new THREE.SphereGeometry(.112, 16, 12).toNonIndexed(); h.scale(.88, 1.12, .98); h.translate(head.x, head.y, head.z); out.push([h, 0]); const c = new THREE.SphereGeometry(.122, 16, 10, 0, 7, 0, 1.75).toNonIndexed(); c.scale(.9, 1.1, 1); c.rotateX(-.45); c.translate(head.x, head.y + .012, head.z - .012); out.push([c, 3]); }
+  const t = []; limb(pel, bend, .135, .165, 1, t, 11); t[0][0].scale(1.15, 1, .78); out.push(t[0]);
+  limb(bend, neck, .055, .052, 0, out); { const h = new THREE.SphereGeometry(.112, 11, 8).toNonIndexed(); h.scale(.88, 1.12, .98); h.translate(head.x, head.y, head.z); out.push([h, 0]); const c = new THREE.SphereGeometry(.122, 11, 7, 0, 7, 0, 1.75).toNonIndexed(); c.scale(.9, 1.1, 1); c.rotateX(-.45); c.translate(head.x, head.y + .012, head.z - .012); out.push([c, 3]); }
   const slv = r() < .5; for (const s of [-1, 1]) { const up = r() < .62; const sh = bend.clone().add(V(s * .19, -.02, 0)); const e = sh.clone().add(up ? V(s * (.10 + r() * .16), .20 + r() * .12, R(.12)).setLength(.29) : V(s * (.05 + r() * .12), -.27, R(.12)).setLength(.29)); const w = e.clone().add(up ? V(s * R(.10), .25, R(.12)).setLength(.26) : V(-s * r() * .10, -.18, .06 + r() * .16).setLength(.26)); limb(sh, e, .062, .048, 1, out); limb(e, w, .042, .034, slv ? 0 : 1, out); limb(w, w.clone().add(w.clone().sub(e).setLength(.09)), .042, .034, 0, out);
     const hp = V(s * .095, -.03, 0), k = hp.clone().add(V(s * (.02 + r() * .06), -.42, R(.12)).setLength(.44)), an = k.clone().add(V(R(.05), -.42, -r() * .12).setLength(.43)); limb(hp, k, .092, .066, 2, out); limb(k, an, .062, .045, 2, out); limb(an, an.clone().add(V(0, -.05, .17)), .05, .042, 4, out); }
   const pos = [], nor = [], part = []; out.forEach(([g, p]) => { pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) part.push(p); });
