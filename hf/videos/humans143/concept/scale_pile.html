@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Every human in one ball versus the Grand Canyon</title>
+<!-- humans143 r2. Facts: NPS park statistics: Grand Canyon volume 4.17 trillion m3, average depth 1 mile (1.6 km), average rim to rim 10 miles (16 km).
+ IFLScience 7 Jun 2022: about 16 humans per cubic metre packed without gaps -> 7.88 bn = just under 1 km wide ball. With 8.3 bn: 5.2e8 m3 = 998 m wide, 0.0125% of the canyon volume (1/8,000).
+ Terrain = our own erosion model with the canyon's average depth and width, not the real map. Ball and canyon at true scale. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov"><svg id="lines" width="1080" height="1920"></svg>
+<div class="cap" id="c0">All 8 billion of us<br><span class="hb">in one pile</span></div>
+<div class="cap" id="c1">A ball just<br><span class="hb">0.6 miles wide</span></div>
+<div class="cap" id="c2">The Grand Canyon<br>could hold <span class="hb">8,000 of them</span></div>
+<div class="pill hot" id="pA">Every human alive</div>
+<div id="note">true scale · volume: NPS · terrain modelled</div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, labels, injectCSS, ready, mulberry32 } from './studio.js';
+import { CAPCSS } from './earth.js';
+import { RoomEnvironment } from './RoomEnvironment.js';
+import { peoplePatch } from './people.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '#ov::before{background:linear-gradient(180deg,rgba(6,10,24,.42) 0%,rgba(6,10,24,.34) 55%,rgba(6,10,24,0) 100%)}</style>');
+const SS = +(new URLSearchParams(location.search).get('ss') || 1.5);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(SS); renderer.setSize(W, H); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false; document.getElementById('stage').prepend(renderer.domElement);
+const cam = new THREE.PerspectiveCamera(40, W / H, .01, 200), SUN = new THREE.Vector3(-.72, .42, .42).normalize();
+const load = (f, srgb) => new Promise((ok, no) => new THREE.TextureLoader().load(f, t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; ok(t); }, undefined, no));
+const [tc, tn, th] = await Promise.all([load('canyon_c.jpg', 1), load('canyon_n.png'), load('canyon_h.png')]);
+// ---- terrain (kilometres)
+const GN = 1400, SZ = 32; const cv = document.createElement('canvas'); cv.width = cv.height = 2048; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(th.image, 0, 0); const hd = cx.getImageData(0, 0, 2048, 2048).data;
+const hAt = (u, v) => { const x = cl(u * 2047, 0, 2046.99), y = cl(v * 2047, 0, 2046.99), i = x | 0, j = y | 0, fx = x - i, fy = y - j; const g = (a, b) => { const k = (b * 2048 + a) * 4; return (hd[k] * 256 + hd[k + 1]) / 65535 * 1.75; }; return (g(i, j) * (1 - fx) + g(i + 1, j) * fx) * (1 - fy) + (g(i, j + 1) * (1 - fx) + g(i + 1, j + 1) * fx) * fy; };
+const pos = new Float32Array((GN + 1) ** 2 * 3), uv = new Float32Array((GN + 1) ** 2 * 2), idx = new Uint32Array(GN * GN * 6); for (let j = 0, k = 0; j <= GN; j++) for (let i = 0; i <= GN; i++, k++) { const u = i / GN, v = j / GN; pos.set([(u - .5) * SZ, hAt(u, v), (v - .5) * SZ], k * 3); uv.set([u, 1 - v], k * 2); }
+for (let j = 0, q = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const a = j * (GN + 1) + i; idx.set([a, a + GN + 1, a + 1, a + 1, a + GN + 1, a + GN + 2], q); q += 6; }
+const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); tg.setIndex(new THREE.BufferAttribute(idx, 1));
+const RB = .499, BC = new THREE.Vector3(-1.734, .497, 3.0625);
+const SKY = `vec3 skyc(vec3 d,vec3 s){float y=max(d.y,0.);vec3 c=mix(vec3(.62,.70,.80),vec3(.10,.26,.60),pow(y,.45));c=mix(c,vec3(1.,.80,.58),.55*exp(-y*9.)*(.45+.55*max(dot(normalize(d.xz),normalize(s.xz)),0.)));return c;}
+vec3 haze(vec3 c,float d,vec3 rd,vec3 s){vec3 h=skyc(vec3(rd.x,.02,rd.z),s)*.86;return mix(c,h,1.-exp(-pow(d*.021,1.5)));}`;
+const uB = { uBall: { value: new THREE.Vector4(BC.x, BC.y, BC.z, RB) }, uSun: { value: SUN }, uCamP: { value: new THREE.Vector3() } };
+const terM = new THREE.ShaderMaterial({ uniforms: { ...uB, tc: { value: tc }, tn: { value: tn } }, vertexShader: 'varying vec3 vP;varying vec2 vU;void main(){vP=position;vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec3 vP;varying vec2 vU;uniform sampler2D tc,tn;uniform vec4 uBall;uniform vec3 uSun,uCamP;${SKY}
+  float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+  void main(){vec3 a=texture2D(tc,vU).rgb;vec3 n0=texture2D(tn,vU).rgb;vec3 n;n.xz=n0.rg*2.-1.004;n.y=sqrt(max(1.-dot(n.xz,n.xz),.01));float dist=length(vP-uCamP);
+  float k=1.-smoothstep(2.,12.,dist);vec2 q=vP.xz*70.+vP.y*160.;float e=.5;vec2 g=vec2(n2(q+vec2(e,0))-n2(q-vec2(e,0)),n2(q+vec2(0,e))-n2(q-vec2(0,e)))+.6*vec2(n2(q*3.1+vec2(e,0))-n2(q*3.1-vec2(e,0)),n2(q*3.1+vec2(0,e))-n2(q*3.1-vec2(0,e)));n=normalize(n-vec3(g.x,0,g.y)*.38*k);a*=1.+(n2(q*1.7)-.5)*.32*k;
+  float strat=n2(vec2(vP.y*150.,vP.x*.8))*.6+n2(vec2(vP.y*420.,vP.z))*.4;a*=mix(1.,.72+.56*strat,smoothstep(.95,.6,n.y)*(.35+.65*k));
+  float sh=smoothstep(.15,.85,n0.b);vec3 o=uBall.xyz-vP;float b=dot(o,uSun);if(b>0.){float d=length(o-uSun*b);sh*=smoothstep(uBall.w-.035*b,uBall.w+.035*b+.01,d);}
+  float occ=1.;{float d=length(o);occ=1.-.75*clamp(dot(o/d,n),0.,1.)*uBall.w*uBall.w/(d*d);}
+  vec3 c=a*(vec3(1.,.83,.60)*3.6*max(dot(n,uSun),0.)*sh+(vec3(.34,.46,.70)*(.45+.55*n.y)*.62+vec3(.42,.24,.13)*.42*(1.-n.y*.6))*occ);c=haze(c,dist,normalize(vP-uCamP),uSun);gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }` });
+const far = new THREE.Scene(); const ter = new THREE.Mesh(tg, terM); ter.frustumCulled = false; far.add(ter);
+{ const pl = new THREE.Mesh(new THREE.RingGeometry(15.9 * 1.0, 170, 4, 1, Math.PI / 4), new THREE.ShaderMaterial({ uniforms: uB, side: THREE.DoubleSide, vertexShader: 'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec3 vP;uniform vec3 uSun,uCamP;${SKY}void main(){vec3 c=vec3(.40,.36,.22)*1.5;c=haze(c,length(vP-uCamP),normalize(vP-uCamP),uSun);gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }` })); pl.rotation.x = -Math.PI / 2; pl.position.y = 1.55; pl.scale.set(1.41, 1.41, 1); far.add(pl); }
+const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 48, 24), new THREE.ShaderMaterial({ uniforms: uB, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);}', fragmentShader: `varying vec3 vD;uniform vec3 uSun;${SKY}void main(){gl_FragColor=vec4(skyc(normalize(vD),uSun),1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }` })); sky.renderOrder = -5; sky.frustumCulled = false; far.add(sky);
+// ---- ball: grain of people at true size (1 cell = 0.9 m), filtered to the average colour with distance
+const UP = new THREE.Vector3(-.30, .62, .72).normalize(); // where the close-up starts
+const ballM = new THREE.ShaderMaterial({ uniforms: { ...uB, uPix: { value: 1 } }, vertexShader: 'varying vec3 vN;varying vec3 vP;void main(){vN=normalize(position);vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec3 vN,vP;uniform vec3 uSun,uCamP;uniform float uPix;${SKY}
+  float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}vec3 h33(vec3 p){return vec3(h31(p),h31(p+17.3),h31(p+41.7));}
+  float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  vec3 pal(float h){return h<.14?vec3(.60,.05,.03):h<.30?vec3(.80,.76,.68):h<.42?vec3(.03,.10,.38):h<.52?vec3(.84,.44,.03):h<.60?vec3(.03,.25,.10):h<.72?vec3(.02,.025,.04):h<.80?vec3(.68,.36,.20):h<.90?vec3(.30,.13,.06):vec3(.12,.45,.60);}
+  void main(){vec3 m=vN*499.;vec3 n=vN;vec3 col=vec3(0);float bump=0.;float W=0.;
+   for(int k=0;k<5;k++){float s=.8*exp2(float(k)*1.25);float w=smoothstep(.7,2.2,s/uPix)*(1.-smoothstep(5.,14.,s/uPix)*step(.5,float(k)));if(w<=.001)continue;vec3 i=floor(m/s+float(k)*7.);vec3 r=h33(i);vec3 c=pal(r.x)*(.55+.9*r.y);float amp=k==0?1.:k==1?.8:k==2?.42:k==3?.24:.14;col+=w*mix(vec3(.30,.20,.145),c,amp);bump+=w*(r.z-.5)*amp;n+=w*(r-.5)*.85*amp;W+=w;}
+   vec3 a=W>.001?mix(vec3(.30,.20,.145),col/W,min(W,1.)):vec3(.30,.20,.145);a*=1.+.9*bump/max(W,1.);
+   float lump=n3(vN*9.)*.5+n3(vN*21.)*.3+n3(vN*47.)*.2;a*=.72+.56*lump;vec3 e=vec3(.03,0,0);vec3 gr=vec3(n3((vN+e)*21.)-n3((vN-e)*21.),n3((vN+e.yxz)*21.)-n3((vN-e.yxz)*21.),n3((vN+e.yzx)*21.)-n3((vN-e.yzx)*21.));n=normalize(n-gr*.22);
+   float nl=dot(n,uSun);vec3 c=a*(vec3(1.,.86,.66)*3.6*max(nl,0.)*smoothstep(-.12,.12,dot(vN,uSun))+vec3(.34,.46,.70)*(.5+.5*n.y)*.75+vec3(.50,.27,.15)*.55*(.5-.5*n.y));float d=length(vP-uCamP);c=haze(c,d,normalize(vP-uCamP),uSun);gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  }` });
+const ball = new THREE.Mesh(new THREE.SphereGeometry(RB, 256, 160), ballM); ball.position.copy(BC); ball.frustumCulled = false; far.add(ball);
+// ---- close-up patch (metres, own scene, y axis = ball normal at UP)
+const near = new THREE.Scene(); near.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; const PR = 26; const ppl = peoplePatch(PR, .135, 1431, {}); near.add(ppl);
+const Q = new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(0, 1, 0)); const sl = new THREE.DirectionalLight('#ffd9a8', 3.9); const sd = SUN.clone().applyQuaternion(Q); sl.position.copy(sd).multiplyScalar(60); sl.castShadow = true; sl.shadow.mapSize.set(4096, 4096); Object.assign(sl.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 140 }); sl.shadow.bias = -.0006; sl.shadow.normalBias = .02; near.add(sl); near.add(new THREE.HemisphereLight('#a9c4ee', '#5b3c28', .55));
+{ const g = new THREE.Mesh(new THREE.CircleGeometry(PR + 1, 64), new THREE.MeshBasicMaterial({ color: '#0a0706' })); g.rotation.x = -Math.PI / 2; g.position.y = -1.5; near.add(g); }
+const nc = new THREE.PerspectiveCamera(40, W / H, .1, 2000);
+const E = id => document.getElementById(id); const lab = labels(cam, [{ el: E('pA'), t0: 3.5, t1: null, at: () => [BC.x, BC.y + RB * .35, BC.z], pos: (x, y) => [cl(x + 40, 330, 760), y - 330], col: '#ffb547' }]);
+const A0 = BC.clone().addScaledVector(UP, RB); const DE = new THREE.Vector3(.30, .50, .92).normalize();
+function render(t) { t = cl(t, 0, DUR); renderer.clear();
+  // one continuous pull back: 7 m above the people -> 13 km away over the canyon
+  const u = eio(ramp(t, .55, 4.1)) , lg = Math.log(.0062) + (Math.log(8.4) - Math.log(.0062)) * u + .018 * t; const D = Math.exp(lg);
+  const dir = UP.clone().lerp(DE, sm(cl(u * 1.15 - .15))).normalize(); const look = A0.clone().lerp(BC, sm(cl((u - .25) * 2.2))); look.y += 0; const shift = sm(ramp(u, .8, 1)) * 1.0;
+  cam.position.copy(look).addScaledVector(dir, D); cam.up.set(0, 1, 0); cam.lookAt(look.x + .1 * shift, look.y + .75 * shift, look.z); cam.near = Math.max(1e-4, (D - .55) * .3); cam.near = D < .8 ? D * .12 : cam.near; cam.far = 260; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  uB.uCamP.value.copy(cam.position); ballM.uniforms.uPix.value = Math.max(D - (u > .3 ? RB * .8 : 0), D * .3) * 1000 * 2 * Math.tan(20 * Math.PI / 180) / (1920 * SS) * 1.0; renderer.render(far, cam);
+  if (D < .16) { renderer.clearDepth(); nc.position.copy(cam.position).sub(A0).multiplyScalar(1000).applyQuaternion(Q); nc.quaternion.copy(Q).multiply(cam.quaternion); nc.updateMatrixWorld(); renderer.render(near, nc); }
+  lab(t);
+  [[-.3, 1.75], [1.85, 3.6], [3.7, 99]].forEach(([a0, a1], i) => { const el = E('c' + i), p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
+  E('note').style.opacity = sm(ramp(t, 3.7, 4.1)); }
+await ready(render);
+</script></body></html>

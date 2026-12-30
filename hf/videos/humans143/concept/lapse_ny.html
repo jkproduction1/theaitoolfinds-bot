@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>New York 100 years without people</title>
+<!-- humans143 r1. Facts: Popular Science 5 Jun 2025 (Peter Del Tredici, Harvard): within a month weeds in the cracks; within a decade young trees may sprout and glass cracks;
+ after a century New York City would "become a forest". Street and buildings are generic, our own model. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov"><div class="cap" id="c0">New York,<br><span class="hb">the day we vanish</span></div><div class="cap" id="c1">10 years:<br><span class="hb">young trees move in</span></div><div class="cap" id="c2">100 years:<br><span class="hb">New York is a forest</span></div>
+<div id="yr">YEAR 0</div><div id="note">source: Popular Science · generic street</div></div></div>
+<style>#yr{position:absolute;left:50%;transform:translateX(-50%);top:1440px;font-family:Inter;font-weight:800;font-size:74px;letter-spacing:-1px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7),0 4px 30px rgba(0,0,0,.8);font-variant-numeric:tabular-nums;white-space:nowrap}</style>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
+import { CAPCSS } from './earth.js'; import { makeStreet } from './street.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '#ov::before{background:linear-gradient(180deg,rgba(6,14,34,.30) 0%,rgba(6,14,34,.28) 55%,rgba(6,10,24,0) 100%)}</style>');
+const SS = +(new URLSearchParams(location.search).get('ss') || 1.5); const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(SS); renderer.setSize(W, H); document.getElementById('stage').prepend(renderer.domElement);
+const S = makeStreet(renderer); renderer.toneMappingExposure = 1.12;
+export const yearAt = t => t < .7 ? 0 : t < 2.6 ? 10 * Math.pow(ramp(t, .7, 2.6), 1.6) : t < 3.0 ? 10 + 2 * ramp(t, 2.6, 3) : 12 + 88 * sm(ramp(t, 3.0, 4.9));
+function render(t) { t = cl(t, 0, DUR); const y = yearAt(t); S.U.uY.value = y; S.U.uT.value = t;
+  const a = -.55 + .5 * ramp(t, 0, DUR); S.setSun(new THREE.Vector3(.44 + .16 * a, .80, .46).normalize(), '#ffd9a6', 6.2);
+  const u = eio(ramp(t, 0, DUR)); S.cam.position.set(-1.6 + 1.4 * u, 7.2 - 1.6 * u, 21 - 9 * u); S.cam.lookAt(.2, 13.5 - 1.5 * u, -60); S.cam.updateMatrixWorld(); renderer.render(S.scene, S.cam);
+  document.getElementById('yr').textContent = 'YEAR ' + Math.round(y);
+  [[-.3, 1.7], [1.8, 3.3], [4.3, 99]].forEach(([a0, a1], i) => { const el = document.getElementById('c' + i), p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
+  document.getElementById('note').style.opacity = sm(ramp(t, .4, .8)); }
+await ready(render);
+</script></body></html>

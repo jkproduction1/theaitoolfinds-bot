@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>What if all humans disappeared tomorrow</title>
+<!-- humans143 r0. Facts: Popular Science 5 Jun 2025: New York "would go dark within a few days"; Scientific American (Alan Weisman): "Within 48 hours you're going to have a lot of
+ flooding in New York City" (nobody runs the subway pumps). City lights: NASA Black Marble. Street = own generic model; water level illustrative. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov"><div class="cap" id="c0">8 billion people.<br><span class="hb">Gone.</span></div><div class="cap" id="c1">Within days,<br><span class="hb">the lights go out</span></div><div class="cap" id="c2">No one runs the pumps:<br><span class="hb">New York floods</span></div>
+<div id="note"></div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, DUR, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
+import { makeEarth, ll, D2R, CAPCSS, SS } from './earth.js'; import { makeStreet } from './street.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '</style>');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); document.getElementById('stage').prepend(renderer.domElement);
+const cam = new THREE.PerspectiveCamera(32, W / H, .01, 100); const E = await makeEarth(renderer), U = E.u; const S = makeStreet(renderer, .035); renderer.localClippingEnabled = false;
+// water with a mirrored view of the street
+const rtM = new THREE.WebGLRenderTarget(1080, 1920, { samples: 4, type: THREE.HalfFloatType }); const mc = S.cam.clone();
+const wU = { tM: { value: rtM.texture }, uT: S.U.uT, uRes: { value: new THREE.Vector2(1080 * SS, 1920 * SS) }, uA: { value: 0 } };
+const water = new THREE.Mesh(new THREE.PlaneGeometry(33, 700), new THREE.ShaderMaterial({ transparent: true, uniforms: wU, vertexShader: 'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec3 vP;uniform sampler2D tM;uniform float uT,uA;uniform vec2 uRes;
+ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+ float w(vec2 p){return nz(p*vec2(.9,1.3)+uT*vec2(.3,.8))*.6+nz(p*2.7-uT*vec2(.6,.5))*.28+nz(p*5.+uT)*.05;}
+ void main(){vec2 q=vP.xz;float e=.06;vec2 g=vec2(w(q+vec2(e,0))-w(q-vec2(e,0)),w(q+vec2(0,e))-w(q-vec2(0,e)))/(2.*e);float d=length(vP-cameraPosition);vec3 v=(vP-cameraPosition)/d;vec2 uv=gl_FragCoord.xy/uRes;uv.y=1.-uv.y;uv+=g*vec2(.010,.030)*min(1.,14./d+.12);vec3 r=texture2D(tM,clamp(uv,.001,.999)).rgb;
+ float F=.10+.90*pow(1.-max(dot(-v,normalize(vec3(-g.x*.12,1.,-g.y*.12))),0.),3.2);gl_FragColor=vec4(r*F*1.7+vec3(.0015,.004,.007)*exp(-d*.03),uA*mix(.80,.98,F));
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }` })); water.rotation.x = -Math.PI / 2; water.position.set(0, -.2, -300); water.renderOrder = 5; S.scene.add(water);
+const moon = new THREE.Vector3(.40, .80, .5).normalize(); const pts = []; for (let i = 0; i < 5; i++) { const l = new THREE.PointLight('#ffb765', 0, 60, 1.7); l.position.set((i % 2 ? 1 : -1) * 8, 8.6, 2 - i * 17); S.scene.add(l); pts.push(l); }
+const TC = 2.75;
+function render(t) { t = cl(t, 0, DUR);
+  if (t < TC) { renderer.toneMapping = THREE.NoToneMapping; const lon = -82 + 8 * t; U.uSpin.value = -lon * D2R; U.uCloudOff.value = .7; U.uCloud.value = .5; U.uNightB.value = 6; U.uSun.value.set(.80, .34, -.62).normalize(); U.uOff.value = sm(ramp(t, 1.05, 2.45)); U.uFade.value = 1 - sm(ramp(t, TC - .16, TC)); U.uExpo.value = 1.2;
+    cam.position.copy(ll(30, 0, 3.75 - .50 * eio(ramp(t, 0, 2.75)))); cam.up.set(0, 1, 0); cam.lookAt(ll(34, 0, .60)); E.draw(cam, t); }
+  else { const u = t - TC; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25 + 1.75 * sm(ramp(u, .9, 1.7)); const off = sm(ramp(u, .55, 1.05)), fl = u > .5 && u < 1.05 ? (Math.sin(u * 75) > -.2 ? 1 : .25) : 1; const lit = (1 - off) * fl;
+    S.U.uT.value = t; S.U.uY.value = 0; S.U.uNight.value = 1; S.U.uLit.value = lit; S.U.uFogA.value.set('#0b1322').lerp(new THREE.Color('#3a2413'), lit * .7); S.U.uFogB.value.copy(S.U.uFogA.value); S.U.uFogK.value = .0026;
+    S.setSun(moon, '#7fa6f0', .95 - .5 * lit); S.hemi.intensity = .34; S.hemi.color.set('#4f7fd8'); S.hemi.groundColor.set('#141c30'); S.scene.environmentIntensity = .004;
+    pts.forEach(p => p.intensity = 120 * lit); S.lampH.forEach(m => m.material.emissiveIntensity = 9 * lit); S.TL.forEach(([l, i]) => l.material.emissiveIntensity = i === 0 ? 7 * lit : 0); S.cars.forEach(c => c.userData.l.forEach(l => l.material.emissiveIntensity = 2.4 * (1 - .8 * ramp(u, 1.2, 3.2))));
+    const wl = -.12 + .78 * eout(ramp(u, .15, 3.5)); water.position.y = wl; wU.uA.value = sm(ramp(wl, -.02, .10));
+    const v = eio(ramp(u, 0, 3.6)); S.cam.position.set(-1.6 + 1.0 * v, 5.4 - 2.3 * v, 19 - 7 * v); S.cam.lookAt(.2, 11 + 1.5 * v, -60); S.cam.updateMatrixWorld();
+    if (wl > -.02) { mc.copy(S.cam); mc.position.y = 2 * wl - S.cam.position.y; mc.up.set(0, 1, 0); mc.lookAt(.2, 2 * wl - (11 + 1.5 * v), -60); mc.updateMatrixWorld(); water.visible = false; renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -wl)]; renderer.setRenderTarget(rtM); renderer.clear(); renderer.render(S.scene, mc); renderer.setRenderTarget(null); renderer.clippingPlanes = []; water.visible = true; }
+    renderer.render(S.scene, S.cam); }
+  [[-.3, 1.15], [1.25, 3.95], [4.05, 99]].forEach(([a0, a1], i) => { const el = document.getElementById('c' + i), p = sm(ramp(t, a0, a0 + .3)); el.style.opacity = p * (1 - sm(ramp(t, a1 - .2, a1))); el.style.transform = `translateY(${(1 - p) * 34}px)`; });
+  const n = document.getElementById('note'); n.textContent = t < TC ? 'city lights: NASA satellite data' : 'source: Scientific American · generic street'; n.style.opacity = t < TC ? 1 - ramp(t, 2.5, 2.7) : sm(ramp(t, 4.05, 4.4)); }
+await ready(render);
+</script></body></html>
