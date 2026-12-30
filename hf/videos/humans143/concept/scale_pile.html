@@ -15,7 +15,7 @@ import { W, H, DUR, cl, ramp, sm, eio, eout, labels, injectCSS, ready, mulberry3
 import { CAPCSS } from './earth.js';
 import { RoomEnvironment } from './RoomEnvironment.js';
 import { peoplePatch } from './people.js';
-injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '#ov::before{background:linear-gradient(180deg,rgba(6,10,24,.42) 0%,rgba(6,10,24,.34) 55%,rgba(6,10,24,0) 100%)}</style>');
+injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + '#ov::before{background:linear-gradient(180deg,rgba(4,18,52,.34) 0%,rgba(20,14,20,.26) 55%,rgba(6,10,24,0) 100%)}</style>');
 const SS = +(new URLSearchParams(location.search).get('ss') || 1.5);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(SS); renderer.setSize(W, H); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false; document.getElementById('stage').prepend(renderer.domElement);
 const cam = new THREE.PerspectiveCamera(40, W / H, .01, 200), SUN = new THREE.Vector3(-.72, .42, .42).normalize();
@@ -28,7 +28,7 @@ const pos = new Float32Array((GN + 1) ** 2 * 3), uv = new Float32Array((GN + 1) 
 for (let j = 0, q = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const a = j * (GN + 1) + i; idx.set([a, a + GN + 1, a + 1, a + 1, a + GN + 1, a + GN + 2], q); q += 6; }
 const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); tg.setIndex(new THREE.BufferAttribute(idx, 1));
 const RB = .499, BC = new THREE.Vector3(-1.734, .497, 3.0625);
-const SKY = `vec3 skyc(vec3 d,vec3 s){float y=max(d.y,0.);vec3 c=mix(vec3(.62,.70,.80),vec3(.10,.26,.60),pow(y,.45));c=mix(c,vec3(1.,.80,.58),.55*exp(-y*9.)*(.45+.55*max(dot(normalize(d.xz),normalize(s.xz)),0.)));return c;}
+const SKY = `vec3 skyc(vec3 d,vec3 s){float y=max(d.y,0.);vec3 c=mix(vec3(.50,.68,.90),vec3(.08,.25,.64),pow(y,.40));c=mix(c,vec3(1.,.80,.58),.55*exp(-y*9.)*(.45+.55*max(dot(normalize(d.xz),normalize(s.xz)),0.)));return c;}
 vec3 haze(vec3 c,float d,vec3 rd,vec3 s){vec3 h=skyc(vec3(rd.x,.02,rd.z),s)*.86;return mix(c,h,1.-exp(-pow(d*.021,1.5)));}`;
 const uB = { uBall: { value: new THREE.Vector4(BC.x, BC.y, BC.z, RB) }, uSun: { value: SUN }, uCamP: { value: new THREE.Vector3() } };
 const terM = new THREE.ShaderMaterial({ uniforms: { ...uB, tc: { value: tc }, tn: { value: tn } }, vertexShader: 'varying vec3 vP;varying vec2 vU;void main(){vP=position;vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -61,7 +61,7 @@ const ballM = new THREE.ShaderMaterial({ uniforms: { ...uB, uPix: { value: 1 } }
   void main(){vec3 m=vN*499.;vec3 n=vN;vec3 col=vec3(0);float bump=0.;float W=0.;
    for(int k=0;k<5;k++){float s=.8*exp2(float(k)*1.25);float w=smoothstep(.7,2.2,s/uPix)*(1.-smoothstep(5.,14.,s/uPix)*step(.5,float(k)));if(w<=.001)continue;vec3 i=floor(m/s+float(k)*7.);vec3 r=h33(i);vec3 c=pal(r.x)*(.55+.9*r.y);float amp=k==0?1.:k==1?.8:k==2?.42:k==3?.24:.14;col+=w*mix(vec3(.30,.20,.145),c,amp);bump+=w*(r.z-.5)*amp;n+=w*(r-.5)*.85*amp;W+=w;}
    vec3 a=W>.001?mix(vec3(.30,.20,.145),col/W,min(W,1.)):vec3(.30,.20,.145);a*=1.+.9*bump/max(W,1.);
-   float lump=n3(vN*9.)*.5+n3(vN*21.)*.3+n3(vN*47.)*.2;a*=.72+.56*lump;vec3 e=vec3(.03,0,0);vec3 gr=vec3(n3((vN+e)*21.)-n3((vN-e)*21.),n3((vN+e.yxz)*21.)-n3((vN-e.yxz)*21.),n3((vN+e.yzx)*21.)-n3((vN-e.yzx)*21.));n=normalize(n-gr*.22);
+   float lump=n3(vN*9.)*.5+n3(vN*21.)*.3+n3(vN*47.)*.2;a*=.66+.60*lump;vec3 pt=pal(h31(floor(vN*38.+n3(vN*30.)*2.)));a=mix(a,pt*1.1+.05,.34*smoothstep(1.2,4.,uPix));vec3 e=vec3(.03,0,0);vec3 gr=vec3(n3((vN+e)*21.)-n3((vN-e)*21.),n3((vN+e.yxz)*21.)-n3((vN-e.yxz)*21.),n3((vN+e.yzx)*21.)-n3((vN-e.yzx)*21.));n=normalize(n-gr*.22);
    float nl=dot(n,uSun);vec3 c=a*(vec3(1.,.86,.66)*3.6*max(nl,0.)*smoothstep(-.12,.12,dot(vN,uSun))+vec3(.34,.46,.70)*(.5+.5*n.y)*.75+vec3(.50,.27,.15)*.55*(.5-.5*n.y));float d=length(vP-uCamP);c=haze(c,d,normalize(vP-uCamP),uSun);gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

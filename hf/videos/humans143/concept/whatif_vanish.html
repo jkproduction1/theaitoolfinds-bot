@@ -12,13 +12,13 @@ injectCSS(); document.head.insertAdjacentHTML('beforeend', '<style>' + CAPCSS + 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); document.getElementById('stage').prepend(renderer.domElement);
 const cam = new THREE.PerspectiveCamera(32, W / H, .01, 100); const E = await makeEarth(renderer), U = E.u; const S = makeStreet(renderer, .035); renderer.localClippingEnabled = false;
 // water with a mirrored view of the street
-const rtM = new THREE.WebGLRenderTarget(1080, 1920, { samples: 4, type: THREE.HalfFloatType }); const mc = S.cam.clone();
-const wU = { tM: { value: rtM.texture }, uT: S.U.uT, uRes: { value: new THREE.Vector2(1080 * SS, 1920 * SS) }, uA: { value: 0 } };
-const water = new THREE.Mesh(new THREE.PlaneGeometry(33, 700), new THREE.ShaderMaterial({ transparent: true, uniforms: wU, vertexShader: 'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec3 vP;uniform sampler2D tM;uniform float uT,uA;uniform vec2 uRes;
+const rtM = new THREE.WebGLRenderTarget(1080, 1920, { samples: 4, type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); const mc = S.cam.clone();
+const wU = { tM: { value: rtM.texture }, uT: S.U.uT, uRes: { value: new THREE.Vector2(1080 * SS, 1920 * SS) }, uA: { value: 0 }, uL: { value: 1 } };
+const water = new THREE.Mesh(new THREE.PlaneGeometry(33, 700), new THREE.ShaderMaterial({ transparent: true, uniforms: wU, vertexShader: 'varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec3 vP;uniform sampler2D tM;uniform float uT,uA,uL;uniform vec2 uRes;
  float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
- float w(vec2 p){return nz(p*vec2(.9,1.3)+uT*vec2(.3,.8))*.6+nz(p*2.7-uT*vec2(.6,.5))*.28+nz(p*5.+uT)*.05;}
- void main(){vec2 q=vP.xz;float e=.06;vec2 g=vec2(w(q+vec2(e,0))-w(q-vec2(e,0)),w(q+vec2(0,e))-w(q-vec2(0,e)))/(2.*e);float d=length(vP-cameraPosition);vec3 v=(vP-cameraPosition)/d;vec2 uv=gl_FragCoord.xy/uRes;uv.y=1.-uv.y;uv+=g*vec2(.010,.030)*min(1.,14./d+.12);vec3 r=texture2D(tM,clamp(uv,.001,.999)).rgb;
- float F=.10+.90*pow(1.-max(dot(-v,normalize(vec3(-g.x*.12,1.,-g.y*.12))),0.),3.2);gl_FragColor=vec4(r*F*1.7+vec3(.0015,.004,.007)*exp(-d*.03),uA*mix(.80,.98,F));
+ float w(vec2 p){return nz(p*vec2(.35,.6)+uT*vec2(.15,.4))*.75+nz(p*vec2(.9,1.5)-uT*vec2(.3,.25))*.22;}
+ void main(){vec2 q=vP.xz;float e=.06;vec2 g=vec2(w(q+vec2(e,0))-w(q-vec2(e,0)),w(q+vec2(0,e))-w(q-vec2(0,e)))/(2.*e);float d=length(vP-cameraPosition);vec3 v=(vP-cameraPosition)/d;vec2 uv=gl_FragCoord.xy/uRes;uv.y=1.-uv.y;uv+=g*vec2(.010,.030)*min(1.,14./d+.12);vec3 r=vec3(0.);float W=0.;for(int i=-4;i<=4;i++){float k=float(i),wt=exp(-k*k*.13);r+=wt*min(textureLod(tM,clamp(uv+vec2(0.,k*.007),.001,.999),2.6).rgb,vec3(1.2));W+=wt;}r/=W;
+ float F=.10+.90*pow(1.-max(dot(-v,normalize(vec3(-g.x*.12,1.,-g.y*.12))),0.),3.2);gl_FragColor=vec4(r*min(F,.55)*.62+mix(vec3(.010,.016,.020),vec3(.085,.052,.026),uL)*(.55+.9*smoothstep(-.25,.35,g.y+g.x*.5))*(.35+.65*exp(-d*.018)),uA*.965);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }` })); water.rotation.x = -Math.PI / 2; water.position.set(0, -.2, -300); water.renderOrder = 5; S.scene.add(water);
@@ -31,7 +31,8 @@ function render(t) { t = cl(t, 0, DUR);
     S.U.uT.value = t; S.U.uY.value = 0; S.U.uNight.value = 1; S.U.uLit.value = lit; S.U.uFogA.value.set('#0b1322').lerp(new THREE.Color('#3a2413'), lit * .7); S.U.uFogB.value.copy(S.U.uFogA.value); S.U.uFogK.value = .0026;
     S.setSun(moon, '#7fa6f0', .95 - .5 * lit); S.hemi.intensity = .34; S.hemi.color.set('#4f7fd8'); S.hemi.groundColor.set('#141c30'); S.scene.environmentIntensity = .004;
     pts.forEach(p => p.intensity = 120 * lit); S.lampH.forEach(m => m.material.emissiveIntensity = 9 * lit); S.TL.forEach(([l, i]) => l.material.emissiveIntensity = i === 0 ? 7 * lit : 0); S.cars.forEach(c => c.userData.l.forEach(l => l.material.emissiveIntensity = 2.4 * (1 - .8 * ramp(u, 1.2, 3.2))));
-    const wl = -.12 + .78 * eout(ramp(u, .15, 3.5)); water.position.y = wl; wU.uA.value = sm(ramp(wl, -.02, .10));
+    const wl = -.12 + 1.02 * (1 - Math.pow(1 - ramp(u, .15, 3.4), 2)); water.position.y = wl; wU.uA.value = sm(ramp(wl, -.02, .10)); wU.uL.value = lit;
+    S.cars.forEach((c, i) => { if (!c.userData.p) c.userData.p = [c.position.clone(), c.rotation.y]; const fl2 = sm(ramp(wl, .38, .85)); const [p, ry] = c.userData.p; c.position.set(p.x + fl2 * .35 * Math.sin(u * .9 + i * 2), Math.max(0, wl - .62) * fl2 * .8 + fl2 * .05 * Math.sin(u * 2.6 + i * 1.7), p.z + fl2 * .5 * (u - 1)); c.rotation.set(fl2 * .035 * Math.sin(u * 2.1 + i), ry + fl2 * .10 * Math.sin(u * .7 + i * 1.3), fl2 * .045 * Math.sin(u * 2.4 + i * 2)); });
     const v = eio(ramp(u, 0, 3.6)); S.cam.position.set(-1.6 + 1.0 * v, 5.4 - 2.3 * v, 19 - 7 * v); S.cam.lookAt(.2, 11 + 1.5 * v, -60); S.cam.updateMatrixWorld();
     if (wl > -.02) { mc.copy(S.cam); mc.position.y = 2 * wl - S.cam.position.y; mc.up.set(0, 1, 0); mc.lookAt(.2, 2 * wl - (11 + 1.5 * v), -60); mc.updateMatrixWorld(); water.visible = false; renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -wl)]; renderer.setRenderTarget(rtM); renderer.clear(); renderer.render(S.scene, mc); renderer.setRenderTarget(null); renderer.clippingPlanes = []; water.visible = true; }
     renderer.render(S.scene, S.cam); }
