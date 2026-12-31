@@ -11,7 +11,7 @@ A = W / "assets"
 SPEED = {"r0": 1.0, "r1": 1.0, "r2": 1.0}
 for f in (HERE / "media").iterdir():
     if f.suffix == ".mp4":  # results sped up x1.45 so every payoff fits the gap
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-filter:v", f"setpts=PTS/{SPEED[f.stem]}", "-an", "-c:v", "libx264", "-crf", "18",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", {"r0": "0.30", "r1": "0.55", "r2": "0.40"}[f.stem], "-i", str(f), "-filter:v", f"setpts=PTS/{SPEED[f.stem]}", "-an", "-c:v", "libx264", "-crf", "18",
                         "-pix_fmt", "yuv420p", str(A / f.name)], check=True)
     else:
         shutil.copy(f, A / f.name)
@@ -23,10 +23,10 @@ for k in range(3):
         Image.new("RGB", (280, 430), (34, 34, 34)).save(A / f"th{k}.jpg")
 
 # --- gaps after each "this." so the 3D result plays
-GAPS = {11: 2.2, 23: 2.2, 35: 2.2}
+GAPS = {11: 2.15, 23: 2.15, 35: 2.15}
 if not (A / "voice_raw.mp3").exists():
     shutil.copy(A / "voice.mp3", A / "voice_raw.mp3"); shutil.copy(A / "voice.json", A / "voice_raw.json")
-VT = 1.07  # voice 4 % faster (atempo) to make room for longer result holds
+VT = 1.09  # voice 4 % faster (atempo) to make room for longer result holds
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(A / "voice_raw.mp3"), "-filter:a", f"atempo={VT}", str(A / "voice_fast.mp3")], check=True)
 vw = json.loads((A / "voice_raw.json").read_text())
 for w in vw: w["start"] = round(w["start"] / VT, 3); w["end"] = round(w["end"] / VT, 3)

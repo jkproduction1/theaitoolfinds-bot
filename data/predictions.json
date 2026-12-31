@@ -10786,5 +10786,44 @@
    "visuals": 17,
    "ending": 4
   }
+ },
+ {
+  "name": "boom144",
+  "date": "2026-12-31",
+  "score": 96,
+  "mode": "full",
+  "features": {
+   "hook": 1.0,
+   "hook_words": 12,
+   "hook_end_s": 3.84,
+   "tool_named_s": null,
+   "payoff": 1.0,
+   "wps": 2.03,
+   "dur_s": 21.8,
+   "words": 41,
+   "pace": 0.27,
+   "length": 1.0,
+   "filler_hits": 0,
+   "filler": 1.0,
+   "longest_static_s": 1.5,
+   "visual_changes": 65,
+   "visuals": 1.0,
+   "ending": 1.0,
+   "angle": "app-demo",
+   "topic": 1.0,
+   "hot_words": 6,
+   "soft_words": 0
+  },
+  "flags": [],
+  "weights": {
+   "topic": 45,
+   "hook": 3,
+   "payoff": 3,
+   "pace": 5,
+   "length": 19,
+   "filler": 4,
+   "visuals": 17,
+   "ending": 4
+  }
  }
 ]

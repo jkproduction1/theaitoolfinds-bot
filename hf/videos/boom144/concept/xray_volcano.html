@@ -2,7 +2,7 @@
 <!-- boom144 r2. USGS "How do volcanoes erupt?": magma is lighter than the rock around it, rises and collects in chambers; in thick magma gas cannot escape easily, "pressure builds up until the
  gases escape violently and explode". Generic volcano, own model, not to scale. -->
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
-<div id="stage"><div id="ov"><div class="cap" id="c0">Trapped gas<br>builds up…</div><div class="cap" id="c1">…until it <span class="hb">explodes</span></div><div id="note">source: USGS · generic volcano</div></div></div>
+<div id="stage"><div id="ov"><div class="cap" id="c0">Trapped gas makes<br>volcanoes <span class="hb">explode</span></div><div id="note">source: USGS · generic volcano</div></div></div>
 <script type="module">
 import * as THREE from 'three';
 import { W, H, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
@@ -41,6 +41,6 @@ void main(){vec3 ro,rd;ray(ro,rd);vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;vec3 
  {for(int k=0;k<46;k++){float s=h31(vec3(k,1.,2.)),s2=h31(vec3(k,3.,2.)),s3=h31(vec3(k,5.,4.));float bt=uT-1.45-s3*.9;if(bt<0.)continue;float a=s*6.283;vec3 v=vec3(cos(a)*(.35+s2*1.1),2.0+1.9*h31(vec3(k,8.,1.)),sin(a)*(.35+s2*1.1));for(int m=0;m<3;m++){float b2=bt-float(m)*.022;if(b2<0.)break;vec3 q=vec3(0.,1.15,0.)+v*b2+vec3(0.,-1.7,0.)*b2*b2;vec3 w=q-ro;float tt=dot(w,rd);if(tt>t+.05)continue;float d=length(w-rd*tt);float R=.010+.016*s2*s2;c+=vec3(2.2,.75,.14)*(smoothstep(R,R*.4,d)+.10*exp(-d*d*900.))*(1.-.3*float(m));}}}
  c*=1.-.30*dot(uv,uv);fin(c);}`, { uR: -1.0, uX: 0 });
 function render(t) { t = cl(t, 0, 3.5); S.u.uR.value = -1.1 + 2.35 * eio(ramp(t, 0, 1.4)); S.u.uX.value = t < 1.38 ? 0 : eout(ramp(t, 1.38, 3.3)); const k = eio(ramp(t, .9, 2.4)), a = .80 - .22 * t / 3.5, D = 10.2 + 1.5 * k - .25 * t; const sh = t > 1.38 ? Math.exp(-(t - 1.38) * 3) * .03 : .006 * ramp(t, .5, 1.38);
-  cam.position.set(Math.sin(a) * D, 1.7 + .8 * k + sh * Math.sin(t * 77), Math.cos(a) * D); cam.lookAt(sh * Math.sin(t * 91), -.42 + .98 * k, 0); cam.updateMatrixWorld(); S.u.uExpo.value = .74; S.draw(cam, t); cap('c0', t, -.3, 1.3); cap('c1', t, 1.4); document.getElementById('note').style.opacity = sm(ramp(t, 1.4, 1.7)); }
+  cam.position.set(Math.sin(a) * D, 1.7 + .8 * k + sh * Math.sin(t * 77), Math.cos(a) * D); cam.lookAt(sh * Math.sin(t * 91), -.20 + .82 * k, 0); cam.updateMatrixWorld(); S.u.uExpo.value = .74; S.draw(cam, t); cap('c0', t, -.3); document.getElementById('note').style.opacity = 0; }
 await ready(render);
 </script></body></html>
