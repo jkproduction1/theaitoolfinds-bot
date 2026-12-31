@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>X-ray a volcano about to erupt</title>
+<!-- boom144 r2. USGS "How do volcanoes erupt?": magma is lighter than the rock around it, rises and collects in chambers; in thick magma gas cannot escape easily, "pressure builds up until the
+ gases escape violently and explode". Generic volcano, own model, not to scale. -->
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<div id="stage"><div id="ov"><div class="cap" id="c0">Trapped gas<br>builds up…</div><div class="cap" id="c1">…until it <span class="hb">explodes</span></div><div id="note">source: USGS · generic volcano</div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { W, H, cl, ramp, sm, eio, eout, injectCSS, ready } from './studio.js';
+import { pass, SS } from './sky.js'; import { CSS2, cap } from './ui.js';
+injectCSS(); document.head.insertAdjacentHTML('beforeend', CSS2);
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); renderer.setPixelRatio(SS); renderer.setSize(W, H); document.getElementById('stage').prepend(renderer.domElement);
+const cam = new THREE.PerspectiveCamera(32, W / H, .05, 100);
+const S = pass(renderer, `uniform float uR,uX;
+float prof(float r){float c=1.75*exp(-r*1.28)+.22*exp(-r*.45);return min(c-.16,1.02+3.6*r*r);}
+float base(float r){return 1.75*exp(-r*1.28)+.22*exp(-r*.45)-.16;}
+float terr(vec2 p){float r=length(p),a=atan(p.y,p.x);float g=1.-abs(2.*n3(vec3(cos(a)*4.6,sin(a)*4.6,r*1.1))-1.);float g2=1.-abs(2.*n3(vec3(cos(a)*11.,sin(a)*11.,r*2.6+4.))-1.);float am=smoothstep(.22,.9,r)*exp(-r*.35);return prof(r)-(g*.17+g2*.07)*am+(fbm(vec3(p*3.2,2.))-.5)*.16*smoothstep(.15,.6,r);}
+const vec2 CUT=vec2(-.04,.04);
+float cone(vec3 p){vec3 q=abs(p-vec3(0.,-1.55,0.))-vec3(2.25,2.05,2.25);float b=max(max(q.x,q.z),-p.y-2.75);float h=(p.y-terr(p.xz))*.52;return max(b,h);}
+float map(vec3 p){float d=cone(p);float w=max(-(p.x-CUT.x),-(p.z-CUT.y));return max(d,-w)*1.;}
+// w<0 inside the removed quarter
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float magma(vec3 p){vec3 w=p+.10*(vec3(n3(p*3.),n3(p*3.+9.),n3(p*3.+17.))-.5);float ch=(length((w-vec3(0.,-1.75,0.))/vec3(1.10,.50,1.10))-1.)*.5;float r=length(w.xz+vec2(.05*sin(w.y*5.),.05*cos(w.y*4.)));float con=max(r-(.085+.05*smoothstep(-.4,-1.4,w.y)+.05*smoothstep(.8,1.25,w.y)),w.y-uR);con=max(con,-w.y-1.9);float d1=max(length(vec2(w.x-w.y*.0-(.55+(w.y+1.3)*.42),w.z*0.+0.))-.035,abs(w.y+.65)-.62)+0.*w.z;return smin(ch,con,.16);}
+vec3 lava(vec3 p){float a=fbm(p*vec3(4.,3.,4.)-vec3(0.,uT*.9,0.)),b=fbm(p*9.-vec3(0.,uT*1.6,0.)+a*2.);vec3 c=mix(vec3(.95,.10,.008),vec3(2.3,.95,.20),smoothstep(.30,.68,b*.6+a*.4));
+ // gas bubbles, growing on the way up
+ for(int k=0;k<2;k++){float s=k==0?7.:12.;vec3 q=p*s-vec3(0.,uT*(3.+uX*4.)*(k==0?1.:1.5),0.);vec3 i=floor(q),f=fract(q)-.5;float h=h31(i+float(k)*9.);f-=(vec3(h31(i+2.),h31(i+4.),h31(i+6.))-.5)*.5;float r=length(f);float R=.10+.20*h31(i+8.)*smoothstep(-2.2,.4,p.y);float on=step(.45,h);c+=on*vec3(1.4,.95,.45)*(smoothstep(R+.05,R,r)*.35+smoothstep(.05,.0,abs(r-R))*.8);}return c;}
+vec3 rock(vec3 p){float r=length(p.xz);float dep=base(max(r,.16))-.10*exp(-r*.35)-p.y;vec3 c;float w=(fbm(p*2.2)-.5)*.16;
+ if(p.y>-.62+.10*sin(p.x*2.+p.z)+w){float l=dep*8.5+w*6.+r*.4;float k=h31(vec3(floor(l),3.,1.));float f=fract(l);c=mix(vec3(.13,.10,.09),mix(vec3(.36,.24,.17),vec3(.30,.27,.25),k),.35+.65*k);c*=.72+.5*smoothstep(0.,.15,f)*smoothstep(1.,.8,f);c*=.75+.5*fbm(p*16.);}
+ else{float l=(p.y+w*.9+.12*sin(p.x*1.4+p.z*1.1))*4.6;float k=h31(vec3(floor(l),7.,1.));c=mix(vec3(.27,.20,.15),vec3(.44,.35,.26),k)*(.72+.5*fbm(p*vec3(5.,22.,5.)));c*=.8+.25*smoothstep(0.,.10,fract(l));vec3 v=p*7.;c*=.85+.3*n3(v);}
+ return c;}
+vec3 bgs(vec3 rd,vec2 uv){vec3 c=mix(vec3(.050,.062,.090),vec3(.010,.013,.024),smoothstep(-.35,.5,rd.y+.15));c+=vec3(.30,.10,.03)*uX*.22*exp(-length((uv-vec2(0.,.10))*vec2(1.6,1.))*3.);return c;}
+float dens(vec3 p){float y=p.y-1.12;if(y<-.1)return 0.;float H=2.9*uX;float yy=y/max(H,.05);float rad=.10+.30*y+.62*smoothstep(.45,1.,yy)*min(H*.5,1.);vec3 q=p*2.2-vec3(0.,uT*2.6,0.);float n=fbm(q)+.45*fbm(q*2.7+4.);float r=length(p.xz+.18*vec2(sin(p.y*1.8+uT),cos(p.y*1.5)));return clamp((rad*(.55+.95*n)-r)*4.5,0.,1.)*smoothstep(1.08,.86,yy)*smoothstep(-.1,.05,y)*step(.02,uX);}
+void main(){vec3 ro,rd;ray(ro,rd);vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;vec3 L=normalize(vec3(.62,.72,.55));float t=4.;bool hit=false;vec3 p;for(int i=0;i<150;i++){p=ro+rd*t;float d=map(p);if(d<.0012*t*.4){hit=true;break;}t+=d*.82;if(t>17.)break;}
+ vec3 c=bgs(rd,uv);if(!hit)t=17.;else{vec2 e=vec2(.004,0.);vec3 n=normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));float top=terr(p.xz);bool sec=p.y<top-.02;
+  vec3 mp=vec3(0.,clamp(p.y,-1.8,uR),0.);float gd;if(sec){float m=magma(p);float heat=exp(-max(m,0.)*7.);vec3 a=rock(p);float sh=1.;float d=max(dot(n,L),0.);c=a*(d*1.55+.36);c=mix(c,vec3(.020,.010,.008),smoothstep(.10,.0,m)*.55);c+=vec3(1.,.20,.03)*heat*.62*(.7+.5*fbm(p*6.+uT*.4));if(m<0.){c=lava(p)*(.75+.5*smoothstep(0.,-.12,m));}c+=vec3(1.6,.55,.12)*smoothstep(.018,.0,abs(m))*.8;}
+  else{float r=length(p.xz);float d=max(dot(n,L),0.);float s=1.,tt=.05;for(int i=0;i<18;i++){vec3 q=p+L*tt;float h=q.y-terr(q.xz);s=min(s,h*7./tt);tt+=clamp(h*.6,.04,.25);if(s<.0||tt>2.5)break;}s=clamp(s,0.,1.);float nz=fbm(vec3(p.xz*9.,1.));float snow=smoothstep(.62,.86,p.y+.35*(nz-.5)+.25*(n.y-.6));vec3 a=mix(vec3(.060,.085,.035),vec3(.17,.125,.10),smoothstep(-.12,.42,p.y+.4*(nz-.5)));a=mix(a,vec3(.80,.85,.92),snow*(1.-uX*.55*smoothstep(1.2,.3,r)));a*=.7+.6*fbm(vec3(p.xz*30.,3.));c=a*(vec3(1.,.93,.82)*d*s*2.7+vec3(.24,.31,.44)*(.55+.45*n.y)*.62);c+=a*vec3(1.,.35,.08)*uX*2.6*exp(-r*1.4);
+   float an=atan(p.z,p.x);float ch=1.-abs(2.*n3(vec3(cos(an)*4.6,sin(an)*4.6,r*1.1))-1.);float fl=smoothstep(.80,.95,ch+.06*nz)*smoothstep(uX*1.9,uX*1.9-.35,r)*step(.05,uX);c=mix(c,lava(vec3(p.x*2.,p.y*3.+uT,p.z*2.))*1.15,fl*(1.-.5*r/2.2));if(r<.16)c+=vec3(2.,.7,.15)*(.25+uX);}
+ }
+ // plume
+ if(uX>.01){float ti=max(0.,length(ro)-3.4),te=min(t,length(ro)+2.6),st=(te-ti)/30.;float T=1.;vec3 a=vec3(0.);float j=h31(vec3(gl_FragCoord.xy,uT*60.));for(int i=0;i<30;i++){vec3 q=ro+rd*(ti+st*(float(i)+j));float d=dens(q);if(d>.01){float l=clamp(d-dens(q+L*.16),0.,1.);float y=q.y-1.12;vec3 k=mix(vec3(.075,.068,.070),vec3(.40,.37,.36),.25+.75*l)*1.35;float hot=exp(-y*1.25)*(.5+.8*fbm(q*4.-vec3(0.,uT*4.,0.)));k+=mix(vec3(1.2,.16,.02),vec3(2.4,1.0,.25),hot)*hot*1.7;float al=1.-exp(-d*st*9.);a+=T*al*k;T*=1.-al;if(T<.02)break;}}c=c*T+a;}
+ // glowing blocks thrown out
+ {for(int k=0;k<46;k++){float s=h31(vec3(k,1.,2.)),s2=h31(vec3(k,3.,2.)),s3=h31(vec3(k,5.,4.));float bt=uT-1.45-s3*.9;if(bt<0.)continue;float a=s*6.283;vec3 v=vec3(cos(a)*(.35+s2*1.1),2.0+1.9*h31(vec3(k,8.,1.)),sin(a)*(.35+s2*1.1));for(int m=0;m<3;m++){float b2=bt-float(m)*.022;if(b2<0.)break;vec3 q=vec3(0.,1.15,0.)+v*b2+vec3(0.,-1.7,0.)*b2*b2;vec3 w=q-ro;float tt=dot(w,rd);if(tt>t+.05)continue;float d=length(w-rd*tt);float R=.010+.016*s2*s2;c+=vec3(2.2,.75,.14)*(smoothstep(R,R*.4,d)+.10*exp(-d*d*900.))*(1.-.3*float(m));}}}
+ c*=1.-.30*dot(uv,uv);fin(c);}`, { uR: -1.0, uX: 0 });
+function render(t) { t = cl(t, 0, 3.5); S.u.uR.value = -1.1 + 2.35 * eio(ramp(t, 0, 1.4)); S.u.uX.value = t < 1.38 ? 0 : eout(ramp(t, 1.38, 3.3)); const k = eio(ramp(t, .9, 2.4)), a = .80 - .22 * t / 3.5, D = 10.2 + 1.5 * k - .25 * t; const sh = t > 1.38 ? Math.exp(-(t - 1.38) * 3) * .03 : .006 * ramp(t, .5, 1.38);
+  cam.position.set(Math.sin(a) * D, 1.7 + .8 * k + sh * Math.sin(t * 77), Math.cos(a) * D); cam.lookAt(sh * Math.sin(t * 91), -.42 + .98 * k, 0); cam.updateMatrixWorld(); S.u.uExpo.value = .74; S.draw(cam, t); cap('c0', t, -.3, 1.3); cap('c1', t, 1.4); document.getElementById('note').style.opacity = sm(ramp(t, 1.4, 1.7)); }
+await ready(render);
+</script></body></html>
