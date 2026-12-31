@@ -81,8 +81,8 @@ const E = id => document.getElementById(id); const lab = labels(cam, [{ el: E('p
 const A0 = BC.clone().addScaledVector(UP, RB); const DE = new THREE.Vector3(.30, .50, .92).normalize();
 function render(t) { t = cl(t, 0, DUR); renderer.clear();
   // one continuous pull back: 7 m above the people -> 13 km away over the canyon
-  const u = eio(ramp(t, .55, 4.1)) , lg = Math.log(.0062) + (Math.log(8.4) - Math.log(.0062)) * u + .018 * t; const D = Math.exp(lg);
-  const dir = UP.clone().lerp(DE, sm(cl(u * 1.15 - .15))).normalize(); const lk = sm(cl((u - .25) * 2.2)), look = A0.clone().lerp(BC, lk); look.y += 0; const shift = sm(ramp(u, .8, 1)) * 1.0;
+  const u = eio(ramp(t, .1, 4.0)) , lg = Math.log(.0062) + (Math.log(7.8) - Math.log(.0062)) * u - .16 * Math.pow(ramp(t, 3.4, 6.6), 1.5) + .10 * t * (1 - u); const D = Math.exp(lg);
+  const dir = UP.clone().lerp(DE, sm(cl(u * 1.15 - .15))).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), .20 * Math.pow(ramp(t, 2.9, 6.6), 1.4)); const lk = sm(cl((u - .25) * 2.2)), look = A0.clone().lerp(BC, lk); look.y += 0; const shift = sm(ramp(u, .8, 1)) * 1.0;
   cam.position.copy(look).addScaledVector(dir, D + RB * lk * (1 - sm(cl((u - .7) / .3)))); cam.up.set(0, 1, 0); cam.lookAt(look.x + .1 * shift, look.y + .75 * shift, look.z); cam.near = Math.max(1e-4, (D - .55) * .3); cam.near = D < .8 ? D * .12 : cam.near; cam.far = 260; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   uB.uCamP.value.copy(cam.position); ballM.uniforms.uPix.value = Math.max(D - (u > .3 ? RB * .8 : 0), D * .3) * 1000 * 2 * Math.tan(20 * Math.PI / 180) / (1920 * SS) * 1.0; renderer.render(far, cam);
   if (D < .062) { nc.position.copy(cam.position).sub(A0).multiplyScalar(1000).applyQuaternion(Q); nc.quaternion.copy(Q).multiply(cam.quaternion); nc.updateMatrixWorld(); renderer.setRenderTarget(nrt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(near, nc); renderer.setRenderTarget(null); qm.uniforms.a.value = 1 - sm(ramp(D, .030, .060)); renderer.clearDepth(); renderer.render(qs, qc); }

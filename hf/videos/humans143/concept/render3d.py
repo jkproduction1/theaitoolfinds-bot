@@ -15,7 +15,9 @@ video = args and args[0] == "video"
 K = args[1] if video else None
 tmp = Path("/tmp/claude-0/fr") / NAME if video else HERE
 tmp.mkdir(parents=True, exist_ok=True)
-jobs = [(i / 30, tmp / f"f{i:04d}.jpg") for i in range(190)] if video else \
+# r0: the globe cuts to the street while its lights are still going out (55 globe frames + 130 street frames)
+TM = [i / 30 for i in range(55)] + [2.767 + 3.545 * i / 129 for i in range(130)] if NAME == 'whatif_vanish' else [i / 30 for i in range(190)]
+jobs = [(TM[i], tmp / f"f{i:04d}.jpg") for i in range(len(TM))] if video else \
        [(float(a), HERE / f"{NAME}_t{float(a):.2f}.jpg") for a in (args or ["0.8", "3.0", "5.6"])]
 
 t0 = time.time()
@@ -43,7 +45,7 @@ with sync_playwright() as pw:
 print("frames", len(jobs), f"{time.time() - t0:.0f}s", errs[:6], flush=True)
 if video:
     MEDIA.mkdir(exist_ok=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", str(tmp / "f%04d.jpg"), "-frames:v", "190",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", str(tmp / "f%04d.jpg"), "-frames:v", str(len(TM)),
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-an", str(MEDIA / f"r{K}.mp4")], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp / "f0168.jpg"), "-vf",
                     "scale=420:-2,crop=280:430:60:165", "-q:v", "3", str(MEDIA / f"th{K}.jpg")], check=True)
