@@ -29,18 +29,18 @@
       "why": "Nebezpečná příroda je ověřený hit (storm45 129k), měkká každodenní témata padají na pár tisíc."
     },
     {
-      "title": "What's inside 3D: submarine, Mars rover, Colosseum floor (PROMPTS)",
+      "title": "What's inside 3D: submarine, Mars rover, Paris catacombs (PROMPTS)",
       "commands": [
         "/x-ray a nuclear submarine deep underwater",
         "/explode a Mars rover into every part",
-        "/deep-dive the tunnels hidden under the Colosseum floor"
+        "/deep-dive the catacombs hiding 6 million skeletons under Paris"
       ],
-      "why": "„Co je uvnitř“ ve 3D je náš třetí nejlepší formát (inside3 145k) a famózní místa táhnou (styles92 Koloseum)."
+      "why": "„Co je uvnitř“ ve 3D je náš třetí nejlepší formát (inside3 145k) a slavná místa táhnou (styles33 179k)."
     },
     {
-      "title": "Famous explainer styles: Petra, wrinkly fingers, Napoleon (PROMPTS)",
+      "title": "Famous explainer styles: Chichen Itza, wrinkly fingers, Napoleon (PROMPTS)",
       "commands": [
-        "/paper-collage why Petra was carved into a cliff",
+        "/paper-collage why the Chichen Itza pyramid chirps when you clap",
         "/flat-science why your fingers wrinkle in water",
         "/painted-story the winter Napoleon's army froze in Russia"
       ],
