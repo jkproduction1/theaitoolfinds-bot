@@ -1,50 +1,50 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "app_demo": [
     {
-      "title": "Earth what-if: Earth with two Suns (PROMPTS)",
+      "title": "Earth what-if: Earth twice as big (PROMPTS)",
       "commands": [
-        "/what-if Earth had two Suns",
-        "/deep-dive the Great Blue Hole of Belize",
-        "/scale the Pacific Ring of Fire versus the USA"
+        "/what-if Earth was twice as big",
+        "/simulate a megathrust earthquake shaking Tokyo",
+        "/scale Lake Nyos' deadly gas cloud versus a valley town"
       ],
       "why": "Earth what-ify s jedním obřím obrazem planety jsou náš největší hit (earth8 1,2M, earth73 262k)."
     },
     {
-      "title": "You vs space: helmet off on the Moon (PROMPTS)",
+      "title": "You vs space: one day on Mercury (PROMPTS)",
       "commands": [
-        "/what-if you took off your helmet on the Moon",
-        "/simulate a gamma-ray burst hitting Earth",
-        "/scale Pluto versus Russia"
+        "/what-if you spent one day on Mercury",
+        "/simulate a solar flare slamming into the Space Station",
+        "/zoom-in a tardigrade surviving in open space"
       ],
-      "why": "„Co když TY…“ ve vesmíru drží top místa (space7 214k, space121 66k), obří srovnání přidávají sdílení."
+      "why": "„Co když TY…“ ve vesmíru drží top místa (space7 214k, space121 66k)."
     },
     {
-      "title": "Nature at its most dangerous: hurricane, quicksand, waterspout (PROMPTS)",
+      "title": "Nature at its most dangerous: firenado, rip current, lightning (PROMPTS)",
       "commands": [
-        "/simulate a hurricane making landfall in Florida",
-        "/explain-3d how quicksand pulls you down",
-        "/time-lapse a waterspout forming over the sea"
+        "/simulate a firenado spinning out of a wildfire",
+        "/explain-3d how a rip current drags swimmers out to sea",
+        "/x-ray a tree at the moment lightning strikes it"
       ],
       "why": "Nebezpečná příroda je ověřený hit (storm45 129k), měkká každodenní témata padají na pár tisíc."
     },
     {
-      "title": "What's inside: termite mound, spider silk, glowworm cave (PROMPTS, 3D)",
+      "title": "What's inside 3D: submarine, Mars rover, Colosseum floor (PROMPTS)",
       "commands": [
-        "/x-ray a termite mound that air-conditions itself",
-        "/zoom-in spider silk until you see why it beats steel",
-        "/deep-dive a New Zealand cave lit by glowworms"
+        "/x-ray a nuclear submarine deep underwater",
+        "/explode a Mars rover into every part",
+        "/deep-dive the tunnels hidden under the Colosseum floor"
       ],
-      "why": "„What's inside“ 3D patří k nejlepším formátům (inside3 145k, space7 214k)."
+      "why": "„Co je uvnitř“ ve 3D je náš třetí nejlepší formát (inside3 145k) a famózní místa táhnou (styles92 Koloseum)."
     },
     {
-      "title": "Famous explainer styles: Chicago fire, Angkor Wat, contagious yawns (PROMPTS)",
+      "title": "Famous explainer styles: Petra, wrinkly fingers, Napoleon (PROMPTS)",
       "commands": [
-        "/painted-story the Great Chicago Fire of 1871",
-        "/paper-collage how Angkor Wat disappeared into the jungle",
-        "/flat-science why yawning is contagious"
+        "/paper-collage why Petra was carved into a cliff",
+        "/flat-science why your fingers wrinkle in water",
+        "/painted-story the winter Napoleon's army froze in Russia"
       ],
-      "why": "Slavné styly paper-collage / flat-science / painted-story nesou styles33 179k a styles19/44 přes 100k."
+      "why": "Vzorec tělo + slavné místo + katastrofa ve slavných stylech dal styles33 179k a styles19 107k."
     }
   ],
   "tutorials": [],
