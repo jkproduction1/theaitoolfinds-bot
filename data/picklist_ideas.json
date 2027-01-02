@@ -1,50 +1,50 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "app_demo": [
     {
-      "title": "Earth what-if: Earth twice as big (PROMPTS)",
+      "title": "Earth what-if: the oceans freeze overnight (PROMPTS)",
       "commands": [
-        "/what-if Earth was twice as big",
-        "/simulate a megathrust earthquake shaking Tokyo",
-        "/scale Lake Nyos' deadly gas cloud versus a valley town"
+        "/what-if Earth's oceans froze solid overnight",
+        "/simulate the Chelyabinsk meteor exploding over a Russian city",
+        "/scale the tallest tree on Earth versus a 30-storey building"
       ],
       "why": "Earth what-ify s jedním obřím obrazem planety jsou náš největší hit (earth8 1,2M, earth73 262k)."
     },
     {
-      "title": "You vs space: one day on Mercury (PROMPTS)",
+      "title": "You vs space: falling into Saturn (PROMPTS)",
       "commands": [
-        "/what-if you spent one day on Mercury",
-        "/simulate a solar flare slamming into the Space Station",
-        "/zoom-in a tardigrade surviving in open space"
+        "/what-if you fell into Saturn",
+        "/scale the Milky Way if the Sun were a grain of sand",
+        "/explode the Space Shuttle into every part"
       ],
-      "why": "„Co když TY…“ ve vesmíru drží top místa (space7 214k, space121 66k)."
+      "why": "„Co když TY…“ ve vesmíru drží top místa (space7 214k, space121 68k), pád do Jupiteru/Slunce fungoval."
     },
     {
-      "title": "Nature at its most dangerous: firenado, rip current, lightning (PROMPTS)",
+      "title": "Nature at its most dangerous: haboob, quicksand, Door to Hell (PROMPTS)",
       "commands": [
-        "/simulate a firenado spinning out of a wildfire",
-        "/explain-3d how a rip current drags swimmers out to sea",
-        "/x-ray a tree at the moment lightning strikes it"
+        "/simulate a haboob dust storm swallowing Phoenix",
+        "/explain-3d how quicksand traps your legs",
+        "/deep-dive the Door to Hell, a gas crater burning since 1971"
       ],
       "why": "Nebezpečná příroda je ověřený hit (storm45 129k), měkká každodenní témata padají na pár tisíc."
     },
     {
-      "title": "What's inside 3D: submarine, Mars rover, Paris catacombs (PROMPTS)",
+      "title": "What's inside 3D: cruise ship, Great Blue Hole, a drop of seawater (PROMPTS)",
       "commands": [
-        "/x-ray a nuclear submarine deep underwater",
-        "/explode a Mars rover into every part",
-        "/deep-dive the catacombs hiding 6 million skeletons under Paris"
+        "/x-ray a giant cruise ship from top deck to engine room",
+        "/deep-dive the Great Blue Hole off Belize",
+        "/zoom-in a single drop of seawater until you see what lives in it"
       ],
-      "why": "„Co je uvnitř“ ve 3D je náš třetí nejlepší formát (inside3 145k) a slavná místa táhnou (styles33 179k)."
+      "why": "„Co je uvnitř“ ve 3D je náš pátý nejlepší post (inside3 145k) a obří stroje + slavná místa táhnou."
     },
     {
-      "title": "Famous explainer styles: Chichen Itza, wrinkly fingers, Napoleon (PROMPTS)",
+      "title": "Famous explainer styles: Nazca lines, head rush, Shackleton (PROMPTS)",
       "commands": [
-        "/paper-collage why the Chichen Itza pyramid chirps when you clap",
-        "/flat-science why your fingers wrinkle in water",
-        "/painted-story the winter Napoleon's army froze in Russia"
+        "/paper-collage why the Nazca lines only make sense from the sky",
+        "/flat-science why you see stars when you stand up too fast",
+        "/painted-story how Shackleton's crew survived the Antarctic ice"
       ],
-      "why": "Vzorec tělo + slavné místo + katastrofa ve slavných stylech dal styles33 179k a styles19 107k."
+      "why": "Vzorec slavné místo + tělo + dramatický příběh ve slavných stylech dal styles33 179k a styles19 107k."
     }
   ],
   "tutorials": [],
